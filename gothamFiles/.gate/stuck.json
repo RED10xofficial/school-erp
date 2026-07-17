@@ -1,0 +1,10 @@
+{
+  "at": "2026-07-16T17:51:39.044Z",
+  "causes": [
+    "phases.discovery.status must be done before PRD or build",
+    "phases.prd.status must be done — write PRDs for all features before architecture/build",
+    "phases.architecture.status must be done before feature_loop"
+  ],
+  "count": 24,
+  "failure_layer": "spec"
+}

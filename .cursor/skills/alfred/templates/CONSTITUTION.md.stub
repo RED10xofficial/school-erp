@@ -1,0 +1,22 @@
+# Constitution
+
+> Governing rules for this project. Alfred drafts at kickoff; Bruce confirms.
+
+## Principles
+1. Specifications drive code — not the reverse.
+2. Contract-first: OpenAPI before backend ships.
+3. Tests prove acceptance criteria before demo approval.
+4. Semantic design tokens only — no arbitrary CSS values.
+5. Ponytail ladder on implementation — except auth, validation, tests, WCAG, observability.
+
+## Approval gates (Bruce only)
+- Kickoff debrief → *proceed*
+- Feature demo → *I approve*
+
+## Enforcement
+- Tier 1: Cursor hooks + Fox verify (default)
+- Tier 2: `node scripts/alfred-gate.mjs` after sub-steps
+- Tier 3: git pre-commit `--strict` (optional)
+
+## Non-negotiables
+[From CONSTRAINTS.md — stack, hosting, compliance]

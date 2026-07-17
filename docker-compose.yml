@@ -1,0 +1,13 @@
+# ponytail: optional local dev wrapper — production deploy uses Wrangler + Pages (Cloudflare)
+# Usage: docker compose up api-dev (after F1 scaffold adds package scripts)
+services:
+  api-dev:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "8787:8787"
+    environment:
+      ENVIRONMENT: dev
+    command: sh -c "corepack enable && pnpm install && pnpm --filter @classsync/api dev"

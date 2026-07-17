@@ -1,0 +1,29 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F1 foundation
+  version: 0.1.0
+paths:
+  /v1/health:
+    get:
+      summary: Health check
+      operationId: getHealth
+      x-ac-ids: ['2', '5']
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, db, uptime_s]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  db:
+                    type: string
+                    enum: [ok, error]
+                  uptime_s:
+                    type: integer
+        '503':
+          description: Dependency unhealthy (e.g. D1)

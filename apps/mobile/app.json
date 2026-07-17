@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "ClassSync",
+    "slug": "classsync",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "classsync",
+    "platforms": ["ios", "android"],
+    "userInterfaceStyle": "light"
+  }
+}

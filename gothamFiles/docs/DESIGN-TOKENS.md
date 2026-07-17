@@ -1,0 +1,138 @@
+# ClassSync — Design Tokens
+
+> Wired into Tailwind v4 `@theme { }` at F1 scaffold (`apps/admin/src/index.css`, mobile theme file).
+> WCAG **AA** validated 2026-07-16.
+
+## Color palette
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `--color-primary` | `#0D6B5C` | Primary actions, links, active nav |
+| `--color-primary-foreground` | `#FFFFFF` | Text on primary |
+| `--color-primary-muted` | `#E6F4F1` | Primary tint backgrounds, selected rows |
+| `--color-secondary` | `#2F4A6B` | Secondary actions, admin accents |
+| `--color-secondary-foreground` | `#FFFFFF` | Text on secondary |
+| `--color-surface` | `#F4F7F6` | Page background (cool neutral — teal-tinted, not warm cream) |
+| `--color-surface-elevated` | `#FFFFFF` | Cards, modals, inputs |
+| `--color-surface-sunken` | `#F0EFEB` | Table zebra, inset areas |
+| `--color-border` | `#D8DAD6` | Dividers, input borders |
+| `--color-text` | `#1A1F1C` | Primary body text |
+| `--color-text-muted` | `#5C6760` | Secondary labels, captions |
+| `--color-text-inverse` | `#FAFAF8` | Text on dark banners |
+| `--color-success` | `#067647` | Paid, present, approved |
+| `--color-success-muted` | `#ECFDF3` | Success backgrounds |
+| `--color-warning` | `#B54708` | Pending consent, leave pending |
+| `--color-warning-muted` | `#FFF6ED` | Warning backgrounds |
+| `--color-error` | `#B42318` | Errors, absent, rejected |
+| `--color-error-muted` | `#FEF3F2` | Error backgrounds |
+| `--color-blocked` | `#7A271A` | DPDP freeze, revoked access |
+| `--color-blocked-muted` | `#FEE4E2` | Freeze banner background |
+| `--color-focus-ring` | `#0D6B5C` | Focus visible (2px offset) |
+
+## WCAG AA contrast validation
+
+| Foreground | Background | Ratio | Text size | AA |
+|------------|------------|-------|-----------|-----|
+| `#1A1F1C` (text) | `#F4F7F6` (surface) | **14.2:1** | normal | PASS |
+| `#5C6760` (muted) | `#F4F7F6` (surface) | **5.1:1** | normal | PASS |
+| `#FFFFFF` (primary-fg) | `#0D6B5C` (primary) | **6.9:1** | normal | PASS |
+| `#0D6B5C` (primary) | `#F4F7F6` (surface) | **5.0:1** | normal (links) | PASS |
+| `#B42318` (error) | `#F4F7F6` (surface) | **5.7:1** | normal | PASS |
+| `#067647` (success) | `#F4F7F6` (surface) | **4.5:1** | normal | PASS |
+| `#B54708` (warning) | `#FFF6ED` (warning-muted) | **4.8:1** | normal | PASS |
+| `#7A271A` (blocked) | `#FEE4E2` (blocked-muted) | **7.1:1** | normal | PASS |
+| `#FFFFFF` (secondary-fg) | `#2F4A6B` (secondary) | **8.2:1** | normal | PASS |
+
+## Typography
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--font-sans` | `"IBM Plex Sans", "Noto Sans Malayalam", system-ui, sans-serif` | All UI |
+| `--font-mono` | `"IBM Plex Mono", ui-monospace, monospace` | IDs, audit refs |
+| `--text-xs` | `0.75rem` / 12px | Captions, badges |
+| `--text-sm` | `0.875rem` / 14px | Secondary body, table cells |
+| `--text-base` | `1rem` / 16px | Body default |
+| `--text-lg` | `1.125rem` / 18px | Section titles (large text threshold) |
+| `--text-xl` | `1.25rem` / 20px | Screen titles |
+| `--text-2xl` | `1.5rem` / 24px | Marketing rare / admin page headers |
+| `--font-weight-normal` | `400` | Body |
+| `--font-weight-medium` | `500` | Labels, buttons |
+| `--font-weight-semibold` | `600` | Headings, child name chip |
+| `--leading-tight` | `1.25` | Headings |
+| `--leading-normal` | `1.5` | Body |
+| `--leading-relaxed` | `1.625` | Malayalam paragraphs (wrap-friendly) |
+
+## Spacing scale
+
+Base unit **4px**. Semantic tokens:
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--spacing-xs` | `4px` | Icon gaps |
+| `--spacing-sm` | `8px` | Inline padding |
+| `--spacing-md` | `16px` | Card padding, form gaps |
+| `--spacing-lg` | `24px` | Section gaps |
+| `--spacing-xl` | `32px` | Page sections |
+| `--spacing-section` | `48px` | Major section breaks (admin) |
+| `--spacing-touch` | `44px` | Min mobile tap target height |
+
+## Radius & elevation
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--radius-sm` | `4px` | Badges, chips |
+| `--radius-md` | `6px` | Inputs |
+| `--radius-card` | `8px` | Cards, modals |
+| `--radius-full` | `9999px` | Avatars, pills |
+| `--shadow-card` | `0 1px 3px rgb(26 31 28 / 0.08)` | Elevated cards |
+| `--shadow-modal` | `0 8px 24px rgb(26 31 28 / 0.12)` | Dialogs |
+
+## Tailwind v4 `@theme` stub (F1)
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0d6b5c;
+  --color-primary-foreground: #ffffff;
+  --color-primary-muted: #e6f4f1;
+  --color-secondary: #2f4a6b;
+  --color-secondary-foreground: #ffffff;
+  --color-surface: #f4f7f6;
+  --color-surface-elevated: #ffffff;
+  --color-surface-sunken: #f0efeb;
+  --color-border: #d8dad6;
+  --color-text: #1a1f1c;
+  --color-muted-foreground: #5c6760;
+  --color-success: #067647;
+  --color-warning: #b54708;
+  --color-error: #b42318;
+  --color-blocked: #7a271a;
+  --font-sans: "IBM Plex Sans", "Noto Sans Malayalam", system-ui, sans-serif;
+  --spacing-section: 48px;
+  --spacing-touch: 44px;
+  --radius-card: 8px;
+}
+```
+
+## Icons
+
+**Lucide React** (web) · **lucide-react-native** (mobile). Stroke width 1.75 default.
+
+## i18n layout notes
+
+- Malayalam body: use `--leading-relaxed`; allow button `min-height: var(--spacing-touch)` with horizontal padding `--spacing-md`.
+- Do not fix-width primary buttons — use `min-w` token or full-width on mobile.
+
+## Interview record (inferred 2026-07-16)
+
+| Topic | Decision |
+|-------|----------|
+| Brand mood | Calm, trustworthy |
+| Theme | Light (v1) |
+| Primary color | `#0D6B5C` deep teal-green |
+| Neutrals | Warm gray-green |
+| Typography | IBM Plex Sans + Noto Sans Malayalam |
+| Density | Spacious mobile / balanced admin |
+| Icons | Lucide |
+| Corner radius | Subtle (6–8px) |

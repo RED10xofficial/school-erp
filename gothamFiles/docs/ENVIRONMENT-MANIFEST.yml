@@ -1,0 +1,125 @@
+# Environment manifest — ClassSync
+# Bruce approved 2026-07-16 after skill procurement.
+
+curated_at: "2026-07-16"
+approved_by_bruce: true
+
+workspace_mcp_detected: []
+
+items:
+  - id: alfred.core
+    category: alfred
+    name: "Alfred skill, Ponytail, hooks, Bat-computer scripts"
+    required: true
+    install: alfred
+    status: installed
+    installed_by: alfred
+    notes: "install.mjs --install 2026-07-16"
+
+  - id: rules.ponytail
+    category: rules
+    name: "Ponytail rule (.cursor/rules/ponytail.mdc)"
+    required: true
+    install: alfred
+    status: installed
+    installed_by: alfred
+    notes: ""
+
+  - id: rules.tailwind
+    category: rules
+    name: "Tailwind v4 design rule"
+    required: true
+    install: alfred
+    status: installed
+    installed_by: alfred
+    notes: "saas-web + React UI — .cursor/rules/tailwind-design.mdc"
+
+  - id: hooks.tier1
+    category: hooks
+    name: "Cursor session hooks (tier 1)"
+    required: true
+    install: alfred
+    status: installed
+    installed_by: alfred
+    notes: ".cursor/hooks.json"
+
+  - id: commands.bat_computer
+    category: commands
+    name: "scripts/alfred-*.mjs Bat-computer"
+    required: true
+    install: alfred
+    status: installed
+    installed_by: alfred
+    notes: ""
+
+  - id: mcp.context7
+    category: mcp
+    name: "Context7 — current library docs"
+    required: true
+    install: bruce_manual
+    status: pending
+    bruce_steps: "Cursor Settings → MCP → enable Context7 plugin/server"
+    bruce_confirmed: false
+    notes: "Mandatory for Hono/Workers/Wrangler stack work — Fox project scan empty; confirm when enabled"
+
+  - id: mcp.browser
+    category: mcp
+    name: "Cursor IDE Browser — demo smoke screenshots"
+    required: true
+    install: bruce_manual
+    status: pending
+    bruce_steps: "Cursor Settings → MCP → enable cursor-ide-browser"
+    bruce_confirmed: false
+    notes: "Required when smoke_required = true — confirm when enabled"
+
+  - id: mcp.shadcn
+    category: mcp
+    name: "shadcn MCP — UI components"
+    required: false
+    install: bruce_manual
+    status: skipped
+    bruce_steps: "Cursor Settings → MCP → enable shadcn server"
+    bruce_confirmed: false
+    notes: "Optional — skipped unless Bruce reopens"
+
+  - id: hooks.tier3_git
+    category: hooks
+    name: "Git pre-commit Gatekeeper (tier 3)"
+    required: false
+    install: alfred_on_approval
+    status: skipped
+    notes: "Only when Bruce asks for commit blocking"
+
+  - id: plugin.alfred
+    category: plugin
+    name: "Alfred Cursor plugin (optional zero-copy path)"
+    required: false
+    install: bruce_manual
+    status: skipped
+    bruce_steps: "Cursor marketplace → install Alfred plugin"
+    bruce_confirmed: false
+    notes: "Repo already has vendored Alfred"
+
+  - id: plugin.context7
+    category: plugin
+    name: "Context7 Cursor plugin"
+    required: false
+    install: bruce_manual
+    status: skipped
+    bruce_steps: "Cursor marketplace → Context7 plugin"
+    bruce_confirmed: false
+    notes: "Optional if MCP server already enabled another way"
+
+skipped:
+  - id: mcp.shadcn
+    reason: "Optional; Bruce approved required set only"
+  - id: hooks.tier3_git
+    reason: "Optional; Bruce did not request commit blocking"
+  - id: plugin.alfred
+    reason: "Vendored Alfred already installed"
+  - id: plugin.context7
+    reason: "Optional duplicate of mcp.context7 path"
+
+bruce_manual_pending:
+  - mcp.context7
+  - mcp.browser

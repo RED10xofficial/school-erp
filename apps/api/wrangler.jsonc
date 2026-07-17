@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "classsync-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-02-14",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "classsync-dev",
+      "database_id": "local-dev-placeholder"
+    }
+  ],
+  "kv_namespaces": [{ "binding": "KV", "id": "local-dev-kv-placeholder" }],
+  "r2_buckets": [{ "binding": "R2", "bucket_name": "classsync-dev" }]
+}

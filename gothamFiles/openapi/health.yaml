@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — health
+  version: 0.1.0
+paths:
+  /v1/health:
+    get:
+      summary: Health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service healthy
+        '503':
+          description: Dependency unhealthy (e.g. D1)

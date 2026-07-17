@@ -1,0 +1,425 @@
+version: 3
+
+mode: NEW
+
+project:
+  name: ClassSync
+  description: "Teacher–parent communication for a single Kerala school — mobile (RN) + admin web (React), Cloudflare Hono/D1/KV/R2, DPDP-strict"
+  type: web-app
+  track: oracle
+  complexity: enterprise
+  ceremony_tier: enterprise
+  workflow_profile: saas-web
+  multi_tenant: false
+  fox:
+    context_generated: false
+  arch_pattern: "modular-monolith"
+  api_versioning: path
+  i18n: true
+  stack:
+    frontend: "React (web) + React Native (mobile)"
+    backend: "Hono.js on Cloudflare Workers"
+    database: "Cloudflare D1 (+ KV, R2)"
+    hosting: "Cloudflare"
+    cicd: "GitHub Actions + Wrangler"
+  created_at: "2026-07-16"
+  last_updated: "2026-07-16"
+
+phases:
+  discovery:
+    status: done
+    feature_list: true
+    constraints: true
+    nfr: true
+    out_of_scope: true
+    grill: true
+    edge_cases_harvested: true
+    feasibility: false
+
+  prd:
+    status: done
+    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16]
+
+  architecture:
+    status: done
+    file_exists: true
+    database_doc: true
+    cicd_doc: true
+    observability_doc: true
+    dx_setup_doc: true
+    adr_count: 1
+    security_doc: true
+    test_strategy_doc: true
+    stack_decided: true
+    arch_review: pass
+    cave_inspection: pass
+    skill_manifest: true
+    environment_manifest: true
+    project_skill: true
+
+  design_system:
+    status: done
+    file_exists: true
+    tone_doc: true
+    interview: true
+    wcag_validated: true
+    skills_loaded: true
+    revision: 1
+
+  production_readiness:
+    status: pending
+    solstice_report: false
+    debrief_delivered: false
+    risk_accepted: false
+    overall_score: null
+
+current_phase: feature_loop
+current_feature: F1
+
+milestones:
+  - id: M0
+    name: Foundation
+    features: [F1]
+  - id: M1
+    name: Trust and daily habit
+    features: [F2, F3, F4, F5, F6, F7, F8, F9]
+  - id: M2
+    name: School ops
+    features: [F10, F11, F12, F13]
+  - id: M3
+    name: Fees and bus
+    features: [F14, F15]
+  - id: M4
+    name: AI assistant
+    features: [F16]
+
+features:
+  - id: F1
+    name: Foundation / project scaffold
+    type: foundation
+    status: in_progress
+    risk: low
+    milestone: M0
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    observability: true
+    frontend: true
+    code_review: true
+    demo_approved: false
+  - id: F2
+    name: Auth & sessions
+    type: product
+    status: pending
+    risk: medium
+    milestone: M1
+    demo_approved: false
+  - id: F3
+    name: RBAC & dual-role mode
+    type: product
+    status: pending
+    risk: high
+    milestone: M1
+    demo_approved: false
+  - id: F4
+    name: Admin roster & linkage
+    type: product
+    status: pending
+    risk: high
+    milestone: M1
+    demo_approved: false
+  - id: F5
+    name: LinkedContact child switcher & dashboard shell
+    type: product
+    status: pending
+    risk: medium
+    milestone: M1
+    demo_approved: false
+  - id: F6
+    name: Daily attendance
+    type: product
+    status: pending
+    risk: medium
+    milestone: M1
+    demo_approved: false
+  - id: F7
+    name: Subject chat
+    type: product
+    status: pending
+    risk: medium
+    milestone: M1
+    demo_approved: false
+  - id: F8
+    name: ClassTeacher class announce
+    type: product
+    status: pending
+    risk: low
+    milestone: M1
+    demo_approved: false
+  - id: F9
+    name: Marks & reports publish
+    type: product
+    status: pending
+    risk: medium
+    milestone: M1
+    demo_approved: false
+  - id: F10
+    name: Admin announcements
+    type: product
+    status: pending
+    risk: low
+    milestone: M2
+    demo_approved: false
+  - id: F11
+    name: Leave applications
+    type: product
+    status: pending
+    risk: medium
+    milestone: M2
+    demo_approved: false
+  - id: F12
+    name: School calendar & teacher notes
+    type: product
+    status: pending
+    risk: low
+    milestone: M2
+    demo_approved: false
+  - id: F13
+    name: Extra services opt-in
+    type: product
+    status: pending
+    risk: low
+    milestone: M2
+    demo_approved: false
+  - id: F14
+    name: Fees & payments
+    type: product
+    status: pending
+    risk: high
+    milestone: M3
+    demo_approved: false
+  - id: F15
+    name: Bus roster & requests
+    type: product
+    status: pending
+    risk: medium
+    milestone: M3
+    demo_approved: false
+  - id: F16
+    name: AI progress assistant
+    type: product
+    status: pending
+    risk: high
+    milestone: M4
+    demo_approved: false
+
+parallel: []
+roadmap:
+  file_exists: true
+  last_synced: "2026-07-16"
+
+tech_debt: []
+open_questions: []
+# Blocking gaps live in gothamFiles/docs/OPEN_QUESTIONS.md (yaml multi-item parse stops at line-end $)
+notes:
+  - "2026-07-16: Kickoff brief + Tower idea grill requested before FEATURE_LIST"
+  - "2026-07-16: Alfred concern — parent-facing AI (Q16-C) elevates DPDP risk; consent/retention must be locked before FEATURE_LIST"
+  - "2026-07-16: FEATURE_LIST F1–F16 drafted (16 features >8); 3 open questions block PRD"
+decisions:
+  - date: "2026-07-16"
+    decision: "Product ClassSync — Kerala school teacher/parent comms; RN mobile + React admin web; Hono/CF/D1/KV/R2; DPDP strict"
+    reason: "Declared by Master Bruce in chat"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Track oracle + enterprise ceremony — DPDP children’s data + large feature surface"
+    reason: "Inferred from DPDP-strict + multi-domain scope (comms, fees, bus, AI, admin ERP)"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Single-school deploy (not multi-tenant SaaS) for v1"
+    reason: "Declared by Master Bruce in domain grill Q7"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "PrimaryGuardian DPDP consent; freeze on revoke; LinkedContact model; explicit dual-role mode; ClassTeacher/TeachingAssignment scopes"
+    reason: "Domain grill Q1–Q6"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Tower spine accepted; single-school only for now; FEATURE_LIST deferred until module grill"
+    reason: "Bruce accepted Tower review; confirmed single-school focus"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "AI parent-invoked; no child names/direct IDs in provider payload; generic de-identified signals only"
+    reason: "Declared by Master Bruce in module grill"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "AI on-demand only; PrimaryGuardian separate AI consent; no names in provider payload"
+    reason: "Module grill Q16–Q17"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Module grill complete: attendance, chat, fees, bus, leave, AI, announcements, services, calendar, marks publish"
+    reason: "Domain grill Q9–Q21"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "FEATURE_LIST F1–F16 Tower-phased M0–M4; modular-monolith inferred; auth+RBAC baseline included"
+    reason: "Bruce proceed after full-module Tower"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Commercial: school is buyer; remits ₹100–500 per student to ClassSync; school sets amount in band"
+    reason: "Declared by Master Bruce resolving OPEN_QUESTIONS buyer"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "i18n launch: English + Malayalam required; language and DPDP are selling points"
+    reason: "Declared by Master Bruce resolving OPEN_QUESTIONS Malayalam"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "F14 Razorpay for parent fees; ClassSync per-student license remittance offline invoice/NEFT"
+    reason: "Declared by Master Bruce resolving OPEN_QUESTIONS payment gateway"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Discovery done — open questions cleared; enter PRD phase"
+    reason: "All blocking OPEN_QUESTIONS resolved"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "PRDs written for F1–F16 with edge-case ACs; enter architecture phase"
+    reason: "Bruce proceed PRD phase"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "SKILL-MANIFEST approved — 12 layers (React, RN, Hono, Workers, Wrangler, D1/Drizzle, design, a11y, CWV, TDD)"
+    reason: "Bruce approve after registry search; Express plan corrected to Hono"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "ENVIRONMENT-MANIFEST approved — Alfred core installed; Context7 + browser MCP await Bruce confirm"
+    reason: "Bruce approve environment procurement"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Architecture docs drafted — Hono modular monolith, D1/KV/R2, cursor pagination, /v1 API, ADR-001"
+    reason: "Bruce /alfred draft architecture"
+    adr: "gothamFiles/docs/adr/ADR-001-cloudflare-modular-monolith.md"
+  - date: "2026-07-16"
+    decision: "Cave inspection PASS — blast-radius acknowledged (auth mode, PrimaryGuardian, Razorpay, AI redaction, consent schema)"
+    reason: "Bruce proceed"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Design system complete — calm/trust tone, teal primary, IBM Plex + Noto ML, WCAG AA tokens"
+    reason: "Bruce go ahead"
+    adr: ""
+  - date: "2026-07-16"
+    decision: "Impeccable wired — hooks on, DESIGN.md bridge, F1 shape brief, token audit PASS stamped"
+    reason: "Bruce use impeccable alfred"
+    adr: ""
+
+skill_manifest:
+  status: approved
+  manifest_file: gothamFiles/docs/SKILL-MANIFEST.yml
+  project_skill_path: .agents/skills/classsync/SKILL.md
+
+environment_manifest:
+  status: approved
+  manifest_file: gothamFiles/docs/ENVIRONMENT-MANIFEST.yml
+
+team:
+  mode: solo
+  size: 1
+  parallel_work_enabled: false
+  developers: []
+  pivot_log_triggered_by: true
+
+interview:
+  active: false
+  type: grill-with-docs
+  status: complete
+  question_count: 21
+  target_questions: 21
+  max_questions: 24
+  current_question: ""
+  started_at: "2026-07-16"
+  last_updated: "2026-07-16"
+  summary: "FEATURE_LIST drafted; 3 open questions block PRD"
+  log:
+    - q: 1
+      asked: "Who is a Parent in ClassSync?"
+      answer: "LinkedContact; orphanage caregiver may have many children"
+      status: resolved
+    - q: 2
+      asked: "Same visibility for every LinkedContact on a student?"
+      answer: "Both father and mother can be linked with separate logins if requested; Admin links; under DPDP; equal student data v1"
+      status: resolved
+    - q: 3
+      asked: "DPDP consent model for multi-LinkedContact student?"
+      answer: "PrimaryGuardian"
+      status: resolved
+    - q: 4
+      asked: "PrimaryGuardian revoked — secondary access?"
+      answer: "A — freeze all LinkedContact access until new PrimaryGuardian + consent"
+      status: resolved
+    - q: 5
+      asked: "Dual-role Teacher + LinkedContact mode switch?"
+      answer: "A — explicit mode switch; hard session boundary"
+      status: resolved
+    - q: 6
+      asked: "Class teacher vs subject teacher announce/chat scope?"
+      answer: "Recommended: announce=ClassTeacher; chat/marks/homework=TeachingAssignment; ClassTeacher roster read overview"
+      status: resolved
+    - q: 7
+      asked: "Multi-school SaaS vs single-school deploy?"
+      answer: "B — single-school deploy"
+      status: resolved
+    - q: 8
+      asked: "Student with no LinkedContact — alerts?"
+      answer: "A — Admin-only queue; PrimaryGuardian must be added immediately at student create"
+      status: resolved
+    - q: 9
+      asked: "Who may mark attendance? (module grill M1)"
+      answer: "A — ClassTeacher daily attendance only"
+      status: resolved
+    - q: 10
+      asked: "Who may correct attendance after submit?"
+      answer: "B — ClassTeacher + Admin override; audit + re-notify"
+      status: resolved
+    - q: 11
+      asked: "Chat threading model?"
+      answer: "A — per Student × Subject"
+      status: resolved
+    - q: 12
+      asked: "Who may start a chat thread?"
+      answer: "C — latent thread; either side may message first"
+      status: resolved
+    - q: 13
+      asked: "Fees — visibility and who can pay with multiple LinkedContacts?"
+      answer: "A — any active LinkedContact sees and may pay; payer recorded"
+      status: resolved
+    - q: 14
+      asked: "Bus — live tracking vs request-only in v1?"
+      answer: "C — route/stop/status + requests; no live GPS"
+      status: resolved
+    - q: 15
+      asked: "Leave — who approves applications?"
+      answer: "B — ClassTeacher approve; Admin override"
+      status: resolved
+    - q: 16
+      asked: "AI progress suggestions — v1 or defer?"
+      answer: "C refined — parent invokes AI; no child names to AI; generic info only"
+      status: resolved
+    - q: 17
+      asked: "AI — on-demand only vs proactive dashboard cards + consent?"
+      answer: "C — on-demand only + separate PrimaryGuardian AI consent before invoke"
+      status: resolved
+    - q: 18
+      asked: "Admin announcements — audience model?"
+      answer: "A — Admin school/class/division/student; ClassTeacher main class"
+      status: resolved
+    - q: 19
+      asked: "Extra services opt-in model?"
+      answer: "B — opt-in + capacity + waitlist; payment offline/Admin"
+      status: resolved
+    - q: 20
+      asked: "Calendar — school events vs teacher notes?"
+      answer: "B — official calendar for contacts; teacher notes private-only"
+      status: resolved
+    - q: 21
+      asked: "Marks/reports — when visible to LinkedContacts?"
+      answer: "B — draft until teacher Publish"
+      status: resolved
+  archived_to: ""

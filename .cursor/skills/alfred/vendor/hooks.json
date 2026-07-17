@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node .cursor/hooks/alfred-session.mjs"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "node .cursor/hooks/alfred-after-status.mjs",
+        "matcher": "Write|StrReplace|EditNotebook"
+      },
+      {
+        "command": "node .cursor/hooks/alfred-after-source.mjs",
+        "matcher": "Write|StrReplace|EditNotebook"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node .cursor/hooks/alfred-pre-source.mjs",
+        "matcher": "Write|StrReplace|EditNotebook|Shell|Terminal|run_terminal_cmd",
+        "timeout": 8
+      },
+      {
+        "command": "node \".cursor/skills/impeccable/scripts/hook-before-edit.mjs\"",
+        "timeout": 5
+      }
+    ]
+  }
+}

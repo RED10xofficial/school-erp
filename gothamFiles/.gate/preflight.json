@@ -1,0 +1,455 @@
+{
+  "at": "2026-07-16T17:51:38.902Z",
+  "activation": "lean",
+  "phase": "feature_loop",
+  "feature": "F1",
+  "sub_step": "5",
+  "preflight_max": 5,
+  "playbook": ".cursor/skills/alfred/playbook-feature-loop.md",
+  "files": [
+    "gothamFiles/.gate/STATE.md",
+    "gothamFiles/docs/features/F1-foundation.execution.md",
+    "gothamFiles/openapi/f1.yaml",
+    "gothamFiles/docs/DESIGN_SYSTEM.md"
+  ],
+  "file_slices": [
+    {
+      "path": "gothamFiles/docs/features/F1-foundation.md",
+      "sections": [
+        "## Acceptance Criteria",
+        "screens:",
+        "## UI"
+      ]
+    }
+  ],
+  "lean_manifest": "gothamFiles/.gate/alfred-lean.md",
+  "skills": [
+    "verification-before-completion",
+    "test-driven-development",
+    "finishing-a-development-branch"
+  ],
+  "orientation": {
+    "at": "2026-07-16T17:51:38.901Z",
+    "mode": "RESUME",
+    "phase": "feature_loop",
+    "feature": "F1",
+    "sub_step": "5",
+    "track": "oracle",
+    "complexity": "enterprise",
+    "inferred_track": "oracle",
+    "suggested_track": null,
+    "suggested_track_reasons": [
+      "compliance in NFR"
+    ],
+    "yaml_parser": true,
+    "feature_loop_gate": "mandatory",
+    "next": "fix gate",
+    "gate_verdict": "FAIL",
+    "gate_issues": [
+      {
+        "level": "fail",
+        "message": "F1: smoke — smoke evidence missing"
+      },
+      {
+        "level": "fail",
+        "message": "F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5)"
+      },
+      {
+        "level": "fail",
+        "message": "Fox Lock — Verify fingerprint stale vs patrol state"
+      }
+    ],
+    "parallel_opportunity": null,
+    "robin_payloads": null,
+    "robin_auto_dispatch": false,
+    "wave_opportunity": false,
+    "wave_required": false,
+    "wave_payloads": null,
+    "wave_auto_dispatch": false,
+    "rework": null,
+    "bruce_action": "block",
+    "auto_proceed": false,
+    "fresh_patrol": false,
+    "new_chat_required": false,
+    "fox_tasks": [
+      "orient"
+    ],
+    "config": {
+      "fox_lock": "true",
+      "enforcement": "strict",
+      "feature_loop_gate": "mandatory",
+      "voice": "terse",
+      "smoke_required": "true",
+      "skip_observability_lite": "true",
+      "converge_required": "true",
+      "superpowers_strict": "true",
+      "superpowers_bundle": "true",
+      "auto_robin": "false",
+      "wave_executor": "true",
+      "wave_auto_dispatch": "false",
+      "change_folders": "true",
+      "robin_worktrees": "false",
+      "feature_worktrees": "false",
+      "headless_patrol": "false",
+      "auto_commit": "true",
+      "lean_compact": "true",
+      "plan_check_required": "true",
+      "skill_procurement_express": "true",
+      "kickoff_research": "true",
+      "patrol_executor_command": "",
+      "patrol_max_iterations": "20",
+      "patrol_max_review_cycles": "3",
+      "patrol_executor_timeout_ms": "1800000",
+      "patrol_max_tokens": "500000",
+      "patrol_max_cost_usd": "0",
+      "telemetry_required": "true",
+      "approval_policy": "bruce",
+      "machine_approval": "false",
+      "context_warn_tokens": "70000",
+      "context_rotate_tokens": "80000",
+      "stress_review": "on_request",
+      "x_ac_ids_required": "true",
+      "coverage_required": "true",
+      "post_ship_requires_solstice": "true",
+      "runtime_proof_required": "false",
+      "rendered_quality_required": "true",
+      "impeccable_required": "true",
+      "max_context_files": "4",
+      "secret_scan_required": "true",
+      "license_policy_block": "[\"GPL-3.0\",",
+      "license_policy_warn": "[\"LGPL-2.1\",",
+      "reservation_stale_hours": "4",
+      "ceremony_tier": ""
+    },
+    "status_mtime": 1784224298232.599,
+    "session_sub_step_count": 6,
+    "recommend_fresh_chat": false,
+    "superpowers_strict": true,
+    "superpowers_bundle": true,
+    "superpowers_skills": [
+      "verification-before-completion",
+      "test-driven-development",
+      "finishing-a-development-branch"
+    ],
+    "context_budget": {
+      "max_files": 4,
+      "wave_pending": 0,
+      "wave_required": false,
+      "recommend_fresh_chat": false,
+      "session_sub_steps": 6,
+      "utilization": "ok"
+    },
+    "stack_preset": null,
+    "headless_patrol": false,
+    "change_folder": null,
+    "fox_lock": true,
+    "receipt_valid": false,
+    "lean_manifest": "gothamFiles/.gate/alfred-lean.md",
+    "foundation_skip": null,
+    "auto_track_applied": false,
+    "loop_mode": "bat-loop",
+    "context_quality": "GOOD",
+    "context_bytes": 64290,
+    "context_tokens": 16073,
+    "context_signal": "OK",
+    "context_warn_at": 70000,
+    "context_rotate_at": 80000,
+    "auto_commit": true,
+    "stuck": true,
+    "stuck_causes": [
+      "phases.discovery.status must be done before PRD or build",
+      "phases.prd.status must be done — write PRDs for all features before architecture/build",
+      "phases.architecture.status must be done before feature_loop"
+    ],
+    "failure_layer": "spec",
+    "open_questions_count": 0,
+    "workflow_profile": "saas-web",
+    "workflow_phase_chain": [
+      "discovery",
+      "prd",
+      "architecture",
+      "design_system",
+      "feature_loop"
+    ],
+    "workflow_checklist": [
+      {
+        "id": "discovery.feature_list",
+        "label": "FEATURE_LIST.md (F1 + product features)",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "discovery.constraints",
+        "label": "CONSTRAINTS.md",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "discovery.nfr",
+        "label": "NFR.md",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "discovery.out_of_scope",
+        "label": "OUT_OF_SCOPE.md",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "discovery.baseline_pass",
+        "label": "Platform baseline pass (auth/RBAC if profile requires)",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "discovery.done",
+        "label": "Discovery phase complete",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "prd.done",
+        "label": "PRDs for all features",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "architecture.skill_plan",
+        "label": "Skill procurement plan (find commands per layer)",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "architecture.skill_manifest",
+        "label": "SKILL-MANIFEST.yml curated + Bruce approved",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "architecture.environment_manifest",
+        "label": "ENVIRONMENT-MANIFEST.yml (MCP, plugins, rules) + Bruce approved",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "architecture.done",
+        "label": "Architecture docs + cave PASS",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "design_system.done",
+        "label": "Design system (DESIGN.md, tokens) — required for this profile",
+        "done": true,
+        "required": true
+      },
+      {
+        "id": "feature_loop.started",
+        "label": "Feature loop (F1 scaffold first)",
+        "done": true,
+        "required": true
+      }
+    ],
+    "workflow_pending_required": [],
+    "skill_procurement_plan": [
+      {
+        "layer": "frontend",
+        "query": "react",
+        "find_command": "npx skills find react",
+        "default_package": "vercel-labs/agent-skills@vercel-react-best-practices",
+        "source": "constraints"
+      },
+      {
+        "layer": "backend",
+        "query": "express",
+        "find_command": "npx skills find express",
+        "default_package": null,
+        "source": "constraints"
+      },
+      {
+        "layer": "database",
+        "query": "drizzle",
+        "find_command": "npx skills find drizzle",
+        "default_package": null,
+        "source": "constraints"
+      },
+      {
+        "layer": "design",
+        "query": "ui-ux-pro-max",
+        "find_command": "npx skills find ui-ux-pro-max",
+        "default_package": "nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max",
+        "source": "profile"
+      },
+      {
+        "layer": "design_craft",
+        "query": "impeccable",
+        "find_command": "npx skills find impeccable",
+        "default_package": "pbakaus/impeccable@impeccable",
+        "source": "profile"
+      },
+      {
+        "layer": "accessibility",
+        "query": "wcag",
+        "find_command": "npx skills find wcag",
+        "default_package": "wshobson/agents@wcag-audit-patterns",
+        "source": "profile"
+      },
+      {
+        "layer": "performance",
+        "query": "web vitals",
+        "find_command": "npx skills find web vitals",
+        "default_package": null,
+        "source": "profile"
+      },
+      {
+        "layer": "process",
+        "query": "tdd",
+        "find_command": "npx skills find tdd",
+        "default_package": null,
+        "source": "default"
+      }
+    ],
+    "skill_procurement_preset": null,
+    "skill_procurement_plan_path": "gothamFiles/.gate/skill-procurement-plan.md",
+    "skill_procurement_express": true,
+    "environment_procurement_ready": true,
+    "environment_procurement_plan": [
+      {
+        "id": "alfred.core",
+        "category": "alfred",
+        "name": "Alfred skill, Ponytail, hooks, Bat-computer scripts",
+        "required": true,
+        "install": "alfred",
+        "bruce_steps": null,
+        "notes": "node .cursor/skills/alfred/install.mjs --install"
+      },
+      {
+        "id": "rules.ponytail",
+        "category": "rules",
+        "name": "Ponytail rule (.cursor/rules/ponytail.mdc)",
+        "required": true,
+        "install": "alfred",
+        "bruce_steps": null,
+        "notes": ""
+      },
+      {
+        "id": "hooks.tier1",
+        "category": "hooks",
+        "name": "Cursor session hooks (tier 1)",
+        "required": true,
+        "install": "alfred",
+        "bruce_steps": null,
+        "notes": ""
+      },
+      {
+        "id": "commands.bat_computer",
+        "category": "commands",
+        "name": "scripts/alfred-*.mjs Bat-computer",
+        "required": true,
+        "install": "alfred",
+        "bruce_steps": null,
+        "notes": ""
+      },
+      {
+        "id": "mcp.context7",
+        "category": "mcp",
+        "name": "Context7 — current library docs",
+        "required": true,
+        "install": "bruce_manual",
+        "bruce_steps": "Cursor Settings → MCP → enable Context7 plugin/server",
+        "notes": "See context7.md — mandatory for stack work"
+      },
+      {
+        "id": "mcp.browser",
+        "category": "mcp",
+        "name": "Cursor IDE Browser — demo smoke",
+        "required": true,
+        "install": "bruce_manual",
+        "bruce_steps": "Cursor Settings → MCP → enable cursor-ide-browser",
+        "notes": "Demo smoke when smoke_required = true"
+      },
+      {
+        "id": "mcp.shadcn",
+        "category": "mcp",
+        "name": "shadcn MCP — UI components",
+        "required": false,
+        "install": "bruce_manual",
+        "bruce_steps": "Cursor Settings → MCP → enable shadcn server",
+        "notes": ""
+      },
+      {
+        "id": "cli.gh",
+        "category": "cli",
+        "name": "GitHub CLI (gh) — PR/issues from terminal",
+        "required": false,
+        "install": "bruce_manual",
+        "bruce_steps": "Install gh CLI + gh auth login; optional GitHub MCP in Cursor Settings",
+        "notes": ""
+      },
+      {
+        "id": "hooks.tier3_git",
+        "category": "hooks",
+        "name": "Git pre-commit Gatekeeper (tier 3)",
+        "required": false,
+        "install": "alfred_on_approval",
+        "bruce_steps": "After Alfred runs alfred-hooks.mjs install: git config core.hooksPath .githooks",
+        "notes": "Only when Bruce wants commit blocking"
+      },
+      {
+        "id": "plugin.alfred",
+        "category": "plugin",
+        "name": "Alfred Cursor plugin (optional zero-copy path)",
+        "required": false,
+        "install": "bruce_manual",
+        "bruce_steps": "Cursor marketplace → install Alfred plugin → say Alfred ready in any project",
+        "notes": "Alternative to copying alfred/ bundle"
+      },
+      {
+        "id": "plugin.context7",
+        "category": "plugin",
+        "name": "Context7 Cursor plugin",
+        "required": false,
+        "install": "bruce_manual",
+        "bruce_steps": "Cursor marketplace → Context7 plugin (enables MCP server)",
+        "notes": ""
+      }
+    ],
+    "environment_procurement_plan_path": "gothamFiles/.gate/environment-procurement-plan.md",
+    "environment_mcp_detected": {
+      "context7": false,
+      "browser": false,
+      "gitlab": false,
+      "shadcn": false,
+      "figma": false
+    },
+    "environment_manifest_status": "approved",
+    "lean_compact": true,
+    "plan_check_required": true,
+    "impeccable_required": true,
+    "plan_check": {
+      "ok": true,
+      "uncovered": [],
+      "missing": [],
+      "total": 5,
+      "covered": 5
+    },
+    "kickoff_research": null,
+    "kickoff_research_payloads": null,
+    "skip_observability": false,
+    "context_fingerprint": "e24d4678e52f",
+    "patrol_state": "gothamFiles/.gate/STATE.md"
+  },
+  "skip_load": [
+    "character.md STEPS 1-5",
+    "standing-orders.md",
+    "reference.md",
+    "playbook-new.md",
+    "fox.md",
+    "autonomy.md",
+    "voice-economy.md",
+    "intents.md"
+  ],
+  "next": "fix Gatekeeper",
+  "bruce_action": "approve"
+}

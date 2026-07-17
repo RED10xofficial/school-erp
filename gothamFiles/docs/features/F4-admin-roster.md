@@ -1,0 +1,48 @@
+# F4 — Admin roster & linkage
+
+## User Story
+As an Admin, I want to provision students, LinkedContacts, classes, subjects, ClassTeachers, and TeachingAssignments with PrimaryGuardian required at student create so that the school’s roster is the source of truth under DPDP.
+
+## Acceptance Criteria
+1. Admin can create/update/deactivate Teacher and LinkedContact login accounts.
+2. Admin can create a Student only when a PrimaryGuardian StudentLink is created in the same transaction; incomplete create is rejected.
+3. Exactly one PrimaryGuardian exists per Student at all times when the student is active; reassignment requires new primary consent record.
+4. Admin can create classes, divisions, subjects, assign ClassTeacher, and TeachingAssignments (teacher × class/division × subject).
+5. Multiple LinkedContacts may be linked to one Student; one LinkedContact may link to many Students.
+6. Revoking PrimaryGuardian (or consent withdraw) sets student contact access to **frozen**; staff APIs still work; LinkedContact APIs for that student return 403 until new PrimaryGuardian + consent.
+7. LinkedContact responses never include other LinkedContacts’ personal contact details.
+8. [edge case] Wrong-adult link can be revoked immediately; prior delivered notifications are not recalled but new access stops.
+9. [edge case] Caregiver leave: revoking all StudentLinks for a LinkedContact does not delete student academic history.
+10. [edge case] Student create without PrimaryGuardian returns 422 and creates no student row.
+
+## Screens
+- admin/students → `/admin/students` · AC: 2–3, 10
+- admin/contacts → `/admin/contacts` · AC: 1, 5, 7–9
+- admin/classes → `/admin/classes` · AC: 4
+- admin/assignments → `/admin/assignments` · AC: 4
+
+## Edge Cases & Error States
+- 8–10. [edge case] Wrong link, caregiver revoke, blocked create without primary
+- [note] Mid-year class move — candidate for later AC if Bruce expands
+
+## Security
+- [x] Auth required: Y — Admin
+- [x] Auth scope: admin only for writes; read scopes per F3
+- [x] Input fields at risk: PII names, phones, emails, student demographics
+- [x] Sensitive data in response: Y — student + contact PII
+- [x] File upload involved: N (v1)
+- [x] Rate limiting needed: Y — bulk provision if added
+- [x] OWASP relevance: IDOR, SQLi
+- [x] Concurrent access risk: Y — PrimaryGuardian uniqueness; use transaction/constraint
+
+## Feature flag
+- Required: N
+
+## Out of Scope (this feature)
+- Parent self-signup
+- Multi-school tenancy
+- Attendance/chat content
+
+## Risk
+- Level: high
+- Reason: DPDP + PrimaryGuardian invariants — Spike if transaction model unclear
