@@ -1,4 +1,4 @@
-# Skill procurement plan — 2026-07-16
+# Skill procurement plan — 2026-07-17
 
 **Preset:** none (inferred from CONSTRAINTS)
 

@@ -1,0 +1,34 @@
+{
+  "feature": "F1",
+  "at": "2026-07-17T15:24:31.425Z",
+  "code_fingerprint": "53cc3d97b07bee52afd8",
+  "smoke_required": true,
+  "web_app": true,
+  "agent": "Use browser MCP: snapshot PRD critical paths, save screenshots here",
+  "paths": [
+    "gothamFiles/.gate/demo-F1/"
+  ],
+  "status": "pass",
+  "ac_paths": [
+    "AC1-apps-boot",
+    "AC2-wrangler-bindings",
+    "AC3-i18n-en-ml-toggle",
+    "AC4-ci-smoke",
+    "AC5-health-only"
+  ],
+  "screenshots": [
+    "gothamFiles/.gate/demo-F1/admin-en.png",
+    "gothamFiles/.gate/demo-F1/admin-ml.png"
+  ],
+  "screenshot_artifacts": [
+    {
+      "path": "gothamFiles/.gate/demo-F1/admin-en.png",
+      "sha256": "761c503107ea6f5c2dc46bfaa5861e3dc75ea40cdda7ad0fe72c505fe513b50b"
+    },
+    {
+      "path": "gothamFiles/.gate/demo-F1/admin-ml.png",
+      "sha256": "f76a3ca2004f4d6cd55dd5d1d773fd894770febc0c5f68791003fe77fe6765f1"
+    }
+  ],
+  "source": "cursor-ide-browser"
+}

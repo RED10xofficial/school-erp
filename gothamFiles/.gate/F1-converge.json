@@ -1,27 +1,9 @@
 {
-  "verdict": "FAIL",
-  "items": [
-    {
-      "level": "fail",
-      "message": "F1: smoke — smoke evidence missing"
-    },
-    {
-      "level": "fail",
-      "message": "F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5)"
-    }
-  ],
+  "verdict": "PASS",
+  "items": [],
   "scope": "converge",
   "feature": "F1",
-  "complete": false,
-  "gaps": [
-    {
-      "reason": "F1: smoke — smoke evidence missing",
-      "suggested_sub_step": "4.5"
-    },
-    {
-      "reason": "F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5)",
-      "suggested_sub_step": "4.5"
-    }
-  ],
-  "at": "2026-07-16T17:51:39.037Z"
+  "complete": true,
+  "gaps": [],
+  "at": "2026-07-17T15:27:36.320Z"
 }

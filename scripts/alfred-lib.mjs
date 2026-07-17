@@ -5123,26 +5123,47 @@ export function spotVerifyEvidence() {
   const last = data.last ?? data.entries?.[data.entries.length - 1];
   if (!last?.claim) return { ok: false, message: 'No claim to spot-check' };
   if (!existsSync(join(root, 'package.json'))) return { ok: true, message: 'Non-Node project — skip spot-check' };
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  const scriptMap = { tests: 'test', test: 'test', lint: 'lint', typecheck: 'typecheck', verify: 'test' };
-  const script = scriptMap[last.claim] ?? last.claim;
-  if (!pkg.scripts?.[script]) return { ok: true, message: `No script "${script}" — skip` };
-  const featureArgs = last.feature
-    ? findTestFilesForFeature(last.feature)
-        .slice(0, 12)
-        .map((file) => relPath(file))
-        .filter(Boolean)
-    : [];
-  // ponytail: no --silent — same as Gatekeeper verify (tool CLIs reject it)
-  const extra = featureArgs.length > 0 ? featureArgs : [];
-  const r = runPackageScript(root, script, extra);
-  const actual = r.status ?? 1;
+
+  let actual = 1;
+  let cmdLabel = null;
+
+  // ponytail: claim "verify" (and DX_SETUP) — re-run DX cmds; do not pass feature paths into pnpm -r
+  if (last.claim === 'verify') {
+    const dxCommands = parseDxSetupVerifyCommands(root);
+    if (dxCommands) {
+      actual = 0;
+      const ran = [];
+      for (const cmd of Object.values(dxCommands)) {
+        const r = runVerifyCommand(root, cmd);
+        ran.push(cmd);
+        if (r.status !== 0) {
+          actual = r.status ?? 1;
+          break;
+        }
+      }
+      cmdLabel = ran.join(' && ');
+    } else {
+      const r = runPackageScript(root, 'test', []);
+      actual = r.status ?? 1;
+      cmdLabel = r.cmd;
+    }
+  } else {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    const scriptMap = { tests: 'test', test: 'test', lint: 'lint', typecheck: 'typecheck' };
+    const script = scriptMap[last.claim] ?? last.claim;
+    if (!pkg.scripts?.[script]) return { ok: true, message: `No script "${script}" — skip` };
+    // feature-scoped args only for non-recursive-safe single-package scripts — skip under pnpm -r
+    const r = runPackageScript(root, script, []);
+    actual = r.status ?? 1;
+    cmdLabel = r.cmd;
+  }
+
   const claimed = Number(last.exit ?? 0);
   const ok = actual === 0 && claimed === 0;
   if (ok) {
     last.source = 'fox_spot_verify';
     last.spot_verified_at = new Date().toISOString();
-    last.spot_command = r.cmd;
+    last.spot_command = cmdLabel;
     last.code_fingerprint = computeCodeFingerprint(root);
     data.last = last;
     if (Array.isArray(data.entries) && data.entries.length) {

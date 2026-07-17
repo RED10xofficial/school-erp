@@ -1,0 +1,13 @@
+{
+  "at": "2026-07-17T15:21:40.441Z",
+  "feature": "F1",
+  "task_id": "T2",
+  "sha": "a478e76",
+  "header": "chore(f1): ac 2 wrangler jsonc declares d1 kv r2 bindings",
+  "files": [
+    "gothamFiles/docs/DX_SETUP.md",
+    "scripts/alfred-core.mjs",
+    "scripts/alfred-fox.mjs",
+    "scripts/alfred-lib.mjs"
+  ]
+}

@@ -1056,3 +1056,55 @@ notes:
 - Repeated gate FAIL (×8): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
 
 - Repeated gate FAIL (×5): Fox Lock — Verify fingerprint stale vs patrol state — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F1: verify evidence older than 4h — re-run before demo — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F1: verify evidence older than 4h — re-run before demo — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F1: verify evidence older than 4h — re-run before demo — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F1: verify evidence older than 4h — re-run before demo — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F1: verify evidence older than 4h — re-run before demo — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F1: verify evidence older than 4h — re-run before demo — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F1: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F1: verify evidence older than 4h — re-run before demo — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): Fox Lock — Verify fingerprint stale vs patrol state — Fox switched to sequential patrol

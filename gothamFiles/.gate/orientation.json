@@ -1,5 +1,5 @@
 {
-  "at": "2026-07-16T17:51:39.053Z",
+  "at": "2026-07-17T15:27:21.769Z",
   "mode": "RESUME",
   "phase": "feature_loop",
   "feature": "F1",
@@ -13,22 +13,9 @@
   ],
   "yaml_parser": true,
   "feature_loop_gate": "mandatory",
-  "next": "fix gate",
-  "gate_verdict": "FAIL",
-  "gate_issues": [
-    {
-      "level": "fail",
-      "message": "F1: smoke — smoke evidence missing"
-    },
-    {
-      "level": "fail",
-      "message": "F1: tasks incomplete — T1, T2, T3, T4, T5 (0/5)"
-    },
-    {
-      "level": "fail",
-      "message": "Fox Lock — Verify fingerprint stale vs patrol state"
-    }
-  ],
+  "next": "Demo and patrol approval (sub-step 5)",
+  "gate_verdict": "PASS",
+  "gate_issues": [],
   "parallel_opportunity": null,
   "robin_payloads": null,
   "robin_auto_dispatch": false,
@@ -37,7 +24,7 @@
   "wave_payloads": null,
   "wave_auto_dispatch": false,
   "rework": null,
-  "bruce_action": "block",
+  "bruce_action": "approve",
   "auto_proceed": false,
   "fresh_patrol": false,
   "new_chat_required": false,
@@ -120,19 +107,15 @@
   "auto_track_applied": false,
   "loop_mode": "bat-loop",
   "context_quality": "GOOD",
-  "context_bytes": 83924,
-  "context_tokens": 20981,
+  "context_bytes": 220584,
+  "context_tokens": 55146,
   "context_signal": "OK",
   "context_warn_at": 70000,
   "context_rotate_at": 80000,
   "auto_commit": true,
-  "stuck": true,
-  "stuck_causes": [
-    "phases.discovery.status must be done before PRD or build",
-    "phases.prd.status must be done — write PRDs for all features before architecture/build",
-    "phases.architecture.status must be done before feature_loop"
-  ],
-  "failure_layer": "spec",
+  "stuck": false,
+  "stuck_causes": [],
+  "failure_layer": null,
   "open_questions_count": 0,
   "workflow_profile": "saas-web",
   "workflow_phase_chain": [
@@ -408,6 +391,6 @@
   "kickoff_research": null,
   "kickoff_research_payloads": null,
   "skip_observability": false,
-  "context_fingerprint": "e24d4678e52f",
+  "context_fingerprint": "d3078bf7c8d0",
   "patrol_state": "gothamFiles/.gate/STATE.md"
 }
