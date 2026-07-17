@@ -4,10 +4,18 @@
 
 | Milestone | Features | Outcome |
 |-----------|----------|---------|
-| **M0** | F1 | Scaffold ready (RN + React admin + Hono/CF) |
+| **M0** ✅ | F1 | Scaffold ready (RN + React admin + Hono/CF) |
 | **M1** | F2–F9 | Parents/teachers can trust roster, chat by subject, see attendance & published marks |
 | **M2** | F10–F13 | School ops: Admin announce, leave, calendar, service waitlist |
 | **M3** | F14–F15 | Fees + bus requests (no GPS) |
 | **M4** | F16 | On-demand AI with DPDP guardrails |
+
+## Completed
+
+- [x] **F1** Foundation / project scaffold — demo approved 2026-07-17
+
+## In progress
+
+- [ ] **F2** Auth & sessions
 
 PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.

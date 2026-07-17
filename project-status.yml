@@ -74,12 +74,13 @@ phases:
     overall_score: null
 
 current_phase: feature_loop
-current_feature: F1
+current_feature: F2
 
 milestones:
   - id: M0
     name: Foundation
     features: [F1]
+    status: complete
   - id: M1
     name: Trust and daily habit
     features: [F2, F3, F4, F5, F6, F7, F8, F9]
@@ -97,7 +98,7 @@ features:
   - id: F1
     name: Foundation / project scaffold
     type: foundation
-    status: in_progress
+    status: done
     risk: low
     milestone: M0
     design: true
@@ -109,13 +110,18 @@ features:
     observability: true
     frontend: true
     code_review: true
-    demo_approved: false
+    demo_approved: true
   - id: F2
     name: Auth & sessions
     type: product
-    status: pending
+    status: in_progress
     risk: medium
     milestone: M1
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
     demo_approved: false
   - id: F3
     name: RBAC & dual-role mode

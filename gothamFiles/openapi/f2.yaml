@@ -1,0 +1,236 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F2 Auth & sessions
+  version: 0.2.0
+  description: >
+    Login, logout, password reset, and protected me. Multi-device sessions allowed;
+    logout invalidates the current session only.
+paths:
+  /v1/auth/login:
+    post:
+      summary: Authenticate with credentials
+      operationId: postAuthLogin
+      x-ac-ids: ['1', '2', '6']
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated — web sets HttpOnly session cookie; mobile returns bearer token
+          headers:
+            Set-Cookie:
+              description: HttpOnly Secure SameSite session cookie (web clients)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials — no session created
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+  /v1/auth/logout:
+    post:
+      summary: Invalidate current session
+      operationId: postAuthLogout
+      x-ac-ids: ['3', '7']
+      tags: [auth]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Current session invalidated (other device sessions remain)
+        '401':
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+  /v1/me:
+    get:
+      summary: Current authenticated user profile
+      operationId: getMe
+      x-ac-ids: ['1', '5']
+      tags: [auth]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Minimal profile (no password hash)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          description: Missing or invalid session
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+  /v1/auth/forgot-password:
+    post:
+      summary: Request password reset token
+      operationId: postAuthForgotPassword
+      x-ac-ids: ['4']
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '202':
+          description: >
+            Accepted — always returns this shape when request is well-formed
+            (no account enumeration). Token delivered out-of-band when account exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForgotPasswordResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+  /v1/auth/reset-password:
+    post:
+      summary: Set new password with reset token
+      operationId: postAuthResetPassword
+      x-ac-ids: ['4', '8']
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: Password updated; token consumed
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '422':
+          description: Token expired, already used, or invalid — password unchanged
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: classsync_session
+      description: HttpOnly Secure SameSite session cookie (web) — AC6
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Opaque session token in Authorization header (mobile secure store) — AC6
+  schemas:
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+          description: Email or phone of provisioned user
+          minLength: 1
+        password:
+          type: string
+          format: password
+          minLength: 1
+    LoginResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/MeUser'
+        access_token:
+          type: string
+          description: Present for mobile Bearer clients; omit when cookie session is set
+    MeResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/MeUser'
+    MeUser:
+      type: object
+      required: [id, display_name, roles]
+      properties:
+        id:
+          type: string
+        display_name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [Admin, Teacher, LinkedContact]
+          minItems: 1
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+    ForgotPasswordRequest:
+      type: object
+      required: [identifier]
+      properties:
+        identifier:
+          type: string
+          description: Email or phone
+          minLength: 1
+    ForgotPasswordResponse:
+      type: object
+      required: [accepted]
+      properties:
+        accepted:
+          type: boolean
+          enum: [true]
+    ResetPasswordRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          format: password
+          minLength: 8

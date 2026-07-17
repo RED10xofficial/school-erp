@@ -13,6 +13,7 @@
 
 - **Identity:** email (or phone) + password; Admin provisions all accounts (F4).
 - **Session:** server-side session id in **KV**; web uses HttpOnly Secure SameSite cookie; mobile uses Bearer token header.
+- **Multi-device (F2):** multiple concurrent sessions allowed; logout / expiry invalidates **that session only** (not all devices).
 - **Password:** bcrypt/argon2 hash + `PASSWORD_PEPPER`; reset via time-limited single-use token (hashed at rest).
 - **RBAC:** capabilities Admin | Teacher | LinkedContact (F3).
 - **Dual-role:** explicit **mode** on session (`Teacher` | `LinkedContact`); middleware enforces hard boundary — cross-mode IDOR returns 403.

@@ -92,6 +92,7 @@ Use Tailwind semantic utilities only: `bg-primary`, `text-muted-foreground`, `bg
 | **Card** | default, interactive | Dashboard tiles |
 | **Badge** | success, warning, error, neutral | Attendance status, fee status |
 | **DataTable** | sortable, paginated (admin) | Roster, fees ledger |
+| **AuthLayout** | centered card (web); stack screen (mobile) | F2 — logo + school name + form; no AppShell chrome |
 | **AppShell** | admin-sidebar, mobile-tabs | Layout wrappers |
 | **ChildSwitcher** | chip + sheet | F5 — search in sheet |
 | **ModeSwitcher** | banner + modal | F3 |
@@ -155,9 +156,21 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | Route | Shell | Feature |
 |-------|-------|---------|
 | `/login` | AuthLayout centered card | F2 |
+| `/forgot-password` | AuthLayout | F2 |
+| `/reset-password` | AuthLayout | F2 |
 | `/mode` | Full-screen ModeSelect | F3 |
 | `/admin/*` | AppShell admin-sidebar | F4+ |
 | `/parent/*` | AppShell mobile-tabs + ChildSwitcher | F5+ |
 | `/teacher/*` | AppShell mobile-tabs (teacher set) | F6+ |
 
-Detailed per-feature screen → component mapping updated at each sub-step 0.
+### F2 — Auth & sessions (sub-step 0)
+
+| Screen | Route | Components | AC |
+|--------|-------|------------|----|
+| Login | `/login` | AuthLayout, Input×2, Button primary + ghost, ErrorState | 1–2, 5 |
+| Forgot password | `/forgot-password` | AuthLayout, Input, Button, Toast, ErrorState | 4, 8 |
+| Reset password | `/reset-password?token=` | AuthLayout, Input×2, Button, ErrorState | 4, 8 |
+| Logout | AppShell TopBar | Button ghost/destructive → POST logout | 3, 7 |
+| Mobile AuthStack | RN stack | same primitives; secure store for token | 1–6 |
+
+Tone: calm institutional trust — school name + logo as brand anchor; no marketing hero; bilingual EN/ML copy from `packages/i18n`.
