@@ -93,12 +93,10 @@ insert_final_newline = true
 
 ## Verify commands
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-```
+- lint: pnpm lint
+- typecheck: pnpm typecheck
+- test: pnpm test
+- build: pnpm build
 
 Fox `--verify` runs these from repo root after F1 scaffold adds `package.json` scripts.
 

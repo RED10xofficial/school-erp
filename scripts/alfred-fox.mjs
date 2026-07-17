@@ -575,7 +575,8 @@ function tasksCmd() {
     });
   }
   const result = { sync, gate, tasks: readFeatureTasks(fid), commit };
-  writeGateArtifact('tasks', fid, { verdict: gate.ok ? 'PASS' : 'FAIL', ...gate, commit });
+  // ponytail: not 'tasks' — that path is F1-tasks.json (task list ownership)
+  writeGateArtifact('tasks-gate', fid, { verdict: gate.ok ? 'PASS' : 'FAIL', ...gate, commit });
   if (jsonOut) console.log(JSON.stringify(result, null, 2));
   else {
     log(`Fox tasks ${fid}: ${gate.done}/${gate.total} complete`);

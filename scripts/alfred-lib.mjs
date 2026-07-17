@@ -2177,7 +2177,9 @@ export function runGates(options = {}) {
                   .map((f) => relPath(f))
                   .filter(Boolean)
               : [];
-          const extra = testArgs.length > 0 ? (pm === 'npm' ? ['--', '--silent', ...testArgs] : ['--silent', ...testArgs]) : ['--silent'];
+          // ponytail: do not forward --silent — eslint/tsc/vitest reject it under pnpm/yarn
+          const extra =
+            testArgs.length > 0 ? (pm === 'npm' ? ['--', ...testArgs] : [...testArgs]) : [];
           const r = runPackageScript(root, name, extra);
           if (r.status !== 0) {
             push(items, 'fail', `${r.cmd ?? `${pm} run ${name}`} failed — fix before proceeding`);
@@ -4604,6 +4606,8 @@ function autoCommitPathAllowed(relPath) {
   const base = basename(norm);
   if (AUTO_COMMIT_SKIP_BASENAMES.has(base)) return false;
   if (norm.includes('.env')) return false;
+  // build/output dirs — never auto-commit (pnpm build leaves these dirty)
+  if (/(^|\/)(dist|build|\.next|coverage|node_modules)(\/|$)/.test(norm)) return false;
   for (const prefix of AUTO_COMMIT_SKIP_PREFIXES) {
     if (norm.startsWith(prefix)) return false;
   }
@@ -5129,7 +5133,9 @@ export function spotVerifyEvidence() {
         .map((file) => relPath(file))
         .filter(Boolean)
     : [];
-  const r = runPackageScript(root, script, ['--silent', ...featureArgs]);
+  // ponytail: no --silent — same as Gatekeeper verify (tool CLIs reject it)
+  const extra = featureArgs.length > 0 ? featureArgs : [];
+  const r = runPackageScript(root, script, extra);
   const actual = r.status ?? 1;
   const claimed = Number(last.exit ?? 0);
   const ok = actual === 0 && claimed === 0;

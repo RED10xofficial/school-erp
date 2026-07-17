@@ -100,7 +100,7 @@ export function runPackageScript(projectRoot, scriptName, extraArgs = [], option
 export function parseDxSetupVerifyCommands(projectRoot) {
   const p = join(projectRoot, 'gothamFiles/docs/DX_SETUP.md');
   if (!existsSync(p)) return null;
-  const text = readFileSync(p, 'utf8');
+  const text = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
   const section = text.split(/##\s*Verify commands/i)[1]?.split(/^##\s/m)[0] ?? '';
   if (!section.trim()) return null;
   const map = {};
