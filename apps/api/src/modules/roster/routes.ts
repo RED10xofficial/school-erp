@@ -301,16 +301,23 @@ export async function listClassesRoute(c: Context<{ Bindings: Env; Variables: Au
 }
 
 export async function createClassRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  let body: { name?: string; grade?: string };
+  let body: { name?: string; grade?: string; kind?: 'standard' | 'special' };
   try {
     body = await c.req.json();
   } catch {
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
-  if (!body.name || !body.grade) {
-    return c.json(err('VALIDATION_ERROR', 'name and grade required'), 400);
+  if (!body.name?.trim()) {
+    return c.json(err('VALIDATION_ERROR', 'name required'), 400);
   }
-  return c.json(await createClass(c.env.KV, { name: body.name, grade: body.grade }), 201);
+  const kind = body.kind === 'special' ? 'special' : 'standard';
+  if (kind === 'standard' && !body.grade?.trim()) {
+    return c.json(err('VALIDATION_ERROR', 'grade required for standard classes'), 400);
+  }
+  return c.json(
+    await createClass(c.env.KV, { name: body.name, grade: body.grade, kind }),
+    201,
+  );
 }
 
 export async function createDivisionRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

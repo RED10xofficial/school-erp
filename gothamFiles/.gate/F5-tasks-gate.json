@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "ok": true,
+  "pending": [],
+  "total": 8,
+  "done": 8,
+  "commit": {
+    "ok": false,
+    "reason": "nothing to commit"
+  },
+  "at": "2026-07-18T12:42:36.218Z"
+}

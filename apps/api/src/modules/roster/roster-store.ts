@@ -43,7 +43,9 @@ export type StudentLinkRecord = {
   status: LinkStatus;
 };
 
-export type ClassRecord = { id: string; name: string; grade: string };
+export type ClassKind = 'standard' | 'special';
+
+export type ClassRecord = { id: string; name: string; grade: string; kind: ClassKind };
 export type DivisionRecord = { id: string; class_id: string; name: string };
 export type SubjectRecord = { id: string; name: string };
 export type ClassTeacherRecord = {
@@ -280,9 +282,16 @@ export async function deactivateLinkedContact(
 
 export async function createClass(
   kv: KVNamespace,
-  input: { name: string; grade: string },
+  input: { name: string; grade?: string; kind?: ClassKind },
 ): Promise<ClassRecord> {
-  const klass: ClassRecord = { id: `cls_${id().slice(0, 8)}`, name: input.name, grade: input.grade };
+  const kind = input.kind ?? 'standard';
+  const grade = input.grade?.trim() ?? '';
+  const klass: ClassRecord = {
+    id: `cls_${id().slice(0, 8)}`,
+    name: input.name.trim(),
+    grade,
+    kind,
+  };
   await putJson(kv, `${P.class}${klass.id}`, klass);
   await appendId(kv, P.listClasses, klass.id);
   return klass;
@@ -307,8 +316,9 @@ export async function listClassesWithDivisions(kv: KVNamespace) {
   const ids = (await getJson<string[]>(kv, P.listClasses)) ?? [];
   const items = [];
   for (const cid of ids) {
-    const klass = await getJson<ClassRecord>(kv, `${P.class}${cid}`);
-    if (!klass) continue;
+    const raw = await getJson<ClassRecord>(kv, `${P.class}${cid}`);
+    if (!raw) continue;
+    const klass: ClassRecord = { ...raw, kind: raw.kind ?? 'standard' };
     const allDivisions = await listAllDivisions(kv);
     items.push({ ...klass, divisions: allDivisions.filter((d) => d.class_id === cid) });
   }

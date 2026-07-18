@@ -4,10 +4,11 @@ import { AppShell } from '../components/AppShell';
 import type { MeUser } from '../lib/auth-api';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
-import { Card } from '../components/Card';
 import { ErrorState } from '../components/ErrorState';
 import { Input } from '../components/Input';
-import { Modal } from '../components/Modal';
+import { PageEmpty, PageHeader, PageLayout } from '../components/PageLayout';
+import { PasswordInput } from '../components/PasswordInput';
+import { SidePanel } from '../components/SidePanel';
 import {
   apiErrorMessage,
   rosterApi,
@@ -66,61 +67,53 @@ export function StudentsPage({ user, onLogout }: StudentsPageProps) {
 
   return (
     <AppShell user={user} onLogout={onLogout}>
-      <Card>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-lg font-semibold text-text">{t('roster.students.title')}</h1>
-          <Button onClick={() => setShowCreate(true)}>{t('roster.students.add')}</Button>
-        </div>
-        {error ? <div className="mb-4"><ErrorState message={error} /></div> : null}
+      <PageLayout wide>
+        <PageHeader
+          title={t('roster.students.title')}
+          subtitle={t('roster.students.subtitle')}
+          action={<Button onClick={() => setShowCreate(true)}>{t('roster.students.add')}</Button>}
+        />
+        {error ? <ErrorState message={error} /> : null}
         {loading ? (
           <p className="text-sm text-muted-foreground">{t('roster.loading')}</p>
         ) : students.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('roster.students.empty')}</p>
+          <PageEmpty
+            message={t('roster.students.empty')}
+            actionLabel={t('roster.students.add')}
+            onAction={() => setShowCreate(true)}
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[32rem] text-left text-sm">
-              <thead>
-                <tr className="border-b border-border text-muted-foreground">
-                  <th className="py-2 pr-4">{t('roster.students.name')}</th>
-                  <th className="py-2 pr-4">{t('roster.students.admission')}</th>
-                  <th className="py-2 pr-4">{t('roster.students.primary')}</th>
-                  <th className="py-2">{t('roster.students.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((s) => (
-                  <tr key={s.id} className="border-b border-border">
-                    <td className="py-3 pr-4 font-medium text-text">{s.name}</td>
-                    <td className="py-3 pr-4">{s.admission_no}</td>
-                    <td className="py-3 pr-4">
-                      <span className="mr-2">{s.primary_guardian.display_name}</span>
-                      <Badge tone={s.primary_guardian.link_status === 'frozen' ? 'warning' : 'default'}>
-                        {s.primary_guardian.link_status}
-                      </Badge>
-                    </td>
-                    <td className="py-3">
-                      <div className="flex flex-wrap gap-2">
-                        <Button variant="ghost" onClick={() => setReassignId(s.id)}>
-                          {t('roster.students.reassign')}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => void handleRevokePrimary(s.primary_guardian.link_id)}
-                        >
-                          {t('roster.students.revokePrimary')}
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y divide-border rounded-md border border-border bg-surface-elevated">
+            {students.map((student) => (
+              <li key={student.id} className="flex flex-wrap items-start justify-between gap-4 px-4 py-4">
+                <div className="min-w-0">
+                  <p className="font-medium text-text">{student.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('roster.students.admission')}: {student.admission_no}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t('roster.students.primary')}: {student.primary_guardian.display_name}{' '}
+                    <Badge tone={student.primary_guardian.link_status === 'frozen' ? 'warning' : 'default'}>
+                      {student.primary_guardian.link_status}
+                    </Badge>
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="ghost" onClick={() => setReassignId(student.id)}>
+                    {t('roster.students.reassign')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => void handleRevokePrimary(student.primary_guardian.link_id)}>
+                    {t('roster.students.revokePrimary')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
-      </Card>
+      </PageLayout>
 
       {showCreate ? (
-        <CreateStudentModal
+        <CreateStudentPanel
           classes={classes}
           contacts={contacts}
           onClose={() => setShowCreate(false)}
@@ -132,7 +125,7 @@ export function StudentsPage({ user, onLogout }: StudentsPageProps) {
       ) : null}
 
       {reassignId ? (
-        <ReassignPrimaryModal
+        <ReassignPrimaryPanel
           studentId={reassignId}
           contacts={contacts}
           onClose={() => setReassignId(null)}
@@ -146,7 +139,37 @@ export function StudentsPage({ user, onLogout }: StudentsPageProps) {
   );
 }
 
-function CreateStudentModal({
+function FieldSelect({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  const inputId = label.replace(/\s+/g, '-').toLowerCase();
+  return (
+    <label htmlFor={inputId} className="flex flex-col gap-2 text-sm">
+      <span className="font-medium text-text">{label}</span>
+      <select
+        id={inputId}
+        className="min-h-[var(--spacing-touch)] rounded-md border-2 border-border bg-surface-elevated px-3 text-base text-text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required
+      >
+        <option value="">{t('roster.select')}</option>
+        {children}
+      </select>
+    </label>
+  );
+}
+
+function CreateStudentPanel({
   classes,
   contacts,
   onClose,
@@ -155,7 +178,7 @@ function CreateStudentModal({
   classes: ClassWithDivisions[];
   contacts: LinkedContact[];
   onClose: () => void;
-  onCreated: () => void;
+  onCreated: () => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
@@ -201,11 +224,11 @@ function CreateStudentModal({
       setFormError(apiErrorMessage(res.body, t('roster.error.action')));
       return;
     }
-    onCreated();
+    await onCreated();
   }
 
   return (
-    <Modal title={t('roster.students.add')} onClose={onClose}>
+    <SidePanel title={t('roster.students.add')} onClose={onClose}>
       <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <Input label={t('roster.students.name')} value={name} onChange={(e) => setName(e.target.value)} required />
@@ -215,49 +238,31 @@ function CreateStudentModal({
           onChange={(e) => setAdmissionNo(e.target.value)}
           required
         />
-        <label className="flex flex-col gap-2 text-sm">
-          <span className="font-medium text-text">{t('roster.students.class')}</span>
-          <select
-            className="min-h-[var(--spacing-touch)] rounded-md border-2 border-border bg-surface-elevated px-3"
-            value={classId}
-            onChange={(e) => {
-              setClassId(e.target.value);
-              setDivisionId('');
-            }}
-            required
-          >
-            <option value="">{t('roster.select')}</option>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.grade})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-2 text-sm">
-          <span className="font-medium text-text">{t('roster.students.division')}</span>
-          <select
-            className="min-h-[var(--spacing-touch)] rounded-md border-2 border-border bg-surface-elevated px-3"
-            value={divisionId}
-            onChange={(e) => setDivisionId(e.target.value)}
-            required
-          >
-            <option value="">{t('roster.select')}</option>
-            {divisions.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FieldSelect
+          label={t('roster.students.class')}
+          value={classId}
+          onChange={(v) => {
+            setClassId(v);
+            setDivisionId('');
+          }}
+        >
+          {classes.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} ({c.grade})
+            </option>
+          ))}
+        </FieldSelect>
+        <FieldSelect label={t('roster.students.division')} value={divisionId} onChange={setDivisionId}>
+          {divisions.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </FieldSelect>
         <fieldset className="flex flex-col gap-2 border-0 p-0">
           <legend className="text-sm font-medium text-text">{t('roster.students.primaryGuardian')}</legend>
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              checked={guardianMode === 'existing'}
-              onChange={() => setGuardianMode('existing')}
-            />
+            <input type="radio" checked={guardianMode === 'existing'} onChange={() => setGuardianMode('existing')} />
             {t('roster.students.useExistingContact')}
           </label>
           <label className="flex items-center gap-2 text-sm">
@@ -266,30 +271,21 @@ function CreateStudentModal({
           </label>
         </fieldset>
         {guardianMode === 'existing' ? (
-          <label className="flex flex-col gap-2 text-sm">
-            <span className="font-medium text-text">{t('roster.students.contact')}</span>
-            <select
-              className="min-h-[var(--spacing-touch)] rounded-md border-2 border-border bg-surface-elevated px-3"
-              value={contactId}
-              onChange={(e) => setContactId(e.target.value)}
-              required
-            >
-              <option value="">{t('roster.select')}</option>
-              {contacts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.display_name} ({c.email})
-                </option>
-              ))}
-            </select>
-          </label>
+          <FieldSelect label={t('roster.students.contact')} value={contactId} onChange={setContactId}>
+            {contacts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.display_name} ({c.email})
+              </option>
+            ))}
+          </FieldSelect>
         ) : (
           <>
             <Input label={t('roster.contacts.displayName')} value={gName} onChange={(e) => setGName(e.target.value)} required />
             <Input label={t('roster.contacts.email')} type="email" value={gEmail} onChange={(e) => setGEmail(e.target.value)} required />
-            <Input label={t('roster.contacts.password')} type="password" value={gPassword} onChange={(e) => setGPassword(e.target.value)} required />
+            <PasswordInput label={t('roster.contacts.password')} value={gPassword} onChange={(e) => setGPassword(e.target.value)} required />
           </>
         )}
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 pt-2">
           <Button variant="ghost" type="button" onClick={onClose}>
             {t('roster.cancel')}
           </Button>
@@ -298,11 +294,11 @@ function CreateStudentModal({
           </Button>
         </div>
       </form>
-    </Modal>
+    </SidePanel>
   );
 }
 
-function ReassignPrimaryModal({
+function ReassignPrimaryPanel({
   studentId,
   contacts,
   onClose,
@@ -311,7 +307,7 @@ function ReassignPrimaryModal({
   studentId: string;
   contacts: LinkedContact[];
   onClose: () => void;
-  onDone: () => void;
+  onDone: () => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [contactId, setContactId] = useState('');
@@ -325,37 +321,28 @@ function ReassignPrimaryModal({
       setFormError(apiErrorMessage(res.body, t('roster.error.action')));
       return;
     }
-    onDone();
+    await onDone();
   }
 
   return (
-    <Modal title={t('roster.students.reassign')} onClose={onClose}>
+    <SidePanel title={t('roster.students.reassign')} onClose={onClose}>
       <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <p className="text-sm text-muted-foreground">{t('roster.students.reassignHint')}</p>
-        <label className="flex flex-col gap-2 text-sm">
-          <span className="font-medium text-text">{t('roster.students.contact')}</span>
-          <select
-            className="min-h-[var(--spacing-touch)] rounded-md border-2 border-border bg-surface-elevated px-3"
-            value={contactId}
-            onChange={(e) => setContactId(e.target.value)}
-            required
-          >
-            <option value="">{t('roster.select')}</option>
-            {contacts.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.display_name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex justify-end gap-2">
+        <FieldSelect label={t('roster.students.contact')} value={contactId} onChange={setContactId}>
+          {contacts.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.display_name}
+            </option>
+          ))}
+        </FieldSelect>
+        <div className="flex justify-end gap-2 pt-2">
           <Button variant="ghost" type="button" onClick={onClose}>
             {t('roster.cancel')}
           </Button>
           <Button type="submit">{t('roster.save')}</Button>
         </div>
       </form>
-    </Modal>
+    </SidePanel>
   );
 }

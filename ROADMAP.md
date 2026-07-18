@@ -15,9 +15,11 @@
 - [x] **F1** Foundation / project scaffold — demo approved 2026-07-17
 - [x] **F2** Auth & sessions — demo approved 2026-07-17
 - [x] **F3** RBAC & dual-role mode — demo approved 2026-07-18
+- [x] **F4** Admin roster & linkage — demo approved 2026-07-18
+- [x] **F5** LinkedContact child switcher & dashboard shell — demo approved 2026-07-18
 
 ## In progress
 
-- [ ] **F4** Admin roster & linkage
+- [ ] **F6** Daily attendance
 
 PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.

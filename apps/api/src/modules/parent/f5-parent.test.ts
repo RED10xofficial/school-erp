@@ -40,6 +40,7 @@ function createEnv(kv = createMemoryKv()): Env & { KV: ReturnType<typeof createM
 }
 
 const PASSWORD = 'CorrectHorseBattery1!';
+const COOKIE_HEADER = 'Set-Cookie';
 
 async function loginWeb(
   env: ReturnType<typeof createEnv>,
@@ -55,7 +56,7 @@ async function loginWeb(
     env,
   );
   expect(res.status).toBe(200);
-  const cookie = res.headers.get('Set-Cookie') ?? '';
+  const cookie = res.headers.get(COOKIE_HEADER) ?? '';
   const match = cookie.match(/classsync_session=([^;]+)/);
   expect(match).toBeTruthy();
   return { Cookie: `classsync_session=${match![1]}` };

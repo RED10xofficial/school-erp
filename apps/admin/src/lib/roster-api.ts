@@ -47,10 +47,13 @@ export type StudentAdmin = {
   };
 };
 
+export type ClassKind = 'standard' | 'special';
+
 export type ClassWithDivisions = {
   id: string;
   name: string;
   grade: string;
+  kind: ClassKind;
   divisions: { id: string; class_id: string; name: string }[];
 };
 
@@ -124,7 +127,7 @@ export const rosterApi = {
     request(`/v1/admin/roster/student-links/${linkId}/revoke-primary`, { method: 'POST' }),
 
   listClasses: () => request<{ items: ClassWithDivisions[] }>('/v1/admin/roster/classes'),
-  createClass: (body: { name: string; grade: string }) =>
+  createClass: (body: { name: string; grade?: string; kind?: ClassKind }) =>
     request<ClassWithDivisions>('/v1/admin/roster/classes', {
       method: 'POST',
       headers: jsonHeaders(),

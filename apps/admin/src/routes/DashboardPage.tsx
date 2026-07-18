@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
-import { Card } from '../components/Card';
+import { PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
 import type { MeUser } from '../lib/auth-api';
 
 type DashboardPageProps = {
@@ -13,12 +13,15 @@ export function DashboardPage({ user, onLogout }: DashboardPageProps) {
 
   return (
     <AppShell user={user} onLogout={onLogout}>
-      <Card>
-        <p className="text-base leading-relaxed text-text">
-          {t('foundation.ready')} — {user.display_name}
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">{user.email}</p>
-      </Card>
+      <PageLayout>
+        <PageHeader title={t('roster.nav.dashboard')} subtitle={t('dashboard.subtitle')} />
+        <PageSurface className="px-6 py-5">
+          <p className="text-base leading-relaxed text-text">
+            {t('foundation.ready')} — {user.display_name}
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{user.email}</p>
+        </PageSurface>
+      </PageLayout>
     </AppShell>
   );
 }

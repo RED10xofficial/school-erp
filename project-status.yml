@@ -74,7 +74,7 @@ phases:
     overall_score: null
 
 current_phase: feature_loop
-current_feature: F5
+current_feature: F6
 
 milestones:
   - id: M0
@@ -164,7 +164,7 @@ features:
   - id: F5
     name: LinkedContact child switcher & dashboard shell
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M1
     design: true
@@ -175,6 +175,7 @@ features:
     backend: true
     observability: true
     frontend: true
+    code_review: true
     demo_approved: true
   - id: F6
     name: Daily attendance

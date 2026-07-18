@@ -1,9 +1,9 @@
 {
   "failures": {
     "fb0069832b81f723": {
-      "count": 27,
+      "count": 46,
       "message": "Fox Lock — Verify fingerprint stale vs patrol state",
-      "last": "2026-07-18T12:17:08.735Z"
+      "last": "2026-07-18T12:44:13.098Z"
     },
     "80622e78149702fa": {
       "count": 9,
@@ -11,9 +11,9 @@
       "last": "2026-07-17T16:44:03.548Z"
     },
     "a8ebc1ac0c743595": {
-      "count": 65,
+      "count": 96,
       "message": "F1: source changed since last verify — re-run Fox --verify",
-      "last": "2026-07-18T12:09:59.851Z"
+      "last": "2026-07-18T12:56:06.622Z"
     },
     "bb04d03ff67e31d0": {
       "count": 9,
@@ -69,6 +69,21 @@
       "count": 5,
       "message": "YAML parse error: Map keys must be unique at line 164, column 5:\n\n    demo_approved: true\n    name: LinkedContact child switcher & dashboard shell\n    ^\n",
       "last": "2026-07-18T12:12:09.809Z"
+    },
+    "43fc1fa05375434c": {
+      "count": 6,
+      "message": "F4: source changed since last verify — re-run Fox --verify",
+      "last": "2026-07-18T12:30:46.505Z"
+    },
+    "ee93a6ff868ab921": {
+      "count": 5,
+      "message": "F5: TDD red-green evidence missing before backend implementation",
+      "last": "2026-07-18T12:38:06.567Z"
+    },
+    "31a73f35c8889e2e": {
+      "count": 8,
+      "message": "F5: TRACEABILITY.md missing rows for all PRD ACs",
+      "last": "2026-07-18T12:38:16.338Z"
     }
   }
 }

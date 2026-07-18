@@ -41,3 +41,4 @@
 | F5 | 6. Frozen students omitted; all frozen empty | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children |
 | F5 | 7. Paginated children list (high N) | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children?cursor=&limit= |
 | F5 | 8. Active child without link → 403 | apps/api/src/modules/parent/f5-parent.test.ts | PUT /v1/me/active-child |
+| F5 | 1–8 (mobile) | apps/mobile/src/screens/ParentShell.tsx, ParentSwitchScreen.tsx, ParentHomeScreen.tsx | LinkedContact shell: auto-skip, switcher, tabs, dashboard placeholders |

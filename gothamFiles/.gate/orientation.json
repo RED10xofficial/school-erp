@@ -1,9 +1,9 @@
 {
-  "at": "2026-07-18T12:18:44.175Z",
+  "at": "2026-07-18T12:56:31.115Z",
   "mode": "RESUME",
   "phase": "feature_loop",
-  "feature": "F4",
-  "sub_step": "done",
+  "feature": "F6",
+  "sub_step": "0",
   "track": "oracle",
   "complexity": "enterprise",
   "inferred_track": "oracle",
@@ -13,7 +13,7 @@
   ],
   "yaml_parser": true,
   "feature_loop_gate": "mandatory",
-  "next": "Feature F4 complete — pick next pending feature",
+  "next": "Design prep — PRD screen mapping (sub-step 0)",
   "gate_verdict": "PASS",
   "gate_issues": [],
   "parallel_opportunity": null,
@@ -79,8 +79,8 @@
     "reservation_stale_hours": "4",
     "ceremony_tier": ""
   },
-  "status_mtime": 1784376739400.5564,
-  "session_sub_step_count": 6,
+  "status_mtime": 1784379366143.4668,
+  "session_sub_step_count": 0,
   "recommend_fresh_chat": false,
   "superpowers_strict": true,
   "superpowers_bundle": true,
@@ -93,7 +93,7 @@
     "wave_pending": 0,
     "wave_required": false,
     "recommend_fresh_chat": false,
-    "session_sub_steps": 6,
+    "session_sub_steps": 0,
     "utilization": "ok"
   },
   "stack_preset": null,
@@ -105,9 +105,9 @@
   "foundation_skip": null,
   "auto_track_applied": false,
   "loop_mode": "bat-loop",
-  "context_quality": "GOOD",
-  "context_bytes": 59668,
-  "context_tokens": 14917,
+  "context_quality": "PEAK",
+  "context_bytes": 142670,
+  "context_tokens": 35668,
   "context_signal": "OK",
   "context_warn_at": 70000,
   "context_rotate_at": 80000,
@@ -118,7 +118,7 @@
     "F3: TDD red-green evidence missing before backend implementation",
     "F1: source changed since last verify — re-run Fox --verify"
   ],
-  "failure_layer": "code",
+  "failure_layer": "spec",
   "open_questions_count": 0,
   "workflow_profile": "saas-web",
   "workflow_phase_chain": [
@@ -384,16 +384,10 @@
   "lean_compact": true,
   "plan_check_required": true,
   "impeccable_required": true,
-  "plan_check": {
-    "ok": true,
-    "uncovered": [],
-    "missing": [],
-    "total": 10,
-    "covered": 10
-  },
+  "plan_check": null,
   "kickoff_research": null,
   "kickoff_research_payloads": null,
   "skip_observability": false,
-  "context_fingerprint": "537cd9539e65",
+  "context_fingerprint": "7060a9c50eed",
   "patrol_state": "gothamFiles/.gate/STATE.md"
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
-  ClipboardList,
+  BookOpen,
   GraduationCap,
   LayoutDashboard,
   PanelLeft,
@@ -35,7 +35,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     groupKey: 'roster.nav.group.academics',
     items: [
       { to: '/admin/classes', key: 'roster.nav.classes', icon: School },
-      { to: '/admin/assignments', key: 'roster.nav.assignments', icon: ClipboardList },
+      { to: '/admin/subjects', key: 'roster.nav.subjects', icon: BookOpen },
     ],
   },
 ];

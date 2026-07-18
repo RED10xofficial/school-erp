@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
-import { Card } from '../components/Card';
+import { PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
 import type { MeUser } from '../lib/auth-api';
 
 type AccountPageProps = {
@@ -14,10 +14,13 @@ export function AccountPage({ user, onLogout, pageKey }: AccountPageProps) {
 
   return (
     <AppShell user={user} onLogout={onLogout}>
-      <Card>
-        <h1 className="text-lg font-semibold text-text">{t(pageKey)}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t('shell.page.comingSoon')}</p>
-      </Card>
+      <PageLayout>
+        <PageHeader title={t(pageKey)} subtitle={t('shell.page.comingSoon')} />
+        <PageSurface className="px-6 py-5">
+          <p className="text-sm text-muted-foreground">{user.display_name}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
+        </PageSurface>
+      </PageLayout>
     </AppShell>
   );
 }

@@ -9,7 +9,7 @@ import { ResetPasswordPage } from './routes/ResetPasswordPage';
 import { StudentsPage } from './routes/StudentsPage';
 import { ContactsPage } from './routes/ContactsPage';
 import { ClassesPage } from './routes/ClassesPage';
-import { AssignmentsPage } from './routes/AssignmentsPage';
+import { SubjectsPage } from './routes/SubjectsPage';
 
 function isAdminWebUser(user: MeUser): boolean {
   return user.roles.includes('Admin');
@@ -98,11 +98,12 @@ export function App() {
           }
         />
         <Route
-          path="/admin/assignments"
+          path="/admin/subjects"
           element={
-            user ? <AssignmentsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            user ? <SubjectsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
           }
         />
+        <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />
         <Route
           path="/admin/profile"
           element={
