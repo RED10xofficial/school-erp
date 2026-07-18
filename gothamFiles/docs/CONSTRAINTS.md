@@ -3,7 +3,7 @@
 ## Product
 - **Name:** ClassSync
 - **Domain:** Teacher–parent communication for a Kerala school (India) — single-school deploy
-- **Clients:** React Native mobile app + React web app (admin)
+- **Clients:** React Native mobile app (Teacher, LinkedContact, dual-role) + React web app (**Admin only**)
 - **Roles:** Admin, Teacher, LinkedContact (UI may say “Parent”); dual-role Teacher+LinkedContact required
 
 ## Stack & structure (Bruce declarations)
@@ -36,7 +36,8 @@
 - While frozen / no active primary: staff ops may continue; **LinkedContact alerts stay silent**; Admin sees unlinked/frozen queue (no parent push)
 - v1 visibility: each active StudentLink sees the same student academic/comms data; LinkedContacts must not expose each other’s personal contact details (DPDP)
 - Multi-child switcher when LinkedContact has >1 StudentLink (must scale past “2 kids at home” — orphanage fan-out)
-- Teacher may also be a LinkedContact — **explicit mode switch** after login (Teacher | LinkedContact); hard session boundary; child switcher only in LinkedContact mode
+- Teacher may also be a LinkedContact — **explicit mode switch** after login on **mobile only** (Teacher | LinkedContact); hard session boundary; child switcher only in LinkedContact mode
+- **Platform split:** Admin operations (roster, fees ledger, announcements publish, bus approve, etc.) → **web**. Teacher day-to-day (attendance, chat, class announce, marks) and LinkedContact (child dashboard, pay fees, leave, AI) → **mobile**. Web login rejects non-Admin accounts (`X-Client: web`).
 - **Announce** = ClassTeacher of that class/division only
 - **Chat / homework / marks** = scoped to TeachingAssignment (teacher × class × subject)
 - ClassTeacher gets **roster overview** (read) for main class across subjects; writes still follow TeachingAssignment

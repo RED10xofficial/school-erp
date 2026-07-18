@@ -16,10 +16,12 @@ As an Admin, I want to provision students, LinkedContacts, classes, subjects, Cl
 10. [edge case] Student create without PrimaryGuardian returns 422 and creates no student row.
 
 ## Screens
-- admin/students → `/admin/students` · AC: 2–3, 10
-- admin/contacts → `/admin/contacts` · AC: 1, 5, 7–9
-- admin/classes → `/admin/classes` · AC: 4
-- admin/assignments → `/admin/assignments` · AC: 4
+| Screen | Route | Platform | Components | AC |
+|--------|-------|----------|------------|-----|
+| Students roster | `/admin/students` | Admin web | AppShell, DataTable, Button primary, Form modal (student + inline PrimaryGuardian pick/create), Badge status, ConfirmDialog (primary reassignment), ErrorState, Toast | 2–3, 6, 10 |
+| Contacts & accounts | `/admin/contacts` | Admin web | AppShell, DataTable (Teachers + LinkedContacts tabs), Form modal (account create/deactivate), StudentLink panel (multi-link, revoke), ConfirmDialog (revoke primary / wrong-adult), ErrorState | 1, 5, 7–9 |
+| Classes & subjects | `/admin/classes` | Admin web | AppShell, DataTable (classes → divisions nested), Form modal (class/division/subject CRUD), ErrorState | 4 |
+| Staff assignments | `/admin/assignments` | Admin web | AppShell, DataTable (ClassTeacher + TeachingAssignment rows), Form modal (teacher × class/division × subject), ErrorState | 4 |
 
 ## Edge Cases & Error States
 - 8–10. [edge case] Wrong link, caregiver revoke, blocked create without primary

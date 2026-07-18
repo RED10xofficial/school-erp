@@ -41,7 +41,7 @@ school-erp/
 
 | Client | Stack | Routing | State |
 |--------|-------|---------|-------|
-| **Admin web** | React 19 + Vite + Tailwind v4 | React Router v7 | TanStack Query (server); React context for auth/mode |
+| **Admin web** | React 19 + Vite + Tailwind v4 | React Router v7 | TanStack Query (server); React context for auth (Admin session only) |
 | **Mobile** | React Native (Expo) | React Navigation | TanStack Query; secure storage for session token |
 
 **i18n:** `i18next` + `react-i18next` in both clients. Shared keys in `packages/i18n/locales/{en,ml}/`. Locale persisted per user (`users.preferred_locale`). Admin and mobile detect device locale on first launch; user may override in settings. No URL locale prefix (mobile has no paths); admin uses optional `?lang=` for share links only — default from user preference.

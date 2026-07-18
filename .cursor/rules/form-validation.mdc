@@ -1,0 +1,23 @@
+---
+description: Form validation UX — admin web forms
+globs: apps/admin/**/*.tsx
+alwaysApply: false
+---
+
+# Form validation (admin)
+
+Two tiers:
+
+## Field validation (client)
+- Empty / format checks → message **directly below that input**
+- `validation.applyFieldErrors({ fieldName: message })`
+- `Input` with `error={validation.fieldError('fieldName')}` → red border + inline text
+
+## Form validation (server / auth)
+- Wrong credentials, API failures → **`ErrorState` banner at top of form** (red box)
+- `validation.setFormError(message, ['field', ...])` → banner + highlight fields (red border, shake) without duplicating message under each field
+- Clear banner when user edits: `validation.clearFormError()`
+
+Shared: `noValidate` on `<form>`, i18n messages, `.field-shake`, `clearField` on field edit.
+
+Non-field blockers (missing reset token) use `ErrorState` outside the form.

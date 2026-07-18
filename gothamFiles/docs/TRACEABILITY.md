@@ -7,11 +7,29 @@
 | F1 | 3. i18n keys load for English and Malayalam in admin and mobile | apps/api/src/f1-scaffold.test.ts | — |
 | F1 | 4. CI runs smoke job typecheck or builds API + admin | apps/api/src/f1-scaffold.test.ts | — |
 | F1 | 5. No product business routes beyond health/ready | apps/api/src/f1-scaffold.test.ts | GET /v1/health |
-| F2 | 1. Valid credentials → session + GET /v1/me | apps/api/src/modules/auth/auth.test.ts | POST /v1/auth/login, GET /v1/me |
-| F2 | 2. Invalid credentials → 401; no session | apps/api/src/modules/auth/auth.test.ts | POST /v1/auth/login |
-| F2 | 3. Logout invalidates current session | apps/api/src/modules/auth/auth.test.ts | POST /v1/auth/logout, GET /v1/me |
-| F2 | 4. Reset token issued; set password once | apps/api/src/modules/auth/auth.test.ts | POST /v1/auth/forgot-password, POST /v1/auth/reset-password |
-| F2 | 5. Unauthenticated protected → 401 | apps/api/src/modules/auth/auth.test.ts | GET /v1/me |
-| F2 | 6. HttpOnly cookie (web) / Bearer (mobile) | apps/api/src/modules/auth/auth.test.ts | POST /v1/auth/login |
-| F2 | 7. Multi-device; logout scopes to session | apps/api/src/modules/auth/auth.test.ts | POST /v1/auth/login, POST /v1/auth/logout |
-| F2 | 8. Expired/reused reset token → 422 | apps/api/src/modules/auth/auth.test.ts | POST /v1/auth/reset-password |
+| F2 | 1. Valid credentials → session + GET /v1/me | apps/api/src/modules/auth/f2-auth.test.ts | POST /v1/auth/login, GET /v1/me |
+| F2 | 2. Invalid credentials → 401; no session | apps/api/src/modules/auth/f2-auth.test.ts | POST /v1/auth/login |
+| F2 | 3. Logout invalidates current session | apps/api/src/modules/auth/f2-auth.test.ts | POST /v1/auth/logout, GET /v1/me |
+| F2 | 4. Reset token issued; set password once | apps/api/src/modules/auth/f2-auth.test.ts | POST /v1/auth/forgot-password, POST /v1/auth/reset-password |
+| F2 | 5. Unauthenticated protected → 401 | apps/api/src/modules/auth/f2-auth.test.ts | GET /v1/me |
+| F2 | 6. HttpOnly cookie (web) / Bearer (mobile) | apps/api/src/modules/auth/f2-auth.test.ts | POST /v1/auth/login |
+| F2 | 7. Multi-device; logout scopes to session | apps/api/src/modules/auth/f2-auth.test.ts | POST /v1/auth/login, POST /v1/auth/logout |
+| F2 | 8. Expired/reused reset token → 422 | apps/api/src/modules/auth/f2-auth.test.ts | POST /v1/auth/reset-password |
+| F3 | 1. User has ≥1 capability | apps/api/src/modules/auth/f3-rbac.test.ts | GET /v1/me |
+| F3 | 2. Admin routes → 403 for non-Admin | apps/api/src/modules/auth/f3-rbac.test.ts | GET /v1/rbac/admin-only |
+| F3 | 3. Teacher routes → 403 for LinkedContact-only | apps/api/src/modules/auth/f3-rbac.test.ts | POST /v1/rbac/teacher-only |
+| F3 | 4. Dual-role must select mode | apps/api/src/modules/auth/f3-rbac.test.ts | GET /v1/me, POST /v1/mode |
+| F3 | 5. Cross-mode API → 403 | apps/api/src/modules/auth/f3-rbac.test.ts | POST /v1/mode, GET /v1/rbac/linked-contact-only |
+| F3 | 6. Mode switch audit-logged | apps/api/src/modules/auth/f3-rbac.test.ts | POST /v1/mode |
+| F3 | 7. Deep link IDOR guard (wrong mode) | apps/api/src/modules/auth/f3-rbac.test.ts | GET /v1/rbac/linked-contact-only |
+| F3 | 8. Admin access + parent mode switch | apps/api/src/modules/auth/f3-rbac.test.ts | GET /v1/rbac/admin-only, GET /v1/rbac/linked-contact-only |
+| F4 | 1. Admin CRUD teacher and linked-contact accounts | apps/api/src/modules/roster/f4-roster.test.ts | POST/PATCH /v1/admin/roster/teachers, POST/PATCH /v1/admin/roster/linked-contacts |
+| F4 | 2. Student create requires PrimaryGuardian in same transaction | apps/api/src/modules/roster/f4-roster.test.ts | POST /v1/admin/roster/students |
+| F4 | 3. Exactly one PrimaryGuardian; reassignment with consent | apps/api/src/modules/roster/f4-roster.test.ts | POST /v1/admin/roster/students/{id}/reassign-primary |
+| F4 | 4. Classes, subjects, ClassTeachers, TeachingAssignments | apps/api/src/modules/roster/f4-roster.test.ts | POST /v1/admin/roster/classes, /subjects, /class-teachers, /teaching-assignments |
+| F4 | 5. Many-to-many StudentLinks | apps/api/src/modules/roster/f4-roster.test.ts | POST /v1/admin/roster/student-links |
+| F4 | 6. Primary revoke freezes LinkedContact access | apps/api/src/modules/roster/f4-roster.test.ts | POST /v1/admin/roster/student-links/{id}/revoke-primary, GET /v1/linked-contact/students/{id} |
+| F4 | 7. LinkedContact view omits other contacts PII | apps/api/src/modules/roster/f4-roster.test.ts | GET /v1/linked-contact/students/{id} |
+| F4 | 8. Wrong-adult link revocable immediately | apps/api/src/modules/roster/f4-roster.test.ts | DELETE /v1/admin/roster/student-links/{id} |
+| F4 | 9. Revoke links preserves student history | apps/api/src/modules/roster/f4-roster.test.ts | DELETE /v1/admin/roster/student-links/{id}, GET /v1/admin/roster/students |
+| F4 | 10. Student without PrimaryGuardian → 422 | apps/api/src/modules/roster/f4-roster.test.ts | POST /v1/admin/roster/students |

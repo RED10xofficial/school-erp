@@ -5,7 +5,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "classsync",
-    "platforms": ["ios", "android"],
-    "userInterfaceStyle": "light"
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ]
   }
 }

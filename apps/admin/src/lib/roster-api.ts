@@ -1,0 +1,175 @@
+import type { ApiError } from './auth-api';
+
+type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
+
+async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+  const res = await fetch(path, { credentials: 'include', ...init });
+  if (res.status === 204) {
+    if (!res.ok) return { ok: false, status: res.status, body: {} };
+    return { ok: true, body: undefined as T };
+  }
+  const body = (await res.json()) as T & ApiError;
+  if (!res.ok) return { ok: false, status: res.status, body };
+  return { ok: true, body };
+}
+
+function jsonHeaders(): HeadersInit {
+  return { 'Content-Type': 'application/json' };
+}
+
+export type Teacher = {
+  id: string;
+  display_name: string;
+  email: string;
+  status: string;
+};
+
+export type LinkedContact = {
+  id: string;
+  display_name: string;
+  email: string;
+  phone: string | null;
+  status: string;
+};
+
+export type StudentAdmin = {
+  id: string;
+  name: string;
+  admission_no: string;
+  class_id: string;
+  division_id: string;
+  status: string;
+  primary_guardian: {
+    link_id: string;
+    linked_contact_id: string;
+    display_name: string;
+    link_status: string;
+  };
+};
+
+export type ClassWithDivisions = {
+  id: string;
+  name: string;
+  grade: string;
+  divisions: { id: string; class_id: string; name: string }[];
+};
+
+export type Subject = { id: string; name: string };
+
+export type ClassTeacher = {
+  id: string;
+  teacher_id: string;
+  class_id: string;
+  division_id: string;
+};
+
+export type TeachingAssignment = {
+  id: string;
+  teacher_id: string;
+  class_id: string;
+  division_id: string;
+  subject_id: string;
+  starts_on: string;
+  ends_on: string | null;
+};
+
+export const rosterApi = {
+  listTeachers: () => request<{ items: Teacher[] }>('/v1/admin/roster/teachers'),
+  createTeacher: (body: { email: string; display_name: string; password: string }) =>
+    request<Teacher>('/v1/admin/roster/teachers', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+  deactivateTeacher: (id: string) =>
+    request<Teacher>(`/v1/admin/roster/teachers/${id}/deactivate`, { method: 'POST' }),
+
+  listLinkedContacts: () => request<{ items: LinkedContact[] }>('/v1/admin/roster/linked-contacts'),
+  createLinkedContact: (body: {
+    email: string;
+    display_name: string;
+    password: string;
+    phone?: string;
+  }) =>
+    request<LinkedContact>('/v1/admin/roster/linked-contacts', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+  deactivateLinkedContact: (id: string) =>
+    request<LinkedContact>(`/v1/admin/roster/linked-contacts/${id}/deactivate`, { method: 'POST' }),
+
+  listStudents: () => request<{ items: StudentAdmin[] }>('/v1/admin/roster/students'),
+  createStudent: (body: {
+    name: string;
+    admission_no: string;
+    class_id: string;
+    division_id: string;
+    primary_guardian:
+      | { linked_contact_id: string }
+      | { create_linked_contact: { email: string; display_name: string; password: string; phone?: string } };
+  }) =>
+    request<StudentAdmin>('/v1/admin/roster/students', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+  reassignPrimary: (studentId: string, linkedContactId: string) =>
+    request<StudentAdmin>(`/v1/admin/roster/students/${studentId}/reassign-primary`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ linked_contact_id: linkedContactId, consent_purpose: 'processing' }),
+    }),
+  revokePrimary: (linkId: string) =>
+    request(`/v1/admin/roster/student-links/${linkId}/revoke-primary`, { method: 'POST' }),
+
+  listClasses: () => request<{ items: ClassWithDivisions[] }>('/v1/admin/roster/classes'),
+  createClass: (body: { name: string; grade: string }) =>
+    request<ClassWithDivisions>('/v1/admin/roster/classes', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+  createDivision: (classId: string, name: string) =>
+    request<{ id: string; name: string }>(`/v1/admin/roster/classes/${classId}/divisions`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ name }),
+    }),
+
+  listSubjects: () => request<{ items: Subject[] }>('/v1/admin/roster/subjects'),
+  createSubject: (name: string) =>
+    request<Subject>('/v1/admin/roster/subjects', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ name }),
+    }),
+
+  listClassTeachers: () => request<{ items: ClassTeacher[] }>('/v1/admin/roster/class-teachers'),
+  createClassTeacher: (body: { teacher_id: string; class_id: string; division_id: string }) =>
+    request<ClassTeacher>('/v1/admin/roster/class-teachers', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+
+  listTeachingAssignments: () =>
+    request<{ items: TeachingAssignment[] }>('/v1/admin/roster/teaching-assignments'),
+  createTeachingAssignment: (body: {
+    teacher_id: string;
+    class_id: string;
+    division_id: string;
+    subject_id: string;
+    starts_on: string;
+    ends_on?: string | null;
+  }) =>
+    request<TeachingAssignment>('/v1/admin/roster/teaching-assignments', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+};
+
+export function apiErrorMessage(body: ApiError, fallback: string): string {
+  return body.error?.message ?? fallback;
+}

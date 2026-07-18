@@ -23,13 +23,13 @@ var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
       if (handler) {
         try {
           res = await handler(context, () => dispatch(i + 1));
-        } catch (err) {
-          if (err instanceof Error && onError) {
-            context.error = err;
-            res = await onError(err, context);
+        } catch (err2) {
+          if (err2 instanceof Error && onError) {
+            context.error = err2;
+            res = await onError(err2, context);
             isError = true;
           } else {
-            throw err;
+            throw err2;
           }
         }
       } else {
@@ -1102,12 +1102,12 @@ var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 var notFoundHandler = /* @__PURE__ */ __name((c) => {
   return c.text("404 Not Found", 404);
 }, "notFoundHandler");
-var errorHandler = /* @__PURE__ */ __name((err, c) => {
-  if ("getResponse" in err) {
-    const res = err.getResponse();
+var errorHandler = /* @__PURE__ */ __name((err2, c) => {
+  if ("getResponse" in err2) {
+    const res = err2.getResponse();
     return c.newResponse(res.body, res);
   }
-  console.error(err);
+  console.error(err2);
   return c.text("Internal Server Error", 500);
 }, "errorHandler");
 var Hono = class _Hono {
@@ -1366,11 +1366,11 @@ var Hono = class _Hono {
     this.router.add(method, path, [handler, r]);
     this.routes.push(r);
   }
-  #handleError(err, c) {
-    if (err instanceof Error) {
-      return this.errorHandler(err, c);
+  #handleError(err2, c) {
+    if (err2 instanceof Error) {
+      return this.errorHandler(err2, c);
     }
-    throw err;
+    throw err2;
   }
   #dispatch(request, executionCtx, env, method) {
     if (method === "HEAD") {
@@ -1391,12 +1391,12 @@ var Hono = class _Hono {
         res = matchResult[0][0][0][0](c, async () => {
           c.res = await this.#notFoundHandler(c);
         });
-      } catch (err) {
-        return this.#handleError(err, c);
+      } catch (err2) {
+        return this.#handleError(err2, c);
       }
       return res instanceof Promise ? res.then(
         (resolved) => resolved || (c.finalized ? c.res : this.#notFoundHandler(c))
-      ).catch((err) => this.#handleError(err, c)) : res ?? this.#notFoundHandler(c);
+      ).catch((err2) => this.#handleError(err2, c)) : res ?? this.#notFoundHandler(c);
     }
     const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler);
     return (async () => {
@@ -1408,8 +1408,8 @@ var Hono = class _Hono {
           );
         }
         return context.res;
-      } catch (err) {
-        return this.#handleError(err, c);
+      } catch (err2) {
+        return this.#handleError(err2, c);
       }
     })();
   }
@@ -2145,28 +2145,93 @@ var Hono2 = class extends Hono {
 };
 
 // src/middleware/logger.ts
-function logJson(level, message, fields = {}) {
+var SLOW_MS = 200;
+function clientIp(c) {
+  return c.req.header("CF-Connecting-IP") ?? c.req.header("X-Forwarded-For")?.split(",")[0]?.trim();
+}
+__name(clientIp, "clientIp");
+function traceId(c) {
+  return c.get("traceId") ?? crypto.randomUUID();
+}
+__name(traceId, "traceId");
+function logJson(level, message, fields = {}, tid) {
   console.log(
     JSON.stringify({
       timestamp: (/* @__PURE__ */ new Date()).toISOString(),
       level,
       service: "classsync-api",
-      trace_id: crypto.randomUUID(),
+      trace_id: tid ?? crypto.randomUUID(),
       message,
       ...fields
     })
   );
 }
 __name(logJson, "logJson");
+function logAuthFailure(c, reason, route) {
+  logJson(
+    "WARN",
+    "auth failure",
+    {
+      route,
+      reason,
+      client_ip: clientIp(c)
+    },
+    traceId(c)
+  );
+}
+__name(logAuthFailure, "logAuthFailure");
+function logFeatureSuccess(c, feature, action, fields = {}) {
+  logJson(
+    "INFO",
+    `${feature} ${action}`,
+    { feature, action, ...fields },
+    traceId(c)
+  );
+}
+__name(logFeatureSuccess, "logFeatureSuccess");
+function logFeatureError(c, feature, action, err2, fields = {}) {
+  const message = err2 instanceof Error ? err2.message : String(err2);
+  logJson(
+    "ERROR",
+    `${feature} ${action} failed`,
+    {
+      feature,
+      action,
+      error: message,
+      ...fields
+    },
+    traceId(c)
+  );
+}
+__name(logFeatureError, "logFeatureError");
 function logger() {
   return async (c, next) => {
+    c.set("traceId", crypto.randomUUID());
     const start = Date.now();
-    await next();
-    logJson("INFO", "request complete", {
-      route: `${c.req.method} ${c.req.path}`,
-      duration_ms: Date.now() - start,
-      status: c.res.status
-    });
+    try {
+      await next();
+    } catch (err2) {
+      logFeatureError(c, "api", c.req.method + " " + c.req.path, err2);
+      throw err2;
+    } finally {
+      const duration_ms = Date.now() - start;
+      const route = `${c.req.method} ${c.req.path}`;
+      const status = c.res.status;
+      logJson(
+        "INFO",
+        "request complete",
+        { route, duration_ms, status },
+        traceId(c)
+      );
+      if (duration_ms > SLOW_MS) {
+        logJson(
+          "WARN",
+          "slow request",
+          { route, duration_ms, threshold_ms: SLOW_MS },
+          traceId(c)
+        );
+      }
+    }
   };
 }
 __name(logger, "logger");
@@ -2174,6 +2239,406 @@ function logStartup(environment) {
   logJson("INFO", "worker cold start", { environment, d1_binding: "DB" });
 }
 __name(logStartup, "logStartup");
+
+// ../../node_modules/.pnpm/hono@4.12.30/node_modules/hono/dist/utils/cookie.js
+var validCookieNameRegEx = /^[\w!#$%&'*.^`|~+-]+$/;
+var validCookieValueRegEx = /^[ !#-:<-[\]-~]*$/;
+var trimCookieWhitespace = /* @__PURE__ */ __name((value) => {
+  let start = 0;
+  let end = value.length;
+  while (start < end) {
+    const charCode = value.charCodeAt(start);
+    if (charCode !== 32 && charCode !== 9) {
+      break;
+    }
+    start++;
+  }
+  while (end > start) {
+    const charCode = value.charCodeAt(end - 1);
+    if (charCode !== 32 && charCode !== 9) {
+      break;
+    }
+    end--;
+  }
+  return start === 0 && end === value.length ? value : value.slice(start, end);
+}, "trimCookieWhitespace");
+var parse = /* @__PURE__ */ __name((cookie, name) => {
+  if (name && cookie.indexOf(name) === -1) {
+    return {};
+  }
+  const pairs = cookie.split(";");
+  const parsedCookie = /* @__PURE__ */ Object.create(null);
+  for (const pairStr of pairs) {
+    const valueStartPos = pairStr.indexOf("=");
+    if (valueStartPos === -1) {
+      continue;
+    }
+    const cookieName = trimCookieWhitespace(pairStr.substring(0, valueStartPos));
+    if (name && name !== cookieName || !validCookieNameRegEx.test(cookieName) || cookieName in parsedCookie) {
+      continue;
+    }
+    let cookieValue = trimCookieWhitespace(pairStr.substring(valueStartPos + 1));
+    if (cookieValue.startsWith('"') && cookieValue.endsWith('"')) {
+      cookieValue = cookieValue.slice(1, -1);
+    }
+    if (validCookieValueRegEx.test(cookieValue)) {
+      parsedCookie[cookieName] = cookieValue.indexOf("%") !== -1 ? tryDecode(cookieValue, decodeURIComponent_) : cookieValue;
+      if (name) {
+        break;
+      }
+    }
+  }
+  return parsedCookie;
+}, "parse");
+var _serialize = /* @__PURE__ */ __name((name, value, opt = {}) => {
+  if (!validCookieNameRegEx.test(name)) {
+    throw new Error("Invalid cookie name");
+  }
+  let cookie = `${name}=${value}`;
+  if (name.startsWith("__Secure-") && !opt.secure) {
+    throw new Error("__Secure- Cookie must have Secure attributes");
+  }
+  if (name.startsWith("__Host-")) {
+    if (!opt.secure) {
+      throw new Error("__Host- Cookie must have Secure attributes");
+    }
+    if (opt.path !== "/") {
+      throw new Error('__Host- Cookie must have Path attributes with "/"');
+    }
+    if (opt.domain) {
+      throw new Error("__Host- Cookie must not have Domain attributes");
+    }
+  }
+  for (const key of ["domain", "path", "sameSite", "priority"]) {
+    if (opt[key] && /[;\r\n]/.test(opt[key])) {
+      throw new Error(`${key} must not contain ";", "\\r", or "\\n"`);
+    }
+  }
+  if (opt && typeof opt.maxAge === "number" && opt.maxAge >= 0) {
+    if (opt.maxAge > 3456e4) {
+      throw new Error(
+        "Cookies Max-Age SHOULD NOT be greater than 400 days (34560000 seconds) in duration."
+      );
+    }
+    cookie += `; Max-Age=${opt.maxAge | 0}`;
+  }
+  if (opt.domain && opt.prefix !== "host") {
+    cookie += `; Domain=${opt.domain}`;
+  }
+  if (opt.path) {
+    cookie += `; Path=${opt.path}`;
+  }
+  if (opt.expires) {
+    if (opt.expires.getTime() - Date.now() > 3456e7) {
+      throw new Error(
+        "Cookies Expires SHOULD NOT be greater than 400 days (34560000 seconds) in the future."
+      );
+    }
+    cookie += `; Expires=${opt.expires.toUTCString()}`;
+  }
+  if (opt.httpOnly) {
+    cookie += "; HttpOnly";
+  }
+  if (opt.secure) {
+    cookie += "; Secure";
+  }
+  if (opt.sameSite) {
+    cookie += `; SameSite=${opt.sameSite.charAt(0).toUpperCase() + opt.sameSite.slice(1)}`;
+  }
+  if (opt.priority) {
+    cookie += `; Priority=${opt.priority.charAt(0).toUpperCase() + opt.priority.slice(1)}`;
+  }
+  if (opt.partitioned) {
+    if (!opt.secure) {
+      throw new Error("Partitioned Cookie must have Secure attributes");
+    }
+    cookie += "; Partitioned";
+  }
+  return cookie;
+}, "_serialize");
+var serialize = /* @__PURE__ */ __name((name, value, opt) => {
+  value = encodeURIComponent(value);
+  return _serialize(name, value, opt);
+}, "serialize");
+
+// ../../node_modules/.pnpm/hono@4.12.30/node_modules/hono/dist/helper/cookie/index.js
+var getCookie = /* @__PURE__ */ __name((c, key, prefix) => {
+  const cookie = c.req.raw.headers.get("Cookie");
+  if (typeof key === "string") {
+    if (!cookie) {
+      return void 0;
+    }
+    let finalKey = key;
+    if (prefix === "secure") {
+      finalKey = "__Secure-" + key;
+    } else if (prefix === "host") {
+      finalKey = "__Host-" + key;
+    }
+    const obj2 = parse(cookie, finalKey);
+    return obj2[finalKey];
+  }
+  if (!cookie) {
+    return {};
+  }
+  const obj = parse(cookie);
+  return obj;
+}, "getCookie");
+var generateCookie = /* @__PURE__ */ __name((name, value, opt) => {
+  let cookie;
+  if (opt?.prefix === "secure") {
+    cookie = serialize("__Secure-" + name, value, { path: "/", ...opt, secure: true });
+  } else if (opt?.prefix === "host") {
+    cookie = serialize("__Host-" + name, value, {
+      ...opt,
+      path: "/",
+      secure: true,
+      domain: void 0
+    });
+  } else {
+    cookie = serialize(name, value, { path: "/", ...opt });
+  }
+  return cookie;
+}, "generateCookie");
+var setCookie = /* @__PURE__ */ __name((c, name, value, opt) => {
+  const cookie = generateCookie(name, value, opt);
+  c.header("Set-Cookie", cookie, { append: true });
+}, "setCookie");
+var deleteCookie = /* @__PURE__ */ __name((c, name, opt) => {
+  const deletedCookie = getCookie(c, name, opt?.prefix);
+  setCookie(c, name, "", { ...opt, maxAge: 0 });
+  return deletedCookie;
+}, "deleteCookie");
+
+// src/modules/auth/user-store.ts
+var USER_PREFIX = "user:";
+var ID_PREFIX = "user_id:";
+var SEED_PASSWORD = "CorrectHorseBattery1!";
+var SEEDS = [
+  {
+    id: "usr_seed_admin",
+    email: "admin@classsync.school",
+    phone: null,
+    display_name: "Admin",
+    roles: ["Admin"]
+  },
+  {
+    id: "usr_seed_teacher",
+    email: "teacher@classsync.school",
+    phone: null,
+    display_name: "Teacher",
+    roles: ["Teacher"]
+  },
+  {
+    id: "usr_seed_parent",
+    email: "parent@classsync.school",
+    phone: null,
+    display_name: "Parent",
+    roles: ["LinkedContact"]
+  },
+  {
+    id: "usr_seed_dual",
+    email: "dual@classsync.school",
+    phone: null,
+    display_name: "Dual Role",
+    roles: ["Teacher", "LinkedContact"]
+  }
+];
+async function pbkdf2Hash(password, saltB64) {
+  const enc = new TextEncoder();
+  const salt = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
+  const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, [
+    "deriveBits"
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations: 1e5, hash: "SHA-256" },
+    keyMaterial,
+    256
+  );
+  const hash = btoa(String.fromCharCode(...new Uint8Array(bits)));
+  return `pbkdf2:100000:${saltB64}:${hash}`;
+}
+__name(pbkdf2Hash, "pbkdf2Hash");
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const saltB64 = btoa(String.fromCharCode(...salt));
+  return pbkdf2Hash(password, saltB64);
+}
+__name(hashPassword, "hashPassword");
+async function verifyPassword(password, stored) {
+  const parts = stored.split(":");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+  const [, , saltB64, expect] = parts;
+  const next = await pbkdf2Hash(password, saltB64);
+  return next.split(":")[3] === expect;
+}
+__name(verifyPassword, "verifyPassword");
+function keyFor(identifier) {
+  return `${USER_PREFIX}${identifier.toLowerCase()}`;
+}
+__name(keyFor, "keyFor");
+async function putUser(kv, user) {
+  await kv.put(keyFor(user.email), JSON.stringify(user));
+  await kv.put(`${ID_PREFIX}${user.id}`, JSON.stringify(user));
+  if (user.phone) await kv.put(keyFor(user.phone), JSON.stringify(user));
+}
+__name(putUser, "putUser");
+async function ensureSeedUsers(kv) {
+  for (const seed of SEEDS) {
+    const existing = await kv.get(keyFor(seed.email));
+    if (existing) continue;
+    const user = {
+      ...seed,
+      password_hash: await hashPassword(SEED_PASSWORD)
+    };
+    await putUser(kv, user);
+  }
+}
+__name(ensureSeedUsers, "ensureSeedUsers");
+async function findUserByIdentifier(kv, identifier) {
+  await ensureSeedUsers(kv);
+  const byEmail = await kv.get(keyFor(identifier));
+  if (byEmail) return JSON.parse(byEmail);
+  return null;
+}
+__name(findUserByIdentifier, "findUserByIdentifier");
+async function findUserById(kv, userId) {
+  await ensureSeedUsers(kv);
+  const raw2 = await kv.get(`${ID_PREFIX}${userId}`);
+  if (!raw2) return null;
+  return JSON.parse(raw2);
+}
+__name(findUserById, "findUserById");
+async function updateUserPassword(kv, user, password) {
+  const next = { ...user, password_hash: await hashPassword(password) };
+  await putUser(kv, next);
+  return next;
+}
+__name(updateUserPassword, "updateUserPassword");
+function requiresModeSelection(roles) {
+  return roles.includes("Teacher") && roles.includes("LinkedContact");
+}
+__name(requiresModeSelection, "requiresModeSelection");
+function resolveInitialMode(roles) {
+  if (requiresModeSelection(roles)) return null;
+  if (roles.includes("Admin")) return "Admin";
+  if (roles.includes("Teacher")) return "Teacher";
+  if (roles.includes("LinkedContact")) return "LinkedContact";
+  return null;
+}
+__name(resolveInitialMode, "resolveInitialMode");
+function toMeUser(user, activeMode) {
+  return {
+    id: user.id,
+    display_name: user.display_name,
+    roles: user.roles,
+    email: user.email,
+    active_mode: activeMode,
+    ...user.phone ? { phone: user.phone } : {}
+  };
+}
+__name(toMeUser, "toMeUser");
+async function createAuthUser(kv, input) {
+  await ensureSeedUsers(kv);
+  const email = input.email.trim().toLowerCase();
+  if (await findUserByIdentifier(kv, email)) {
+    throw new Error("USER_EXISTS");
+  }
+  const user = {
+    id: `usr_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`,
+    email,
+    phone: input.phone ?? null,
+    display_name: input.display_name.trim(),
+    roles: input.roles,
+    password_hash: await hashPassword(input.password)
+  };
+  await putUser(kv, user);
+  return user;
+}
+__name(createAuthUser, "createAuthUser");
+async function updateAuthUserProfile(kv, userId, patch) {
+  const user = await findUserById(kv, userId);
+  if (!user) return null;
+  const next = {
+    ...user,
+    ...patch.display_name !== void 0 ? { display_name: patch.display_name.trim() } : {},
+    ...patch.email !== void 0 ? { email: patch.email.trim().toLowerCase() } : {},
+    ...patch.phone !== void 0 ? { phone: patch.phone } : {}
+  };
+  await putUser(kv, next);
+  return next;
+}
+__name(updateAuthUserProfile, "updateAuthUserProfile");
+
+// src/modules/auth/session-store.ts
+var PREFIX = "session:";
+var TTL_S = 60 * 60 * 24 * 14;
+async function createSession(kv, userId, activeMode) {
+  const id2 = crypto.randomUUID();
+  const expiresAt = Date.now() + TTL_S * 1e3;
+  const record = { id: id2, userId, expiresAt, activeMode };
+  await kv.put(`${PREFIX}${id2}`, JSON.stringify(record), { expirationTtl: TTL_S });
+  return record;
+}
+__name(createSession, "createSession");
+async function getSession(kv, sessionId) {
+  const raw2 = await kv.get(`${PREFIX}${sessionId}`);
+  if (!raw2) return null;
+  const parsed = JSON.parse(raw2);
+  if (parsed.expiresAt <= Date.now()) {
+    await kv.delete(`${PREFIX}${sessionId}`);
+    return null;
+  }
+  const record = {
+    id: parsed.id,
+    userId: parsed.userId,
+    expiresAt: parsed.expiresAt,
+    activeMode: parsed.activeMode ?? null
+  };
+  return record;
+}
+__name(getSession, "getSession");
+async function updateSessionMode(kv, sessionId, activeMode) {
+  const record = await getSession(kv, sessionId);
+  if (!record) return null;
+  const next = { ...record, activeMode };
+  const ttl = Math.max(1, Math.floor((record.expiresAt - Date.now()) / 1e3));
+  await kv.put(`${PREFIX}${sessionId}`, JSON.stringify(next), { expirationTtl: ttl });
+  return next;
+}
+__name(updateSessionMode, "updateSessionMode");
+async function deleteSession(kv, sessionId) {
+  await kv.delete(`${PREFIX}${sessionId}`);
+}
+__name(deleteSession, "deleteSession");
+
+// src/middleware/session-auth.ts
+var COOKIE = "classsync_session";
+async function sessionAuth(c, next) {
+  const route = `${c.req.method} ${c.req.path}`;
+  const bearer = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "")?.trim();
+  const cookie = getCookie(c, COOKIE);
+  const token = bearer || cookie;
+  if (!token) {
+    logAuthFailure(c, "missing_token", route);
+    return c.json({ error: { code: "UNAUTHENTICATED", message: "Authentication required" } }, 401);
+  }
+  const session = await getSession(c.env.KV, token);
+  if (!session) {
+    logAuthFailure(c, "invalid_session", route);
+    return c.json({ error: { code: "UNAUTHENTICATED", message: "Invalid or expired session" } }, 401);
+  }
+  const user = await findUserById(c.env.KV, session.userId);
+  if (!user) {
+    logAuthFailure(c, "user_not_found", route);
+    return c.json({ error: { code: "UNAUTHENTICATED", message: "User not found" } }, 401);
+  }
+  c.set("session", session);
+  c.set("userId", session.userId);
+  c.set("user", user);
+  c.set("activeMode", session.activeMode);
+  await next();
+}
+__name(sessionAuth, "sessionAuth");
 
 // src/modules/health/routes.ts
 async function checkDb(env) {
@@ -2199,6 +2664,1210 @@ async function getHealth(c) {
 }
 __name(getHealth, "getHealth");
 
+// src/middleware/rbac.ts
+function requireCapability(...allowed) {
+  return async (c, next) => {
+    const user = c.get("user");
+    const route = `${c.req.method} ${c.req.path}`;
+    const has = allowed.some((role) => user.roles.includes(role));
+    if (!has) {
+      logAuthFailure(c, "missing_capability", route);
+      return c.json(
+        { error: { code: "FORBIDDEN", message: "Insufficient capability for this resource" } },
+        403
+      );
+    }
+    await next();
+  };
+}
+__name(requireCapability, "requireCapability");
+function requireMode(...allowed) {
+  return async (c, next) => {
+    const route = `${c.req.method} ${c.req.path}`;
+    const activeMode = c.get("activeMode");
+    if (activeMode == null) {
+      logAuthFailure(c, "mode_required", route);
+      return c.json(
+        { error: { code: "MODE_REQUIRED", message: "Select Teacher or Parent mode first" } },
+        403
+      );
+    }
+    if (!allowed.includes(activeMode)) {
+      logAuthFailure(c, "wrong_mode", route);
+      return c.json(
+        { error: { code: "WRONG_MODE", message: "Active mode cannot access this resource" } },
+        403
+      );
+    }
+    await next();
+  };
+}
+__name(requireMode, "requireMode");
+
+// src/modules/auth/audit-store.ts
+var PREFIX2 = "audit:";
+var TTL_S2 = 60 * 60 * 24 * 90;
+async function appendAuditEvent(kv, event) {
+  const record = {
+    id: crypto.randomUUID(),
+    at: (/* @__PURE__ */ new Date()).toISOString(),
+    ...event
+  };
+  await kv.put(`${PREFIX2}${record.id}`, JSON.stringify(record), { expirationTtl: TTL_S2 });
+  return record;
+}
+__name(appendAuditEvent, "appendAuditEvent");
+
+// src/modules/auth/client-channel.ts
+function clientChannelFromHeader(header) {
+  return header?.toLowerCase() === "mobile" ? "mobile" : "web";
+}
+__name(clientChannelFromHeader, "clientChannelFromHeader");
+function canLoginOnChannel(roles, channel) {
+  if (channel === "web") return roles.includes("Admin");
+  return roles.some((role) => role === "Teacher" || role === "LinkedContact");
+}
+__name(canLoginOnChannel, "canLoginOnChannel");
+
+// src/modules/auth/reset-store.ts
+var PREFIX3 = "reset:";
+var TEST_SEAM_KEY = "reset:test";
+var TTL_S3 = 60 * 60;
+async function hashToken(token) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(hashToken, "hashToken");
+async function issueResetToken(kv, userId, { exposeTestKey }) {
+  const token = crypto.randomUUID() + crypto.randomUUID();
+  const hash = await hashToken(token);
+  const record = {
+    userId,
+    expiresAt: Date.now() + TTL_S3 * 1e3,
+    used: false
+  };
+  await kv.put(`${PREFIX3}${hash}`, JSON.stringify(record), { expirationTtl: TTL_S3 });
+  if (exposeTestKey) await kv.put(TEST_SEAM_KEY, token, { expirationTtl: TTL_S3 });
+  return token;
+}
+__name(issueResetToken, "issueResetToken");
+async function consumeResetToken(kv, token) {
+  const hash = await hashToken(token);
+  const raw2 = await kv.get(`${PREFIX3}${hash}`);
+  if (!raw2) return { ok: false, reason: "invalid" };
+  const record = JSON.parse(raw2);
+  if (record.used) return { ok: false, reason: "used" };
+  if (record.expiresAt <= Date.now()) return { ok: false, reason: "expired" };
+  record.used = true;
+  await kv.put(`${PREFIX3}${hash}`, JSON.stringify(record), { expirationTtl: 60 });
+  await kv.delete(TEST_SEAM_KEY);
+  return { ok: true, userId: record.userId };
+}
+__name(consumeResetToken, "consumeResetToken");
+
+// src/modules/auth/routes.ts
+var COOKIE2 = "classsync_session";
+function sessionCookieOpts(env) {
+  const dev = isDev(env);
+  return {
+    httpOnly: true,
+    secure: !dev,
+    sameSite: "Lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 14
+  };
+}
+__name(sessionCookieOpts, "sessionCookieOpts");
+var FEATURE = "auth";
+function isMobileClient(c) {
+  return clientChannelFromHeader(c.req.header("X-Client")) === "mobile";
+}
+__name(isMobileClient, "isMobileClient");
+function isDev(env) {
+  return String(env.ENVIRONMENT ?? "dev") === "dev";
+}
+__name(isDev, "isDev");
+function availableModes(roles) {
+  return [...roles];
+}
+__name(availableModes, "availableModes");
+async function postLogin(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: { code: "VALIDATION_ERROR", message: "Invalid JSON body" } }, 400);
+  }
+  const identifier = body.identifier?.trim();
+  const password = body.password;
+  if (!identifier || !password) {
+    return c.json(
+      { error: { code: "VALIDATION_ERROR", message: "identifier and password required" } },
+      400
+    );
+  }
+  await ensureSeedUsers(c.env.KV);
+  const user = await findUserByIdentifier(c.env.KV, identifier);
+  if (!user || !await verifyPassword(password, user.password_hash)) {
+    logAuthFailure(c, "invalid_credentials", "POST /v1/auth/login");
+    return c.json({ error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials" } }, 401);
+  }
+  const channel = clientChannelFromHeader(c.req.header("X-Client"));
+  if (!canLoginOnChannel(user.roles, channel)) {
+    logAuthFailure(c, "wrong_client", "POST /v1/auth/login");
+    return c.json(
+      {
+        error: {
+          code: "WRONG_CLIENT",
+          message: channel === "web" ? "Use the ClassSync mobile app to sign in with this account." : "Use the ClassSync admin web portal to sign in with this account."
+        }
+      },
+      403
+    );
+  }
+  const initialMode = resolveInitialMode(user.roles);
+  const session = await createSession(c.env.KV, user.id, initialMode);
+  const me = toMeUser(user, initialMode);
+  logFeatureSuccess(c, FEATURE, "login", {
+    user_id: user.id,
+    duration_ms: Date.now() - start,
+    client: isMobileClient(c) ? "mobile" : "web"
+  });
+  if (isMobileClient(c)) {
+    return c.json({ user: me, access_token: session.id });
+  }
+  setCookie(c, COOKIE2, session.id, sessionCookieOpts(c.env));
+  return c.json({ user: me });
+}
+__name(postLogin, "postLogin");
+async function postLogout(c) {
+  const start = Date.now();
+  const session = c.get("session");
+  await deleteSession(c.env.KV, session.id);
+  deleteCookie(c, COOKIE2, { path: "/" });
+  logFeatureSuccess(c, FEATURE, "logout", {
+    user_id: session.userId,
+    duration_ms: Date.now() - start
+  });
+  return c.body(null, 204);
+}
+__name(postLogout, "postLogout");
+async function getMe(c) {
+  const start = Date.now();
+  const user = c.get("user");
+  const activeMode = c.get("activeMode");
+  logFeatureSuccess(c, FEATURE, "me", {
+    user_id: user.id,
+    duration_ms: Date.now() - start
+  });
+  return c.json({
+    user: toMeUser(user, activeMode),
+    requires_mode_selection: requiresModeSelection(user.roles) && activeMode == null,
+    available_modes: availableModes(user.roles)
+  });
+}
+__name(getMe, "getMe");
+async function postMode(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: { code: "VALIDATION_ERROR", message: "Invalid JSON body" } }, 400);
+  }
+  const mode = body.mode;
+  if (mode !== "Teacher" && mode !== "LinkedContact") {
+    return c.json(
+      { error: { code: "VALIDATION_ERROR", message: "mode must be Teacher or LinkedContact" } },
+      400
+    );
+  }
+  const user = c.get("user");
+  if (!user.roles.includes(mode)) {
+    logAuthFailure(c, "mode_not_allowed", "POST /v1/mode");
+    return c.json({ error: { code: "FORBIDDEN", message: "Mode not allowed for this user" } }, 403);
+  }
+  const session = c.get("session");
+  const updated = await updateSessionMode(c.env.KV, session.id, mode);
+  if (!updated) {
+    return c.json({ error: { code: "UNAUTHENTICATED", message: "Invalid session" } }, 401);
+  }
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: user.id,
+    action: "mode_switch",
+    meta: { mode, session_id: session.id }
+  });
+  logFeatureSuccess(c, "rbac", "mode_switch", {
+    user_id: user.id,
+    duration_ms: Date.now() - start,
+    mode
+  });
+  return c.json({ active_mode: mode });
+}
+__name(postMode, "postMode");
+async function postForgotPassword(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: { code: "VALIDATION_ERROR", message: "Invalid JSON body" } }, 400);
+  }
+  const identifier = body.identifier?.trim();
+  if (!identifier) {
+    return c.json({ error: { code: "VALIDATION_ERROR", message: "identifier required" } }, 400);
+  }
+  const user = await findUserByIdentifier(c.env.KV, identifier);
+  if (user) {
+    await issueResetToken(c.env.KV, user.id, { exposeTestKey: isDev(c.env) });
+    logFeatureSuccess(c, FEATURE, "forgot_password", {
+      user_id: user.id,
+      duration_ms: Date.now() - start
+    });
+  }
+  return c.json({ accepted: true }, 202);
+}
+__name(postForgotPassword, "postForgotPassword");
+async function postResetPassword(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: { code: "VALIDATION_ERROR", message: "Invalid JSON body" } }, 400);
+  }
+  const token = body.token?.trim();
+  const password = body.password;
+  if (!token || !password || password.length < 8) {
+    return c.json(
+      { error: { code: "VALIDATION_ERROR", message: "token and password (min 8) required" } },
+      400
+    );
+  }
+  const result = await consumeResetToken(c.env.KV, token);
+  if (!result.ok) {
+    logAuthFailure(c, `reset_token_${result.reason}`, "POST /v1/auth/reset-password");
+    return c.json(
+      {
+        error: {
+          code: "RESET_TOKEN_INVALID",
+          message: result.reason === "used" ? "Reset token already used" : result.reason === "expired" ? "Reset token expired" : "Reset token invalid"
+        }
+      },
+      422
+    );
+  }
+  const user = await findUserById(c.env.KV, result.userId);
+  if (!user) {
+    logAuthFailure(c, "reset_token_invalid", "POST /v1/auth/reset-password");
+    return c.json({ error: { code: "RESET_TOKEN_INVALID", message: "Reset token invalid" } }, 422);
+  }
+  await updateUserPassword(c.env.KV, user, password);
+  logFeatureSuccess(c, FEATURE, "reset_password", {
+    user_id: user.id,
+    duration_ms: Date.now() - start
+  });
+  return c.body(null, 204);
+}
+__name(postResetPassword, "postResetPassword");
+async function getRbacAdminOnly(c) {
+  return c.json({ ok: true });
+}
+__name(getRbacAdminOnly, "getRbacAdminOnly");
+async function postRbacTeacherOnly(c) {
+  return c.json({ ok: true });
+}
+__name(postRbacTeacherOnly, "postRbacTeacherOnly");
+async function getRbacLinkedContactOnly(c) {
+  return c.json({ ok: true });
+}
+__name(getRbacLinkedContactOnly, "getRbacLinkedContactOnly");
+
+// src/middleware/rate-limit.ts
+function rateLimit(options) {
+  return async (c, next) => {
+    if ((c.env.ENVIRONMENT ?? "dev") === "dev") {
+      await next();
+      return;
+    }
+    const ip = c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For")?.split(",")[0]?.trim() || "unknown";
+    const key = `${options.keyPrefix}:${ip}`;
+    const currentStr = await c.env.KV.get(key);
+    const current = currentStr ? parseInt(currentStr, 10) : 0;
+    const nextCount = current + 1;
+    await c.env.KV.put(key, nextCount.toString(), { expirationTtl: options.windowSecs });
+    if (nextCount > options.maxRequests) {
+      return c.json({ error: { code: "RATE_LIMITED", message: "Too many requests" } }, 429);
+    }
+    await next();
+  };
+}
+__name(rateLimit, "rateLimit");
+
+// src/modules/roster/roster-store.ts
+var P = {
+  teacher: "roster:teacher:",
+  lc: "roster:lc:",
+  lcUser: "roster:lc_user:",
+  student: "roster:student:",
+  link: "roster:link:",
+  studentLinks: "roster:student_links:",
+  class: "roster:class:",
+  division: "roster:division:",
+  subject: "roster:subject:",
+  classTeacher: "roster:class_teacher:",
+  teaching: "roster:teaching:",
+  listTeachers: "roster:list:teachers",
+  listLc: "roster:list:lc",
+  listStudents: "roster:list:students",
+  listClasses: "roster:list:classes",
+  listSubjects: "roster:list:subjects",
+  listClassTeachers: "roster:list:class_teachers",
+  listTeaching: "roster:list:teaching"
+};
+function id() {
+  return crypto.randomUUID();
+}
+__name(id, "id");
+async function getJson(kv, key) {
+  const raw2 = await kv.get(key);
+  return raw2 ? JSON.parse(raw2) : null;
+}
+__name(getJson, "getJson");
+async function putJson(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
+}
+__name(putJson, "putJson");
+async function appendId(kv, listKey, entityId) {
+  const ids = await getJson(kv, listKey) ?? [];
+  if (!ids.includes(entityId)) {
+    ids.push(entityId);
+    await putJson(kv, listKey, ids);
+  }
+}
+__name(appendId, "appendId");
+async function studentLinkIds(kv, studentId) {
+  return await getJson(kv, `${P.studentLinks}${studentId}`) ?? [];
+}
+__name(studentLinkIds, "studentLinkIds");
+async function setStudentLinkIds(kv, studentId, linkIds) {
+  await putJson(kv, `${P.studentLinks}${studentId}`, linkIds);
+}
+__name(setStudentLinkIds, "setStudentLinkIds");
+async function ensureSeedLinkedContact(kv) {
+  const user = await findUserById(kv, "usr_seed_parent");
+  if (!user) throw new Error("seed parent missing");
+  const existing = await getJson(kv, `${P.lcUser}${user.id}`);
+  if (existing) return existing;
+  const lc = {
+    id: "lc_seed_parent",
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    phone: null,
+    status: "active"
+  };
+  await putJson(kv, `${P.lc}${lc.id}`, lc);
+  await putJson(kv, `${P.lcUser}${user.id}`, lc);
+  await appendId(kv, P.listLc, lc.id);
+  return lc;
+}
+__name(ensureSeedLinkedContact, "ensureSeedLinkedContact");
+async function findLinkedContactByUserId(kv, userId) {
+  await ensureSeedLinkedContact(kv);
+  return getJson(kv, `${P.lcUser}${userId}`);
+}
+__name(findLinkedContactByUserId, "findLinkedContactByUserId");
+async function listTeachers(kv) {
+  const ids = await getJson(kv, P.listTeachers) ?? [];
+  const out = [];
+  for (const tid of ids) {
+    const t = await getJson(kv, `${P.teacher}${tid}`);
+    if (t) out.push(t);
+  }
+  return out;
+}
+__name(listTeachers, "listTeachers");
+async function createTeacher(kv, input) {
+  const user = await createAuthUser(kv, {
+    email: input.email,
+    display_name: input.display_name,
+    password: input.password,
+    roles: ["Teacher"]
+  });
+  const teacher = {
+    id: `tch_${id().slice(0, 8)}`,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: "active"
+  };
+  await putJson(kv, `${P.teacher}${teacher.id}`, teacher);
+  await appendId(kv, P.listTeachers, teacher.id);
+  return teacher;
+}
+__name(createTeacher, "createTeacher");
+async function getTeacher(kv, teacherId) {
+  return getJson(kv, `${P.teacher}${teacherId}`);
+}
+__name(getTeacher, "getTeacher");
+async function updateTeacher(kv, teacherId, patch) {
+  const teacher = await getTeacher(kv, teacherId);
+  if (!teacher) return null;
+  if (patch.display_name !== void 0 || patch.email !== void 0) {
+    await updateAuthUserProfile(kv, teacher.user_id, patch);
+    const user = await findUserById(kv, teacher.user_id);
+    if (user) {
+      teacher.display_name = user.display_name;
+      teacher.email = user.email;
+    }
+  }
+  await putJson(kv, `${P.teacher}${teacherId}`, teacher);
+  return teacher;
+}
+__name(updateTeacher, "updateTeacher");
+async function deactivateTeacher(kv, teacherId) {
+  const teacher = await getTeacher(kv, teacherId);
+  if (!teacher) return null;
+  teacher.status = "inactive";
+  await putJson(kv, `${P.teacher}${teacherId}`, teacher);
+  return teacher;
+}
+__name(deactivateTeacher, "deactivateTeacher");
+async function listLinkedContacts(kv) {
+  const ids = await getJson(kv, P.listLc) ?? [];
+  const out = [];
+  for (const lid of ids) {
+    const lc = await getJson(kv, `${P.lc}${lid}`);
+    if (lc) out.push(lc);
+  }
+  return out;
+}
+__name(listLinkedContacts, "listLinkedContacts");
+async function createLinkedContact(kv, input) {
+  const user = await createAuthUser(kv, {
+    email: input.email,
+    display_name: input.display_name,
+    password: input.password,
+    roles: ["LinkedContact"],
+    phone: input.phone ?? null
+  });
+  const lc = {
+    id: `lc_${id().slice(0, 8)}`,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    phone: user.phone,
+    status: "active"
+  };
+  await putJson(kv, `${P.lc}${lc.id}`, lc);
+  await putJson(kv, `${P.lcUser}${user.id}`, lc);
+  await appendId(kv, P.listLc, lc.id);
+  return lc;
+}
+__name(createLinkedContact, "createLinkedContact");
+async function getLinkedContact(kv, linkedContactId) {
+  return getJson(kv, `${P.lc}${linkedContactId}`);
+}
+__name(getLinkedContact, "getLinkedContact");
+async function updateLinkedContact(kv, linkedContactId, patch) {
+  const lc = await getLinkedContact(kv, linkedContactId);
+  if (!lc) return null;
+  await updateAuthUserProfile(kv, lc.user_id, patch);
+  const user = await findUserById(kv, lc.user_id);
+  if (user) {
+    lc.display_name = user.display_name;
+    lc.email = user.email;
+    if (patch.phone !== void 0) lc.phone = patch.phone;
+  }
+  await putJson(kv, `${P.lc}${linkedContactId}`, lc);
+  await putJson(kv, `${P.lcUser}${lc.user_id}`, lc);
+  return lc;
+}
+__name(updateLinkedContact, "updateLinkedContact");
+async function deactivateLinkedContact(kv, linkedContactId) {
+  const lc = await getLinkedContact(kv, linkedContactId);
+  if (!lc) return null;
+  lc.status = "inactive";
+  await putJson(kv, `${P.lc}${linkedContactId}`, lc);
+  return lc;
+}
+__name(deactivateLinkedContact, "deactivateLinkedContact");
+async function createClass(kv, input) {
+  const klass = { id: `cls_${id().slice(0, 8)}`, name: input.name, grade: input.grade };
+  await putJson(kv, `${P.class}${klass.id}`, klass);
+  await appendId(kv, P.listClasses, klass.id);
+  return klass;
+}
+__name(createClass, "createClass");
+async function getClass(kv, classId) {
+  return getJson(kv, `${P.class}${classId}`);
+}
+__name(getClass, "getClass");
+async function createDivision(kv, classId, name) {
+  if (!await getClass(kv, classId)) return null;
+  const division = { id: `div_${id().slice(0, 8)}`, class_id: classId, name };
+  await putJson(kv, `${P.division}${division.id}`, division);
+  return division;
+}
+__name(createDivision, "createDivision");
+async function listClassesWithDivisions(kv) {
+  const ids = await getJson(kv, P.listClasses) ?? [];
+  const items = [];
+  for (const cid of ids) {
+    const klass = await getJson(kv, `${P.class}${cid}`);
+    if (!klass) continue;
+    const allDivisions = await listAllDivisions(kv);
+    items.push({ ...klass, divisions: allDivisions.filter((d) => d.class_id === cid) });
+  }
+  return items;
+}
+__name(listClassesWithDivisions, "listClassesWithDivisions");
+async function listAllDivisions(kv) {
+  const list = await kv.list({ prefix: P.division });
+  const out = [];
+  for (const k of list.keys) {
+    const d = await getJson(kv, k.name);
+    if (d) out.push(d);
+  }
+  return out;
+}
+__name(listAllDivisions, "listAllDivisions");
+async function getDivision(kv, divisionId) {
+  return getJson(kv, `${P.division}${divisionId}`);
+}
+__name(getDivision, "getDivision");
+async function createSubject(kv, name) {
+  const subject = { id: `sub_${id().slice(0, 8)}`, name };
+  await putJson(kv, `${P.subject}${subject.id}`, subject);
+  await appendId(kv, P.listSubjects, subject.id);
+  return subject;
+}
+__name(createSubject, "createSubject");
+async function listSubjects(kv) {
+  const ids = await getJson(kv, P.listSubjects) ?? [];
+  const out = [];
+  for (const sid of ids) {
+    const s = await getJson(kv, `${P.subject}${sid}`);
+    if (s) out.push(s);
+  }
+  return out;
+}
+__name(listSubjects, "listSubjects");
+async function createStudent(kv, input) {
+  if (!input.primary_guardian) {
+    throw new Error("PRIMARY_REQUIRED");
+  }
+  let primaryLc;
+  if ("linked_contact_id" in input.primary_guardian) {
+    const lc = await getLinkedContact(kv, input.primary_guardian.linked_contact_id);
+    if (!lc) throw new Error("LC_NOT_FOUND");
+    primaryLc = lc;
+  } else {
+    primaryLc = await createLinkedContact(kv, input.primary_guardian.create_linked_contact);
+  }
+  const student = {
+    id: `stu_${id().slice(0, 8)}`,
+    name: input.name,
+    admission_no: input.admission_no,
+    class_id: input.class_id,
+    division_id: input.division_id,
+    status: "active",
+    frozen: false
+  };
+  const link = {
+    id: `lnk_${id().slice(0, 8)}`,
+    student_id: student.id,
+    linked_contact_id: primaryLc.id,
+    is_primary_guardian: true,
+    status: "active"
+  };
+  await putJson(kv, `${P.student}${student.id}`, student);
+  await putJson(kv, `${P.link}${link.id}`, link);
+  await setStudentLinkIds(kv, student.id, [link.id]);
+  await appendId(kv, P.listStudents, student.id);
+  try {
+    const seedParent = await ensureSeedLinkedContact(kv);
+    if (seedParent.id !== primaryLc.id) {
+      const secondary = {
+        id: `lnk_${id().slice(0, 8)}`,
+        student_id: student.id,
+        linked_contact_id: seedParent.id,
+        is_primary_guardian: false,
+        status: "active"
+      };
+      await putJson(kv, `${P.link}${secondary.id}`, secondary);
+      const linkIds = await studentLinkIds(kv, student.id);
+      linkIds.push(secondary.id);
+      await setStudentLinkIds(kv, student.id, linkIds);
+    }
+  } catch {
+  }
+  return { student, link, primary: primaryLc };
+}
+__name(createStudent, "createStudent");
+async function listStudents(kv) {
+  const ids = await getJson(kv, P.listStudents) ?? [];
+  const items = [];
+  for (const sid of ids) {
+    const row = await studentAdminView(kv, sid);
+    if (row) items.push(row);
+  }
+  return items;
+}
+__name(listStudents, "listStudents");
+async function studentAdminView(kv, studentId) {
+  const student = await getJson(kv, `${P.student}${studentId}`);
+  if (!student) return null;
+  const links = await linksForStudent(kv, studentId);
+  const primary = links.find((l) => l.is_primary_guardian);
+  if (!primary) return null;
+  const lc = await getLinkedContact(kv, primary.linked_contact_id);
+  if (!lc) return null;
+  return {
+    id: student.id,
+    name: student.name,
+    admission_no: student.admission_no,
+    class_id: student.class_id,
+    division_id: student.division_id,
+    status: student.status,
+    primary_guardian: {
+      link_id: primary.id,
+      linked_contact_id: lc.id,
+      display_name: lc.display_name,
+      link_status: student.frozen ? "frozen" : primary.status
+    }
+  };
+}
+__name(studentAdminView, "studentAdminView");
+async function linksForStudent(kv, studentId) {
+  const ids = await studentLinkIds(kv, studentId);
+  const out = [];
+  for (const lid of ids) {
+    const link = await getJson(kv, `${P.link}${lid}`);
+    if (link) out.push(link);
+  }
+  return out;
+}
+__name(linksForStudent, "linksForStudent");
+async function reassignPrimary(kv, studentId, linkedContactId) {
+  const student = await getJson(kv, `${P.student}${studentId}`);
+  if (!student) return null;
+  const lc = await getLinkedContact(kv, linkedContactId);
+  if (!lc) return null;
+  const links = await linksForStudent(kv, studentId);
+  for (const link of links) {
+    link.is_primary_guardian = link.linked_contact_id === linkedContactId;
+    if (link.is_primary_guardian) link.status = "active";
+    await putJson(kv, `${P.link}${link.id}`, link);
+  }
+  const hasLink = links.some((l) => l.linked_contact_id === linkedContactId);
+  if (!hasLink) {
+    const link = {
+      id: `lnk_${id().slice(0, 8)}`,
+      student_id: studentId,
+      linked_contact_id: linkedContactId,
+      is_primary_guardian: true,
+      status: "active"
+    };
+    await putJson(kv, `${P.link}${link.id}`, link);
+    const ids = await studentLinkIds(kv, studentId);
+    ids.push(link.id);
+    await setStudentLinkIds(kv, studentId, ids);
+  }
+  student.frozen = false;
+  await putJson(kv, `${P.student}${studentId}`, student);
+  return studentAdminView(kv, studentId);
+}
+__name(reassignPrimary, "reassignPrimary");
+async function createStudentLink(kv, input) {
+  const student = await getJson(kv, `${P.student}${input.student_id}`);
+  const lc = await getLinkedContact(kv, input.linked_contact_id);
+  if (!student || !lc) return null;
+  if (input.is_primary_guardian) {
+    const existing = (await linksForStudent(kv, input.student_id)).find(
+      (l) => l.is_primary_guardian && l.status === "active"
+    );
+    if (existing) throw new Error("PRIMARY_EXISTS");
+  }
+  const link = {
+    id: `lnk_${id().slice(0, 8)}`,
+    student_id: input.student_id,
+    linked_contact_id: input.linked_contact_id,
+    is_primary_guardian: input.is_primary_guardian ?? false,
+    status: "active"
+  };
+  await putJson(kv, `${P.link}${link.id}`, link);
+  const ids = await studentLinkIds(kv, input.student_id);
+  ids.push(link.id);
+  await setStudentLinkIds(kv, input.student_id, ids);
+  return link;
+}
+__name(createStudentLink, "createStudentLink");
+async function revokeStudentLink(kv, linkId) {
+  const link = await getJson(kv, `${P.link}${linkId}`);
+  if (!link) return false;
+  link.status = "revoked";
+  await putJson(kv, `${P.link}${linkId}`, link);
+  return true;
+}
+__name(revokeStudentLink, "revokeStudentLink");
+async function revokePrimaryGuardian(kv, linkId) {
+  const link = await getJson(kv, `${P.link}${linkId}`);
+  if (!link || !link.is_primary_guardian) return null;
+  const student = await getJson(kv, `${P.student}${link.student_id}`);
+  if (!student) return null;
+  student.frozen = true;
+  await putJson(kv, `${P.student}${link.student_id}`, student);
+  const links = await linksForStudent(kv, link.student_id);
+  for (const l of links) {
+    if (l.status === "active") {
+      l.status = "frozen";
+      await putJson(kv, `${P.link}${l.id}`, l);
+    }
+  }
+  link.status = "frozen";
+  await putJson(kv, `${P.link}${linkId}`, link);
+  return link;
+}
+__name(revokePrimaryGuardian, "revokePrimaryGuardian");
+async function createClassTeacher(kv, input) {
+  if (!await getTeacher(kv, input.teacher_id)) return null;
+  if (!await getClass(kv, input.class_id)) return null;
+  if (!await getDivision(kv, input.division_id)) return null;
+  const row = { id: `ct_${id().slice(0, 8)}`, ...input };
+  await putJson(kv, `${P.classTeacher}${row.id}`, row);
+  await appendId(kv, P.listClassTeachers, row.id);
+  return row;
+}
+__name(createClassTeacher, "createClassTeacher");
+async function listClassTeachers(kv) {
+  const ids = await getJson(kv, P.listClassTeachers) ?? [];
+  const out = [];
+  for (const cid of ids) {
+    const row = await getJson(kv, `${P.classTeacher}${cid}`);
+    if (row) out.push(row);
+  }
+  return out;
+}
+__name(listClassTeachers, "listClassTeachers");
+async function createTeachingAssignment(kv, input) {
+  if (!await getTeacher(kv, input.teacher_id)) return null;
+  if (!await getClass(kv, input.class_id)) return null;
+  if (!await getDivision(kv, input.division_id)) return null;
+  const subject = await getJson(kv, `${P.subject}${input.subject_id}`);
+  if (!subject) return null;
+  const row = {
+    id: `ta_${id().slice(0, 8)}`,
+    teacher_id: input.teacher_id,
+    class_id: input.class_id,
+    division_id: input.division_id,
+    subject_id: input.subject_id,
+    starts_on: input.starts_on,
+    ends_on: input.ends_on ?? null
+  };
+  await putJson(kv, `${P.teaching}${row.id}`, row);
+  await appendId(kv, P.listTeaching, row.id);
+  return row;
+}
+__name(createTeachingAssignment, "createTeachingAssignment");
+async function listTeachingAssignments(kv) {
+  const ids = await getJson(kv, P.listTeaching) ?? [];
+  const out = [];
+  for (const tid of ids) {
+    const row = await getJson(kv, `${P.teaching}${tid}`);
+    if (row) out.push(row);
+  }
+  return out;
+}
+__name(listTeachingAssignments, "listTeachingAssignments");
+async function linkedContactStudentView(kv, userId, studentId) {
+  const lc = await findLinkedContactByUserId(kv, userId);
+  if (!lc) return { ok: false, code: "NOT_LINKED" };
+  const student = await getJson(kv, `${P.student}${studentId}`);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  if (student.frozen) return { ok: false, code: "FROZEN" };
+  const links = await linksForStudent(kv, studentId);
+  const mine = links.find((l) => l.linked_contact_id === lc.id && l.status !== "revoked");
+  if (!mine || mine.status === "frozen") return { ok: false, code: mine ? "FROZEN" : "NOT_LINKED" };
+  const klass = await getClass(kv, student.class_id);
+  const division = await getDivision(kv, student.division_id);
+  return {
+    ok: true,
+    view: {
+      id: student.id,
+      name: student.name,
+      class_name: klass?.name ?? "",
+      division_name: division?.name ?? "",
+      access_status: student.frozen ? "frozen" : "active"
+    }
+  };
+}
+__name(linkedContactStudentView, "linkedContactStudentView");
+
+// src/modules/roster/routes.ts
+var FEATURE2 = "roster";
+function err(code, message) {
+  return { error: { code, message } };
+}
+__name(err, "err");
+function pathId(c, name) {
+  return c.req.param(name) ?? "";
+}
+__name(pathId, "pathId");
+async function listTeachersRoute(c) {
+  return c.json({ items: await listTeachers(c.env.KV) });
+}
+__name(listTeachersRoute, "listTeachersRoute");
+async function createTeacherRoute(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.email || !body.display_name || !body.password) {
+    return c.json(err("VALIDATION_ERROR", "email, display_name, password required"), 400);
+  }
+  try {
+    const teacher = await createTeacher(c.env.KV, {
+      email: body.email,
+      display_name: body.display_name,
+      password: body.password
+    });
+    logFeatureSuccess(c, FEATURE2, "create_teacher", { duration_ms: Date.now() - start });
+    return c.json(teacher, 201);
+  } catch (e) {
+    logFeatureError(c, FEATURE2, "create_teacher", e);
+    if (e instanceof Error && e.message === "USER_EXISTS") {
+      return c.json(err("VALIDATION_ERROR", "User already exists"), 422);
+    }
+    throw e;
+  }
+}
+__name(createTeacherRoute, "createTeacherRoute");
+async function updateTeacherRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const teacher = await updateTeacher(c.env.KV, pathId(c, "teacherId"), body);
+  if (!teacher) return c.json(err("NOT_FOUND", "Teacher not found"), 404);
+  return c.json(teacher);
+}
+__name(updateTeacherRoute, "updateTeacherRoute");
+async function deactivateTeacherRoute(c) {
+  const teacher = await deactivateTeacher(c.env.KV, pathId(c, "teacherId"));
+  if (!teacher) return c.json(err("NOT_FOUND", "Teacher not found"), 404);
+  return c.json(teacher);
+}
+__name(deactivateTeacherRoute, "deactivateTeacherRoute");
+async function listLinkedContactsRoute(c) {
+  return c.json({ items: await listLinkedContacts(c.env.KV) });
+}
+__name(listLinkedContactsRoute, "listLinkedContactsRoute");
+async function createLinkedContactRoute(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.email || !body.display_name || !body.password) {
+    return c.json(err("VALIDATION_ERROR", "email, display_name, password required"), 400);
+  }
+  try {
+    const lc = await createLinkedContact(c.env.KV, {
+      email: body.email,
+      display_name: body.display_name,
+      password: body.password,
+      phone: body.phone
+    });
+    logFeatureSuccess(c, FEATURE2, "create_linked_contact", { duration_ms: Date.now() - start });
+    return c.json(lc, 201);
+  } catch (e) {
+    logFeatureError(c, FEATURE2, "create_linked_contact", e);
+    if (e instanceof Error && e.message === "USER_EXISTS") {
+      return c.json(err("VALIDATION_ERROR", "User already exists"), 422);
+    }
+    throw e;
+  }
+}
+__name(createLinkedContactRoute, "createLinkedContactRoute");
+async function updateLinkedContactRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const lc = await updateLinkedContact(c.env.KV, pathId(c, "linkedContactId"), body);
+  if (!lc) return c.json(err("NOT_FOUND", "Linked contact not found"), 404);
+  return c.json(lc);
+}
+__name(updateLinkedContactRoute, "updateLinkedContactRoute");
+async function deactivateLinkedContactRoute(c) {
+  const lc = await deactivateLinkedContact(c.env.KV, pathId(c, "linkedContactId"));
+  if (!lc) return c.json(err("NOT_FOUND", "Linked contact not found"), 404);
+  return c.json(lc);
+}
+__name(deactivateLinkedContactRoute, "deactivateLinkedContactRoute");
+async function listStudentsRoute(c) {
+  return c.json({ items: await listStudents(c.env.KV) });
+}
+__name(listStudentsRoute, "listStudentsRoute");
+async function createStudentRoute(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.primary_guardian) {
+    return c.json(err("PRIMARY_GUARDIAN_REQUIRED", "PrimaryGuardian required at student create"), 422);
+  }
+  if (!body.name || !body.admission_no || !body.class_id || !body.division_id) {
+    return c.json(err("VALIDATION_ERROR", "Missing required student fields"), 400);
+  }
+  try {
+    const { student, link, primary } = await createStudent(c.env.KV, {
+      name: body.name,
+      admission_no: body.admission_no,
+      class_id: body.class_id,
+      division_id: body.division_id,
+      primary_guardian: body.primary_guardian
+    });
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get("userId"),
+      action: "roster.student_create",
+      meta: { student_id: student.id, primary_link_id: link.id }
+    });
+    logFeatureSuccess(c, FEATURE2, "create_student", {
+      duration_ms: Date.now() - start,
+      student_id: student.id
+    });
+    return c.json(
+      {
+        id: student.id,
+        name: student.name,
+        admission_no: student.admission_no,
+        class_id: student.class_id,
+        division_id: student.division_id,
+        status: student.status,
+        primary_guardian: {
+          link_id: link.id,
+          linked_contact_id: primary.id,
+          display_name: primary.display_name,
+          link_status: link.status
+        }
+      },
+      201
+    );
+  } catch (e) {
+    logFeatureError(c, FEATURE2, "create_student", e);
+    if (e instanceof Error && (e.message === "PRIMARY_REQUIRED" || e.message === "LC_NOT_FOUND")) {
+      const code = e.message === "LC_NOT_FOUND" ? "NOT_FOUND" : "PRIMARY_GUARDIAN_REQUIRED";
+      const msg = e.message === "LC_NOT_FOUND" ? "Linked contact not found" : "PrimaryGuardian required at student create";
+      return c.json(err(code, msg), e.message === "LC_NOT_FOUND" ? 404 : 422);
+    }
+    throw e;
+  }
+}
+__name(createStudentRoute, "createStudentRoute");
+async function reassignPrimaryRoute(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.linked_contact_id || body.consent_purpose !== "processing") {
+    return c.json(err("VALIDATION_ERROR", "linked_contact_id and consent required"), 422);
+  }
+  const studentId = pathId(c, "studentId");
+  const linkedContactId = body.linked_contact_id;
+  const row = await reassignPrimary(c.env.KV, studentId, linkedContactId);
+  if (!row) return c.json(err("NOT_FOUND", "Student or contact not found"), 404);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "roster.reassign_primary",
+    meta: { student_id: studentId, linked_contact_id: linkedContactId }
+  });
+  logFeatureSuccess(c, FEATURE2, "reassign_primary", {
+    duration_ms: Date.now() - start,
+    student_id: studentId
+  });
+  return c.json(row);
+}
+__name(reassignPrimaryRoute, "reassignPrimaryRoute");
+async function createStudentLinkRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.student_id || !body.linked_contact_id) {
+    return c.json(err("VALIDATION_ERROR", "student_id and linked_contact_id required"), 400);
+  }
+  try {
+    const link = await createStudentLink(c.env.KV, {
+      student_id: body.student_id,
+      linked_contact_id: body.linked_contact_id,
+      is_primary_guardian: body.is_primary_guardian
+    });
+    if (!link) return c.json(err("NOT_FOUND", "Student or contact not found"), 404);
+    return c.json(link, 201);
+  } catch (e) {
+    if (e instanceof Error && e.message === "PRIMARY_EXISTS") {
+      return c.json(err("PRIMARY_EXISTS", "Student already has a primary guardian"), 422);
+    }
+    throw e;
+  }
+}
+__name(createStudentLinkRoute, "createStudentLinkRoute");
+async function revokeStudentLinkRoute(c) {
+  const linkId = pathId(c, "linkId");
+  const ok = await revokeStudentLink(c.env.KV, linkId);
+  if (!ok) return c.json(err("NOT_FOUND", "Link not found"), 404);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "roster.revoke_link",
+    meta: { link_id: linkId }
+  });
+  logFeatureSuccess(c, FEATURE2, "revoke_link", { link_id: linkId });
+  return c.body(null, 204);
+}
+__name(revokeStudentLinkRoute, "revokeStudentLinkRoute");
+async function revokePrimaryGuardianRoute(c) {
+  const start = Date.now();
+  const linkId = pathId(c, "linkId");
+  const link = await revokePrimaryGuardian(c.env.KV, linkId);
+  if (!link) return c.json(err("NOT_FOUND", "Primary link not found"), 404);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "roster.revoke_primary",
+    meta: { link_id: linkId, student_id: link.student_id }
+  });
+  logFeatureSuccess(c, FEATURE2, "revoke_primary", {
+    duration_ms: Date.now() - start,
+    student_id: link.student_id
+  });
+  return c.json(link);
+}
+__name(revokePrimaryGuardianRoute, "revokePrimaryGuardianRoute");
+async function listClassesRoute(c) {
+  return c.json({ items: await listClassesWithDivisions(c.env.KV) });
+}
+__name(listClassesRoute, "listClassesRoute");
+async function createClassRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.name || !body.grade) {
+    return c.json(err("VALIDATION_ERROR", "name and grade required"), 400);
+  }
+  return c.json(await createClass(c.env.KV, { name: body.name, grade: body.grade }), 201);
+}
+__name(createClassRoute, "createClassRoute");
+async function createDivisionRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.name) return c.json(err("VALIDATION_ERROR", "name required"), 400);
+  const division = await createDivision(c.env.KV, pathId(c, "classId"), body.name);
+  if (!division) return c.json(err("NOT_FOUND", "Class not found"), 404);
+  return c.json(division, 201);
+}
+__name(createDivisionRoute, "createDivisionRoute");
+async function listSubjectsRoute(c) {
+  return c.json({ items: await listSubjects(c.env.KV) });
+}
+__name(listSubjectsRoute, "listSubjectsRoute");
+async function createSubjectRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.name) return c.json(err("VALIDATION_ERROR", "name required"), 400);
+  return c.json(await createSubject(c.env.KV, body.name), 201);
+}
+__name(createSubjectRoute, "createSubjectRoute");
+async function listClassTeachersRoute(c) {
+  return c.json({ items: await listClassTeachers(c.env.KV) });
+}
+__name(listClassTeachersRoute, "listClassTeachersRoute");
+async function createClassTeacherRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.teacher_id || !body.class_id || !body.division_id) {
+    return c.json(err("VALIDATION_ERROR", "teacher_id, class_id, division_id required"), 400);
+  }
+  const row = await createClassTeacher(c.env.KV, {
+    teacher_id: body.teacher_id,
+    class_id: body.class_id,
+    division_id: body.division_id
+  });
+  if (!row) return c.json(err("NOT_FOUND", "Teacher, class, or division not found"), 404);
+  return c.json(row, 201);
+}
+__name(createClassTeacherRoute, "createClassTeacherRoute");
+async function listTeachingAssignmentsRoute(c) {
+  return c.json({ items: await listTeachingAssignments(c.env.KV) });
+}
+__name(listTeachingAssignmentsRoute, "listTeachingAssignmentsRoute");
+async function createTeachingAssignmentRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.teacher_id || !body.class_id || !body.division_id || !body.subject_id || !body.starts_on) {
+    return c.json(err("VALIDATION_ERROR", "Missing required assignment fields"), 400);
+  }
+  const row = await createTeachingAssignment(c.env.KV, {
+    teacher_id: body.teacher_id,
+    class_id: body.class_id,
+    division_id: body.division_id,
+    subject_id: body.subject_id,
+    starts_on: body.starts_on,
+    ends_on: body.ends_on
+  });
+  if (!row) return c.json(err("NOT_FOUND", "Assignment target not found"), 404);
+  return c.json(row, 201);
+}
+__name(createTeachingAssignmentRoute, "createTeachingAssignmentRoute");
+async function getLinkedContactStudentRoute(c) {
+  const result = await linkedContactStudentView(c.env.KV, c.get("userId"), pathId(c, "studentId"));
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") return c.json(err("NOT_FOUND", "Student not found"), 404);
+    if (result.code === "FROZEN") return c.json(err("FROZEN", "Student access is frozen"), 403);
+    return c.json(err("FORBIDDEN", "Not linked to this student"), 403);
+  }
+  return c.json(result.view);
+}
+__name(getLinkedContactStudentRoute, "getLinkedContactStudentRoute");
+
 // src/index.ts
 var app = new Hono2();
 var started = false;
@@ -2211,6 +3880,77 @@ app.use("*", async (c, next) => {
 });
 app.use("*", logger());
 app.get("/v1/health", getHealth);
+app.post(
+  "/v1/auth/login",
+  rateLimit({ windowSecs: 60 * 15, maxRequests: 5, keyPrefix: "rl:login" }),
+  postLogin
+);
+app.post(
+  "/v1/auth/forgot-password",
+  rateLimit({ windowSecs: 60 * 60, maxRequests: 3, keyPrefix: "rl:forgot" }),
+  postForgotPassword
+);
+app.post(
+  "/v1/auth/reset-password",
+  rateLimit({ windowSecs: 60 * 60, maxRequests: 3, keyPrefix: "rl:reset" }),
+  postResetPassword
+);
+app.post("/v1/auth/logout", sessionAuth, postLogout);
+app.get("/v1/me", sessionAuth, getMe);
+app.post("/v1/mode", sessionAuth, postMode);
+app.get("/v1/rbac/admin-only", sessionAuth, requireCapability("Admin"), getRbacAdminOnly);
+app.post(
+  "/v1/rbac/teacher-only",
+  sessionAuth,
+  requireCapability("Teacher"),
+  requireMode("Teacher"),
+  postRbacTeacherOnly
+);
+app.get(
+  "/v1/rbac/linked-contact-only",
+  sessionAuth,
+  requireCapability("LinkedContact"),
+  requireMode("LinkedContact"),
+  getRbacLinkedContactOnly
+);
+var adminRoster = [
+  sessionAuth,
+  requireCapability("Admin")
+];
+app.get("/v1/admin/roster/teachers", ...adminRoster, listTeachersRoute);
+app.post("/v1/admin/roster/teachers", ...adminRoster, createTeacherRoute);
+app.patch("/v1/admin/roster/teachers/:teacherId", ...adminRoster, updateTeacherRoute);
+app.post("/v1/admin/roster/teachers/:teacherId/deactivate", ...adminRoster, deactivateTeacherRoute);
+app.get("/v1/admin/roster/linked-contacts", ...adminRoster, listLinkedContactsRoute);
+app.post("/v1/admin/roster/linked-contacts", ...adminRoster, createLinkedContactRoute);
+app.patch("/v1/admin/roster/linked-contacts/:linkedContactId", ...adminRoster, updateLinkedContactRoute);
+app.post(
+  "/v1/admin/roster/linked-contacts/:linkedContactId/deactivate",
+  ...adminRoster,
+  deactivateLinkedContactRoute
+);
+app.get("/v1/admin/roster/students", ...adminRoster, listStudentsRoute);
+app.post("/v1/admin/roster/students", ...adminRoster, createStudentRoute);
+app.post("/v1/admin/roster/students/:studentId/reassign-primary", ...adminRoster, reassignPrimaryRoute);
+app.post("/v1/admin/roster/student-links", ...adminRoster, createStudentLinkRoute);
+app.delete("/v1/admin/roster/student-links/:linkId", ...adminRoster, revokeStudentLinkRoute);
+app.post("/v1/admin/roster/student-links/:linkId/revoke-primary", ...adminRoster, revokePrimaryGuardianRoute);
+app.get("/v1/admin/roster/classes", ...adminRoster, listClassesRoute);
+app.post("/v1/admin/roster/classes", ...adminRoster, createClassRoute);
+app.post("/v1/admin/roster/classes/:classId/divisions", ...adminRoster, createDivisionRoute);
+app.get("/v1/admin/roster/subjects", ...adminRoster, listSubjectsRoute);
+app.post("/v1/admin/roster/subjects", ...adminRoster, createSubjectRoute);
+app.get("/v1/admin/roster/class-teachers", ...adminRoster, listClassTeachersRoute);
+app.post("/v1/admin/roster/class-teachers", ...adminRoster, createClassTeacherRoute);
+app.get("/v1/admin/roster/teaching-assignments", ...adminRoster, listTeachingAssignmentsRoute);
+app.post("/v1/admin/roster/teaching-assignments", ...adminRoster, createTeachingAssignmentRoute);
+app.get(
+  "/v1/linked-contact/students/:studentId",
+  sessionAuth,
+  requireCapability("LinkedContact"),
+  requireMode("LinkedContact"),
+  getLinkedContactStudentRoute
+);
 var index_default = app;
 export {
   index_default as default

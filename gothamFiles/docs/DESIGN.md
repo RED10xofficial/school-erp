@@ -26,7 +26,7 @@
 
 **LinkedContact (mobile):** Login → mode (if dual-role) → **child switcher** → **dashboard** (attendance + today's summary) = first win.
 
-**Teacher (mobile/web):** Login → mode → **today's class attendance** or **chat inbox** = first win.
+**Teacher (mobile):** Login → mode → **today's class attendance** or **chat inbox** = first win.
 
 **Admin (web):** Login → **roster overview** or **unlinked/frozen queue** = first win.
 

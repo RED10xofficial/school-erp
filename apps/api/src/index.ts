@@ -1,9 +1,49 @@
 import { Hono } from 'hono';
-import { logger, logStartup } from './middleware/logger';
+import { logger, logStartup, type LogVars } from './middleware/logger';
+import { sessionAuth, type AuthVars } from './middleware/session-auth';
 import { getHealth } from './modules/health/routes';
+import { requireCapability, requireMode } from './middleware/rbac';
+import {
+  getMe,
+  getRbacAdminOnly,
+  getRbacLinkedContactOnly,
+  postForgotPassword,
+  postLogin,
+  postLogout,
+  postMode,
+  postRbacTeacherOnly,
+  postResetPassword,
+} from './modules/auth/routes';
+import { rateLimit } from './middleware/rate-limit';
 import type { Env } from './env';
+import {
+  createClassRoute,
+  createClassTeacherRoute,
+  createDivisionRoute,
+  createLinkedContactRoute,
+  createStudentLinkRoute,
+  createStudentRoute,
+  createSubjectRoute,
+  createTeacherRoute,
+  createTeachingAssignmentRoute,
+  deactivateLinkedContactRoute,
+  deactivateTeacherRoute,
+  getLinkedContactStudentRoute,
+  listClassTeachersRoute,
+  listClassesRoute,
+  listLinkedContactsRoute,
+  listStudentsRoute,
+  listSubjectsRoute,
+  listTeachersRoute,
+  listTeachingAssignmentsRoute,
+  reassignPrimaryRoute,
+  revokePrimaryGuardianRoute,
+  revokeStudentLinkRoute,
+  updateLinkedContactRoute,
+  updateTeacherRoute,
+} from './modules/roster/routes';
 
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
 
 let started = false;
 app.use('*', async (c, next) => {
@@ -16,5 +56,88 @@ app.use('*', async (c, next) => {
 
 app.use('*', logger());
 app.get('/v1/health', getHealth);
+
+app.post(
+  '/v1/auth/login',
+  rateLimit({ windowSecs: 60 * 15, maxRequests: 5, keyPrefix: 'rl:login' }),
+  postLogin,
+);
+app.post(
+  '/v1/auth/forgot-password',
+  rateLimit({ windowSecs: 60 * 60, maxRequests: 3, keyPrefix: 'rl:forgot' }),
+  postForgotPassword,
+);
+app.post(
+  '/v1/auth/reset-password',
+  rateLimit({ windowSecs: 60 * 60, maxRequests: 3, keyPrefix: 'rl:reset' }),
+  postResetPassword,
+);
+app.post('/v1/auth/logout', sessionAuth, postLogout);
+app.get('/v1/me', sessionAuth, getMe);
+app.post('/v1/mode', sessionAuth, postMode);
+
+app.get('/v1/rbac/admin-only', sessionAuth, requireCapability('Admin'), getRbacAdminOnly);
+app.post(
+  '/v1/rbac/teacher-only',
+  sessionAuth,
+  requireCapability('Teacher'),
+  requireMode('Teacher'),
+  postRbacTeacherOnly,
+);
+app.get(
+  '/v1/rbac/linked-contact-only',
+  sessionAuth,
+  requireCapability('LinkedContact'),
+  requireMode('LinkedContact'),
+  getRbacLinkedContactOnly,
+);
+
+const adminRoster = [
+  sessionAuth,
+  requireCapability('Admin'),
+] as const;
+
+app.get('/v1/admin/roster/teachers', ...adminRoster, listTeachersRoute);
+app.post('/v1/admin/roster/teachers', ...adminRoster, createTeacherRoute);
+app.patch('/v1/admin/roster/teachers/:teacherId', ...adminRoster, updateTeacherRoute);
+app.post('/v1/admin/roster/teachers/:teacherId/deactivate', ...adminRoster, deactivateTeacherRoute);
+
+app.get('/v1/admin/roster/linked-contacts', ...adminRoster, listLinkedContactsRoute);
+app.post('/v1/admin/roster/linked-contacts', ...adminRoster, createLinkedContactRoute);
+app.patch('/v1/admin/roster/linked-contacts/:linkedContactId', ...adminRoster, updateLinkedContactRoute);
+app.post(
+  '/v1/admin/roster/linked-contacts/:linkedContactId/deactivate',
+  ...adminRoster,
+  deactivateLinkedContactRoute,
+);
+
+app.get('/v1/admin/roster/students', ...adminRoster, listStudentsRoute);
+app.post('/v1/admin/roster/students', ...adminRoster, createStudentRoute);
+app.post('/v1/admin/roster/students/:studentId/reassign-primary', ...adminRoster, reassignPrimaryRoute);
+
+app.post('/v1/admin/roster/student-links', ...adminRoster, createStudentLinkRoute);
+app.delete('/v1/admin/roster/student-links/:linkId', ...adminRoster, revokeStudentLinkRoute);
+app.post('/v1/admin/roster/student-links/:linkId/revoke-primary', ...adminRoster, revokePrimaryGuardianRoute);
+
+app.get('/v1/admin/roster/classes', ...adminRoster, listClassesRoute);
+app.post('/v1/admin/roster/classes', ...adminRoster, createClassRoute);
+app.post('/v1/admin/roster/classes/:classId/divisions', ...adminRoster, createDivisionRoute);
+
+app.get('/v1/admin/roster/subjects', ...adminRoster, listSubjectsRoute);
+app.post('/v1/admin/roster/subjects', ...adminRoster, createSubjectRoute);
+
+app.get('/v1/admin/roster/class-teachers', ...adminRoster, listClassTeachersRoute);
+app.post('/v1/admin/roster/class-teachers', ...adminRoster, createClassTeacherRoute);
+
+app.get('/v1/admin/roster/teaching-assignments', ...adminRoster, listTeachingAssignmentsRoute);
+app.post('/v1/admin/roster/teaching-assignments', ...adminRoster, createTeachingAssignmentRoute);
+
+app.get(
+  '/v1/linked-contact/students/:studentId',
+  sessionAuth,
+  requireCapability('LinkedContact'),
+  requireMode('LinkedContact'),
+  getLinkedContactStudentRoute,
+);
 
 export default app;

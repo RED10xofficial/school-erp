@@ -4,7 +4,7 @@
 
 ## Mission
 
-Login, logout, password reset, and secure sessions for Admin / Teacher / LinkedContact — web HttpOnly cookie, mobile Bearer in secure storage.
+Login, logout, password reset, and secure sessions — **Admin on web** (HttpOnly cookie), **Teacher / LinkedContact on mobile** (Bearer in secure storage).
 
 ## Done when
 
@@ -23,7 +23,7 @@ Login, logout, password reset, and secure sessions for Admin / Teacher / LinkedC
 |-------|------|
 | OpenAPI | `gothamFiles/openapi/f2.yaml` |
 | Backend | `apps/api/src/modules/auth/`, session middleware, KV sessions |
-| Frontend | `apps/admin` auth routes; `apps/mobile` AuthStack |
+| Frontend | `apps/admin` Admin auth routes only; `apps/mobile` AuthStack for Teacher / LinkedContact |
 | Tests | `apps/api/src/modules/auth/**/*.test.ts` |
 
 ## Security touch

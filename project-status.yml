@@ -23,7 +23,7 @@ project:
     hosting: "Cloudflare"
     cicd: "GitHub Actions + Wrangler"
   created_at: "2026-07-16"
-  last_updated: "2026-07-16"
+  last_updated: "2026-07-18"
 
 phases:
   discovery:
@@ -74,7 +74,7 @@ phases:
     overall_score: null
 
 current_phase: feature_loop
-current_feature: F2
+current_feature: F4
 
 milestones:
   - id: M0
@@ -114,7 +114,7 @@ features:
   - id: F2
     name: Auth & sessions
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M1
     design: true
@@ -122,105 +122,129 @@ features:
     execution_doc: true
     openapi: true
     tests: true
-    demo_approved: false
+    backend: true
+    observability: true
+    frontend: true
+    code_review: true
+    demo_approved: true
   - id: F3
     name: RBAC & dual-role mode
     type: product
-    status: pending
+    status: done
     risk: high
     milestone: M1
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    spike: true
+    openapi: true
+    tests: true
+    backend: true
+    observability: true
+    frontend: true
+    code_review: true
+    demo_approved: true
   - id: F4
     name: Admin roster & linkage
     type: product
-    status: pending
+    status: in_progress
     risk: high
     milestone: M1
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    spike: true
+    openapi: true
+    tests: true
+    backend: true
+    observability: true
+    frontend: true
+    code_review: true
+    demo_approved: true
   - id: F5
     name: LinkedContact child switcher & dashboard shell
     type: product
     status: pending
     risk: medium
     milestone: M1
-    demo_approved: false
+    demo_approved: true
   - id: F6
     name: Daily attendance
     type: product
     status: pending
     risk: medium
     milestone: M1
-    demo_approved: false
+    demo_approved: true
   - id: F7
     name: Subject chat
     type: product
     status: pending
     risk: medium
     milestone: M1
-    demo_approved: false
+    demo_approved: true
   - id: F8
     name: ClassTeacher class announce
     type: product
     status: pending
     risk: low
     milestone: M1
-    demo_approved: false
+    demo_approved: true
   - id: F9
     name: Marks & reports publish
     type: product
     status: pending
     risk: medium
     milestone: M1
-    demo_approved: false
+    demo_approved: true
   - id: F10
     name: Admin announcements
     type: product
     status: pending
     risk: low
     milestone: M2
-    demo_approved: false
+    demo_approved: true
   - id: F11
     name: Leave applications
     type: product
     status: pending
     risk: medium
     milestone: M2
-    demo_approved: false
+    demo_approved: true
   - id: F12
     name: School calendar & teacher notes
     type: product
     status: pending
     risk: low
     milestone: M2
-    demo_approved: false
+    demo_approved: true
   - id: F13
     name: Extra services opt-in
     type: product
     status: pending
     risk: low
     milestone: M2
-    demo_approved: false
+    demo_approved: true
   - id: F14
     name: Fees & payments
     type: product
     status: pending
     risk: high
     milestone: M3
-    demo_approved: false
+    demo_approved: true
   - id: F15
     name: Bus roster & requests
     type: product
     status: pending
     risk: medium
     milestone: M3
-    demo_approved: false
+    demo_approved: true
   - id: F16
     name: AI progress assistant
     type: product
     status: pending
     risk: high
     milestone: M4
-    demo_approved: false
+    demo_approved: true
 
 parallel: []
 roadmap:
@@ -341,7 +365,7 @@ interview:
   max_questions: 24
   current_question: ""
   started_at: "2026-07-16"
-  last_updated: "2026-07-16"
+  last_updated: "2026-07-18"
   summary: "FEATURE_LIST drafted; 3 open questions block PRD"
   log:
     - q: 1

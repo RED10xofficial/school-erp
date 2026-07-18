@@ -1,11 +1,74 @@
 {
   "failures": {
     "fb0069832b81f723": {
-      "count": 1,
+      "count": 27,
       "message": "Fox Lock — Verify fingerprint stale vs patrol state",
-      "last": "2026-07-17T15:26:39.177Z"
+      "last": "2026-07-18T12:17:08.735Z"
+    },
+    "80622e78149702fa": {
+      "count": 9,
+      "message": "F3: TDD red-green evidence missing before backend implementation",
+      "last": "2026-07-17T16:44:03.548Z"
+    },
+    "a8ebc1ac0c743595": {
+      "count": 65,
+      "message": "F1: source changed since last verify — re-run Fox --verify",
+      "last": "2026-07-18T12:09:59.851Z"
+    },
+    "bb04d03ff67e31d0": {
+      "count": 9,
+      "message": "F3: TRACEABILITY.md missing rows for all PRD ACs",
+      "last": "2026-07-17T16:44:03.549Z"
+    },
+    "3f5767a40ed943fd": {
+      "count": 1,
+      "message": "F1: verify evidence older than 4h — re-run before demo",
+      "last": "2026-07-18T04:08:36.650Z"
+    },
+    "3e5adf5ad5af76ca": {
+      "count": 1,
+      "message": "F3: unplanned routes — not in OpenAPI: Set-Cookie (apps/api/src/modules/auth/f3-rbac.test.ts)",
+      "last": "2026-07-18T04:08:36.652Z"
+    },
+    "8210df696b58aecd": {
+      "count": 8,
+      "message": "F3: smoke — smoke evidence missing",
+      "last": "2026-07-18T04:10:20.530Z"
+    },
+    "e3570e832c7cbd8d": {
+      "count": 5,
+      "message": "F3: smoke — smoke evidence stale — source changed",
+      "last": "2026-07-18T04:42:11.356Z"
+    },
+    "de996e70b2f10d41": {
+      "count": 5,
+      "message": "F3: source changed since last verify — re-run Fox --verify",
+      "last": "2026-07-18T04:42:11.357Z"
+    },
+    "6dedd2836ebacfd1": {
+      "count": 5,
+      "message": "F4: F3 must be demo_approved before starting F4",
+      "last": "2026-07-18T04:42:12.329Z"
+    },
+    "9d5f6109758e929a": {
+      "count": 1,
+      "message": "F4: TDD red-green evidence missing before backend implementation",
+      "last": "2026-07-18T07:07:12.001Z"
+    },
+    "d06d7033bd01e83d": {
+      "count": 20,
+      "message": "F4: TRACEABILITY.md missing rows for all PRD ACs",
+      "last": "2026-07-18T07:08:08.686Z"
+    },
+    "4f7885efe3d8feb1": {
+      "count": 1,
+      "message": "DX verify typecheck failed (pnpm typecheck) — fix before proceeding",
+      "last": "2026-07-18T12:07:36.245Z"
+    },
+    "10f22f6d213832e1": {
+      "count": 5,
+      "message": "YAML parse error: Map keys must be unique at line 164, column 5:\n\n    demo_approved: true\n    name: LinkedContact child switcher & dashboard shell\n    ^\n",
+      "last": "2026-07-18T12:12:09.809Z"
     }
-  },
-  "cleared_at": "2026-07-17T15:26:00.000Z",
-  "reason": "Gate PASS — historical FAIL counts no longer apply (phase + F1 smoke/tasks resolved)"
+  }
 }

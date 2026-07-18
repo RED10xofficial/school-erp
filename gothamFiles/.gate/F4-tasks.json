@@ -1,0 +1,56 @@
+{
+  "feature": "F4",
+  "at": "2026-07-18T12:18:44.165Z",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "[AC 1] Admin can create/update/deactivate Teacher and LinkedContact login accounts.",
+      "passes": true
+    },
+    {
+      "id": "T2",
+      "title": "[AC 2] Student create requires PrimaryGuardian StudentLink in same transaction; incomplete create rejected.",
+      "passes": true
+    },
+    {
+      "id": "T3",
+      "title": "[AC 3] Exactly one PrimaryGuardian per active student; reassignment requires new consent record.",
+      "passes": true
+    },
+    {
+      "id": "T4",
+      "title": "[AC 4] Admin can CRUD classes, divisions, subjects, ClassTeachers, TeachingAssignments.",
+      "passes": true
+    },
+    {
+      "id": "T5",
+      "title": "[AC 5] Many LinkedContacts ↔ many Students via StudentLinks.",
+      "passes": true
+    },
+    {
+      "id": "T6",
+      "title": "[AC 6] Primary revoke/consent withdraw freezes LinkedContact access (403) until new primary + consent.",
+      "passes": true
+    },
+    {
+      "id": "T7",
+      "title": "[AC 7] LinkedContact API responses omit other contacts' PII.",
+      "passes": true
+    },
+    {
+      "id": "T8",
+      "title": "[AC 8] Wrong-adult link revocable immediately; prior notifications not recalled.",
+      "passes": true
+    },
+    {
+      "id": "T9",
+      "title": "[AC 9] Revoking all links for a contact does not delete student academic history.",
+      "passes": true
+    },
+    {
+      "id": "T10",
+      "title": "[AC 10] Student create without PrimaryGuardian → 422, no student row.",
+      "passes": true
+    }
+  ]
+}

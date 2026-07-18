@@ -8,8 +8,8 @@ const saved = (typeof localStorage !== 'undefined'
 
 void i18n.use(initReactI18next).init({
   resources,
-  lng: saved ?? defaultLocale,
-  fallbackLng: 'en',
+  lng: saved === 'ml' ? 'ml' : defaultLocale,
+  fallbackLng: defaultLocale,
   defaultNS: 'common',
   interpolation: { escapeValue: false },
 });

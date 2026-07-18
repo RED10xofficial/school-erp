@@ -1,4 +1,4 @@
-# Workflow checklist — 2026-07-17
+# Workflow checklist — 2026-07-18
 
 **Profile:** saas-web
 **Phase chain:** discovery → prd → architecture → design_system → feature_loop

@@ -11,14 +11,42 @@
   --color-border: #d8dad6;
   --color-text: #1a1f1c;
   --color-muted-foreground: #5c6760;
-  --font-sans: 'IBM Plex Sans', 'Noto Sans Malayalam', system-ui, sans-serif;
+  --color-error: #b42318;
+  --color-error-muted: #fef3f2;
+  --color-warning: #b54708;
+  --color-warning-muted: #fff6ed;
+  --color-muted: #eef0ec;
+  --font-sans: 'IBM Plex Mono', 'Noto Sans Malayalam', ui-monospace, monospace;
   --spacing-section: 48px;
   --spacing-touch: 44px;
+  --spacing-xs: 4px;
   --radius-card: 8px;
+  --radius-auth-panel: 24px;
 }
 
 body {
   font-family: var(--font-sans);
   background-color: var(--color-surface);
   color: var(--color-text);
+}
+
+@keyframes field-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15%,
+  45%,
+  75% {
+    transform: translateX(calc(var(--spacing-xs) * -1.5));
+  }
+  30%,
+  60%,
+  90% {
+    transform: translateX(calc(var(--spacing-xs) * 1.5));
+  }
+}
+
+.field-shake {
+  animation: field-shake 0.45s ease-in-out;
 }

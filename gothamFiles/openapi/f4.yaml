@@ -1,0 +1,1061 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F4 Admin roster & linkage
+  version: 0.4.0
+  description: >
+    Admin roster CRUD for teachers, linked contacts, students (with mandatory
+    PrimaryGuardian), classes, and staff assignments. DPDP linkage invariants
+    enforced at API + DB layer.
+paths:
+  /v1/admin/roster/teachers:
+    get:
+      summary: List teachers
+      operationId: listTeachers
+      x-ac-ids: ['1']
+      tags: [roster, admin]
+      security: &adminSecurity
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Teacher roster
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Teacher'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create teacher login account
+      operationId: createTeacher
+      x-ac-ids: ['1']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTeacherRequest'
+      responses:
+        '201':
+          description: Teacher created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/roster/teachers/{teacherId}:
+    patch:
+      summary: Update teacher
+      operationId: updateTeacher
+      x-ac-ids: ['1']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/teacherId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTeacherRequest'
+      responses:
+        '200':
+          description: Teacher updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/roster/teachers/{teacherId}/deactivate:
+    post:
+      summary: Deactivate teacher account
+      operationId: deactivateTeacher
+      x-ac-ids: ['1']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/teacherId'
+      responses:
+        '200':
+          description: Teacher deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/admin/roster/linked-contacts:
+    get:
+      summary: List linked contacts (admin view — full PII)
+      operationId: listLinkedContacts
+      x-ac-ids: ['1', '5']
+      tags: [roster, admin]
+      security: *adminSecurity
+      responses:
+        '200':
+          description: Linked contact roster
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LinkedContactAdmin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create linked contact login account
+      operationId: createLinkedContact
+      x-ac-ids: ['1', '5']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLinkedContactRequest'
+      responses:
+        '201':
+          description: Linked contact created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkedContactAdmin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/roster/linked-contacts/{linkedContactId}:
+    patch:
+      summary: Update linked contact
+      operationId: updateLinkedContact
+      x-ac-ids: ['1']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/linkedContactId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLinkedContactRequest'
+      responses:
+        '200':
+          description: Linked contact updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkedContactAdmin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/roster/linked-contacts/{linkedContactId}/deactivate:
+    post:
+      summary: Deactivate linked contact account
+      operationId: deactivateLinkedContact
+      x-ac-ids: ['1', '9']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/linkedContactId'
+      responses:
+        '200':
+          description: Linked contact deactivated; student academic history preserved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkedContactAdmin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/admin/roster/students:
+    get:
+      summary: List students
+      operationId: listStudents
+      x-ac-ids: ['2', '3']
+      tags: [roster, admin]
+      security: *adminSecurity
+      responses:
+        '200':
+          description: Student roster with primary guardian summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StudentAdmin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create student with mandatory PrimaryGuardian link
+      operationId: createStudent
+      x-ac-ids: ['2', '10']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStudentRequest'
+      responses:
+        '201':
+          description: Student and PrimaryGuardian link created atomically
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAdmin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Missing PrimaryGuardian — no student row created
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+  /v1/admin/roster/students/{studentId}:
+    patch:
+      summary: Update student
+      operationId: updateStudent
+      x-ac-ids: ['2', '3']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/studentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStudentRequest'
+      responses:
+        '200':
+          description: Student updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAdmin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/roster/students/{studentId}/reassign-primary:
+    post:
+      summary: Reassign PrimaryGuardian with new consent record
+      operationId: reassignPrimaryGuardian
+      x-ac-ids: ['3']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/studentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReassignPrimaryRequest'
+      responses:
+        '200':
+          description: Primary guardian reassigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAdmin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /v1/admin/roster/student-links:
+    post:
+      summary: Link a linked contact to a student
+      operationId: createStudentLink
+      x-ac-ids: ['5']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStudentLinkRequest'
+      responses:
+        '201':
+          description: Student link created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/admin/roster/student-links/{linkId}:
+    delete:
+      summary: Revoke student link (wrong-adult or caregiver leave)
+      operationId: revokeStudentLink
+      x-ac-ids: ['8', '9']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/linkId'
+      responses:
+        '204':
+          description: Link revoked; access stops; history preserved
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/roster/student-links/{linkId}/revoke-primary:
+    post:
+      summary: Revoke PrimaryGuardian — freezes LinkedContact access for student
+      operationId: revokePrimaryGuardian
+      x-ac-ids: ['6', '8']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/linkId'
+      responses:
+        '200':
+          description: Primary revoked; student contact access frozen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/admin/roster/classes:
+    get:
+      summary: List classes with divisions
+      operationId: listClasses
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      responses:
+        '200':
+          description: Classes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ClassWithDivisions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create class
+      operationId: createClass
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClassRequest'
+      responses:
+        '201':
+          description: Class created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Class'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/roster/classes/{classId}/divisions:
+    post:
+      summary: Add division to class
+      operationId: createDivision
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      parameters:
+        - $ref: '#/components/parameters/classId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDivisionRequest'
+      responses:
+        '201':
+          description: Division created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Division'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/admin/roster/subjects:
+    get:
+      summary: List subjects
+      operationId: listSubjects
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      responses:
+        '200':
+          description: Subjects
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Subject'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create subject
+      operationId: createSubject
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubjectRequest'
+      responses:
+        '201':
+          description: Subject created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subject'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /v1/admin/roster/class-teachers:
+    get:
+      summary: List class teacher assignments
+      operationId: listClassTeachers
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      responses:
+        '200':
+          description: Class teachers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ClassTeacher'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Assign class teacher
+      operationId: createClassTeacher
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClassTeacherRequest'
+      responses:
+        '201':
+          description: Class teacher assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassTeacher'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /v1/admin/roster/teaching-assignments:
+    get:
+      summary: List teaching assignments
+      operationId: listTeachingAssignments
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      responses:
+        '200':
+          description: Teaching assignments
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TeachingAssignment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create teaching assignment
+      operationId: createTeachingAssignment
+      x-ac-ids: ['4']
+      tags: [roster, admin]
+      security: *adminSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTeachingAssignmentRequest'
+      responses:
+        '201':
+          description: Teaching assignment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeachingAssignment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /v1/linked-contact/students/{studentId}:
+    get:
+      summary: LinkedContact view of linked student (no other contacts' PII)
+      operationId: getLinkedContactStudent
+      x-ac-ids: ['6', '7']
+      tags: [roster, linked-contact]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/studentId'
+      responses:
+        '200':
+          description: Student summary for requesting linked contact only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentLinkedContactView'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Access frozen, wrong link, or not linked to student
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      $ref: './f2.yaml#/components/securitySchemes/cookieAuth'
+    bearerAuth:
+      $ref: './f2.yaml#/components/securitySchemes/bearerAuth'
+
+  parameters:
+    teacherId:
+      name: teacherId
+      in: path
+      required: true
+      schema:
+        type: string
+    linkedContactId:
+      name: linkedContactId
+      in: path
+      required: true
+      schema:
+        type: string
+    studentId:
+      name: studentId
+      in: path
+      required: true
+      schema:
+        type: string
+    linkId:
+      name: linkId
+      in: path
+      required: true
+      schema:
+        type: string
+    classId:
+      name: classId
+      in: path
+      required: true
+      schema:
+        type: string
+
+  responses:
+    Unauthorized:
+      description: Not authenticated
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+    Forbidden:
+      description: Missing Admin capability
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+    Unprocessable:
+      description: Business rule violation
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+
+  schemas:
+    AccountStatus:
+      type: string
+      enum: [active, inactive]
+    LinkStatus:
+      type: string
+      enum: [active, revoked, frozen]
+    StudentStatus:
+      type: string
+      enum: [active, inactive]
+
+    Teacher:
+      type: object
+      required: [id, user_id, display_name, status]
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        display_name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+
+    CreateTeacherRequest:
+      type: object
+      required: [email, display_name, password]
+      properties:
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        password:
+          type: string
+          minLength: 8
+
+    UpdateTeacherRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+        email:
+          type: string
+          format: email
+
+    LinkedContactAdmin:
+      type: object
+      required: [id, user_id, display_name, status]
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        display_name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+
+    CreateLinkedContactRequest:
+      type: object
+      required: [email, display_name, password]
+      properties:
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+        phone:
+          type: string
+        password:
+          type: string
+          minLength: 8
+
+    UpdateLinkedContactRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+
+    PrimaryGuardianInput:
+      type: object
+      description: Existing linked contact or inline create — exactly one required
+      oneOf:
+        - type: object
+          required: [linked_contact_id]
+          properties:
+            linked_contact_id:
+              type: string
+        - type: object
+          required: [create_linked_contact]
+          properties:
+            create_linked_contact:
+              $ref: '#/components/schemas/CreateLinkedContactRequest'
+
+    CreateStudentRequest:
+      type: object
+      required: [name, admission_no, class_id, division_id, primary_guardian]
+      properties:
+        name:
+          type: string
+        admission_no:
+          type: string
+        class_id:
+          type: string
+        division_id:
+          type: string
+        primary_guardian:
+          $ref: '#/components/schemas/PrimaryGuardianInput'
+
+    UpdateStudentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        class_id:
+          type: string
+        division_id:
+          type: string
+        status:
+          $ref: '#/components/schemas/StudentStatus'
+
+    ReassignPrimaryRequest:
+      type: object
+      required: [linked_contact_id, consent_purpose]
+      properties:
+        linked_contact_id:
+          type: string
+        consent_purpose:
+          type: string
+          enum: [processing]
+
+    StudentAdmin:
+      type: object
+      required: [id, name, admission_no, class_id, division_id, status, primary_guardian]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        admission_no:
+          type: string
+        class_id:
+          type: string
+        division_id:
+          type: string
+        status:
+          $ref: '#/components/schemas/StudentStatus'
+        primary_guardian:
+          type: object
+          required: [link_id, linked_contact_id, display_name]
+          properties:
+            link_id:
+              type: string
+            linked_contact_id:
+              type: string
+            display_name:
+              type: string
+            link_status:
+              $ref: '#/components/schemas/LinkStatus'
+
+    StudentLinkedContactView:
+      type: object
+      description: No other LinkedContacts' email/phone/name exposed (AC7)
+      required: [id, name, class_name, division_name, access_status]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        class_name:
+          type: string
+        division_name:
+          type: string
+        access_status:
+          type: string
+          enum: [active, frozen]
+
+    CreateStudentLinkRequest:
+      type: object
+      required: [student_id, linked_contact_id]
+      properties:
+        student_id:
+          type: string
+        linked_contact_id:
+          type: string
+        is_primary_guardian:
+          type: boolean
+          default: false
+
+    StudentLink:
+      type: object
+      required: [id, student_id, linked_contact_id, is_primary_guardian, status]
+      properties:
+        id:
+          type: string
+        student_id:
+          type: string
+        linked_contact_id:
+          type: string
+        is_primary_guardian:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/LinkStatus'
+
+    Class:
+      type: object
+      required: [id, name, grade]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        grade:
+          type: string
+
+    Division:
+      type: object
+      required: [id, class_id, name]
+      properties:
+        id:
+          type: string
+        class_id:
+          type: string
+        name:
+          type: string
+
+    ClassWithDivisions:
+      allOf:
+        - $ref: '#/components/schemas/Class'
+        - type: object
+          properties:
+            divisions:
+              type: array
+              items:
+                $ref: '#/components/schemas/Division'
+
+    CreateClassRequest:
+      type: object
+      required: [name, grade]
+      properties:
+        name:
+          type: string
+        grade:
+          type: string
+
+    CreateDivisionRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    Subject:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+
+    CreateSubjectRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    ClassTeacher:
+      type: object
+      required: [id, teacher_id, class_id, division_id]
+      properties:
+        id:
+          type: string
+        teacher_id:
+          type: string
+        class_id:
+          type: string
+        division_id:
+          type: string
+
+    CreateClassTeacherRequest:
+      type: object
+      required: [teacher_id, class_id, division_id]
+      properties:
+        teacher_id:
+          type: string
+        class_id:
+          type: string
+        division_id:
+          type: string
+
+    TeachingAssignment:
+      type: object
+      required: [id, teacher_id, class_id, division_id, subject_id]
+      properties:
+        id:
+          type: string
+        teacher_id:
+          type: string
+        class_id:
+          type: string
+        division_id:
+          type: string
+        subject_id:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+
+    CreateTeachingAssignmentRequest:
+      type: object
+      required: [teacher_id, class_id, division_id, subject_id, starts_on]
+      properties:
+        teacher_id:
+          type: string
+        class_id:
+          type: string
+        division_id:
+          type: string
+        subject_id:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true

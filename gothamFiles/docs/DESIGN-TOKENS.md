@@ -47,7 +47,7 @@
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--font-sans` | `"IBM Plex Sans", "Noto Sans Malayalam", system-ui, sans-serif` | All UI |
+| `--font-sans` | `"IBM Plex Mono", "Noto Sans Malayalam", ui-monospace, monospace` | All UI |
 | `--font-mono` | `"IBM Plex Mono", ui-monospace, monospace` | IDs, audit refs |
 | `--text-xs` | `0.75rem` / 12px | Captions, badges |
 | `--text-sm` | `0.875rem` / 14px | Secondary body, table cells |
@@ -108,7 +108,7 @@ Base unit **4px**. Semantic tokens:
   --color-warning: #b54708;
   --color-error: #b42318;
   --color-blocked: #7a271a;
-  --font-sans: "IBM Plex Sans", "Noto Sans Malayalam", system-ui, sans-serif;
+  --font-sans: "IBM Plex Mono", "Noto Sans Malayalam", ui-monospace, monospace;
   --spacing-section: 48px;
   --spacing-touch: 44px;
   --radius-card: 8px;
@@ -132,7 +132,7 @@ Base unit **4px**. Semantic tokens:
 | Theme | Light (v1) |
 | Primary color | `#0D6B5C` deep teal-green |
 | Neutrals | Warm gray-green |
-| Typography | IBM Plex Sans + Noto Sans Malayalam |
+| Typography | IBM Plex Mono + Noto Sans Malayalam |
 | Density | Spacious mobile / balanced admin |
 | Icons | Lucide |
 | Corner radius | Subtle (6–8px) |

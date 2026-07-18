@@ -153,24 +153,43 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 
 ## 10. Screen shells (PRD mapping preview)
 
-| Route | Shell | Feature |
-|-------|-------|---------|
-| `/login` | AuthLayout centered card | F2 |
-| `/forgot-password` | AuthLayout | F2 |
-| `/reset-password` | AuthLayout | F2 |
-| `/mode` | Full-screen ModeSelect | F3 |
-| `/admin/*` | AppShell admin-sidebar | F4+ |
-| `/parent/*` | AppShell mobile-tabs + ChildSwitcher | F5+ |
-| `/teacher/*` | AppShell mobile-tabs (teacher set) | F6+ |
+| Route | Platform | Shell | Feature |
+|-------|----------|-------|---------|
+| `/login` | Admin web | AuthLayout centered card | F2 |
+| `/forgot-password` | Admin web | AuthLayout | F2 |
+| `/reset-password` | Admin web | AuthLayout | F2 |
+| `/admin/*` | Admin web | AppShell admin-sidebar | F4+ |
+| `/login` … AuthStack | Mobile | RN stack | F2 |
+| `/mode` | Mobile | Full-screen ModeSelect | F3 |
+| `/parent/*` | Mobile | AppShell mobile-tabs + ChildSwitcher | F5+ |
+| `/teacher/*` | Mobile | AppShell mobile-tabs (teacher set) | F6+ |
 
 ### F2 — Auth & sessions (sub-step 0)
 
-| Screen | Route | Components | AC |
-|--------|-------|------------|----|
-| Login | `/login` | AuthLayout, Input×2, Button primary + ghost, ErrorState | 1–2, 5 |
-| Forgot password | `/forgot-password` | AuthLayout, Input, Button, Toast, ErrorState | 4, 8 |
-| Reset password | `/reset-password?token=` | AuthLayout, Input×2, Button, ErrorState | 4, 8 |
-| Logout | AppShell TopBar | Button ghost/destructive → POST logout | 3, 7 |
-| Mobile AuthStack | RN stack | same primitives; secure store for token | 1–6 |
+| Screen | Route | Platform | Components | AC |
+|--------|-------|----------|------------|----|
+| Login | `/login` | Admin web | AuthLayout, Input×2, Button primary + ghost, ErrorState | 1–2, 5 |
+| Forgot password | `/forgot-password` | Admin web | AuthLayout, Input, Button, Toast, ErrorState | 4, 8 |
+| Reset password | `/reset-password?token=` | Admin web | AuthLayout, Input×2, Button, ErrorState | 4, 8 |
+| Logout | AppShell TopBar | Admin web | Button ghost/destructive → POST logout | 3, 7 |
+| Mobile AuthStack | Login → Forgot → Reset | Mobile | same primitives (RN), secure storage for session | 1–6 |
+
+### F3 — RBAC & dual-role mode (sub-step 0)
+
+| Screen | Route | Platform | Components | AC |
+|--------|-------|----------|------------|----|
+| Mode select | `/mode` | Mobile | Full screen, Button×2 (Teacher / Parent), ErrorState | 4–6 |
+| Deep link block | guarded routes | Mobile | AppShell banner (warning-muted), Button (Switch Mode) | 7–8 |
+
+### F4 — Admin roster & linkage (sub-step 0)
+
+| Screen | Route | Platform | Components | AC |
+|--------|-------|----------|------------|----|
+| Students roster | `/admin/students` | Admin web | AppShell admin-sidebar, DataTable, Form modal (student + PrimaryGuardian inline), Badge, ConfirmDialog, ErrorState, Toast | 2–3, 6, 10 |
+| Contacts & accounts | `/admin/contacts` | Admin web | AppShell, DataTable (tabbed Teachers / LinkedContacts), Form modal, StudentLink panel, ConfirmDialog, ErrorState | 1, 5, 7–9 |
+| Classes & subjects | `/admin/classes` | Admin web | AppShell, DataTable (class → division tree), Form modal, ErrorState | 4 |
+| Staff assignments | `/admin/assignments` | Admin web | AppShell, DataTable, Form modal (ClassTeacher + TeachingAssignment), ErrorState | 4 |
+
+**UX shape:** Admin roster is a four-screen CRUD shell under existing AppShell — no new layout primitives. Student create is a single transactional form: student fields + mandatory PrimaryGuardian selector (existing contact or inline create). Freeze/revoke states use `warning-muted` Badge + ConfirmDialog with plain-language DPDP copy (EN/ML via i18n). DataTable density per §9 admin rules; destructive actions always confirm.
 
 Tone: calm institutional trust — school name + logo as brand anchor; no marketing hero; bilingual EN/ML copy from `packages/i18n`.

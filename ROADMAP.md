@@ -13,9 +13,11 @@
 ## Completed
 
 - [x] **F1** Foundation / project scaffold — demo approved 2026-07-17
+- [x] **F2** Auth & sessions — demo approved 2026-07-17
+- [x] **F3** RBAC & dual-role mode — demo approved 2026-07-18
 
 ## In progress
 
-- [ ] **F2** Auth & sessions
+- [ ] **F4** Admin roster & linkage
 
 PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.

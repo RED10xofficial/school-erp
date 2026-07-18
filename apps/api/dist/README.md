@@ -1,1 +1,1 @@
-This folder contains the built output assets for the worker "classsync-api" generated at 2026-07-17T15:20:48.784Z.
+This folder contains the built output assets for the worker "classsync-api" generated at 2026-07-18T12:18:41.625Z.

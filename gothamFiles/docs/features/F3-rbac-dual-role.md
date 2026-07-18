@@ -14,8 +14,7 @@ As a user who may be both Teacher and LinkedContact, I want explicit role capabi
 8. [edge case] Push for own-child event while in Teacher mode does not auto-open child data without mode switch confirmation.
 
 ## Screens
-- mode-select → `/mode` · AC: 4–6
-- (mobile) ModeSelect · AC: 4–8
+- (mobile) mode-select → `/mode` · AC: 4–8
 
 ## Edge Cases & Error States
 - 7. [edge case] Deep link cannot bypass mode boundary (IDOR)
