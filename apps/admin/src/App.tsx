@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { getMe, logout, type MeUser } from './lib/auth-api';
+import { AccountPage } from './routes/AccountPage';
 import { AuthLoadingPage, DashboardPage } from './routes/DashboardPage';
 import { ForgotPasswordPage } from './routes/ForgotPasswordPage';
 import { LoginPage } from './routes/LoginPage';
@@ -80,19 +81,47 @@ export function App() {
         />
         <Route
           path="/admin/students"
-          element={user ? <StudentsPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
+          element={
+            user ? <StudentsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+          }
         />
         <Route
           path="/admin/contacts"
-          element={user ? <ContactsPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
+          element={
+            user ? <ContactsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+          }
         />
         <Route
           path="/admin/classes"
-          element={user ? <ClassesPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
+          element={
+            user ? <ClassesPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+          }
         />
         <Route
           path="/admin/assignments"
-          element={user ? <AssignmentsPage onLogout={handleLogout} /> : <Navigate to="/login" replace />}
+          element={
+            user ? <AssignmentsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+          }
+        />
+        <Route
+          path="/admin/profile"
+          element={
+            user ? (
+              <AccountPage user={user} onLogout={handleLogout} pageKey="shell.page.profile" />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            user ? (
+              <AccountPage user={user} onLogout={handleLogout} pageKey="shell.page.settings" />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
         />
         <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
       </Routes>

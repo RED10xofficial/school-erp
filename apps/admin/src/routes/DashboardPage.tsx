@@ -12,7 +12,7 @@ export function DashboardPage({ user, onLogout }: DashboardPageProps) {
   const { t } = useTranslation();
 
   return (
-    <AppShell onLogout={onLogout}>
+    <AppShell user={user} onLogout={onLogout}>
       <Card>
         <p className="text-base leading-relaxed text-text">
           {t('foundation.ready')} — {user.display_name}

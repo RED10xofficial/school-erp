@@ -60,4 +60,14 @@ export const formStyles = StyleSheet.create({
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
   },
+  input: {
+    flex: 1,
+    fontSize: typeScale.input,
+    fontFamily: fonts.regular,
+    color: colors.text,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surfaceSunken,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
 });

@@ -9,6 +9,33 @@ export type MeUser = {
   display_name: string;
   roles: string[];
   active_mode?: ActiveMode | null;
+  active_student_id?: string | null;
+};
+
+export type LinkedChildSummary = {
+  student_id: string;
+  display_name: string;
+  class_name: string;
+  division_name: string;
+};
+
+export type LinkedChildrenPage = {
+  items: LinkedChildSummary[];
+  total_active: number;
+  search_enabled: boolean;
+  next_cursor: string | null;
+};
+
+export type DashboardSection = {
+  id: string;
+  title: string;
+  placeholder: string;
+  href: string | null;
+};
+
+export type DashboardShell = {
+  student: LinkedChildSummary;
+  sections: DashboardSection[];
 };
 
 export type MeResponse = {
@@ -70,4 +97,24 @@ export async function resetPasswordMobile(token: string, password: string) {
     method: 'POST',
     body: JSON.stringify({ token, password }),
   });
+}
+
+export async function listChildrenMobile(token: string, q?: string, cursor?: string) {
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (cursor) params.set('cursor', cursor);
+  const qs = params.toString();
+  return apiFetch(`/v1/linked-contact/children${qs ? `?${qs}` : ''}`, { method: 'GET' }, token);
+}
+
+export async function setActiveChildMobile(token: string, studentId: string) {
+  return apiFetch(
+    '/v1/me/active-child',
+    { method: 'PUT', body: JSON.stringify({ student_id: studentId }) },
+    token,
+  );
+}
+
+export async function getDashboardMobile(token: string) {
+  return apiFetch('/v1/linked-contact/dashboard', { method: 'GET' }, token);
 }

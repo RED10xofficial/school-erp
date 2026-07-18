@@ -75,6 +75,7 @@ export function PasswordInput({
           type="button"
           className="absolute inset-y-0 right-0 flex min-w-[var(--spacing-touch)] items-center justify-center text-muted-foreground hover:text-text"
           onClick={() => setVisible((v) => !v)}
+          title={visible ? t('auth.password.hide') : t('auth.password.show')}
           aria-label={visible ? t('auth.password.hide') : t('auth.password.show')}
           aria-pressed={visible}
         >

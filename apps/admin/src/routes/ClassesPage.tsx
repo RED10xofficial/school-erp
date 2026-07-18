@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
+import type { MeUser } from '../lib/auth-api';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ErrorState } from '../components/ErrorState';
@@ -8,9 +9,9 @@ import { Input } from '../components/Input';
 import { Modal } from '../components/Modal';
 import { apiErrorMessage, rosterApi, type ClassWithDivisions, type Subject } from '../lib/roster-api';
 
-type ClassesPageProps = { onLogout: () => void };
+type ClassesPageProps = { user: MeUser; onLogout: () => void };
 
-export function ClassesPage({ onLogout }: ClassesPageProps) {
+export function ClassesPage({ user, onLogout }: ClassesPageProps) {
   const { t } = useTranslation();
   const [classes, setClasses] = useState<ClassWithDivisions[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -38,7 +39,7 @@ export function ClassesPage({ onLogout }: ClassesPageProps) {
   }, [load]);
 
   return (
-    <AppShell onLogout={onLogout}>
+    <AppShell user={user} onLogout={onLogout}>
       <div className="flex flex-col gap-6">
         <Card>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

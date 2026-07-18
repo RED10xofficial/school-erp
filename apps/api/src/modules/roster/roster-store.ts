@@ -461,6 +461,25 @@ async function linksForStudent(kv: KVNamespace, studentId: string): Promise<Stud
   return out;
 }
 
+/** Active selectable students linked to a LinkedContact (excludes frozen/revoked). */
+export async function selectableStudentIdsForContact(
+  kv: KVNamespace,
+  linkedContactId: string,
+): Promise<string[]> {
+  const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
+  const out: string[] = [];
+  for (const sid of ids) {
+    const student = await getJson<StudentRecord>(kv, `${P.student}${sid}`);
+    if (!student || student.frozen) continue;
+    const links = await linksForStudent(kv, sid);
+    const mine = links.find(
+      (l) => l.linked_contact_id === linkedContactId && l.status === 'active',
+    );
+    if (mine) out.push(sid);
+  }
+  return out;
+}
+
 export async function reassignPrimary(
   kv: KVNamespace,
   studentId: string,

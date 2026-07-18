@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
+import type { MeUser } from '../lib/auth-api';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -9,11 +10,11 @@ import { Input } from '../components/Input';
 import { Modal } from '../components/Modal';
 import { apiErrorMessage, rosterApi, type LinkedContact, type Teacher } from '../lib/roster-api';
 
-type ContactsPageProps = { onLogout: () => void };
+type ContactsPageProps = { user: MeUser; onLogout: () => void };
 
 type Tab = 'teachers' | 'contacts';
 
-export function ContactsPage({ onLogout }: ContactsPageProps) {
+export function ContactsPage({ user, onLogout }: ContactsPageProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('teachers');
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -53,7 +54,7 @@ export function ContactsPage({ onLogout }: ContactsPageProps) {
   }
 
   return (
-    <AppShell onLogout={onLogout}>
+    <AppShell user={user} onLogout={onLogout}>
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-lg font-semibold text-text">{t('roster.contacts.title')}</h1>

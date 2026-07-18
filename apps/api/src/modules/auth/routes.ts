@@ -132,7 +132,7 @@ export async function getMe(c: Context<{ Bindings: Env; Variables: AuthVars }>) 
   });
 
   return c.json({
-    user: toMeUser(user, activeMode),
+    user: toMeUser(user, activeMode, c.get('session').activeStudentId ?? null),
     requires_mode_selection: requiresModeSelection(user.roles) && activeMode == null,
     available_modes: availableModes(user.roles),
   });

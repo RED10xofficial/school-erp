@@ -9,6 +9,7 @@ export const colors = {
   border: '#D8DAD6',
   text: '#1A1F1C',
   textMuted: '#5C6760',
+  overlayScrim: 'rgba(26, 31, 28, 0.4)',
   error: '#B42318',
   errorMuted: '#FEF3F2',
   warning: '#B54708',

@@ -5,6 +5,7 @@ export type SessionRecord = {
   userId: string;
   expiresAt: number;
   activeMode: ActiveMode | null;
+  activeStudentId?: string | null;
 };
 
 const PREFIX = 'session:';
@@ -38,6 +39,7 @@ export async function getSession(
     userId: parsed.userId,
     expiresAt: parsed.expiresAt,
     activeMode: parsed.activeMode ?? null,
+    activeStudentId: parsed.activeStudentId ?? null,
   };
   return record;
 }
@@ -49,7 +51,20 @@ export async function updateSessionMode(
 ): Promise<SessionRecord | null> {
   const record = await getSession(kv, sessionId);
   if (!record) return null;
-  const next: SessionRecord = { ...record, activeMode };
+  const next: SessionRecord = { ...record, activeMode, activeStudentId: null };
+  const ttl = Math.max(1, Math.floor((record.expiresAt - Date.now()) / 1000));
+  await kv.put(`${PREFIX}${sessionId}`, JSON.stringify(next), { expirationTtl: ttl });
+  return next;
+}
+
+export async function updateSessionActiveStudent(
+  kv: KVNamespace,
+  sessionId: string,
+  activeStudentId: string | null,
+): Promise<SessionRecord | null> {
+  const record = await getSession(kv, sessionId);
+  if (!record) return null;
+  const next: SessionRecord = { ...record, activeStudentId };
   const ttl = Math.max(1, Math.floor((record.expiresAt - Date.now()) / 1000));
   await kv.put(`${PREFIX}${sessionId}`, JSON.stringify(next), { expirationTtl: ttl });
   return next;

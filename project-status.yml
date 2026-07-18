@@ -74,7 +74,7 @@ phases:
     overall_score: null
 
 current_phase: feature_loop
-current_feature: F4
+current_feature: F5
 
 milestones:
   - id: M0
@@ -147,7 +147,7 @@ features:
   - id: F4
     name: Admin roster & linkage
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M1
     design: true
@@ -164,9 +164,17 @@ features:
   - id: F5
     name: LinkedContact child switcher & dashboard shell
     type: product
-    status: pending
+    status: in_progress
     risk: medium
     milestone: M1
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    observability: true
+    frontend: true
     demo_approved: true
   - id: F6
     name: Daily attendance

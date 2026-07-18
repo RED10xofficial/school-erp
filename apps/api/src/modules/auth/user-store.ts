@@ -84,10 +84,22 @@ async function putUser(kv: KVNamespace, user: AuthUser): Promise<void> {
   if (user.phone) await kv.put(keyFor(user.phone), JSON.stringify(user));
 }
 
+async function repairUserIdIndex(kv: KVNamespace, raw: string): Promise<void> {
+  const user = JSON.parse(raw) as AuthUser;
+  const idKey = `${ID_PREFIX}${user.id}`;
+  if (!(await kv.get(idKey))) {
+    await kv.put(idKey, raw);
+  }
+}
+
 export async function ensureSeedUsers(kv: KVNamespace): Promise<void> {
   for (const seed of SEEDS) {
     const existing = await kv.get(keyFor(seed.email));
-    if (existing) continue;
+    if (existing) {
+      // ponytail: legacy dev KV may have email keys without user_id index
+      await repairUserIdIndex(kv, existing);
+      continue;
+    }
     const user: AuthUser = {
       ...seed,
       password_hash: await hashPassword(SEED_PASSWORD),
@@ -142,13 +154,22 @@ export function resolveInitialMode(roles: Role[]): ActiveMode | null {
   return null;
 }
 
-export function toMeUser(user: AuthUser, activeMode: ActiveMode | null) {
+export function toMeUser(
+  user: AuthUser,
+  activeMode: ActiveMode | null,
+  activeStudentId: string | null = null,
+) {
   return {
     id: user.id,
     display_name: user.display_name,
     roles: user.roles,
     email: user.email,
     active_mode: activeMode,
+    ...(activeMode === 'LinkedContact' && activeStudentId
+      ? { active_student_id: activeStudentId }
+      : activeMode === 'LinkedContact'
+        ? { active_student_id: null }
+        : {}),
     ...(user.phone ? { phone: user.phone } : {}),
   };
 }

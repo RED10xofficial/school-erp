@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
+import type { MeUser } from '../lib/auth-api';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -16,10 +17,11 @@ import {
 } from '../lib/roster-api';
 
 type StudentsPageProps = {
+  user: MeUser;
   onLogout: () => void;
 };
 
-export function StudentsPage({ onLogout }: StudentsPageProps) {
+export function StudentsPage({ user, onLogout }: StudentsPageProps) {
   const { t } = useTranslation();
   const [students, setStudents] = useState<StudentAdmin[]>([]);
   const [classes, setClasses] = useState<ClassWithDivisions[]>([]);
@@ -63,7 +65,7 @@ export function StudentsPage({ onLogout }: StudentsPageProps) {
   }
 
   return (
-    <AppShell onLogout={onLogout}>
+    <AppShell user={user} onLogout={onLogout}>
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-lg font-semibold text-text">{t('roster.students.title')}</h1>

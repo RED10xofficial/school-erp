@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
+import type { MeUser } from '../lib/auth-api';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ErrorState } from '../components/ErrorState';
@@ -15,9 +16,9 @@ import {
   type TeachingAssignment,
 } from '../lib/roster-api';
 
-type AssignmentsPageProps = { onLogout: () => void };
+type AssignmentsPageProps = { user: MeUser; onLogout: () => void };
 
-export function AssignmentsPage({ onLogout }: AssignmentsPageProps) {
+export function AssignmentsPage({ user, onLogout }: AssignmentsPageProps) {
   const { t } = useTranslation();
   const [classTeachers, setClassTeachers] = useState<ClassTeacher[]>([]);
   const [teaching, setTeaching] = useState<TeachingAssignment[]>([]);
@@ -64,7 +65,7 @@ export function AssignmentsPage({ onLogout }: AssignmentsPageProps) {
   }
 
   return (
-    <AppShell onLogout={onLogout}>
+    <AppShell user={user} onLogout={onLogout}>
       <div className="flex flex-col gap-6">
         <Card>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

@@ -33,3 +33,11 @@
 | F4 | 8. Wrong-adult link revocable immediately | apps/api/src/modules/roster/f4-roster.test.ts | DELETE /v1/admin/roster/student-links/{id} |
 | F4 | 9. Revoke links preserves student history | apps/api/src/modules/roster/f4-roster.test.ts | DELETE /v1/admin/roster/student-links/{id}, GET /v1/admin/roster/students |
 | F4 | 10. Student without PrimaryGuardian → 422 | apps/api/src/modules/roster/f4-roster.test.ts | POST /v1/admin/roster/students |
+| F5 | 1. Single active link skips switcher; dashboard loads | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children, PUT /v1/me/active-child, GET /v1/linked-contact/dashboard |
+| F5 | 2. Multiple active links listed in switcher | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children |
+| F5 | 3. Active child context on session + GET /v1/me | apps/api/src/modules/parent/f5-parent.test.ts | PUT /v1/me/active-child, GET /v1/me |
+| F5 | 4. Search when count > threshold | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children?q= |
+| F5 | 5. Dashboard shell placeholder sections | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/dashboard |
+| F5 | 6. Frozen students omitted; all frozen empty | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children |
+| F5 | 7. Paginated children list (high N) | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children?cursor=&limit= |
+| F5 | 8. Active child without link → 403 | apps/api/src/modules/parent/f5-parent.test.ts | PUT /v1/me/active-child |

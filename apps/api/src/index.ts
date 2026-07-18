@@ -42,6 +42,11 @@ import {
   updateLinkedContactRoute,
   updateTeacherRoute,
 } from './modules/roster/routes';
+import {
+  getLinkedContactDashboardRoute,
+  listLinkedContactChildrenRoute,
+  putActiveChildRoute,
+} from './modules/parent/routes';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
 
@@ -139,5 +144,15 @@ app.get(
   requireMode('LinkedContact'),
   getLinkedContactStudentRoute,
 );
+
+const linkedContactParent = [
+  sessionAuth,
+  requireCapability('LinkedContact'),
+  requireMode('LinkedContact'),
+] as const;
+
+app.get('/v1/linked-contact/children', ...linkedContactParent, listLinkedContactChildrenRoute);
+app.put('/v1/me/active-child', ...linkedContactParent, putActiveChildRoute);
+app.get('/v1/linked-contact/dashboard', ...linkedContactParent, getLinkedContactDashboardRoute);
 
 export default app;

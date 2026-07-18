@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 type ModalProps = {
   title: string;
   onClose: () => void;
@@ -5,6 +7,9 @@ type ModalProps = {
 };
 
 export function Modal({ title, onClose, children }: ModalProps) {
+  const { t } = useTranslation();
+  const closeLabel = t('common.close');
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div
@@ -21,6 +26,8 @@ export function Modal({ title, onClose, children }: ModalProps) {
             type="button"
             onClick={onClose}
             className="min-h-[var(--spacing-touch)] rounded-md px-3 text-sm text-muted-foreground"
+            title={closeLabel}
+            aria-label={closeLabel}
           >
             ×
           </button>

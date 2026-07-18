@@ -1,0 +1,217 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F5 LinkedContact child switcher & dashboard
+  version: 0.5.0
+  description: >
+    LinkedContact mobile flow: paginated child list with optional search,
+    session-scoped active child, and dashboard shell placeholders.
+paths:
+  /v1/linked-contact/children:
+    get:
+      summary: List linked children for the authenticated LinkedContact
+      operationId: listLinkedContactChildren
+      x-ac-ids: ['2', '4', '6', '7']
+      tags: [parent, linked-contact]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive search on display name (used when many children)
+          schema:
+            type: string
+            maxLength: 100
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Paginated active student links (frozen students omitted)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkedChildrenPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not in LinkedContact mode or access frozen
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+  /v1/me/active-child:
+    put:
+      summary: Set active child for current LinkedContact session
+      operationId: putActiveChild
+      x-ac-ids: ['1', '3', '8']
+      tags: [parent, linked-contact]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActiveChildRequest'
+      responses:
+        '200':
+          description: Active child updated on session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveChildResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: No active StudentLink to requested student
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+  /v1/linked-contact/dashboard:
+    get:
+      summary: Dashboard shell for session active child
+      operationId: getLinkedContactDashboard
+      x-ac-ids: ['5']
+      tags: [parent, linked-contact]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Placeholder dashboard sections for active child
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardShell'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: No active child or access frozen
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: Active child not set
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      $ref: './f2.yaml#/components/securitySchemes/cookieAuth'
+    bearerAuth:
+      $ref: './f2.yaml#/components/securitySchemes/bearerAuth'
+
+  responses:
+    Unauthorized:
+      description: Not authenticated
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+
+  schemas:
+    LinkedChildSummary:
+      type: object
+      required: [student_id, display_name, class_name, division_name]
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        class_name:
+          type: string
+        division_name:
+          type: string
+
+    LinkedChildrenPage:
+      type: object
+      required: [items, total_active, search_enabled]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkedChildSummary'
+        total_active:
+          type: integer
+          minimum: 0
+          description: Count of selectable children (for auto-skip when 1)
+        search_enabled:
+          type: boolean
+          description: True when total_active exceeds configured threshold (default 12)
+        next_cursor:
+          type: string
+          nullable: true
+
+    ActiveChildRequest:
+      type: object
+      required: [student_id]
+      properties:
+        student_id:
+          type: string
+          format: uuid
+
+    ActiveChildResponse:
+      type: object
+      required: [active_student_id, child]
+      properties:
+        active_student_id:
+          type: string
+          format: uuid
+        child:
+          $ref: '#/components/schemas/LinkedChildSummary'
+
+    DashboardSection:
+      type: object
+      required: [id, title, placeholder]
+      properties:
+        id:
+          type: string
+          enum: [overall_score, attendance, timetable, quick_links]
+        title:
+          type: string
+        placeholder:
+          type: string
+        href:
+          type: string
+          nullable: true
+          description: Future deep link — null in F5 shell
+
+    DashboardShell:
+      type: object
+      required: [student, sections]
+      properties:
+        student:
+          $ref: '#/components/schemas/LinkedChildSummary'
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardSection'
