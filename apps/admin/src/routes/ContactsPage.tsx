@@ -7,8 +7,9 @@ import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { Input } from '../components/Input';
 import { PasswordInput } from '../components/PasswordInput';
-import { PageEmpty, PageHeader, PageLayout } from '../components/PageLayout';
-import { SidePanel } from '../components/SidePanel';
+import { DataTable, PageHeader, PageLayout, TableEmptyRow, TableHead, TableHeadCell, TableSkeletonRows } from '../components/PageLayout';
+import { SidePanel, SidePanelFooter } from '../components/SidePanel';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { apiErrorMessage, rosterApi, type LinkedContact, type Teacher } from '../lib/roster-api';
 
 type ContactsPageProps = { user: MeUser; onLogout: () => void };
@@ -73,6 +74,11 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
         }));
 
   const onDeactivate = tab === 'teachers' ? deactivateTeacher : deactivateContact;
+  const columnCount = tab === 'contacts' ? 5 : 4;
+  const emptyMessage =
+    tab === 'teachers' ? t('roster.contacts.emptyTeachers') : t('roster.contacts.emptyLinked');
+  const emptyActionLabel =
+    tab === 'teachers' ? t('roster.contacts.addTeacher') : t('roster.contacts.addLinked');
 
   return (
     <AppShell user={user} onLogout={onLogout}>
@@ -87,42 +93,49 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
           }
         />
 
-        {error ? <ErrorState message={error} /> : null}
+        {error ? <ErrorState message={error} onRetry={load} /> : null}
 
-        <nav
-          className="flex gap-6 border-b border-border"
-          role="tablist"
-          aria-label={t('roster.contacts.title')}
-        >
-          <TabButton
-            active={tab === 'teachers'}
-            onClick={() => setTab('teachers')}
-            label={t('roster.contacts.teachersTab')}
-            count={teachers.length}
-          />
-          <TabButton
-            active={tab === 'contacts'}
-            onClick={() => setTab('contacts')}
-            label={t('roster.contacts.linkedTab')}
-            count={contacts.length}
-          />
-        </nav>
+        <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} aria-label={t('roster.contacts.title')}>
+          <TabsList>
+            <TabsTrigger value="teachers">
+              {t('roster.contacts.teachersTab')}
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
+                {teachers.length}
+              </span>
+            </TabsTrigger>
+            <TabsTrigger value="contacts">
+              {t('roster.contacts.linkedTab')}
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
+                {contacts.length}
+              </span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-        {loading ? (
-          <p className="text-sm text-muted-foreground">{t('roster.loading')}</p>
-        ) : rows.length === 0 ? (
-          <PageEmpty
-            message={tab === 'teachers' ? t('roster.contacts.emptyTeachers') : t('roster.contacts.emptyLinked')}
-            actionLabel={tab === 'teachers' ? t('roster.contacts.addTeacher') : t('roster.contacts.addLinked')}
-            onAction={() => setShowCreate(true)}
-          />
-        ) : (
-          <ul className="divide-y divide-border rounded-md border border-border bg-surface-elevated">
-            {rows.map((row) => (
-              <AccountListItem key={row.id} row={row} onDeactivate={onDeactivate} />
-            ))}
-          </ul>
-        )}
+        <DataTable>
+          <ContactsTableHead showPhone={tab === 'contacts'} />
+          <tbody>
+            {loading ? (
+              <TableSkeletonRows columns={columnCount} />
+            ) : rows.length === 0 ? (
+              <TableEmptyRow
+                colSpan={columnCount}
+                message={emptyMessage}
+                actionLabel={emptyActionLabel}
+                onAction={() => setShowCreate(true)}
+              />
+            ) : (
+              rows.map((row) => (
+                <AccountTableRow
+                  key={row.id}
+                  row={row}
+                  showPhone={tab === 'contacts'}
+                  onDeactivate={onDeactivate}
+                />
+              ))
+            )}
+          </tbody>
+        </DataTable>
       </PageLayout>
 
       {showCreate ? (
@@ -139,36 +152,6 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
   );
 }
 
-function TabButton({
-  active,
-  onClick,
-  label,
-  count,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  count: number;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onClick={onClick}
-      className={[
-        '-mb-px border-b-2 pb-3 text-sm font-medium transition-colors',
-        active ? 'border-primary text-text' : 'border-transparent text-muted-foreground hover:text-text',
-      ].join(' ')}
-    >
-      {label}
-      <span className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
-        {count}
-      </span>
-    </button>
-  );
-}
-
 function initials(name: string) {
   return name
     .split(/\s+/)
@@ -177,39 +160,63 @@ function initials(name: string) {
     .join('');
 }
 
-function AccountListItem({
+function ContactsTableHead({ showPhone }: { showPhone: boolean }) {
+  const { t } = useTranslation();
+
+  return (
+    <TableHead>
+      <tr>
+        <TableHeadCell>{t('roster.contacts.displayName')}</TableHeadCell>
+        <TableHeadCell>{t('roster.contacts.email')}</TableHeadCell>
+        {showPhone ? <TableHeadCell>{t('roster.contacts.phone')}</TableHeadCell> : null}
+        <TableHeadCell>{t('roster.contacts.status')}</TableHeadCell>
+        <TableHeadCell>{t('roster.students.actions')}</TableHeadCell>
+      </tr>
+    </TableHead>
+  );
+}
+
+function AccountTableRow({
   row,
+  showPhone,
   onDeactivate,
 }: {
   row: AccountRow;
+  showPhone: boolean;
   onDeactivate: (id: string) => void;
 }) {
   const { t } = useTranslation();
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
-          aria-hidden
-        >
-          {initials(row.name)}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate font-medium text-text">{row.name}</p>
-          <p className="truncate text-sm text-muted-foreground">{row.email}</p>
-          {row.phone ? <p className="truncate text-sm text-muted-foreground">{row.phone}</p> : null}
+    <tr>
+      <td className="px-4 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
+            aria-hidden
+          >
+            {initials(row.name)}
+          </span>
+          <span className="break-words font-medium text-text">{row.name}</span>
         </div>
-      </div>
-      <div className="flex items-center gap-3">
-        <Badge tone={row.status === 'inactive' ? 'muted' : 'default'}>{row.status}</Badge>
+      </td>
+      <td className="px-4 py-3 text-muted-foreground">{row.email}</td>
+      {showPhone ? (
+        <td className="px-4 py-3 text-muted-foreground">{row.phone ?? '—'}</td>
+      ) : null}
+      <td className="px-4 py-3">
+        <Badge tone={row.status === 'active' ? 'success' : 'muted'}>{row.status}</Badge>
+      </td>
+      <td className="px-4 py-3">
         {row.status === 'active' ? (
           <Button variant="ghost" onClick={() => void onDeactivate(row.id)}>
             {t('roster.contacts.deactivate')}
           </Button>
-        ) : null}
-      </div>
-    </li>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </td>
+    </tr>
   );
 }
 
@@ -255,8 +262,22 @@ function CreateAccountPanel({
     <SidePanel
       title={tab === 'teachers' ? t('roster.contacts.addTeacher') : t('roster.contacts.addLinked')}
       onClose={onClose}
+      footer={
+        <SidePanelFooter>
+          <Button variant="ghost" type="button" onClick={onClose}>
+            {t('roster.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form="account-create-form"
+            disabled={saving || !displayName.trim() || !email.trim() || !password}
+          >
+            {t('roster.save')}
+          </Button>
+        </SidePanelFooter>
+      }
     >
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
+      <form id="account-create-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <Input
           label={t('roster.contacts.displayName')}
@@ -280,14 +301,6 @@ function CreateAccountPanel({
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit" disabled={saving || !displayName.trim() || !email.trim() || !password}>
-            {t('roster.save')}
-          </Button>
-        </div>
       </form>
     </SidePanel>
   );

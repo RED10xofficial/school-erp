@@ -47,6 +47,16 @@ import {
   listLinkedContactChildrenRoute,
   putActiveChildRoute,
 } from './modules/parent/routes';
+import {
+  getAdminAttendanceRoute,
+  getAdminDivisionAttendanceRangeRoute,
+  getAdminStudentAttendanceHistoryRoute,
+  getLinkedContactAttendanceRoute,
+  getTeacherAttendanceRoute,
+  patchTeacherAttendanceRoute,
+  postAdminAttendanceOverrideRoute,
+  putTeacherAttendanceRoute,
+} from './modules/attendance/routes';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
 
@@ -154,5 +164,21 @@ const linkedContactParent = [
 app.get('/v1/linked-contact/children', ...linkedContactParent, listLinkedContactChildrenRoute);
 app.put('/v1/me/active-child', ...linkedContactParent, putActiveChildRoute);
 app.get('/v1/linked-contact/dashboard', ...linkedContactParent, getLinkedContactDashboardRoute);
+app.get('/v1/linked-contact/attendance', ...linkedContactParent, getLinkedContactAttendanceRoute);
+
+const teacherAttendance = [
+  sessionAuth,
+  requireCapability('Teacher'),
+  requireMode('Teacher'),
+] as const;
+
+app.get('/v1/teacher/attendance', ...teacherAttendance, getTeacherAttendanceRoute);
+app.put('/v1/teacher/attendance', ...teacherAttendance, putTeacherAttendanceRoute);
+app.patch('/v1/teacher/attendance/:studentId', ...teacherAttendance, patchTeacherAttendanceRoute);
+
+app.get('/v1/admin/attendance/students/:studentId', ...adminRoster, getAdminStudentAttendanceHistoryRoute);
+app.get('/v1/admin/attendance/divisions/:divisionId', ...adminRoster, getAdminDivisionAttendanceRangeRoute);
+app.get('/v1/admin/attendance', ...adminRoster, getAdminAttendanceRoute);
+app.post('/v1/admin/attendance/override', ...adminRoster, postAdminAttendanceOverrideRoute);
 
 export default app;

@@ -90,6 +90,7 @@ insert_final_newline = true
 
 - No `tailwind.config.js` unless legacy `@config` required.
 - Mobile: NativeWind v4 aligned with same token names where possible.
+- **Admin UI rules:** component layers, tables, motion, and anti-patterns — `gothamFiles/docs/DESIGN_SYSTEM.md` §11.
 
 ## Verify commands
 

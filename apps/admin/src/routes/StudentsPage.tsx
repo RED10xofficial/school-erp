@@ -6,9 +6,12 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { Input } from '../components/Input';
-import { PageEmpty, PageHeader, PageLayout } from '../components/PageLayout';
+import { DataTable, PageHeader, PageLayout, TableEmptyRow, TableHead, TableHeadCell, TableSkeletonRows } from '../components/PageLayout';
 import { PasswordInput } from '../components/PasswordInput';
-import { SidePanel } from '../components/SidePanel';
+import { SidePanel, SidePanelFooter } from '../components/SidePanel';
+import { FieldSelect, FieldSelectItem } from '../components/FieldSelect';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   apiErrorMessage,
   rosterApi,
@@ -67,49 +70,69 @@ export function StudentsPage({ user, onLogout }: StudentsPageProps) {
 
   return (
     <AppShell user={user} onLogout={onLogout}>
-      <PageLayout wide>
+      <PageLayout>
         <PageHeader
           title={t('roster.students.title')}
           subtitle={t('roster.students.subtitle')}
           action={<Button onClick={() => setShowCreate(true)}>{t('roster.students.add')}</Button>}
         />
-        {error ? <ErrorState message={error} /> : null}
-        {loading ? (
-          <p className="text-sm text-muted-foreground">{t('roster.loading')}</p>
-        ) : students.length === 0 ? (
-          <PageEmpty
-            message={t('roster.students.empty')}
-            actionLabel={t('roster.students.add')}
-            onAction={() => setShowCreate(true)}
-          />
-        ) : (
-          <ul className="divide-y divide-border rounded-md border border-border bg-surface-elevated">
-            {students.map((student) => (
-              <li key={student.id} className="flex flex-wrap items-start justify-between gap-4 px-4 py-4">
-                <div className="min-w-0">
-                  <p className="font-medium text-text">{student.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {t('roster.students.admission')}: {student.admission_no}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t('roster.students.primary')}: {student.primary_guardian.display_name}{' '}
-                    <Badge tone={student.primary_guardian.link_status === 'frozen' ? 'warning' : 'default'}>
+        {error ? <ErrorState message={error} onRetry={load} /> : null}
+        <DataTable>
+          <TableHead>
+            <tr>
+              <TableHeadCell>{t('roster.students.name')}</TableHeadCell>
+              <TableHeadCell>{t('roster.students.admission')}</TableHeadCell>
+              <TableHeadCell>{t('roster.students.primary')}</TableHeadCell>
+              <TableHeadCell>{t('roster.students.actions')}</TableHeadCell>
+            </tr>
+          </TableHead>
+          <tbody>
+            {loading ? (
+              <TableSkeletonRows columns={4} />
+            ) : students.length === 0 ? (
+              <TableEmptyRow
+                colSpan={4}
+                message={t('roster.students.empty')}
+                actionLabel={t('roster.students.add')}
+                onAction={() => setShowCreate(true)}
+              />
+            ) : (
+              students.map((student) => (
+                <tr key={student.id}>
+                  <td className="px-4 py-3 font-medium text-text">{student.name}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{student.admission_no}</td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {student.primary_guardian.display_name}{' '}
+                    <Badge
+                      tone={
+                        student.primary_guardian.link_status === 'frozen'
+                          ? 'blocked'
+                          : student.primary_guardian.link_status === 'linked'
+                            ? 'success'
+                            : 'muted'
+                      }
+                    >
                       {student.primary_guardian.link_status}
                     </Badge>
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="ghost" onClick={() => setReassignId(student.id)}>
-                    {t('roster.students.reassign')}
-                  </Button>
-                  <Button variant="ghost" onClick={() => void handleRevokePrimary(student.primary_guardian.link_id)}>
-                    {t('roster.students.revokePrimary')}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="ghost" onClick={() => setReassignId(student.id)}>
+                        {t('roster.students.reassign')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => void handleRevokePrimary(student.primary_guardian.link_id)}
+                      >
+                        {t('roster.students.revokePrimary')}
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
       </PageLayout>
 
       {showCreate ? (
@@ -136,36 +159,6 @@ export function StudentsPage({ user, onLogout }: StudentsPageProps) {
         />
       ) : null}
     </AppShell>
-  );
-}
-
-function FieldSelect({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: React.ReactNode;
-}) {
-  const { t } = useTranslation();
-  const inputId = label.replace(/\s+/g, '-').toLowerCase();
-  return (
-    <label htmlFor={inputId} className="flex flex-col gap-2 text-sm">
-      <span className="font-medium text-text">{label}</span>
-      <select
-        id={inputId}
-        className="min-h-[var(--spacing-touch)] rounded-md border-2 border-border bg-surface-elevated px-3 text-base text-text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required
-      >
-        <option value="">{t('roster.select')}</option>
-        {children}
-      </select>
-    </label>
   );
 }
 
@@ -228,8 +221,21 @@ function CreateStudentPanel({
   }
 
   return (
-    <SidePanel title={t('roster.students.add')} onClose={onClose}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
+    <SidePanel
+      title={t('roster.students.add')}
+      onClose={onClose}
+      footer={
+        <SidePanelFooter>
+          <Button variant="ghost" type="button" onClick={onClose}>
+            {t('roster.cancel')}
+          </Button>
+          <Button type="submit" form="student-create-form" disabled={submitting}>
+            {t('roster.save')}
+          </Button>
+        </SidePanelFooter>
+      }
+    >
+      <form id="student-create-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <Input label={t('roster.students.name')} value={name} onChange={(e) => setName(e.target.value)} required />
         <Input
@@ -247,35 +253,41 @@ function CreateStudentPanel({
           }}
         >
           {classes.map((c) => (
-            <option key={c.id} value={c.id}>
+            <FieldSelectItem key={c.id} value={c.id}>
               {c.name} ({c.grade})
-            </option>
+            </FieldSelectItem>
           ))}
         </FieldSelect>
         <FieldSelect label={t('roster.students.division')} value={divisionId} onChange={setDivisionId}>
           {divisions.map((d) => (
-            <option key={d.id} value={d.id}>
+            <FieldSelectItem key={d.id} value={d.id}>
               {d.name}
-            </option>
+            </FieldSelectItem>
           ))}
         </FieldSelect>
         <fieldset className="flex flex-col gap-2 border-0 p-0">
           <legend className="text-sm font-medium text-text">{t('roster.students.primaryGuardian')}</legend>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="radio" checked={guardianMode === 'existing'} onChange={() => setGuardianMode('existing')} />
-            {t('roster.students.useExistingContact')}
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="radio" checked={guardianMode === 'new'} onChange={() => setGuardianMode('new')} />
-            {t('roster.students.createContact')}
-          </label>
+          <RadioGroup value={guardianMode} onValueChange={(value) => setGuardianMode(value as 'existing' | 'new')}>
+            <div className="flex items-center gap-2">
+              <RadioGroupItem value="existing" id="guardian-existing" />
+              <Label htmlFor="guardian-existing" className="font-normal">
+                {t('roster.students.useExistingContact')}
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <RadioGroupItem value="new" id="guardian-new" />
+              <Label htmlFor="guardian-new" className="font-normal">
+                {t('roster.students.createContact')}
+              </Label>
+            </div>
+          </RadioGroup>
         </fieldset>
         {guardianMode === 'existing' ? (
           <FieldSelect label={t('roster.students.contact')} value={contactId} onChange={setContactId}>
             {contacts.map((c) => (
-              <option key={c.id} value={c.id}>
+              <FieldSelectItem key={c.id} value={c.id}>
                 {c.display_name} ({c.email})
-              </option>
+              </FieldSelectItem>
             ))}
           </FieldSelect>
         ) : (
@@ -285,14 +297,6 @@ function CreateStudentPanel({
             <PasswordInput label={t('roster.contacts.password')} value={gPassword} onChange={(e) => setGPassword(e.target.value)} required />
           </>
         )}
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit" disabled={submitting}>
-            {t('roster.save')}
-          </Button>
-        </div>
       </form>
     </SidePanel>
   );
@@ -325,23 +329,30 @@ function ReassignPrimaryPanel({
   }
 
   return (
-    <SidePanel title={t('roster.students.reassign')} onClose={onClose}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
+    <SidePanel
+      title={t('roster.students.reassign')}
+      onClose={onClose}
+      footer={
+        <SidePanelFooter>
+          <Button variant="ghost" type="button" onClick={onClose}>
+            {t('roster.cancel')}
+          </Button>
+          <Button type="submit" form="student-reassign-form">
+            {t('roster.save')}
+          </Button>
+        </SidePanelFooter>
+      }
+    >
+      <form id="student-reassign-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <p className="text-sm text-muted-foreground">{t('roster.students.reassignHint')}</p>
         <FieldSelect label={t('roster.students.contact')} value={contactId} onChange={setContactId}>
           {contacts.map((c) => (
-            <option key={c.id} value={c.id}>
+            <FieldSelectItem key={c.id} value={c.id}>
               {c.display_name}
-            </option>
+            </FieldSelectItem>
           ))}
         </FieldSelect>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit">{t('roster.save')}</Button>
-        </div>
       </form>
     </SidePanel>
   );

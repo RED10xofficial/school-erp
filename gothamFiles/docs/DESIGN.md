@@ -38,7 +38,7 @@ Design the **child switcher + dashboard shell** and **admin sidebar shell** befo
 - **Density:** Spacious on mobile (44px min touch); balanced-compact on admin tables
 - **Typography feel:** Humanist sans with full Malayalam coverage — IBM Plex Sans + Noto Sans Malayalam fallback
 - **Corner & shape:** Subtle rounded (8px cards, 6px inputs) — approachable, not toy-like
-- **Motion:** Subtle — page transitions and list reveal only; no bounce/gamification
+- **Motion:** State-only (150–300ms, ease-out-quart) — overlays, drawers, menus; no page-load choreography or bounce/gamification. See `gothamFiles/docs/DESIGN_SYSTEM.md` §11.
 
 ## Anti-slop rules (project-specific)
 

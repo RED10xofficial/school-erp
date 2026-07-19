@@ -47,8 +47,8 @@
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--font-sans` | `"IBM Plex Mono", "Noto Sans Malayalam", ui-monospace, monospace` | All UI |
-| `--font-mono` | `"IBM Plex Mono", ui-monospace, monospace` | IDs, audit refs |
+| `--font-sans` | `"IBM Plex Sans", "Noto Sans Malayalam", system-ui, sans-serif` | All UI |
+| `--font-mono` | `ui-monospace, monospace` | Admission numbers, audit refs |
 | `--text-xs` | `0.75rem` / 12px | Captions, badges |
 | `--text-sm` | `0.875rem` / 14px | Secondary body, table cells |
 | `--text-base` | `1rem` / 16px | Body default |
@@ -82,10 +82,22 @@ Base unit **4px**. Semantic tokens:
 |-------|-------|-------|
 | `--radius-sm` | `4px` | Badges, chips |
 | `--radius-md` | `6px` | Inputs |
-| `--radius-card` | `8px` | Cards, modals |
+| `--radius-card` | `8px` | Cards, modals, dropdowns |
+| `--radius-auth-panel` | `24px` | Auth form panel overlap (desktop) |
 | `--radius-full` | `9999px` | Avatars, pills |
-| `--shadow-card` | `0 1px 3px rgb(26 31 28 / 0.08)` | Elevated cards |
-| `--shadow-modal` | `0 8px 24px rgb(26 31 28 / 0.12)` | Dialogs |
+| `--shadow-card` | `0 1px 3px rgb(26 31 28 / 0.08)` | **Rare** — prefer border-only surfaces (see DESIGN_SYSTEM §11) |
+| `--shadow-modal` | `0 8px 24px rgb(26 31 28 / 0.12)` | **Avoid** on admin v1 — modals use border + backdrop only |
+
+## Motion
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--ease-out-quart` | `cubic-bezier(0.25, 1, 0.5, 1)` | Default easing — no bounce/elastic |
+| `--duration-fast` | `150ms` | Hover, press, menu open, tab indicator |
+| `--duration-normal` | `200ms` | Dialog overlay fade, inline feedback |
+| `--duration-panel` | `300ms` | SidePanel slide, mobile nav drawer |
+
+CSS utilities live in `apps/admin/src/index.css`: `motion-overlay`, `motion-dialog`, `motion-panel`, `motion-menu`, `motion-select`, `motion-popover`, `motion-sidebar`, `motion-press`, `motion-route`. All respect `prefers-reduced-motion: reduce`.
 
 ## Tailwind v4 `@theme` stub (F1)
 
@@ -108,10 +120,15 @@ Base unit **4px**. Semantic tokens:
   --color-warning: #b54708;
   --color-error: #b42318;
   --color-blocked: #7a271a;
-  --font-sans: "IBM Plex Mono", "Noto Sans Malayalam", ui-monospace, monospace;
+  --color-muted: #eef0ec;
+  --font-sans: "IBM Plex Sans", "Noto Sans Malayalam", system-ui, sans-serif;
   --spacing-section: 48px;
   --spacing-touch: 44px;
   --radius-card: 8px;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-panel: 300ms;
 }
 ```
 
@@ -132,7 +149,7 @@ Base unit **4px**. Semantic tokens:
 | Theme | Light (v1) |
 | Primary color | `#0D6B5C` deep teal-green |
 | Neutrals | Warm gray-green |
-| Typography | IBM Plex Mono + Noto Sans Malayalam |
+| Typography | IBM Plex Sans + Noto Sans Malayalam |
 | Density | Spacious mobile / balanced admin |
 | Icons | Lucide |
 | Corner radius | Subtle (6–8px) |

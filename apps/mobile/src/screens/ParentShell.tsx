@@ -12,6 +12,7 @@ import {
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { ParentHomeScreen } from './ParentHomeScreen';
+import { ParentAttendanceScreen } from './ParentAttendanceScreen';
 import { ChildPickerSheet, ParentSwitchScreen } from './ParentSwitchScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -23,6 +24,7 @@ type ParentShellProps = {
 };
 
 type Gate = 'loading' | 'switch' | 'tabs';
+type ParentScreen = 'home' | 'attendance';
 
 export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellProps) {
   const { t } = useTranslation();
@@ -31,6 +33,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   const [multiChild, setMultiChild] = useState(false);
   const [searchEnabled, setSearchEnabled] = useState(false);
   const [tab, setTab] = useState<ParentTabId>('home');
+  const [screen, setScreen] = useState<ParentScreen>('home');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [homeKey, setHomeKey] = useState(0);
 
@@ -112,8 +115,10 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     body = <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />;
   } else {
     body =
-      tab === 'home' ? (
-        <ParentHomeScreen key={homeKey} />
+      screen === 'attendance' && activeChild ? (
+        <ParentAttendanceScreen child={activeChild} onBack={() => setScreen('home')} />
+      ) : tab === 'home' ? (
+        <ParentHomeScreen key={homeKey} onOpenAttendance={() => setScreen('attendance')} />
       ) : (
         <View style={styles.placeholder}>
           <Text style={styles.placeholderText}>{t('shell.page.comingSoon')}</Text>
@@ -136,7 +141,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
 
       <View style={styles.body}>{body}</View>
 
-      {gate === 'tabs' ? (
+      {gate === 'tabs' && screen === 'home' ? (
         <ParentTabBar active={tab} onChange={handleTabChange} />
       ) : null}
 

@@ -180,10 +180,17 @@ features:
   - id: F6
     name: Daily attendance
     type: product
-    status: pending
+    status: in_progress
     risk: medium
     milestone: M1
-    demo_approved: true
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    observability: true
+    frontend: true
   - id: F7
     name: Subject chat
     type: product

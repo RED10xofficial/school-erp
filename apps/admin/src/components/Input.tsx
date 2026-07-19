@@ -1,4 +1,8 @@
-type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
+import { Input as ShadcnInput } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+
+type InputProps = React.ComponentProps<typeof ShadcnInput> & {
   label: string;
   hint?: string;
   error?: string | null;
@@ -13,7 +17,7 @@ export function Input({
   highlighted = false,
   shakeKey = 0,
   id,
-  className = '',
+  className,
   ...props
 }: InputProps) {
   const inputId = id ?? label.replace(/\s+/g, '-').toLowerCase();
@@ -23,15 +27,11 @@ export function Input({
     undefined;
 
   return (
-    <div key={shakeKey} className={`flex w-full min-w-0 flex-col gap-2 ${shakeKey > 0 ? 'field-shake' : ''}`}>
-      <label htmlFor={inputId} className="text-sm font-medium text-text">
-        {label}
-      </label>
-      <input
+    <div key={shakeKey} className={cn('flex w-full min-w-0 flex-col gap-2', shakeKey > 0 && 'field-shake')}>
+      <Label htmlFor={inputId}>{label}</Label>
+      <ShadcnInput
         id={inputId}
-        className={`w-full min-w-0 min-h-[var(--spacing-touch)] rounded-md border-2 bg-surface-elevated px-3 text-base text-text placeholder:text-muted-foreground ${
-          invalid ? 'border-error' : 'border-border'
-        } ${className}`}
+        className={cn(invalid && 'border-error', className)}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         {...props}

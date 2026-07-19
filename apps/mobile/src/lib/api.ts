@@ -1,5 +1,7 @@
-// ponytail: wire EXPO_PUBLIC_API_URL via app.config.ts when EAS builds land
-const API_BASE = 'http://localhost:8787';
+// ponytail: EXPO_PUBLIC_API_URL for physical device; see credential.md
+import { resolveApiBase } from './api-base';
+
+const API_BASE = resolveApiBase();
 
 export type ActiveMode = 'Admin' | 'Teacher' | 'LinkedContact';
 
@@ -31,6 +33,30 @@ export type DashboardSection = {
   title: string;
   placeholder: string;
   href: string | null;
+  today_status?: AttendanceMarkStatus | 'unmarked';
+  today_label?: string;
+};
+
+export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
+export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
+
+export type TeacherAttendanceSheet = {
+  date: string;
+  class_division: { division_id: string; class_name: string; division_name: string };
+  submitted: boolean;
+  class_teacher_assigned?: boolean;
+  students: Array<{
+    student_id: string;
+    display_name: string;
+    status: AttendanceStatus;
+    editable: boolean;
+  }>;
+};
+
+export type LinkedContactAttendancePage = {
+  student: LinkedChildSummary;
+  items: Array<{ date: string; status: AttendanceStatus; label: string }>;
+  next_cursor: string | null;
 };
 
 export type DashboardShell = {
@@ -56,9 +82,32 @@ async function apiFetch(path: string, init: RequestInit, token?: string | null) 
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      body: {
+        error: {
+          code: 'NETWORK_ERROR',
+          message: `Cannot reach API at ${API_BASE}. Start the API (pnpm dev) and check credential.md.`,
+        },
+      } as ApiBody,
+    };
+  }
+
   const text = await res.text();
-  const body: ApiBody = text ? (JSON.parse(text) as ApiBody) : {};
+  let body: ApiBody = {};
+  if (text) {
+    try {
+      body = JSON.parse(text) as ApiBody;
+    } catch {
+      body = { error: { code: 'INVALID_RESPONSE', message: text.slice(0, 120) } };
+    }
+  }
   return { ok: res.ok, status: res.status, body };
 }
 
@@ -117,4 +166,31 @@ export async function setActiveChildMobile(token: string, studentId: string) {
 
 export async function getDashboardMobile(token: string) {
   return apiFetch('/v1/linked-contact/dashboard', { method: 'GET' }, token);
+}
+
+export async function getTeacherAttendanceMobile(token: string, date: string) {
+  return apiFetch(`/v1/teacher/attendance?date=${encodeURIComponent(date)}`, { method: 'GET' }, token);
+}
+
+export async function putTeacherAttendanceMobile(
+  token: string,
+  body: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus }> },
+) {
+  return apiFetch('/v1/teacher/attendance', { method: 'PUT', body: JSON.stringify(body) }, token);
+}
+
+export async function patchTeacherAttendanceMobile(
+  token: string,
+  studentId: string,
+  body: { date: string; status: AttendanceMarkStatus },
+) {
+  return apiFetch(
+    `/v1/teacher/attendance/${encodeURIComponent(studentId)}`,
+    { method: 'PATCH', body: JSON.stringify(body) },
+    token,
+  );
+}
+
+export async function getLinkedContactAttendanceMobile(token: string) {
+  return apiFetch('/v1/linked-contact/attendance', { method: 'GET' }, token);
 }

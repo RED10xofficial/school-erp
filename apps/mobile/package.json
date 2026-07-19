@@ -3,6 +3,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
+    "dev": "expo start",
     "start": "expo start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

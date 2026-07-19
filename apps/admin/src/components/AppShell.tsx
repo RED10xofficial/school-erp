@@ -2,17 +2,22 @@ import { useEffect, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
+  CalendarCheck,
   GraduationCap,
   LayoutDashboard,
   PanelLeft,
   PanelLeftClose,
   School,
   Users,
+  X,
 } from 'lucide-react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { MeUser } from '../lib/auth-api';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { AppHeader } from './AppHeader';
+import { RouteTransition } from './RouteTransition';
 import { setLocale } from '../i18n';
 
 const SIDEBAR_STORAGE_KEY = 'classsync:admin-sidebar:v1';
@@ -36,6 +41,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     items: [
       { to: '/admin/classes', key: 'roster.nav.classes', icon: School },
       { to: '/admin/subjects', key: 'roster.nav.subjects', icon: BookOpen },
+      { to: '/admin/attendance', key: 'roster.nav.attendance', icon: CalendarCheck },
     ],
   },
 ];
@@ -55,33 +61,35 @@ function readCollapsedPreference(): boolean {
 }
 
 function navLinkClass(isActive: boolean, collapsed: boolean) {
-  return [
-    'flex items-center rounded-md py-2 text-sm transition-colors',
-    collapsed ? 'justify-center px-2' : 'gap-3 px-3',
+  return cn(
+    'flex min-h-[var(--spacing-touch)] items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-quart)]',
+    collapsed && 'lg:justify-center lg:gap-0 lg:px-2',
     isActive
-      ? 'bg-primary-foreground/15 font-semibold text-primary-foreground'
+      ? 'bg-primary-foreground/12 font-medium text-primary-foreground'
       : 'text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground',
-  ].join(' ');
+  );
 }
 
 function sidebarActionClass(active: boolean, collapsed: boolean) {
-  return [
-    'inline-flex min-h-[var(--spacing-touch)] items-center justify-center rounded-md text-sm font-medium transition-colors',
-    collapsed ? 'size-10 px-0' : 'flex-1 px-3',
+  return cn(
+    'inline-flex min-h-[var(--spacing-touch)] items-center justify-center rounded-md px-3 text-sm font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-quart)]',
+    collapsed ? 'lg:size-10 lg:px-0' : 'flex-1',
     active
       ? 'bg-primary-foreground text-primary'
       : 'border border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10',
-  ].join(' ');
+  );
 }
 
 function NavItemLink({
   item,
   collapsed,
   label,
+  onNavigate,
 }: {
   item: NavItem;
   collapsed: boolean;
   label: string;
+  onNavigate?: () => void;
 }) {
   const Icon = item.icon;
   return (
@@ -89,11 +97,12 @@ function NavItemLink({
       to={item.to}
       end={item.end}
       title={collapsed ? label : undefined}
-      aria-label={collapsed ? label : undefined}
+      onClick={onNavigate}
       className={({ isActive }) => navLinkClass(isActive, collapsed)}
     >
       <Icon className="size-5 shrink-0" aria-hidden />
-      {!collapsed ? <span>{label}</span> : null}
+      <span className={cn(collapsed && 'lg:hidden')}>{label}</span>
+      {collapsed ? <span className="hidden lg:sr-only">{label}</span> : null}
     </NavLink>
   );
 }
@@ -101,7 +110,9 @@ function NavItemLink({
 export function AppShell({ children, user, onLogout }: AppShellProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const [collapsed, setCollapsed] = useState(readCollapsedPreference);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -111,43 +122,103 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
     }
   }, [collapsed]);
 
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileNavOpen]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileNavOpen]);
+
+  const closeMobileNav = () => setMobileNavOpen(false);
+  const sidebarExpanded = !collapsed;
+
   return (
     <div className="flex min-h-screen bg-surface">
+      {mobileNavOpen ? (
+        <button
+          type="button"
+          className="fixed inset-0 z-40 bg-black/35 lg:hidden"
+          aria-label={t('roster.nav.closeMenu')}
+          onClick={closeMobileNav}
+        />
+      ) : null}
+
       <aside
-        className={`flex shrink-0 flex-col bg-primary transition-all duration-200 ${collapsed ? 'w-16' : 'w-60'}`}
-        aria-expanded={!collapsed}
+        className={cn(
+          'flex shrink-0 flex-col bg-primary motion-sidebar',
+          'fixed inset-y-0 left-0 z-40 w-60 max-w-[min(100vw,16rem)]',
+          'lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:shadow-none lg:transition-[width]',
+          mobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+          collapsed ? 'lg:w-16' : 'lg:w-60',
+        )}
+        aria-expanded={sidebarExpanded}
       >
         <div
-          className={`flex border-b border-primary-foreground/15 ${collapsed ? 'flex-col items-center gap-2 px-2 py-4' : 'items-center justify-between px-4 py-5'}`}
-        >
-          {collapsed ? (
-            <School className="size-6 text-primary-foreground" aria-hidden />
-          ) : (
-            <span className="text-lg font-semibold text-primary-foreground">{t('app.name')}</span>
+          className={cn(
+            'flex items-center justify-between border-b border-primary-foreground/15 px-4 py-5',
+            collapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:px-2 lg:py-4',
           )}
-          <button
+        >
+          <span className={cn('text-lg font-semibold text-primary-foreground', collapsed && 'lg:hidden')}>
+            {t('app.name')}
+          </span>
+          <School
+            className={cn('hidden size-6 text-primary-foreground', collapsed && 'lg:block')}
+            aria-hidden
+          />
+          <Button
             type="button"
-            className="rounded-md p-2 text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+            variant="ghost"
+            size="icon"
+            className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground lg:hidden"
+            onClick={closeMobileNav}
+            aria-label={t('roster.nav.closeMenu')}
+          >
+            <X className="size-5" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="hidden text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground lg:inline-flex"
             onClick={() => setCollapsed((value) => !value)}
-            aria-expanded={!collapsed}
+            aria-expanded={sidebarExpanded}
             title={collapsed ? t('roster.nav.expand') : t('roster.nav.collapse')}
             aria-label={collapsed ? t('roster.nav.expand') : t('roster.nav.collapse')}
           >
             {collapsed ? <PanelLeft className="size-5" /> : <PanelLeftClose className="size-5" />}
-          </button>
+          </Button>
         </div>
 
         <nav className="flex flex-1 flex-col gap-6 overflow-y-auto px-2 py-4" aria-label={t('app.name')}>
           {NAV_GROUPS.map((group, groupIndex) => (
             <div key={group.groupKey}>
               {collapsed && groupIndex > 0 ? (
-                <div className="mb-2 border-t border-primary-foreground/15" aria-hidden />
+                <div className="mb-2 hidden border-t border-primary-foreground/15 lg:block" aria-hidden />
               ) : null}
-              {!collapsed ? (
-                <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-primary-foreground/60">
-                  {t(group.groupKey)}
-                </p>
-              ) : null}
+              <p
+                className={cn(
+                  'px-3 pb-2 text-xs font-medium text-primary-foreground/65',
+                  collapsed && 'lg:hidden',
+                )}
+              >
+                {t(group.groupKey)}
+              </p>
               <div className="flex flex-col gap-1">
                 {group.items.map((item) => (
                   <NavItemLink
@@ -155,6 +226,7 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
                     item={item}
                     collapsed={collapsed}
                     label={t(item.key)}
+                    onNavigate={closeMobileNav}
                   />
                 ))}
               </div>
@@ -163,35 +235,51 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
         </nav>
 
         <div className="mt-auto border-t border-primary-foreground/15 px-2 py-4">
-          <div className={`flex ${collapsed ? 'flex-col items-center gap-2' : 'gap-2'}`}>
-            <button
+          <div className={cn('flex gap-2', collapsed && 'lg:flex-col lg:items-center')}>
+            <Button
               type="button"
+              variant="ghost"
+              size="default"
               className={sidebarActionClass(i18n.language === 'en', collapsed)}
               onClick={() => setLocale('en')}
               aria-label={t('locale.en')}
             >
               EN
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="ghost"
+              size="default"
               className={sidebarActionClass(i18n.language === 'ml', collapsed)}
               onClick={() => setLocale('ml')}
               aria-label={t('locale.ml')}
             >
               ML
-            </button>
+            </Button>
           </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-surface-elevated focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-text"
+        >
+          {t('common.skipToContent')}
+        </a>
         <AppHeader
           user={user}
           onLogout={onLogout}
           onProfile={() => navigate('/admin/profile')}
           onSettings={() => navigate('/admin/settings')}
+          onOpenNav={() => setMobileNavOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main
+          id="main-content"
+          className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6"
+        >
+          <RouteTransition>{children}</RouteTransition>
+        </main>
       </div>
     </div>
   );

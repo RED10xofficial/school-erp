@@ -1,15 +1,38 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { getMe, logout, type MeUser } from './lib/auth-api';
-import { AccountPage } from './routes/AccountPage';
-import { AuthLoadingPage, DashboardPage } from './routes/DashboardPage';
-import { ForgotPasswordPage } from './routes/ForgotPasswordPage';
-import { LoginPage } from './routes/LoginPage';
-import { ResetPasswordPage } from './routes/ResetPasswordPage';
-import { StudentsPage } from './routes/StudentsPage';
-import { ContactsPage } from './routes/ContactsPage';
-import { ClassesPage } from './routes/ClassesPage';
-import { SubjectsPage } from './routes/SubjectsPage';
+import { AuthLoadingPage } from './components/AuthLoadingPage';
+
+const DashboardPage = lazy(() =>
+  import('./routes/DashboardPage').then((module) => ({ default: module.DashboardPage })),
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./routes/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })),
+);
+const LoginPage = lazy(() =>
+  import('./routes/LoginPage').then((module) => ({ default: module.LoginPage })),
+);
+const ResetPasswordPage = lazy(() =>
+  import('./routes/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })),
+);
+const StudentsPage = lazy(() =>
+  import('./routes/StudentsPage').then((module) => ({ default: module.StudentsPage })),
+);
+const ContactsPage = lazy(() =>
+  import('./routes/ContactsPage').then((module) => ({ default: module.ContactsPage })),
+);
+const ClassesPage = lazy(() =>
+  import('./routes/ClassesPage').then((module) => ({ default: module.ClassesPage })),
+);
+const SubjectsPage = lazy(() =>
+  import('./routes/SubjectsPage').then((module) => ({ default: module.SubjectsPage })),
+);
+const AttendancePage = lazy(() =>
+  import('./routes/AttendancePage').then((module) => ({ default: module.AttendancePage })),
+);
+const AccountPage = lazy(() =>
+  import('./routes/AccountPage').then((module) => ({ default: module.AccountPage })),
+);
 
 function isAdminWebUser(user: MeUser): boolean {
   return user.roles.includes('Admin');
@@ -47,85 +70,93 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="/login"
-          element={
-            user ? (
-              <Navigate to="/" replace />
-            ) : (
-              <LoginPage
-                onSuccess={async (loggedInUser) => {
-                  if (isAdminWebUser(loggedInUser)) {
-                    setUser(loggedInUser);
-                    return;
-                  }
-                  await logout();
-                  setUser(null);
-                }}
-              />
-            )
-          }
-        />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route
-          path="/"
-          element={
-            user ? (
-              <DashboardPage user={user} onLogout={handleLogout} />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route
-          path="/admin/students"
-          element={
-            user ? <StudentsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
-          }
-        />
-        <Route
-          path="/admin/contacts"
-          element={
-            user ? <ContactsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
-          }
-        />
-        <Route
-          path="/admin/classes"
-          element={
-            user ? <ClassesPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
-          }
-        />
-        <Route
-          path="/admin/subjects"
-          element={
-            user ? <SubjectsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
-          }
-        />
-        <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />
-        <Route
-          path="/admin/profile"
-          element={
-            user ? (
-              <AccountPage user={user} onLogout={handleLogout} pageKey="shell.page.profile" />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route
-          path="/admin/settings"
-          element={
-            user ? (
-              <AccountPage user={user} onLogout={handleLogout} pageKey="shell.page.settings" />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
-      </Routes>
+      <Suspense fallback={<AuthLoadingPage />}>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              user ? (
+                <Navigate to="/" replace />
+              ) : (
+                <LoginPage
+                  onSuccess={async (loggedInUser) => {
+                    if (isAdminWebUser(loggedInUser)) {
+                      setUser(loggedInUser);
+                      return;
+                    }
+                    await logout();
+                    setUser(null);
+                  }}
+                />
+              )
+            }
+          />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route
+            path="/"
+            element={
+              user ? (
+                <DashboardPage user={user} onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/admin/students"
+            element={
+              user ? <StudentsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/contacts"
+            element={
+              user ? <ContactsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/classes"
+            element={
+              user ? <ClassesPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/subjects"
+            element={
+              user ? <SubjectsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/attendance"
+            element={
+              user ? <AttendancePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />
+          <Route
+            path="/admin/profile"
+            element={
+              user ? (
+                <AccountPage user={user} onLogout={handleLogout} pageKey="shell.page.profile" />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/admin/settings"
+            element={
+              user ? (
+                <AccountPage user={user} onLogout={handleLogout} pageKey="shell.page.settings" />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

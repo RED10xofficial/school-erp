@@ -6,8 +6,10 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { Input } from '../components/Input';
-import { PageEmpty, PageHeader, PageLayout } from '../components/PageLayout';
-import { SidePanel } from '../components/SidePanel';
+import { DatePickerField } from '../components/DatePickerField';
+import { DataTable, PageHeader, PageLayout, TableEmptyRow, TableHead, TableHeadCell, TableSkeletonRows } from '../components/PageLayout';
+import { FieldSelect } from '../components/FieldSelect';
+import { SidePanel, SidePanelFooter } from '../components/SidePanel';
 import {
   apiErrorMessage,
   rosterApi,
@@ -84,21 +86,29 @@ export function ClassesPage({ user, onLogout }: ClassesPageProps) {
 
   return (
     <AppShell user={user} onLogout={onLogout}>
-      <PageLayout wide>
+      <PageLayout>
         <PageHeader
           title={t('roster.classes.title')}
           subtitle={t('roster.classes.subtitle')}
           action={<Button onClick={() => setPanel({ kind: 'create-class' })}>{t('roster.classes.addClass')}</Button>}
         />
-        {error ? <ErrorState message={error} /> : null}
-        {loading ? (
-          <p className="text-sm text-muted-foreground">{t('roster.loading')}</p>
-        ) : classes.length === 0 ? (
-          <PageEmpty
-            message={t('roster.classes.empty')}
-            actionLabel={t('roster.classes.addClass')}
-            onAction={() => setPanel({ kind: 'create-class' })}
-          />
+        {error ? <ErrorState message={error} onRetry={load} /> : null}
+        {loading || classes.length === 0 ? (
+          <DataTable>
+            <ClassesTableHead />
+            <tbody>
+              {loading ? (
+                <TableSkeletonRows columns={4} />
+              ) : (
+                <TableEmptyRow
+                  colSpan={4}
+                  message={t('roster.classes.empty')}
+                  actionLabel={t('roster.classes.addClass')}
+                  onAction={() => setPanel({ kind: 'create-class' })}
+                />
+              )}
+            </tbody>
+          </DataTable>
         ) : (
           <div className="flex flex-col gap-6">
             {standardClasses.length > 0 ? (
@@ -186,6 +196,21 @@ export function ClassesPage({ user, onLogout }: ClassesPageProps) {
   );
 }
 
+function ClassesTableHead() {
+  const { t } = useTranslation();
+
+  return (
+    <TableHead>
+      <tr>
+        <TableHeadCell>{t('roster.classes.name')}</TableHeadCell>
+        <TableHeadCell>{t('roster.classes.grade')}</TableHeadCell>
+        <TableHeadCell>{t('roster.classes.divisions')}</TableHeadCell>
+        <TableHeadCell>{t('roster.students.actions')}</TableHeadCell>
+      </tr>
+    </TableHead>
+  );
+}
+
 function ClassGroup({
   title,
   classes,
@@ -211,7 +236,7 @@ function ClassGroup({
 
   return (
     <section>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
+      <h2 className="mb-3 text-sm font-medium text-muted-foreground">{title}</h2>
       <ul className="flex flex-col gap-4">
         {classes.map((klass) => (
           <li key={klass.id} className="rounded-md border border-border p-4">
@@ -291,46 +316,6 @@ function ClassGroup({
   );
 }
 
-function FieldSelect({
-  label,
-  value,
-  onChange,
-  options,
-  placeholder,
-  required = true,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: Array<{ value: string; label: string }>;
-  placeholder?: string;
-  required?: boolean;
-}) {
-  const { t } = useTranslation();
-  const inputId = label.replace(/\s+/g, '-').toLowerCase();
-  return (
-    <div className="flex w-full min-w-0 flex-col gap-2">
-      <label htmlFor={inputId} className="text-sm font-medium text-text">
-        {label}
-      </label>
-      <select
-        id={inputId}
-        className="min-h-[var(--spacing-touch)] w-full rounded-md border-2 border-border bg-surface-elevated px-3 text-base text-text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required={required}
-      >
-        {placeholder !== undefined ? <option value="">{placeholder || t('roster.select')}</option> : null}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 function CreateClassPanel({
   onClose,
   onCreated,
@@ -386,8 +371,21 @@ function CreateClassPanel({
   }
 
   return (
-    <SidePanel title={t('roster.classes.addClass')} onClose={onClose}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
+    <SidePanel
+      title={t('roster.classes.addClass')}
+      onClose={onClose}
+      footer={
+        <SidePanelFooter>
+          <Button variant="ghost" type="button" onClick={onClose}>
+            {t('roster.cancel')}
+          </Button>
+          <Button type="submit" form="class-create-form" disabled={saving || !name.trim()}>
+            {t('roster.save')}
+          </Button>
+        </SidePanelFooter>
+      }
+    >
+      <form id="class-create-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <FieldSelect
           label={t('roster.classes.kind')}
@@ -416,14 +414,6 @@ function CreateClassPanel({
           value={divisions}
           onChange={(e) => setDivisions(e.target.value)}
         />
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit" disabled={saving || !name.trim()}>
-            {t('roster.save')}
-          </Button>
-        </div>
       </form>
     </SidePanel>
   );
@@ -461,18 +451,23 @@ function AddDivisionPanel({
   }
 
   return (
-    <SidePanel title={t('roster.classes.addDivision')} onClose={onClose}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
-        {formError ? <ErrorState message={formError} /> : null}
-        <Input label={t('roster.classes.name')} value={name} onChange={(e) => setName(e.target.value)} required />
-        <div className="flex justify-end gap-2 pt-2">
+    <SidePanel
+      title={t('roster.classes.addDivision')}
+      onClose={onClose}
+      footer={
+        <SidePanelFooter>
           <Button variant="ghost" type="button" onClick={onClose}>
             {t('roster.cancel')}
           </Button>
-          <Button type="submit" disabled={saving || !name.trim()}>
+          <Button type="submit" form="division-create-form" disabled={saving || !name.trim()}>
             {t('roster.save')}
           </Button>
-        </div>
+        </SidePanelFooter>
+      }
+    >
+      <form id="division-create-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
+        {formError ? <ErrorState message={formError} /> : null}
+        <Input label={t('roster.classes.name')} value={name} onChange={(e) => setName(e.target.value)} required />
       </form>
     </SidePanel>
   );
@@ -521,8 +516,21 @@ function AssignClassTeacherPanel({
   }
 
   return (
-    <SidePanel title={t('roster.assignments.addClassTeacher')} onClose={onClose}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
+    <SidePanel
+      title={t('roster.assignments.addClassTeacher')}
+      onClose={onClose}
+      footer={
+        <SidePanelFooter>
+          <Button variant="ghost" type="button" onClick={onClose}>
+            {t('roster.cancel')}
+          </Button>
+          <Button type="submit" form="class-teacher-form" disabled={saving || !teacherId}>
+            {t('roster.save')}
+          </Button>
+        </SidePanelFooter>
+      }
+    >
+      <form id="class-teacher-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <p className="text-sm text-muted-foreground">
           {klass?.name} / {division?.name}
@@ -533,14 +541,6 @@ function AssignClassTeacherPanel({
           onChange={setTeacherId}
           options={teachers.map((te) => ({ value: te.id, label: te.display_name }))}
         />
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit" disabled={saving || !teacherId}>
-            {t('roster.save')}
-          </Button>
-        </div>
       </form>
     </SidePanel>
   );
@@ -595,8 +595,21 @@ function AssignTeachingPanel({
   }
 
   return (
-    <SidePanel title={t('roster.assignments.addTeaching')} onClose={onClose}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
+    <SidePanel
+      title={t('roster.assignments.addTeaching')}
+      onClose={onClose}
+      footer={
+        <SidePanelFooter>
+          <Button variant="ghost" type="button" onClick={onClose}>
+            {t('roster.cancel')}
+          </Button>
+          <Button type="submit" form="teaching-form" disabled={saving || !teacherId || !subjectId}>
+            {t('roster.save')}
+          </Button>
+        </SidePanelFooter>
+      }
+    >
+      <form id="teaching-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <p className="text-sm text-muted-foreground">
           {klass?.name} / {division?.name}
@@ -613,21 +626,11 @@ function AssignTeachingPanel({
           onChange={setSubjectId}
           options={subjects.map((s) => ({ value: s.id, label: s.name }))}
         />
-        <Input
+        <DatePickerField
           label={t('roster.assignments.startsOn')}
-          type="date"
           value={startsOn}
-          onChange={(e) => setStartsOn(e.target.value)}
-          required
+          onChange={setStartsOn}
         />
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit" disabled={saving || !teacherId || !subjectId}>
-            {t('roster.save')}
-          </Button>
-        </div>
       </form>
     </SidePanel>
   );

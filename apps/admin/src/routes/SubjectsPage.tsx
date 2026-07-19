@@ -5,8 +5,8 @@ import type { MeUser } from '../lib/auth-api';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { Input } from '../components/Input';
-import { PageEmpty, PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
-import { SidePanel } from '../components/SidePanel';
+import { DataTable, PageHeader, PageLayout, TableEmptyRow, TableHead, TableHeadCell, TableSkeletonRows } from '../components/PageLayout';
+import { SidePanel, SidePanelFooter } from '../components/SidePanel';
 import { apiErrorMessage, rosterApi, type Subject } from '../lib/roster-api';
 
 type SubjectsPageProps = { user: MeUser; onLogout: () => void };
@@ -43,26 +43,32 @@ export function SubjectsPage({ user, onLogout }: SubjectsPageProps) {
           subtitle={t('roster.subjects.subtitle')}
           action={<Button onClick={() => setShowCreate(true)}>{t('roster.subjects.add')}</Button>}
         />
-        {error ? <ErrorState message={error} /> : null}
-        {loading ? (
-          <p className="text-sm text-muted-foreground">{t('roster.loading')}</p>
-        ) : subjects.length === 0 ? (
-          <PageEmpty
-            message={t('roster.subjects.empty')}
-            actionLabel={t('roster.subjects.add')}
-            onAction={() => setShowCreate(true)}
-          />
-        ) : (
-          <PageSurface className="p-4">
-            <ul className="flex flex-wrap gap-2">
-              {subjects.map((subject) => (
-                <li key={subject.id} className="rounded-md bg-muted px-3 py-2 text-sm text-text">
-                  {subject.name}
-                </li>
-              ))}
-            </ul>
-          </PageSurface>
-        )}
+        {error ? <ErrorState message={error} onRetry={load} /> : null}
+        <DataTable>
+          <TableHead>
+            <tr>
+              <TableHeadCell>{t('roster.classes.name')}</TableHeadCell>
+            </tr>
+          </TableHead>
+          <tbody>
+            {loading ? (
+              <TableSkeletonRows columns={1} rows={5} />
+            ) : subjects.length === 0 ? (
+              <TableEmptyRow
+                colSpan={1}
+                message={t('roster.subjects.empty')}
+                actionLabel={t('roster.subjects.add')}
+                onAction={() => setShowCreate(true)}
+              />
+            ) : (
+              subjects.map((subject) => (
+                <tr key={subject.id}>
+                  <td className="px-4 py-3 text-text">{subject.name}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </DataTable>
       </PageLayout>
 
       {showCreate ? (
@@ -109,8 +115,21 @@ function CreateSubjectPanel({
   }
 
   return (
-    <SidePanel title={t('roster.subjects.add')} onClose={onClose}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
+    <SidePanel
+      title={t('roster.subjects.add')}
+      onClose={onClose}
+      footer={
+        <SidePanelFooter>
+          <Button variant="ghost" type="button" onClick={onClose}>
+            {t('roster.cancel')}
+          </Button>
+          <Button type="submit" form="subject-create-form" disabled={saving || !name.trim()}>
+            {t('roster.save')}
+          </Button>
+        </SidePanelFooter>
+      }
+    >
+      <form id="subject-create-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
         {formError ? <ErrorState message={formError} /> : null}
         <Input
           label={t('roster.classes.name')}
@@ -118,14 +137,6 @@ function CreateSubjectPanel({
           onChange={(e) => setName(e.target.value)}
           required
         />
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit" disabled={saving || !name.trim()}>
-            {t('roster.save')}
-          </Button>
-        </div>
       </form>
     </SidePanel>
   );

@@ -15,8 +15,14 @@ As a ClassTeacher, I want to mark and correct daily attendance for my main class
 9. [edge case] Correction after notify still audits and re-notifies on status change.
 
 ## Screens
-- teacher/attendance → `/teacher/attendance` · AC: 1–4, 7–9
-- parent/attendance → `/parent/attendance` · AC: 5–6
+| Screen | Route | Platform | Components | AC |
+|--------|-------|----------|------------|-----|
+| Teacher mark day | `/teacher/attendance` | Mobile (Teacher tab) | AppShell mobile-tabs, `DatePickerRow`, `AttendanceStudentRow`, SegmentedControl P/A/L, SubmitBar, Banner (no ClassTeacher), LoadingState, ErrorState, Toast | 1–3, 7–9 |
+| Parent summary | `/parent/attendance` | Mobile (LinkedContact stack) | ChildSwitcherChip, AttendanceSummaryList, AttendanceDayRow, EmptyState, Banner (frozen), pull-to-refresh | 5–6 |
+| Admin override | `/admin/attendance` | Admin web | AppShell, FieldSelect (class + date), DataTable, status control, Dialog confirm, audit toast, ErrorState | 4, 9 |
+| ClassTeacher assign | `/admin/assignments` | Admin web | Existing assignments UI — linked from AC 7 errors only | 7 |
+
+Screen map detail: `gothamFiles/design/F6/screen-map.md`.
 
 ## Edge Cases & Error States
 - 7–9. [edge case] Substitute, late admission, re-notify

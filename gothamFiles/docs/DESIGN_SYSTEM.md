@@ -51,12 +51,14 @@
 
 | Level | Token | Weight | Use |
 |-------|-------|--------|-----|
-| H1 | `--text-2xl` | semibold | Admin page title |
-| H2 | `--text-xl` | semibold | Section title |
-| H3 | `--text-lg` | medium | Card title |
+| H1 | `--text-xl` | semibold | Admin page title (`PageHeader`) |
+| H2 | `--text-lg` | medium | SidePanel / dialog title |
+| H3 | `--text-base` | medium | Subsection, class group label |
 | Body | `--text-base` | normal | Default copy |
+| Table header | `--text-sm` | **medium** | Column headers (`TableHeadCell`) — not semibold |
 | Small | `--text-sm` | normal | Table cells, meta |
-| Caption | `--text-xs` | normal | Timestamps, badges |
+| Caption | `--text-xs` | normal / medium | Timestamps, badges, nav group labels |
+| Mono data | `--font-mono` + `tabular-nums` | normal | Admission numbers, codes |
 
 Malayalam blocks: apply `--leading-relaxed`; never truncate consent or error copy.
 
@@ -91,9 +93,14 @@ Use Tailwind semantic utilities only: `bg-primary`, `text-muted-foreground`, `bg
 | **Checkbox / Switch** | consent flows (DPDP, AI) | Explicit label + link to notice |
 | **Card** | default, interactive | Dashboard tiles |
 | **Badge** | success, warning, error, neutral | Attendance status, fee status |
-| **DataTable** | sortable, paginated (admin) | Roster, fees ledger |
-| **AuthLayout** | centered card (web); stack screen (mobile) | F2 — logo + school name + form; no AppShell chrome |
-| **AppShell** | admin-sidebar, mobile-tabs | Layout wrappers |
+| **DataTable** | `TableHead`, `TableHeadCell`, skeleton + empty rows | Roster, attendance — see §11 |
+| **PageLayout** | `PageHeader`, `PageSurface`, `PageEmpty` | All admin list pages |
+| **SidePanel** | right drawer (`motion-panel`) | Create/edit forms — prefer over centered modal for long forms |
+| **Modal** | centered dialog (`motion-dialog`) | Short confirms only |
+| **FieldSelect** | labeled `Select` wrapper | Class, division, status filters |
+| **DatePickerField** | labeled popover calendar | Date filters (attendance) |
+| **AuthLayout** | hero + form panel (web); stack screen (mobile) | F2 — no AppShell chrome |
+| **AppShell** | admin-sidebar, mobile drawer `< lg` | Layout wrappers |
 | **ChildSwitcher** | chip + sheet | F5 — search in sheet |
 | **ModeSwitcher** | banner + modal | F3 |
 | **EmptyState** | icon + title + action | No messages, no fees |
@@ -125,6 +132,8 @@ Base primitives: **shadcn/ui** styled with tokens above — no default theme unm
 
 ### Error
 - User-facing: plain language EN/ML — no stack traces.
+- **`ErrorState`:** `border border-error/40 bg-error-muted text-error`, optional `onRetry` → `common.retry`.
+- **Success inline:** same shape as error — `border border-success/40 bg-success-muted text-success`, `role="status"`, `aria-live="polite"`.
 - DPDP freeze: `Banner` variant `blocked` — *Access paused until school updates guardian consent.*
 
 ### Lists (cursor pagination)
@@ -189,7 +198,86 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | Contacts & accounts | `/admin/contacts` | Admin web | AppShell, DataTable (tabbed Teachers / LinkedContacts), Form modal, StudentLink panel, ConfirmDialog, ErrorState | 1, 5, 7–9 |
 | Classes & subjects | `/admin/classes` | Admin web | AppShell, DataTable (class → division tree), Form modal, ErrorState | 4 |
 | Staff assignments | `/admin/assignments` | Admin web | AppShell, DataTable, Form modal (ClassTeacher + TeachingAssignment), ErrorState | 4 |
+| Daily attendance | `/admin/attendance` | Admin web | AppShell, PageLayout, DataTable, FieldSelect, DatePickerField, SidePanel filters, Badge, ErrorState | F6 |
 
 **UX shape:** Admin roster is a four-screen CRUD shell under existing AppShell — no new layout primitives. Student create is a single transactional form: student fields + mandatory PrimaryGuardian selector (existing contact or inline create). Freeze/revoke states use `warning-muted` Badge + ConfirmDialog with plain-language DPDP copy (EN/ML via i18n). DataTable density per §9 admin rules; destructive actions always confirm.
 
 Tone: calm institutional trust — school name + logo as brand anchor; no marketing hero; bilingual EN/ML copy from `packages/i18n`.
+
+## 11. Admin web — implementation rules
+
+> Source of truth in code: `apps/admin/src/index.css` (`@theme` + motion utilities), `apps/admin/src/components/`.
+> New screens **must** reuse these layers — do not add parallel patterns.
+
+### Component layers
+
+| Layer | Path | Use |
+|-------|------|-----|
+| Primitives | `components/ui/*` | Radix/shadcn building blocks — styled with tokens only |
+| Fields | `Input`, `PasswordInput`, `FieldSelect`, `DatePickerField` | All labeled form controls in routes |
+| Layout | `PageLayout`, `PageHeader`, `PageSurface`, `DataTable` | Every `/admin/*` list page |
+| Table | `TableHead`, `TableHeadCell`, `TableSkeletonRows`, `TableEmptyRow` | Inside every `DataTable` |
+| Feedback | `ErrorState`, `Badge` | Errors + status chips |
+| Overlays | `SidePanel` (drawer), `Modal` / `Dialog` (centered) | SidePanel for forms; Modal for short confirms |
+
+Import `Button` from `@/components/ui/button` or `@/components/Button` (re-export). All copy via `useTranslation()` / `packages/i18n` — no hardcoded strings.
+
+### Surfaces & borders
+
+- **Form controls:** `border` (1px) on `border-border` — never `border-2`.
+- **Elevated panels:** `border border-border bg-surface-elevated` — **no** paired `shadow-sm` + border (pick one).
+- **Cards / `PageSurface`:** border only; shadows reserved for exceptional lift (not default admin chrome).
+- **Table head:** `bg-surface-sunken`; row dividers come from `DataTable` (`[&_tbody_tr]:border-t`) — do not repeat `border-t` on each `<tr>`.
+
+### Motion (state only)
+
+- Durations: `--duration-fast` (150ms), `--duration-normal` (200ms), `--duration-panel` (300ms).
+- Easing: `--ease-out-quart` only — no bounce/elastic.
+- **Allowed:** overlay fade, drawer/sidebar slide, menu/select/popover opacity fade, color transitions on press/hover, **route content fade** (`motion-route` on pathname change in `AppShell` / `AuthLayout`).
+- **Forbidden:** page-load choreography, decorative entrance animations on banners/lists, scale on dialogs/menus.
+- Wire Radix surfaces with motion classes from `index.css`; every utility has a `prefers-reduced-motion` fallback.
+
+### DataTable checklist
+
+```tsx
+<DataTable>
+  <TableHead>
+    <tr>
+      <TableHeadCell>{t('…')}</TableHeadCell>
+      {/* actions column: sr-only label inside TableHeadCell */}
+    </tr>
+  </TableHead>
+  <tbody>
+    {loading ? <TableSkeletonRows columns={n} /> : …}
+    {empty ? <TableEmptyRow colSpan={n} message={…} onAction={…} /> : …}
+  </tbody>
+</DataTable>
+```
+
+- Column headers: always `TableHeadCell` (`text-sm font-medium`).
+- Loading: skeleton rows — not spinners in table body.
+- Errors above table: `<ErrorState message={…} onRetry={load} />`.
+
+### Navigation & shell
+
+- Sidebar nav groups: **sentence case** labels (`text-xs font-medium text-primary-foreground/65`) — no uppercase tracked eyebrows.
+- Active nav item: `font-medium` + tinted background — not heavy semibold.
+- Mobile `< lg`: hamburger → drawer + backdrop; Escape closes; body scroll locked while open.
+- Skip link: `#main-content`, visible on focus, border not shadow.
+
+### Accessibility (admin)
+
+- Table headers: `scope="col"` via `TableHeadCell`.
+- Icon-only controls: `aria-label` from i18n (see `.cursor/rules/icon-only-tooltip.mdc`).
+- Combobox/search lists: `role="listbox"` / `role="option"`, keyboard navigation, `aria-activedescendant`.
+- Focus: 2px `ring-ring` + offset on all interactives — never remove without replacement.
+
+### Anti-patterns (admin)
+
+- [ ] Raw `ui/input` in route forms (use `Input` wrapper)
+- [ ] Inline `<thead>` / `<th className="font-semibold">` (use `TableHead` / `TableHeadCell`)
+- [ ] `border-2` on inputs/selects
+- [ ] `shadow-sm` on bordered cards, dialogs, or dropdowns
+- [ ] Decorative motion (`animate-in`, slide-up on success toasts)
+- [ ] Uppercase tracked section kickers in sidebar or page body
+- [ ] Hardcoded colors or arbitrary Tailwind values (`bg-red-500`, `pt-[10px]`)

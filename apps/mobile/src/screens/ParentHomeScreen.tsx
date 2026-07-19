@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { DashboardShell } from '../lib/api';
@@ -15,10 +15,11 @@ const SECTION_KEYS: Record<string, string> = {
   quick_links: 'parent.dashboard.quickLinks',
 };
 
-export function ParentHomeScreen() {
+export function ParentHomeScreen({ onOpenAttendance }: { onOpenAttendance?: () => void }) {
   const { t } = useTranslation();
   const [data, setData] = useState<DashboardShell | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -44,6 +45,12 @@ export function ParentHomeScreen() {
     void load();
   }, [load]);
 
+  async function handleRefresh() {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -61,16 +68,42 @@ export function ParentHomeScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.scroll}>
-      {/* AC 5: dashboard shell placeholders until F6/F9 */}
-      {data.sections.map((section) => (
-        <View key={section.id} style={styles.card}>
-          <Text style={styles.cardTitle}>
-            {SECTION_KEYS[section.id] ? t(SECTION_KEYS[section.id]) : section.title}
-          </Text>
-          <Text style={styles.placeholder}>{section.placeholder}</Text>
-        </View>
-      ))}
+    <ScrollView
+      contentContainerStyle={styles.scroll}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
+      }
+    >
+      {data.sections.map((section) => {
+        const isAttendance = section.id === 'attendance';
+        const content = (
+          <>
+            <Text style={styles.cardTitle}>
+              {SECTION_KEYS[section.id] ? t(SECTION_KEYS[section.id]) : section.title}
+            </Text>
+            <Text style={styles.placeholder}>
+              {section.today_label ? section.today_label : section.placeholder}
+            </Text>
+          </>
+        );
+        if (isAttendance && onOpenAttendance) {
+          return (
+            <Pressable
+              key={section.id}
+              style={styles.card}
+              onPress={onOpenAttendance}
+              accessibilityRole="button"
+            >
+              {content}
+            </Pressable>
+          );
+        }
+        return (
+          <View key={section.id} style={styles.card}>
+            {content}
+          </View>
+        );
+      })}
     </ScrollView>
   );
 }

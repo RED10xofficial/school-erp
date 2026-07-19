@@ -42,3 +42,12 @@
 | F5 | 7. Paginated children list (high N) | apps/api/src/modules/parent/f5-parent.test.ts | GET /v1/linked-contact/children?cursor=&limit= |
 | F5 | 8. Active child without link → 403 | apps/api/src/modules/parent/f5-parent.test.ts | PUT /v1/me/active-child |
 | F5 | 1–8 (mobile) | apps/mobile/src/screens/ParentShell.tsx, ParentSwitchScreen.tsx, ParentHomeScreen.tsx | LinkedContact shell: auto-skip, switcher, tabs, dashboard placeholders |
+| F6 | 1. Only ClassTeacher can submit daily attendance | apps/api/src/modules/attendance/f6-attendance.test.ts | GET/PUT /v1/teacher/attendance |
+| F6 | 2. Marks Present/Absent/Leave per student | apps/api/src/modules/attendance/f6-attendance.test.ts | PUT /v1/teacher/attendance |
+| F6 | 3. ClassTeacher correction writes audit | apps/api/src/modules/attendance/f6-attendance.test.ts | PATCH /v1/teacher/attendance/{studentId} |
+| F6 | 4. Admin override audited | apps/api/src/modules/attendance/f6-attendance.test.ts | GET /v1/admin/attendance, POST /v1/admin/attendance/override |
+| F6 | 5. Re-notify on visible change; dashboard today status | apps/api/src/modules/attendance/f6-attendance.test.ts | PUT /v1/teacher/attendance, GET /v1/linked-contact/dashboard, GET /v1/linked-contact/attendance |
+| F6 | 6. Frozen — staff marks OK; parent read 403 | apps/api/src/modules/attendance/f6-attendance.test.ts | PUT /v1/teacher/attendance, GET /v1/linked-contact/attendance |
+| F6 | 7. No ClassTeacher — submit rejected | apps/api/src/modules/attendance/f6-attendance.test.ts | GET/PUT /v1/teacher/attendance |
+| F6 | 8. Mid-year admission — prior days unmarked | apps/api/src/modules/attendance/f6-attendance.test.ts | GET /v1/teacher/attendance?date= |
+| F6 | 9. Correction after notify audits + re-notifies | apps/api/src/modules/attendance/f6-attendance.test.ts | PATCH /v1/teacher/attendance/{studentId} |

@@ -1,9 +1,11 @@
 import {
   findLinkedContactByUserId,
+  getStudent,
   linkedContactStudentView,
   selectableStudentIdsForContact,
 } from '../roster/roster-store';
 import { updateSessionActiveStudent } from '../auth/session-store';
+import { getTodayStatusForStudent } from '../attendance/attendance-store';
 
 export const CHILD_SEARCH_THRESHOLD = 12;
 
@@ -112,6 +114,9 @@ export async function getDashboardShell(
   if (!activeStudentId) return { ok: false as const, code: 'NOT_SET' as const };
   const view = await linkedContactStudentView(kv, userId, activeStudentId);
   if (!view.ok) return { ok: false as const, code: view.code };
+  const student = await getStudent(kv, activeStudentId);
+  const todayStatus = student ? await getTodayStatusForStudent(kv, student) : 'unmarked';
+  const todayLabel = todayStatus.charAt(0).toUpperCase() + todayStatus.slice(1);
   return {
     ok: true as const,
     student: {
@@ -122,7 +127,14 @@ export async function getDashboardShell(
     },
     sections: [
       { id: 'overall_score', title: 'Overall score', placeholder: '—', href: null },
-      { id: 'attendance', title: 'Attendance', placeholder: 'Today: —', href: null },
+      {
+        id: 'attendance',
+        title: 'Attendance',
+        placeholder: `Today: ${todayLabel}`,
+        href: '/parent/attendance',
+        today_status: todayStatus,
+        today_label: todayLabel,
+      },
       { id: 'timetable', title: 'Timetable', placeholder: 'No schedule yet', href: null },
       { id: 'quick_links', title: 'Quick links', placeholder: 'Chat · Fees · Leave', href: null },
     ],

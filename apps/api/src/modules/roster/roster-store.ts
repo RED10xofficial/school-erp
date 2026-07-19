@@ -33,6 +33,7 @@ export type StudentRecord = {
   division_id: string;
   status: StudentStatus;
   frozen: boolean;
+  admitted_on: string;
 };
 
 export type StudentLinkRecord = {
@@ -176,6 +177,43 @@ export async function createTeacher(
 
 export async function getTeacher(kv: KVNamespace, teacherId: string): Promise<TeacherRecord | null> {
   return getJson<TeacherRecord>(kv, `${P.teacher}${teacherId}`);
+}
+
+export async function findTeacherByUserId(
+  kv: KVNamespace,
+  userId: string,
+): Promise<TeacherRecord | null> {
+  const ids = (await getJson<string[]>(kv, P.listTeachers)) ?? [];
+  for (const tid of ids) {
+    const teacher = await getTeacher(kv, tid);
+    if (teacher?.user_id === userId) return teacher;
+  }
+  return null;
+}
+
+export async function findClassTeacherForTeacher(
+  kv: KVNamespace,
+  teacherId: string,
+): Promise<ClassTeacherRecord | null> {
+  const rows = await listClassTeachers(kv);
+  return rows.find((row) => row.teacher_id === teacherId) ?? null;
+}
+
+export async function listStudentsInDivision(
+  kv: KVNamespace,
+  divisionId: string,
+): Promise<StudentRecord[]> {
+  const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
+  const out: StudentRecord[] = [];
+  for (const sid of ids) {
+    const student = await getStudent(kv, sid);
+    if (student && student.division_id === divisionId) out.push(student);
+  }
+  return out;
+}
+
+export async function getStudent(kv: KVNamespace, studentId: string): Promise<StudentRecord | null> {
+  return getJson<StudentRecord>(kv, `${P.student}${studentId}`);
 }
 
 export async function updateTeacher(
@@ -390,6 +428,7 @@ export async function createStudent(
     division_id: input.division_id,
     status: 'active',
     frozen: false,
+    admitted_on: new Date().toISOString().slice(0, 10),
   };
   const link: StudentLinkRecord = {
     id: `lnk_${id().slice(0, 8)}`,
@@ -488,6 +527,21 @@ export async function selectableStudentIdsForContact(
     if (mine) out.push(sid);
   }
   return out;
+}
+
+/** True when contact has any student link (including frozen), excluding revoked only. */
+export async function hasLinkedStudentsForContact(
+  kv: KVNamespace,
+  linkedContactId: string,
+): Promise<boolean> {
+  const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
+  for (const sid of ids) {
+    const links = await linksForStudent(kv, sid);
+    if (links.some((l) => l.linked_contact_id === linkedContactId && l.status !== 'revoked')) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export async function reassignPrimary(

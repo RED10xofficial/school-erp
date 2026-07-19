@@ -28,11 +28,17 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
     try {
       const result = await loginMobile(identifier.trim(), password);
       if (!result.ok || !result.body.access_token) {
-        setError(
-          result.status === 401 || result.status === 403
-            ? t('auth.error.invalidCredentials')
-            : result.body.error?.message ?? t('auth.error.generic'),
-        );
+        if (result.status === 0) {
+          setError(result.body.error?.message ?? t('auth.error.network'));
+        } else if (result.status === 401 || result.status === 403) {
+          setError(
+            result.body.error?.code === 'WRONG_CLIENT'
+              ? t('auth.error.useMobileApp')
+              : t('auth.error.invalidCredentials'),
+          );
+        } else {
+          setError(result.body.error?.message ?? t('auth.error.generic'));
+        }
         return;
       }
       await setSessionToken(result.body.access_token);

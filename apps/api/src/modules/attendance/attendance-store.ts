@@ -1,0 +1,633 @@
+import { appendAuditEvent } from '../auth/audit-store';
+import type { StudentRecord } from '../roster/roster-store';
+import {
+  findClassTeacherForTeacher,
+  findTeacherByUserId,
+  getClass,
+  getDivision,
+  getStudent,
+  listClassesWithDivisions,
+  listStudentsInDivision,
+} from '../roster/roster-store';
+
+export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
+export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
+
+type StoredMark = {
+  student_id: string;
+  division_id: string;
+  date: string;
+  status: AttendanceMarkStatus;
+  updated_at: string;
+  updated_by_user_id: string;
+  changed_by: 'class_teacher' | 'admin';
+};
+
+type DayMeta = {
+  division_id: string;
+  date: string;
+  submitted_at: string;
+  submitted_by_user_id: string;
+};
+
+const markKey = (divisionId: string, date: string, studentId: string) =>
+  `attendance:mark:${divisionId}:${date}:${studentId}`;
+const dayKey = (divisionId: string, date: string) => `attendance:day:${divisionId}:${date}`;
+
+async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
+  const raw = await kv.get(key);
+  return raw ? (JSON.parse(raw) as T) : null;
+}
+
+async function putJson(kv: KVNamespace, key: string, value: unknown): Promise<void> {
+  await kv.put(key, JSON.stringify(value));
+}
+
+function admissionDate(student: StudentRecord): string {
+  return student.admitted_on ?? '1970-01-01';
+}
+
+function isBeforeAdmission(student: StudentRecord, date: string): boolean {
+  return date < admissionDate(student);
+}
+
+export function resolveStudentStatus(
+  student: StudentRecord,
+  date: string,
+  mark: StoredMark | null,
+): { status: AttendanceStatus; editable: boolean } {
+  if (isBeforeAdmission(student, date)) {
+    return { status: 'unmarked', editable: false };
+  }
+  if (mark) return { status: mark.status, editable: true };
+  return { status: 'unmarked', editable: true };
+}
+
+async function getMark(
+  kv: KVNamespace,
+  divisionId: string,
+  date: string,
+  studentId: string,
+): Promise<StoredMark | null> {
+  return getJson<StoredMark>(kv, markKey(divisionId, date, studentId));
+}
+
+async function getDayMeta(kv: KVNamespace, divisionId: string, date: string): Promise<DayMeta | null> {
+  return getJson<DayMeta>(kv, dayKey(divisionId, date));
+}
+
+export async function getTodayStatusForStudent(
+  kv: KVNamespace,
+  student: StudentRecord,
+  date = new Date().toISOString().slice(0, 10),
+): Promise<AttendanceStatus> {
+  const mark = await getMark(kv, student.division_id, date, student.id);
+  return resolveStudentStatus(student, date, mark).status;
+}
+
+type TeacherContext =
+  | {
+      ok: true;
+      teacherId: string;
+      classTeacher: { class_id: string; division_id: string };
+      className: string;
+      divisionName: string;
+    }
+  | { ok: false; code: 'NOT_TEACHER' | 'NO_CLASS_TEACHER' };
+
+export async function resolveTeacherContext(
+  kv: KVNamespace,
+  userId: string,
+): Promise<TeacherContext> {
+  const teacher = await findTeacherByUserId(kv, userId);
+  if (!teacher) return { ok: false, code: 'NOT_TEACHER' };
+  const classTeacher = await findClassTeacherForTeacher(kv, teacher.id);
+  if (!classTeacher) return { ok: false, code: 'NO_CLASS_TEACHER' };
+  const klass = await getClass(kv, classTeacher.class_id);
+  const division = await getDivision(kv, classTeacher.division_id);
+  return {
+    ok: true,
+    teacherId: teacher.id,
+    classTeacher,
+    className: klass?.name ?? '',
+    divisionName: division?.name ?? '',
+  };
+}
+
+async function assertClassTeacherForDivision(
+  kv: KVNamespace,
+  userId: string,
+  divisionId: string,
+): Promise<TeacherContext | { ok: false; code: 'FORBIDDEN' }> {
+  const ctx = await resolveTeacherContext(kv, userId);
+  if (!ctx.ok) return ctx;
+  if (ctx.classTeacher.division_id !== divisionId) {
+    return { ok: false, code: 'FORBIDDEN' };
+  }
+  return ctx;
+}
+
+function enqueueRenotify(kv: KVNamespace, studentId: string, date: string): boolean {
+  void kv.put(`attendance:notify:${studentId}:${date}`, new Date().toISOString());
+  return true;
+}
+
+export async function getTeacherAttendanceSheet(kv: KVNamespace, userId: string, date: string) {
+  const ctx = await resolveTeacherContext(kv, userId);
+  if (!ctx.ok) {
+    return { ok: false as const, code: ctx.code };
+  }
+
+  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
+  const dayMeta = await getDayMeta(kv, ctx.classTeacher.division_id, date);
+  const rows = [];
+  for (const student of students) {
+    const mark = await getMark(kv, ctx.classTeacher.division_id, date, student.id);
+    const resolved = resolveStudentStatus(student, date, mark);
+    rows.push({
+      student_id: student.id,
+      display_name: student.name,
+      status: resolved.status,
+      editable: resolved.editable,
+      admission_date: admissionDate(student),
+    });
+  }
+
+  return {
+    ok: true as const,
+    sheet: {
+      date,
+      class_division: {
+        division_id: ctx.classTeacher.division_id,
+        class_name: ctx.className,
+        division_name: ctx.divisionName,
+      },
+      submitted: Boolean(dayMeta),
+      class_teacher_assigned: true,
+      students: rows,
+    },
+  };
+}
+
+export async function submitTeacherAttendanceDay(
+  kv: KVNamespace,
+  userId: string,
+  input: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus }> },
+) {
+  const ctx = await resolveTeacherContext(kv, userId);
+  if (!ctx.ok) {
+    return { ok: false as const, code: ctx.code };
+  }
+
+  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
+  const studentIds = new Set(students.map((s) => s.id));
+  const now = new Date().toISOString();
+
+  for (const mark of input.marks) {
+    if (!studentIds.has(mark.student_id)) {
+      return { ok: false as const, code: 'INVALID_STUDENT' as const };
+    }
+    const student = students.find((s) => s.id === mark.student_id)!;
+    if (isBeforeAdmission(student, input.date)) {
+      return { ok: false as const, code: 'INVALID_STUDENT' as const };
+    }
+    const stored: StoredMark = {
+      student_id: mark.student_id,
+      division_id: ctx.classTeacher.division_id,
+      date: input.date,
+      status: mark.status,
+      updated_at: now,
+      updated_by_user_id: userId,
+      changed_by: 'class_teacher',
+    };
+    await putJson(kv, markKey(ctx.classTeacher.division_id, input.date, mark.student_id), stored);
+    enqueueRenotify(kv, mark.student_id, input.date);
+  }
+
+  await putJson(kv, dayKey(ctx.classTeacher.division_id, input.date), {
+    division_id: ctx.classTeacher.division_id,
+    date: input.date,
+    submitted_at: now,
+    submitted_by_user_id: userId,
+  } satisfies DayMeta);
+
+  return {
+    ok: true as const,
+    result: {
+      date: input.date,
+      submitted_at: now,
+      mark_count: input.marks.length,
+    },
+  };
+}
+
+export async function patchTeacherAttendanceMark(
+  kv: KVNamespace,
+  userId: string,
+  studentId: string,
+  input: { date: string; status: AttendanceMarkStatus },
+) {
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
+
+  const auth = await assertClassTeacherForDivision(kv, userId, student.division_id);
+  if (!auth.ok) {
+    if ('code' in auth && auth.code === 'FORBIDDEN') {
+      return { ok: false as const, code: 'FORBIDDEN' as const };
+    }
+    return { ok: false as const, code: auth.code };
+  }
+
+  if (isBeforeAdmission(student, input.date)) {
+    return { ok: false as const, code: 'INVALID_STATUS' as const };
+  }
+
+  const previous = await getMark(kv, student.division_id, input.date, studentId);
+  const previousStatus: AttendanceStatus = previous?.status ?? 'unmarked';
+  const now = new Date().toISOString();
+
+  const stored: StoredMark = {
+    student_id: studentId,
+    division_id: student.division_id,
+    date: input.date,
+    status: input.status,
+    updated_at: now,
+    updated_by_user_id: userId,
+    changed_by: 'class_teacher',
+  };
+  await putJson(kv, markKey(student.division_id, input.date, studentId), stored);
+
+  const audit = await appendAuditEvent(kv, {
+    actorUserId: userId,
+    action: 'attendance.correct',
+    meta: {
+      student_id: studentId,
+      date: input.date,
+      previous_status: previousStatus,
+      status: input.status,
+    },
+  });
+
+  const statusChanged = previousStatus !== input.status;
+  const renotify_enqueued = statusChanged
+    ? enqueueRenotify(kv, studentId, input.date)
+    : false;
+
+  return {
+    ok: true as const,
+    result: {
+      student_id: studentId,
+      date: input.date,
+      status: input.status,
+      previous_status: previousStatus,
+      audit_id: audit.id,
+      renotify_enqueued,
+    },
+  };
+}
+
+export async function getAdminAttendanceDay(kv: KVNamespace, divisionId: string, date: string) {
+  const division = await getDivision(kv, divisionId);
+  if (!division) return { ok: false as const, code: 'NOT_FOUND' as const };
+  const klass = await getClass(kv, division.class_id);
+  const students = await listStudentsInDivision(kv, divisionId);
+  const rows = [];
+  for (const student of students) {
+    const mark = await getMark(kv, divisionId, date, student.id);
+    const resolved = resolveStudentStatus(student, date, mark);
+    rows.push({
+      student_id: student.id,
+      display_name: student.name,
+      status: resolved.status,
+      last_changed_by: mark?.changed_by ?? null,
+      editable: resolved.editable,
+    });
+  }
+  return {
+    ok: true as const,
+    day: {
+      date,
+      class_division: {
+        division_id: divisionId,
+        class_name: klass?.name ?? '',
+        division_name: division.name,
+      },
+      students: rows,
+    },
+  };
+}
+
+export async function getAdminAttendanceSchoolDay(kv: KVNamespace, date: string) {
+  const classes = await listClassesWithDivisions(kv);
+  const groups: Array<{
+    division_id: string;
+    class_name: string;
+    division_name: string;
+    students: Array<{
+      student_id: string;
+      display_name: string;
+      status: AttendanceStatus;
+      last_changed_by: StoredMark['changed_by'] | null;
+      editable: boolean;
+    }>;
+  }> = [];
+
+  for (const klass of classes) {
+    for (const division of klass.divisions) {
+      const result = await getAdminAttendanceDay(kv, division.id, date);
+      if (!result.ok) continue;
+      groups.push({
+        division_id: division.id,
+        class_name: klass.name,
+        division_name: division.name,
+        students: result.day.students,
+      });
+    }
+  }
+
+  groups.sort((a, b) =>
+    a.class_name === b.class_name
+      ? a.division_name.localeCompare(b.division_name)
+      : a.class_name.localeCompare(b.class_name),
+  );
+
+  return { ok: true as const, school_day: { date, groups } };
+}
+
+export async function adminOverrideAttendance(
+  kv: KVNamespace,
+  adminUserId: string,
+  input: {
+    student_id: string;
+    division_id: string;
+    date: string;
+    status: AttendanceMarkStatus;
+    reason?: string;
+  },
+) {
+  const student = await getStudent(kv, input.student_id);
+  if (!student || student.division_id !== input.division_id) {
+    return { ok: false as const, code: 'NOT_FOUND' as const };
+  }
+  if (isBeforeAdmission(student, input.date)) {
+    return { ok: false as const, code: 'INVALID_STATUS' as const };
+  }
+
+  const previous = await getMark(kv, input.division_id, input.date, input.student_id);
+  const previousStatus: AttendanceStatus = previous?.status ?? 'unmarked';
+  const now = new Date().toISOString();
+
+  const stored: StoredMark = {
+    student_id: input.student_id,
+    division_id: input.division_id,
+    date: input.date,
+    status: input.status,
+    updated_at: now,
+    updated_by_user_id: adminUserId,
+    changed_by: 'admin',
+  };
+  await putJson(kv, markKey(input.division_id, input.date, input.student_id), stored);
+
+  const audit = await appendAuditEvent(kv, {
+    actorUserId: adminUserId,
+    action: 'attendance.admin_override',
+    meta: {
+      student_id: input.student_id,
+      date: input.date,
+      previous_status: previousStatus,
+      status: input.status,
+      reason: input.reason ?? '',
+    },
+  });
+
+  const renotify_enqueued =
+    previousStatus !== input.status ? enqueueRenotify(kv, input.student_id, input.date) : false;
+
+  return {
+    ok: true as const,
+    result: {
+      student_id: input.student_id,
+      date: input.date,
+      status: input.status,
+      previous_status: previousStatus,
+      audit_id: audit.id,
+      renotify_enqueued,
+    },
+  };
+}
+
+export async function listLinkedContactAttendance(
+  kv: KVNamespace,
+  userId: string,
+  studentId: string,
+  opts?: { limit?: number },
+) {
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
+
+  const limit = Math.min(Math.max(opts?.limit ?? 30, 1), 60);
+  const items: Array<{ date: string; status: AttendanceStatus; label: string }> = [];
+  const today = new Date().toISOString().slice(0, 10);
+
+  for (let i = 0; i < limit; i++) {
+    const d = new Date(`${today}T12:00:00.000Z`);
+    d.setUTCDate(d.getUTCDate() - i);
+    const date = d.toISOString().slice(0, 10);
+    const mark = await getMark(kv, student.division_id, date, studentId);
+    const resolved = resolveStudentStatus(student, date, mark);
+    items.push({
+      date,
+      status: resolved.status,
+      label: resolved.status.charAt(0).toUpperCase() + resolved.status.slice(1),
+    });
+  }
+
+  return { ok: true as const, items };
+}
+
+export async function getAdminStudentAttendanceHistory(
+  kv: KVNamespace,
+  studentId: string,
+  opts?: { from?: string; to?: string; limit?: number },
+) {
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
+
+  const klass = await getClass(kv, student.class_id);
+  const division = await getDivision(kv, student.division_id);
+  const to = opts?.to ?? new Date().toISOString().slice(0, 10);
+  const limit = Math.min(Math.max(opts?.limit ?? 30, 1), 90);
+  const from = opts?.from;
+
+  const items: Array<{
+    date: string;
+    status: AttendanceStatus;
+    last_changed_by: StoredMark['changed_by'] | null;
+    editable: boolean;
+  }> = [];
+
+  const cursor = new Date(`${to}T12:00:00.000Z`);
+  const fromBound = from ? new Date(`${from}T12:00:00.000Z`) : null;
+
+  while (items.length < limit) {
+    const date = cursor.toISOString().slice(0, 10);
+    if (fromBound && cursor < fromBound) break;
+
+    const mark = await getMark(kv, student.division_id, date, studentId);
+    const resolved = resolveStudentStatus(student, date, mark);
+    items.push({
+      date,
+      status: resolved.status,
+      last_changed_by: mark?.changed_by ?? null,
+      editable: resolved.editable,
+    });
+
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    if (!fromBound && items.length >= limit) break;
+  }
+
+  return {
+    ok: true as const,
+    history: {
+      student: {
+        student_id: student.id,
+        display_name: student.name,
+        admission_no: student.admission_no,
+        division_id: student.division_id,
+        class_name: klass?.name ?? '',
+        division_name: division?.name ?? '',
+      },
+      from: from ?? items.at(-1)?.date ?? to,
+      to,
+      items,
+    },
+  };
+}
+
+export async function getAdminDivisionAttendanceRange(
+  kv: KVNamespace,
+  divisionId: string,
+  opts?: { from?: string; to?: string; limit?: number },
+) {
+  const division = await getDivision(kv, divisionId);
+  if (!division) return { ok: false as const, code: 'NOT_FOUND' as const };
+
+  const klass = await getClass(kv, division.class_id);
+  const students = await listStudentsInDivision(kv, divisionId);
+  const to = opts?.to ?? new Date().toISOString().slice(0, 10);
+  const limit = Math.min(Math.max(opts?.limit ?? 7, 1), 31);
+  const from = opts?.from;
+
+  const dates: string[] = [];
+  const cursor = new Date(`${to}T12:00:00.000Z`);
+  const fromBound = from ? new Date(`${from}T12:00:00.000Z`) : null;
+
+  while (dates.length < limit) {
+    const date = cursor.toISOString().slice(0, 10);
+    if (fromBound && cursor < fromBound) break;
+    dates.push(date);
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    if (!fromBound && dates.length >= limit) break;
+  }
+
+  const cells: Array<{
+    date: string;
+    student_id: string;
+    status: AttendanceStatus;
+    last_changed_by: StoredMark['changed_by'] | null;
+    editable: boolean;
+  }> = [];
+
+  for (const date of dates) {
+    for (const student of students) {
+      const mark = await getMark(kv, divisionId, date, student.id);
+      const resolved = resolveStudentStatus(student, date, mark);
+      cells.push({
+        date,
+        student_id: student.id,
+        status: resolved.status,
+        last_changed_by: mark?.changed_by ?? null,
+        editable: resolved.editable,
+      });
+    }
+  }
+
+  return {
+    ok: true as const,
+    range: {
+      class_division: {
+        division_id: divisionId,
+        class_name: klass?.name ?? '',
+        division_name: division.name,
+      },
+      from: from ?? dates.at(-1) ?? to,
+      to,
+      dates,
+      students: students.map((student) => ({
+        student_id: student.id,
+        display_name: student.name,
+      })),
+      cells,
+    },
+  };
+}
+
+export async function getAdminSchoolAttendanceRange(
+  kv: KVNamespace,
+  opts?: { from?: string; to?: string; limit?: number },
+) {
+  const classes = await listClassesWithDivisions(kv);
+  const groups: Array<{
+    division_id: string;
+    class_name: string;
+    division_name: string;
+    students: Array<{ student_id: string; display_name: string }>;
+    cells: Array<{
+      date: string;
+      student_id: string;
+      status: AttendanceStatus;
+      last_changed_by: StoredMark['changed_by'] | null;
+      editable: boolean;
+    }>;
+  }> = [];
+
+  let from: string | undefined;
+  let to: string | undefined;
+  let dates: string[] = [];
+
+  for (const klass of classes) {
+    for (const division of klass.divisions) {
+      const result = await getAdminDivisionAttendanceRange(kv, division.id, opts);
+      if (!result.ok) continue;
+      if (dates.length === 0) {
+        from = result.range.from;
+        to = result.range.to;
+        dates = result.range.dates;
+      }
+      groups.push({
+        division_id: division.id,
+        class_name: klass.name,
+        division_name: division.name,
+        students: result.range.students,
+        cells: result.range.cells,
+      });
+    }
+  }
+
+  groups.sort((a, b) =>
+    a.class_name === b.class_name
+      ? a.division_name.localeCompare(b.division_name)
+      : a.class_name.localeCompare(b.class_name),
+  );
+
+  const resolvedTo = to ?? new Date().toISOString().slice(0, 10);
+  return {
+    ok: true as const,
+    school_range: {
+      from: from ?? dates.at(-1) ?? resolvedTo,
+      to: resolvedTo,
+      dates,
+      groups,
+    },
+  };
+}

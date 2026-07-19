@@ -1,3 +1,4 @@
+import './src/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import {
   IBMPlexMono_400Regular,
@@ -8,7 +9,6 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import './src/i18n';
 import {
   getMeMobile,
   logoutMobile,
@@ -17,7 +17,7 @@ import {
 } from './src/lib/api';
 import { clearSessionToken, getSessionToken } from './src/lib/session';
 import { ForgotPasswordScreen } from './src/screens/ForgotPasswordScreen';
-import { HomeScreen } from './src/screens/HomeScreen';
+import { TeacherShell } from './src/screens/TeacherShell';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { ModeSelectScreen } from './src/screens/ModeSelectScreen';
 import { ParentShell } from './src/screens/ParentShell';
@@ -123,14 +123,7 @@ function AppRoot() {
             onSessionRefresh={bootstrap}
           />
         ) : (
-          <>
-            <View style={styles.header}>
-              <Text style={styles.headerTitle}>{t('app.name')}</Text>
-            </View>
-            <View style={styles.content}>
-              <HomeScreen user={user} onLogout={handleLogout} onModeChanged={bootstrap} />
-            </View>
-          </>
+          <TeacherShell user={user} onLogout={handleLogout} />
         )}
         <StatusBar style="dark" />
       </SafeAreaView>

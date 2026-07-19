@@ -14,9 +14,16 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+function syncDocumentLanguage(locale: Locale) {
+  document.documentElement.lang = locale;
+}
+
+syncDocumentLanguage(saved === 'ml' ? 'ml' : defaultLocale);
+
 export function setLocale(locale: Locale) {
   void i18n.changeLanguage(locale);
   localStorage.setItem('classsync.locale', locale);
+  syncDocumentLanguage(locale);
 }
 
 export default i18n;
