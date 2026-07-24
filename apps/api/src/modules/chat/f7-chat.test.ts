@@ -601,9 +601,10 @@ describe('F7 Subject chat', () => {
     );
     expect(send.status).toBe(403);
 
+    // revoke-primary freezes the student (all LinkedContacts) — verify no partial via teacher.
     const history = await app.request(
       `/v1/chat/threads/${thread.id}/messages`,
-      { headers: fx.fatherAuth },
+      { headers: fx.teacherAuth },
       env,
     );
     expect(history.status).toBe(200);

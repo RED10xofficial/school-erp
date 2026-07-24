@@ -331,12 +331,20 @@ export async function sendChatMessage(
   if (!body) return { ok: false, code: 'UNPROCESSABLE' };
   if (body.length > BODY_MAX) return { ok: false, code: 'UNPROCESSABLE' };
 
+  // AC9: re-check write gate immediately before persist — mid-freeze fail-closed, no partial deliver
+  const gate = await authorizeThreadWrite(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread,
+  });
+  if (!gate.ok) return { ok: false, code: gate.code };
+
   const now = new Date().toISOString();
   const message: ChatMessageRecord = {
     id: `cmsg_${crypto.randomUUID().slice(0, 8)}`,
     thread_id: thread.id,
     sender_user_id: input.userId,
-    sender_role: authz.sender_role,
+    sender_role: gate.sender_role,
     body,
     created_at: now,
   };
