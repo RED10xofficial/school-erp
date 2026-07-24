@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { GlassChromeBar } from './GlassChromeBar';
 import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
@@ -22,33 +23,32 @@ export function ParentTabBar({ active, onChange }: ParentTabBarProps) {
   const { t } = useTranslation();
 
   return (
-    <View style={styles.bar}>
-      {TABS.map((tab) => {
-        const selected = tab.id === active;
-        return (
-          <Pressable
-            key={tab.id}
-            style={styles.tab}
-            onPress={() => onChange(tab.id)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-          >
-            <Text style={[styles.label, selected ? styles.labelActive : null]}>
-              {t(tab.labelKey)}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <GlassChromeBar edge="bottom">
+      <View style={styles.bar}>
+        {TABS.map((tab) => {
+          const selected = tab.id === active;
+          return (
+            <Pressable
+              key={tab.id}
+              style={styles.tab}
+              onPress={() => onChange(tab.id)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+            >
+              <Text style={[styles.label, selected ? styles.labelActive : null]}>
+                {t(tab.labelKey)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </GlassChromeBar>
   );
 }
 
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surfaceElevated,
   },
   tab: {
     flex: 1,

@@ -153,3 +153,16 @@ CSS utilities live in `apps/admin/src/index.css`: `motion-overlay`, `motion-dial
 | Density | Spacious mobile / balanced admin |
 | Icons | Lucide |
 | Corner radius | Subtle (6–8px) |
+| Mobile chrome | Glass header/tab/sheet (`apps/mobile/src/theme/tokens.ts` → `glass`) |
+
+## Mobile glass tokens (`apps/mobile` only)
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `glass.blurIntensity` | `48` | iOS `BlurView` for chrome + sheets |
+| `glass.chromeFill` | `rgba(255,255,255,0.72)` | iOS chrome tint over blur |
+| `glass.chromeFillAndroid` | `rgba(244,247,246,0.94)` | Android chrome (no blur) |
+| `glass.sheetFill` | `rgba(255,255,255,0.88)` | Child picker sheet |
+| `glass.chromeBorder` | `rgba(216,218,214,0.65)` | Hairline under header / above tab bar |
+| `glass.ambientPrimary` | `rgba(13,107,92,0.12)` | Background wash blob |
+| `glass.ambientMuted` | `rgba(230,244,241,0.55)` | Secondary wash blob |

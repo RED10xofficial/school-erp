@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import authHero from '../assets/auth-hero.jpg';
+import authHero from '../assets/auth-hero.jpeg';
 import { Button } from './Button';
 import { RouteTransition } from './RouteTransition';
 import { setLocale } from '../i18n';

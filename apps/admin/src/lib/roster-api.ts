@@ -24,12 +24,20 @@ export type Teacher = {
   status: string;
 };
 
+export type Admin = {
+  id: string;
+  display_name: string;
+  email: string;
+  status: string;
+};
+
 export type LinkedContact = {
   id: string;
   display_name: string;
   email: string;
   phone: string | null;
   status: string;
+  linked_student_names?: string[];
 };
 
 export type StudentAdmin = {
@@ -86,6 +94,16 @@ export const rosterApi = {
     }),
   deactivateTeacher: (id: string) =>
     request<Teacher>(`/v1/admin/roster/teachers/${id}/deactivate`, { method: 'POST' }),
+
+  listAdmins: () => request<{ items: Admin[] }>('/v1/admin/roster/admins'),
+  createAdmin: (body: { email: string; display_name: string; password: string }) =>
+    request<Admin>('/v1/admin/roster/admins', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+  deactivateAdmin: (id: string) =>
+    request<Admin>(`/v1/admin/roster/admins/${id}/deactivate`, { method: 'POST' }),
 
   listLinkedContacts: () => request<{ items: LinkedContact[] }>('/v1/admin/roster/linked-contacts'),
   createLinkedContact: (body: {
@@ -147,6 +165,17 @@ export const rosterApi = {
       headers: jsonHeaders(),
       body: JSON.stringify({ name }),
     }),
+  updateSubject: (subjectId: string, name: string) =>
+    request<Subject>(`/v1/admin/roster/subjects/${subjectId}`, {
+      method: 'PATCH',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ name }),
+    }),
+  deleteSubject: (subjectId: string) =>
+    request<null>(`/v1/admin/roster/subjects/${subjectId}`, {
+      method: 'DELETE',
+      headers: jsonHeaders(),
+    }),
 
   listClassTeachers: () => request<{ items: ClassTeacher[] }>('/v1/admin/roster/class-teachers'),
   createClassTeacher: (body: { teacher_id: string; class_id: string; division_id: string }) =>
@@ -170,6 +199,11 @@ export const rosterApi = {
       method: 'POST',
       headers: jsonHeaders(),
       body: JSON.stringify(body),
+    }),
+  deleteTeachingAssignment: (assignmentId: string) =>
+    request<null>(`/v1/admin/roster/teaching-assignments/${assignmentId}`, {
+      method: 'DELETE',
+      headers: jsonHeaders(),
     }),
 };
 

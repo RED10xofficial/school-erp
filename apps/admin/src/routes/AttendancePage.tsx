@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { CalendarOff, Check, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import { Badge } from '../components/Badge';
@@ -7,8 +7,13 @@ import { ErrorState } from '../components/ErrorState';
 import { FieldSelect } from '../components/FieldSelect';
 import { DatePickerField } from '../components/DatePickerField';
 import { Input } from '../components/Input';
-import { DataTable, PageHeader, PageLayout, TableEmptyRow, TableHead, TableHeadCell, TableSkeletonRows } from '../components/PageLayout';
+import { DataTable, PageHeader, PageLayout, SortableTableHeadCell, TableEmptyRow, TableHead, TableHeadCell, TableSkeletonRows } from '../components/PageLayout';
+import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
 import { SidePanel, SidePanelFooter } from '../components/SidePanel';
+import { useTableSort } from '../hooks/useTableSort';
+import { useTablePagination, DEFAULT_TABLE_PAGE_SIZE } from '../hooks/useTablePagination';
+import { TablePagination } from '../components/TablePagination';
+import { sortTableRows } from '../lib/table-sort';
 import { Button } from '@/components/ui/button';
 import { cn, todayLocalIso } from '@/lib/utils';
 import {
@@ -56,6 +61,22 @@ type AttendanceTableRow = {
   editable: boolean;
 };
 
+type AttendanceSortKey = 'student' | 'date' | 'status' | 'changedBy';
+
+function attendanceSortValue(row: AttendanceTableRow, key: AttendanceSortKey): string {
+  switch (key) {
+    case 'date':
+      return row.date;
+    case 'status':
+      return row.status;
+    case 'changedBy':
+      return row.lastChangedBy ?? '';
+    case 'student':
+    default:
+      return row.studentName;
+  }
+}
+
 type OverrideTarget = {
   studentId: string;
   studentName: string;
@@ -77,11 +98,6 @@ function statusTone(status: AttendanceStatus): 'success' | 'error' | 'warning' |
   if (status === 'absent') return 'error';
   if (status === 'leave') return 'warning';
   return 'muted';
-}
-
-function markStatus(value: AttendanceStatus): AttendanceMarkStatus {
-  if (value === 'present' || value === 'absent' || value === 'leave') return value;
-  return 'present';
 }
 
 function defaultFilters(): Filters {
@@ -160,6 +176,12 @@ function AttendanceStatusSelect({
   );
 }
 
+function statusActionIcon(status: AttendanceMarkStatus) {
+  if (status === 'present') return Check;
+  if (status === 'absent') return X;
+  return CalendarOff;
+}
+
 export function AttendancePage({ user, onLogout }: AttendancePageProps) {
   const { t } = useTranslation();
   const [defaults] = useState(defaultFilters);
@@ -167,9 +189,9 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
   const [students, setStudents] = useState<StudentAdmin[]>([]);
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [search, setSearch] = useState('');
+  const { sortKey, sortDirection, toggleSort } = useTableSort<AttendanceSortKey>('student');
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const [rows, setRows] = useState<AttendanceTableRow[]>([]);
-  const [pendingStatus, setPendingStatus] = useState<Record<string, AttendanceMarkStatus>>({});
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loadingBootstrap, setLoadingBootstrap] = useState(true);
@@ -236,9 +258,29 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
     );
   }, [rows, search]);
 
+  const sortedFlatRows = useMemo(
+    () =>
+      sortTableRows(filteredRows, sortKey, sortDirection, (row, key) =>
+        attendanceSortValue(row, key as AttendanceSortKey),
+      ),
+    [filteredRows, sortDirection, sortKey],
+  );
+
+  const pagination = useTablePagination(
+    sortedFlatRows,
+    DEFAULT_TABLE_PAGE_SIZE,
+    search,
+    sortKey,
+    sortDirection,
+    filters.divisionId,
+    filters.fromDate,
+    filters.toDate,
+    filters.studentId,
+  );
+
   const rowGroups = useMemo(() => {
     const map = new Map<string, AttendanceTableRow[]>();
-    for (const row of filteredRows) {
+    for (const row of pagination.pageItems) {
       const bucket = map.get(row.divisionId) ?? [];
       bucket.push(row);
       map.set(row.divisionId, bucket);
@@ -248,14 +290,14 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
         key: divisionId,
         className: groupRows[0]!.className,
         divisionName: groupRows[0]!.divisionName,
-        rows: [...groupRows].sort((a, b) => a.studentName.localeCompare(b.studentName)),
+        rows: groupRows,
       }))
       .sort((a, b) =>
         a.className === b.className
           ? a.divisionName.localeCompare(b.divisionName)
           : a.className.localeCompare(b.className),
       );
-  }, [filteredRows]);
+  }, [pagination.pageItems]);
 
   const showDateColumn = useMemo(() => {
     if (filteredRows.length > 0) {
@@ -298,11 +340,6 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
 
       const applyRows = (nextRows: AttendanceTableRow[]) => {
         setRows(nextRows);
-        const nextPending: Record<string, AttendanceMarkStatus> = {};
-        for (const row of nextRows) {
-          nextPending[row.rowKey] = markStatus(row.status);
-        }
-        setPendingStatus(nextPending);
         setLoadingRows(false);
         setHasLoaded(true);
       };
@@ -528,6 +565,18 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
     void loadRows(next);
   }
 
+  function openOverride(row: AttendanceTableRow, nextStatus: AttendanceMarkStatus) {
+    setOverride({
+      studentId: row.studentId,
+      studentName: row.studentName,
+      divisionId: row.divisionId,
+      date: row.date,
+      currentStatus: row.status,
+      nextStatus,
+    });
+    setReason('');
+  }
+
   async function confirmOverride() {
     if (!override) return;
     setSubmitting(true);
@@ -669,16 +718,51 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
             </p>
           ) : null}
 
-          <DataTable>
+          <DataTable
+            footer={
+              <TablePagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                totalItems={pagination.totalItems}
+                rangeFrom={pagination.rangeFrom}
+                rangeTo={pagination.rangeTo}
+                onPageChange={pagination.setPage}
+              />
+            }
+          >
             <TableHead>
               <tr>
-                <TableHeadCell>{t('admin.attendance.column.student')}</TableHeadCell>
-                {showDateColumn ? <TableHeadCell>{t('admin.attendance.date')}</TableHeadCell> : null}
-                <TableHeadCell>{t('admin.attendance.statusColumn')}</TableHeadCell>
-                <TableHeadCell>{t('admin.attendance.changedBy')}</TableHeadCell>
-                <TableHeadCell>
-                  <span className="sr-only">{t('roster.students.actions')}</span>
-                </TableHeadCell>
+                <SortableTableHeadCell
+                  label={t('admin.attendance.column.student')}
+                  sortKey="student"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={(key) => toggleSort(key as AttendanceSortKey)}
+                />
+                {showDateColumn ? (
+                  <SortableTableHeadCell
+                    label={t('admin.attendance.date')}
+                    sortKey="date"
+                    activeSortKey={sortKey}
+                    sortDirection={sortDirection}
+                    onSort={(key) => toggleSort(key as AttendanceSortKey)}
+                  />
+                ) : null}
+                <SortableTableHeadCell
+                  label={t('admin.attendance.statusColumn')}
+                  sortKey="status"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={(key) => toggleSort(key as AttendanceSortKey)}
+                />
+                <SortableTableHeadCell
+                  label={t('admin.attendance.changedBy')}
+                  sortKey="changedBy"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={(key) => toggleSort(key as AttendanceSortKey)}
+                />
+                <TableHeadCell className="text-center">{t('roster.students.actions')}</TableHeadCell>
               </tr>
             </TableHead>
             <tbody>
@@ -699,9 +783,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
                         {group.className} · {group.divisionName}
                       </td>
                     </tr>
-                    {group.rows.map((row) => {
-                      const value = pendingStatus[row.rowKey] ?? markStatus(row.status);
-                      return (
+                    {group.rows.map((row) => (
                         <tr key={row.rowKey}>
                           <td className="px-4 py-3">
                             <p className="font-medium text-text">{row.studentName}</p>
@@ -715,49 +797,32 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
                             <td className="px-4 py-3 whitespace-nowrap">{row.date}</td>
                           ) : null}
                           <td className="px-4 py-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Badge tone={statusTone(row.status)}>{statusLabels[row.status]}</Badge>
-                              {row.editable ? (
-                                <AttendanceStatusSelect
-                                  value={value}
-                                  labels={statusLabels}
-                                  onChange={(next) =>
-                                    setPendingStatus((prev) => ({ ...prev, [row.rowKey]: next }))
-                                  }
-                                />
-                              ) : null}
-                            </div>
+                            <Badge tone={statusTone(row.status)}>{statusLabels[row.status]}</Badge>
                           </td>
                           <td className="px-4 py-3 text-muted-foreground">
                             {row.lastChangedBy
                               ? t(`admin.attendance.changedBy.${row.lastChangedBy}`)
                               : '—'}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-center">
                             {row.editable ? (
-                              <Button
-                                type="button"
-                                variant="secondary"
-                                onClick={() =>
-                                  setOverride({
-                                    studentId: row.studentId,
-                                    studentName: row.studentName,
-                                    divisionId: row.divisionId,
-                                    date: row.date,
-                                    currentStatus: row.status,
-                                    nextStatus: value,
-                                  })
-                                }
-                              >
-                                {t('admin.attendance.override')}
-                              </Button>
+                              <TableRowActionsMenu
+                                triggerLabel={t('roster.table.openActionsFor', { name: row.studentName })}
+                                triggerTitle={t('roster.table.openActions')}
+                                actions={STATUS_OPTIONS.map((status) => ({
+                                  id: status,
+                                  label: statusLabels[status],
+                                  icon: statusActionIcon(status),
+                                  disabled: row.status === status,
+                                  onSelect: () => openOverride(row, status),
+                                }))}
+                              />
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
                           </td>
                         </tr>
-                      );
-                    })}
+                    ))}
                   </Fragment>
                 ))
               )}

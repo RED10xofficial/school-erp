@@ -3,8 +3,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input as ShadcnInput } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { FieldLabel } from './FieldLabel';
 
 type PasswordInputProps = Omit<React.ComponentProps<typeof ShadcnInput>, 'type'> & {
   label: string;
@@ -22,6 +22,7 @@ export function PasswordInput({
   shakeKey = 0,
   id,
   className,
+  required,
   ...props
 }: PasswordInputProps) {
   const { t } = useTranslation();
@@ -35,7 +36,7 @@ export function PasswordInput({
 
   return (
     <div key={shakeKey} className={cn('flex w-full min-w-0 flex-col gap-2', shakeKey > 0 && 'field-shake')}>
-      <Label htmlFor={inputId}>{label}</Label>
+      <FieldLabel htmlFor={inputId} label={label} required={required} />
       <div className="relative w-full min-w-0">
         <ShadcnInput
           id={inputId}
@@ -43,6 +44,7 @@ export function PasswordInput({
           className={cn('pr-11', invalid && 'border-error', className)}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
+          required={required}
           {...props}
         />
         <Button

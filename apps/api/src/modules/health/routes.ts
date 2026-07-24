@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import type { Env } from '../../env';
+import { ensureSeedDevRoster } from '../roster/seed-dev-roster';
 
 async function checkDb(env: Env): Promise<'ok' | 'error'> {
   try {
@@ -11,6 +12,13 @@ async function checkDb(env: Env): Promise<'ok' | 'error'> {
 }
 
 export async function getHealth(c: Context<{ Bindings: Env }>) {
+  if (String(c.env.SEED_DEV_ROSTER ?? '') === 'true') {
+    try {
+      await ensureSeedDevRoster(c.env.KV);
+    } catch (err) {
+      console.error('seed dev roster failed', err);
+    }
+  }
   const db = await checkDb(c.env);
   const body = {
     status: db === 'ok' ? 'ok' : 'degraded',

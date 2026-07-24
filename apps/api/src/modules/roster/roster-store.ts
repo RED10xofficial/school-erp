@@ -16,6 +16,14 @@ export type TeacherRecord = {
   status: AccountStatus;
 };
 
+export type AdminRecord = {
+  id: string;
+  user_id: string;
+  display_name: string;
+  email: string;
+  status: AccountStatus;
+};
+
 export type LinkedContactRecord = {
   id: string;
   user_id: string;
@@ -68,6 +76,8 @@ export type TeachingAssignmentRecord = {
 // ponytail: KV roster store — ceiling until D1 + Drizzle transaction per F4-spike.md
 const P = {
   teacher: 'roster:teacher:',
+  admin: 'roster:admin:',
+  adminUser: 'roster:admin_user:',
   lc: 'roster:lc:',
   lcUser: 'roster:lc_user:',
   student: 'roster:student:',
@@ -79,6 +89,7 @@ const P = {
   classTeacher: 'roster:class_teacher:',
   teaching: 'roster:teaching:',
   listTeachers: 'roster:list:teachers',
+  listAdmins: 'roster:list:admins',
   listLc: 'roster:list:lc',
   listStudents: 'roster:list:students',
   listClasses: 'roster:list:classes',
@@ -246,6 +257,73 @@ export async function deactivateTeacher(
   return teacher;
 }
 
+export async function ensureSeedAdmin(kv: KVNamespace): Promise<AdminRecord> {
+  const user = await findUserById(kv, 'usr_seed_admin');
+  if (!user) throw new Error('seed admin missing');
+  const existing = await getJson<AdminRecord>(kv, `${P.adminUser}${user.id}`);
+  if (existing) return existing;
+  const admin: AdminRecord = {
+    id: 'adm_seed_admin',
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: 'active',
+  };
+  await putJson(kv, `${P.admin}${admin.id}`, admin);
+  await putJson(kv, `${P.adminUser}${user.id}`, admin);
+  await appendId(kv, P.listAdmins, admin.id);
+  return admin;
+}
+
+export async function listAdmins(kv: KVNamespace): Promise<AdminRecord[]> {
+  await ensureSeedAdmin(kv);
+  const ids = (await getJson<string[]>(kv, P.listAdmins)) ?? [];
+  const out: AdminRecord[] = [];
+  for (const aid of ids) {
+    const admin = await getJson<AdminRecord>(kv, `${P.admin}${aid}`);
+    if (admin) out.push(admin);
+  }
+  return out;
+}
+
+export async function createAdmin(
+  kv: KVNamespace,
+  input: { email: string; display_name: string; password: string },
+): Promise<AdminRecord> {
+  const user = await createAuthUser(kv, {
+    email: input.email,
+    display_name: input.display_name,
+    password: input.password,
+    roles: ['Admin'],
+  });
+  const admin: AdminRecord = {
+    id: `adm_${id().slice(0, 8)}`,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: 'active',
+  };
+  await putJson(kv, `${P.admin}${admin.id}`, admin);
+  await putJson(kv, `${P.adminUser}${user.id}`, admin);
+  await appendId(kv, P.listAdmins, admin.id);
+  return admin;
+}
+
+export async function getAdmin(kv: KVNamespace, adminId: string): Promise<AdminRecord | null> {
+  return getJson<AdminRecord>(kv, `${P.admin}${adminId}`);
+}
+
+export async function deactivateAdmin(
+  kv: KVNamespace,
+  adminId: string,
+): Promise<AdminRecord | null> {
+  const admin = await getAdmin(kv, adminId);
+  if (!admin) return null;
+  admin.status = 'inactive';
+  await putJson(kv, `${P.admin}${adminId}`, admin);
+  return admin;
+}
+
 export async function listLinkedContacts(kv: KVNamespace): Promise<LinkedContactRecord[]> {
   const ids = (await getJson<string[]>(kv, P.listLc)) ?? [];
   const out: LinkedContactRecord[] = [];
@@ -394,6 +472,40 @@ export async function listSubjects(kv: KVNamespace): Promise<SubjectRecord[]> {
   return out;
 }
 
+export async function getSubject(kv: KVNamespace, subjectId: string): Promise<SubjectRecord | null> {
+  return getJson<SubjectRecord>(kv, `${P.subject}${subjectId}`);
+}
+
+export async function updateSubject(
+  kv: KVNamespace,
+  subjectId: string,
+  name: string,
+): Promise<SubjectRecord | null> {
+  const subject = await getSubject(kv, subjectId);
+  if (!subject) return null;
+  const updated: SubjectRecord = { ...subject, name: name.trim() };
+  await putJson(kv, `${P.subject}${subjectId}`, updated);
+  return updated;
+}
+
+export async function deleteSubject(
+  kv: KVNamespace,
+  subjectId: string,
+): Promise<'ok' | 'not_found' | 'in_use'> {
+  const subject = await getSubject(kv, subjectId);
+  if (!subject) return 'not_found';
+  const assignments = await listTeachingAssignments(kv);
+  if (assignments.some((row) => row.subject_id === subjectId)) return 'in_use';
+  await kv.delete(`${P.subject}${subjectId}`);
+  const ids = (await getJson<string[]>(kv, P.listSubjects)) ?? [];
+  await putJson(
+    kv,
+    P.listSubjects,
+    ids.filter((id) => id !== subjectId),
+  );
+  return 'ok';
+}
+
 type PrimaryGuardianInput =
   | { linked_contact_id: string }
   | { create_linked_contact: { email: string; display_name: string; password: string; phone?: string } };
@@ -508,6 +620,26 @@ async function linksForStudent(kv: KVNamespace, studentId: string): Promise<Stud
     if (link) out.push(link);
   }
   return out;
+}
+
+/** Student display names per LinkedContact (non-revoked links), for admin search. */
+export async function linkedStudentNamesByContactId(
+  kv: KVNamespace,
+): Promise<Map<string, string[]>> {
+  const map = new Map<string, string[]>();
+  const studentIds = (await getJson<string[]>(kv, P.listStudents)) ?? [];
+  for (const sid of studentIds) {
+    const student = await getJson<StudentRecord>(kv, `${P.student}${sid}`);
+    if (!student) continue;
+    const links = await linksForStudent(kv, sid);
+    for (const link of links) {
+      if (link.status === 'revoked') continue;
+      const names = map.get(link.linked_contact_id) ?? [];
+      if (!names.includes(student.name)) names.push(student.name);
+      map.set(link.linked_contact_id, names);
+    }
+  }
+  return map;
 }
 
 /** Active selectable students linked to a LinkedContact (excludes frozen/revoked). */
@@ -698,6 +830,16 @@ export async function listTeachingAssignments(kv: KVNamespace): Promise<Teaching
     if (row) out.push(row);
   }
   return out;
+}
+
+export async function deleteTeachingAssignment(kv: KVNamespace, assignmentId: string): Promise<boolean> {
+  const row = await getJson<TeachingAssignmentRecord>(kv, `${P.teaching}${assignmentId}`);
+  if (!row) return false;
+  await kv.delete(`${P.teaching}${assignmentId}`);
+  const ids = (await getJson<string[]>(kv, P.listTeaching)) ?? [];
+  const next = ids.filter((id) => id !== assignmentId);
+  await putJson(kv, P.listTeaching, next);
+  return true;
 }
 
 export async function linkedContactStudentView(

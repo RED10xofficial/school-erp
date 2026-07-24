@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import type { LinkedChildSummary, LinkedContactAttendancePage } from '../lib/api';
 import { getLinkedContactAttendanceMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
+import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, radius, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
@@ -72,51 +73,60 @@ export function ParentAttendanceScreen({ child, onBack }: ParentAttendanceScreen
 
   return (
     <View style={styles.root}>
-      <View style={styles.topBar}>
-        <Pressable onPress={onBack} accessibilityRole="button">
-          <Text style={styles.back}>{t('parent.attendance.back')}</Text>
-        </Pressable>
-        <Text style={styles.title}>{t('parent.attendance.title')}</Text>
-        <Text style={styles.subtitle}>
-          {child.display_name} · {child.class_name}
-        </Text>
-      </View>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          glassScrollInsets({ tabBar: false, logout: true }),
+          styles.scrollContent,
+        ]}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
+        }
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.topBar}>
+          <Pressable onPress={onBack} accessibilityRole="button">
+            <Text style={styles.back}>{t('parent.attendance.back')}</Text>
+          </Pressable>
+          <Text style={styles.title}>{t('parent.attendance.title')}</Text>
+          <Text style={styles.subtitle}>
+            {child.display_name} · {child.class_name}
+          </Text>
+        </View>
 
-      {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
-      ) : frozen ? (
-        <View style={styles.frozen}>
-          <Text style={styles.frozenText}>{t('parent.attendance.frozen')}</Text>
-        </View>
-      ) : error || !data ? (
-        <View style={styles.center}>
-          <Text style={styles.error}>{error ?? t('parent.error.load')}</Text>
-        </View>
-      ) : (
-        <ScrollView
-          contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
-          }
-        >
-          {data.items.map((row) => (
-            <View key={row.date} style={styles.row}>
-              <Text style={styles.rowDate}>
-                {row.date === todayIso ? t('parent.attendance.today') : row.date}
-              </Text>
-              <Text style={styles.rowStatus}>{statusLabel(row.status, t)}</Text>
-            </View>
-          ))}
-        </ScrollView>
-      )}
+        {loading ? (
+          <View style={styles.center}>
+            <ActivityIndicator color={colors.primary} />
+          </View>
+        ) : frozen ? (
+          <View style={styles.frozen}>
+            <Text style={styles.frozenText}>{t('parent.attendance.frozen')}</Text>
+          </View>
+        ) : error || !data ? (
+          <View style={styles.center}>
+            <Text style={styles.error}>{error ?? t('parent.error.load')}</Text>
+          </View>
+        ) : (
+          <>
+            {data.items.map((row) => (
+              <View key={row.date} style={styles.row}>
+                <Text style={styles.rowDate}>
+                  {row.date === todayIso ? t('parent.attendance.today') : row.date}
+                </Text>
+                <Text style={styles.rowStatus}>{statusLabel(row.status, t)}</Text>
+              </View>
+            ))}
+          </>
+        )}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, gap: spacing.md },
+  root: { flex: 1 },
+  scroll: { flex: 1 },
+  scrollContent: { gap: spacing.md },
   topBar: { gap: spacing.sm },
   back: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primary },
   title: { fontSize: typeScale.input, fontFamily: fonts.semibold, color: colors.text },
@@ -133,7 +143,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   frozenText: { fontSize: typeScale.input, color: colors.warning, textAlign: 'center' },
-  list: { gap: spacing.sm, paddingBottom: spacing.lg },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

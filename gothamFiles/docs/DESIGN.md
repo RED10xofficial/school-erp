@@ -40,6 +40,14 @@ Design the **child switcher + dashboard shell** and **admin sidebar shell** befo
 - **Corner & shape:** Subtle rounded (8px cards, 6px inputs) — approachable, not toy-like
 - **Motion:** State-only (150–300ms, ease-out-quart) — overlays, drawers, menus; no page-load choreography or bounce/gamification. See `gothamFiles/docs/DESIGN_SYSTEM.md` §11.
 
+### Mobile glass chrome (Bruce-approved 2026-07-21)
+
+- **Scope:** `apps/mobile` shell only — **Admin web unchanged** (flat tokens, §11).
+- **Glass applies to:** top app bar, bottom tab bar, child-picker sheet chrome.
+- **Solid applies to:** list rows, cards, forms, DPDP banners, auth fields — no blur on scrolling content.
+- **Background:** soft teal ambient wash (`MobileAmbientBackground`) so frost reads on iOS; Android uses high-opacity tint fallback (no fake blur stack).
+- **Brand:** same primary teal and typography; only surface *treatment* differs on mobile.
+
 ## Anti-slop rules (project-specific)
 
 Alfred MUST NOT use unless DESIGN.md explicitly allows:
@@ -49,6 +57,7 @@ Alfred MUST NOT use unless DESIGN.md explicitly allows:
 - [ ] Identical 3-column feature card grid on login or dashboard
 - [ ] shadcn defaults unmodified on a DPDP-trust product
 - [ ] Hardcoded Tailwind arbitrary values or raw palette (`bg-red-500`, `pt-[10px]`)
+- [ ] Full-screen glassmorphism on mobile content (lists, fees, chat) — chrome only per § Visual direction
 
 **Positive rules (ClassSync-specific):**
 1. **Child context always visible** in LinkedContact mode — name chip or switcher persistent after first select.

@@ -45,32 +45,36 @@ const SEEDS: Array<Omit<AuthUser, 'password_hash'>> = [
   },
 ];
 
-async function pbkdf2Hash(password: string, saltB64: string): Promise<string> {
+async function pbkdf2Hash(password: string, saltB64: string, iterations: number): Promise<string> {
   const enc = new TextEncoder();
   const salt = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
   const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, [
     'deriveBits',
   ]);
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt, iterations: 100_000, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
     keyMaterial,
     256,
   );
   const hash = btoa(String.fromCharCode(...new Uint8Array(bits)));
-  return `pbkdf2:100000:${saltB64}:${hash}`;
+  return `pbkdf2:${iterations}:${saltB64}:${hash}`;
 }
+
+const PBKDF2_ITERATIONS = 310_000;
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const saltB64 = btoa(String.fromCharCode(...salt));
-  return pbkdf2Hash(password, saltB64);
+  return pbkdf2Hash(password, saltB64, PBKDF2_ITERATIONS);
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const parts = stored.split(':');
   if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
+  const iterations = Number.parseInt(parts[1]!, 10);
+  if (!Number.isFinite(iterations) || iterations < 1) return false;
   const [, , saltB64, expect] = parts;
-  const next = await pbkdf2Hash(password, saltB64!);
+  const next = await pbkdf2Hash(password, saltB64!, iterations);
   return next.split(':')[3] === expect;
 }
 
@@ -106,6 +110,28 @@ export async function ensureSeedUsers(kv: KVNamespace): Promise<void> {
     };
     await putUser(kv, user);
   }
+}
+
+/** Fixed-id dev user for roster seed — skips if email or id already exists. */
+export async function ensureDevSeedUser(
+  kv: KVNamespace,
+  seed: Omit<AuthUser, 'password_hash'>,
+  password: string,
+): Promise<AuthUser> {
+  await ensureSeedUsers(kv);
+  const byId = await kv.get(`${ID_PREFIX}${seed.id}`);
+  if (byId) {
+    await repairUserIdIndex(kv, byId);
+    return JSON.parse(byId) as AuthUser;
+  }
+  const byEmail = await kv.get(keyFor(seed.email));
+  if (byEmail) {
+    await repairUserIdIndex(kv, byEmail);
+    return JSON.parse(byEmail) as AuthUser;
+  }
+  const user: AuthUser = { ...seed, password_hash: await hashPassword(password) };
+  await putUser(kv, user);
+  return user;
 }
 
 export async function ensureSeedUser(kv: KVNamespace): Promise<AuthUser> {

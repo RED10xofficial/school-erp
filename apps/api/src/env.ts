@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const envSchema = z.object({
   ENVIRONMENT: z.enum(['dev', 'staging', 'production']).default('dev'),
+  // ponytail: optional wrangler var — upgrade to typed binding when seed strategy locks
+  SEED_DEV_ROSTER: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema> & {

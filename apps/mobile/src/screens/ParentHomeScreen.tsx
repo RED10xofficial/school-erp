@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { DashboardShell } from '../lib/api';
 import { getDashboardMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
+import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, radius, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
@@ -69,7 +70,7 @@ export function ParentHomeScreen({ onOpenAttendance }: { onOpenAttendance?: () =
 
   return (
     <ScrollView
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={[styles.scroll, glassScrollInsets()]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
       }
@@ -109,7 +110,7 @@ export function ParentHomeScreen({ onOpenAttendance }: { onOpenAttendance?: () =
 }
 
 const styles = StyleSheet.create({
-  scroll: { gap: spacing.md, paddingBottom: spacing.lg },
+  scroll: { gap: spacing.md },
   card: {
     backgroundColor: colors.surfaceElevated,
     borderRadius: radius.lg,

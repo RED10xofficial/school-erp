@@ -3,6 +3,8 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ChildSwitcherChip } from '../components/ChildSwitcherChip';
+import { GlassShellFrame } from '../components/GlassShellFrame';
+import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
 import { ParentTabBar, type ParentTabId } from '../components/ParentTabBar';
 import type { LinkedChildSummary, MeUser } from '../lib/api';
 import {
@@ -110,7 +112,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
 
   let body = null;
   if (gate === 'loading') {
-    body = <View style={styles.loading} />;
+    body = <View style={styles.fill} />;
   } else if (gate === 'switch') {
     body = <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />;
   } else {
@@ -120,30 +122,47 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
       ) : tab === 'home' ? (
         <ParentHomeScreen key={homeKey} onOpenAttendance={() => setScreen('attendance')} />
       ) : (
-        <View style={styles.placeholder}>
+        <View style={styles.center}>
           <Text style={styles.placeholderText}>{t('shell.page.comingSoon')}</Text>
         </View>
       );
   }
 
   return (
-    <View style={styles.root}>
-      <View style={styles.header}>
-        <Text style={styles.appName}>{t('app.name')}</Text>
-        {gate === 'tabs' && activeChild ? (
-          <ChildSwitcherChip
-            child={activeChild}
-            multiChild={multiChild}
-            onPress={() => setPickerOpen(true)}
-          />
-        ) : null}
-      </View>
-
-      <View style={styles.body}>{body}</View>
-
-      {gate === 'tabs' && screen === 'home' ? (
-        <ParentTabBar active={tab} onChange={handleTabChange} />
-      ) : null}
+    <MobileAmbientBackground>
+      <GlassShellFrame
+        header={
+          <View style={styles.header}>
+            <Text style={styles.appName}>{t('app.name')}</Text>
+            {gate === 'tabs' && activeChild ? (
+              <ChildSwitcherChip
+                child={activeChild}
+                multiChild={multiChild}
+                onPress={() => setPickerOpen(true)}
+              />
+            ) : null}
+          </View>
+        }
+        footer={
+          gate === 'tabs' && screen === 'home' ? (
+            <ParentTabBar active={tab} onChange={handleTabChange} />
+          ) : undefined
+        }
+        footerAccessory={
+          gate === 'tabs' ? (
+            <Text
+              style={styles.logout}
+              onPress={onLogout}
+              accessibilityRole="button"
+              accessibilityLabel={t('auth.logout')}
+            >
+              {t('auth.logout')}
+            </Text>
+          ) : undefined
+        }
+      >
+        {body}
+      </GlassShellFrame>
 
       <ChildPickerSheet
         visible={pickerOpen}
@@ -151,32 +170,17 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         onClose={() => setPickerOpen(false)}
         onSelected={applyChild}
       />
-
-      {gate === 'tabs' ? (
-        <Text
-          style={styles.logout}
-          onPress={onLogout}
-          accessibilityRole="button"
-          accessibilityLabel={t('auth.logout')}
-        >
-          {t('auth.logout')}
-        </Text>
-      ) : null}
-    </View>
+    </MobileAmbientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.surface },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surfaceElevated,
     gap: spacing.sm,
   },
   appName: {
@@ -184,9 +188,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.text,
   },
-  body: { flex: 1, padding: spacing.md },
-  loading: { flex: 1 },
-  placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  body: { flex: 1 },
+  fill: { flex: 1 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   placeholderText: { fontSize: typeScale.link, color: colors.textMuted },
   logout: {
     textAlign: 'center',

@@ -1,0 +1,335 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F7 Subject chat
+  version: 0.7.0
+  description: >
+    Student × Subject chat threads for SubjectTeacher (TeachingAssignment) and
+    LinkedContact (StudentLink). Latent threads create on first message.
+    Freeze and assignment-end fail closed. V1 text only.
+paths:
+  /v1/chat/threads:
+    get:
+      summary: List chat threads for current mode
+      operationId: listChatThreads
+      x-ac-ids: ['1', '3', '7']
+      tags: [chat]
+      security: &chatSecurity
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: >
+            Threads visible to caller — Teacher mode scoped to TeachingAssignments;
+            LinkedContact mode scoped to active child StudentLinks. Multiple
+            LinkedContacts of the same student see the same thread ids.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThreadPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not in Teacher or LinkedContact mode, or LinkedContact frozen for active child
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+    post:
+      summary: Ensure (get-or-create) a thread for student × subject
+      operationId: ensureChatThread
+      x-ac-ids: ['1', '4']
+      tags: [chat]
+      security: *chatSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnsureChatThreadRequest'
+      responses:
+        '200':
+          description: Existing thread returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThread'
+        '201':
+          description: Latent thread created (no messages yet)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThread'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: >
+            No TeachingAssignment for subject (teacher) or no active StudentLink
+            to student (LinkedContact) or frozen
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: Student or subject not found
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+  /v1/chat/threads/{threadId}:
+    get:
+      summary: Get a single chat thread
+      operationId: getChatThread
+      x-ac-ids: ['1', '5', '7']
+      tags: [chat]
+      security: *chatSecurity
+      parameters:
+        - $ref: '#/components/parameters/threadId'
+      responses:
+        '200':
+          description: Thread metadata including write permission for caller
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThread'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Caller not authorized for thread or frozen LinkedContact
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: Thread not found
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+  /v1/chat/threads/{threadId}/messages:
+    get:
+      summary: List messages in a thread (cursor pagination)
+      operationId: listChatMessages
+      x-ac-ids: ['3', '5', '7']
+      tags: [chat]
+      security: *chatSecurity
+      parameters:
+        - $ref: '#/components/parameters/threadId'
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Paginated messages (newest-first or oldest-first — server documents order)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessagePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not authorized or frozen LinkedContact cannot receive
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: Thread not found
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+    post:
+      summary: Send a text message (creates latent thread on first message if needed)
+      operationId: sendChatMessage
+      x-ac-ids: ['2', '3', '4', '5', '6', '8', '9']
+      tags: [chat]
+      security: *chatSecurity
+      parameters:
+        - $ref: '#/components/parameters/threadId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendChatMessageRequest'
+      responses:
+        '201':
+          description: Message delivered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: >
+            No TeachingAssignment (teacher), frozen LinkedContact, assignment
+            ended (read-only), or mid-freeze fail-closed — no partial deliver
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: Thread not found
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '422':
+          description: Empty or oversized body
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded on send
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      $ref: './f2.yaml#/components/securitySchemes/cookieAuth'
+    bearerAuth:
+      $ref: './f2.yaml#/components/securitySchemes/bearerAuth'
+  parameters:
+    threadId:
+      name: threadId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid session
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+  schemas:
+    EnsureChatThreadRequest:
+      type: object
+      required: [student_id, subject_id]
+      properties:
+        student_id:
+          type: string
+        subject_id:
+          type: string
+    ChatThread:
+      type: object
+      required:
+        - id
+        - student_id
+        - subject_id
+        - can_write
+        - created_at
+      properties:
+        id:
+          type: string
+        student_id:
+          type: string
+        subject_id:
+          type: string
+        subject_name:
+          type: string
+        student_display_name:
+          type: string
+        can_write:
+          type: boolean
+          description: False when assignment ended or LinkedContact frozen
+        last_message_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    ChatThreadPage:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatThread'
+        next_cursor:
+          type: string
+          nullable: true
+    SendChatMessageRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: Plain text; server sanitizes XSS
+    ChatMessage:
+      type: object
+      required: [id, thread_id, sender_user_id, body, created_at]
+      properties:
+        id:
+          type: string
+        thread_id:
+          type: string
+        sender_user_id:
+          type: string
+        sender_role:
+          type: string
+          enum: [SubjectTeacher, LinkedContact]
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    ChatMessagePage:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+        next_cursor:
+          type: string
+          nullable: true

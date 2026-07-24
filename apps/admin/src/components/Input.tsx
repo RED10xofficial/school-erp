@@ -1,6 +1,6 @@
 import { Input as ShadcnInput } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { FieldLabel } from './FieldLabel';
 
 type InputProps = React.ComponentProps<typeof ShadcnInput> & {
   label: string;
@@ -18,6 +18,7 @@ export function Input({
   shakeKey = 0,
   id,
   className,
+  required,
   ...props
 }: InputProps) {
   const inputId = id ?? label.replace(/\s+/g, '-').toLowerCase();
@@ -28,12 +29,13 @@ export function Input({
 
   return (
     <div key={shakeKey} className={cn('flex w-full min-w-0 flex-col gap-2', shakeKey > 0 && 'field-shake')}>
-      <Label htmlFor={inputId}>{label}</Label>
+      <FieldLabel htmlFor={inputId} label={label} required={required} />
       <ShadcnInput
         id={inputId}
         className={cn(invalid && 'border-error', className)}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
+        required={required}
         {...props}
       />
       {error ? (

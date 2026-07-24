@@ -1,6 +1,8 @@
 import { Button } from './Button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import type { SortDirection } from '@/lib/table-sort';
 
 type PageLayoutProps = {
   children: React.ReactNode;
@@ -96,9 +98,11 @@ export function TableSkeletonRows({ columns, rows = 6 }: { columns: number; rows
 
 export function DataTable({
   children,
+  footer,
   className,
 }: {
   children: React.ReactNode;
+  footer?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -108,6 +112,7 @@ export function DataTable({
           {children}
         </table>
       </div>
+      {footer}
     </PageSurface>
   );
 }
@@ -143,5 +148,107 @@ export function TableHeadCell({ children, className, ...props }: React.Component
     <th scope="col" className={cn('px-4 py-3 text-sm font-medium text-text', className)} {...props}>
       {children}
     </th>
+  );
+}
+
+type SortableTableHeadCellProps = {
+  label: string;
+  sortKey: string;
+  activeSortKey: string;
+  sortDirection: SortDirection;
+  onSort: (key: string) => void;
+  className?: string;
+};
+
+export function SortableTableHeadCell({
+  label,
+  sortKey,
+  activeSortKey,
+  sortDirection,
+  onSort,
+  className,
+}: SortableTableHeadCellProps) {
+  return (
+    <th
+      scope="col"
+      aria-sort={
+        activeSortKey === sortKey
+          ? sortDirection === 'asc'
+            ? 'ascending'
+            : 'descending'
+          : 'none'
+      }
+      className={cn('px-4 py-3 text-sm font-medium text-text', className)}
+    >
+      <TableSortButton
+        label={label}
+        sortKey={sortKey}
+        activeSortKey={activeSortKey}
+        sortDirection={sortDirection}
+        onSort={onSort}
+      />
+    </th>
+  );
+}
+
+type TableSortButtonProps = {
+  label: string;
+  sortKey: string;
+  activeSortKey: string;
+  sortDirection: SortDirection;
+  onSort: (key: string) => void;
+};
+
+function TableSortButton({
+  label,
+  sortKey,
+  activeSortKey,
+  sortDirection,
+  onSort,
+}: TableSortButtonProps) {
+  const isActive = activeSortKey === sortKey;
+  const SortIcon = !isActive ? ArrowUpDown : sortDirection === 'asc' ? ArrowUp : ArrowDown;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(sortKey)}
+      className="inline-flex max-w-full items-center gap-1.5 rounded-sm text-left hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span>{label}</span>
+      <SortIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </button>
+  );
+}
+
+type TableSortControlsProps = {
+  label: string;
+  options: { key: string; label: string }[];
+  sortKey: string;
+  sortDirection: SortDirection;
+  onSort: (key: string) => void;
+};
+
+export function TableSortControls({
+  label,
+  options,
+  sortKey,
+  sortDirection,
+  onSort,
+}: TableSortControlsProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      {options.map((option) => (
+        <TableSortButton
+          key={option.key}
+          label={option.label}
+          sortKey={option.key}
+          activeSortKey={sortKey}
+          sortDirection={sortDirection}
+          onSort={onSort}
+        />
+      ))}
+    </div>
   );
 }

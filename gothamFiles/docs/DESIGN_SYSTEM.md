@@ -157,7 +157,7 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | Client | Adaptation |
 |--------|------------|
 | Admin web | DataTable density, keyboard nav in tables |
-| Mobile RN | Bottom tabs, safe area, pull-to-refresh on feeds |
+| Mobile RN | Bottom tabs, safe area, pull-to-refresh; **glass chrome** on header/tab/sheet only (§9 + DESIGN.md) |
 | Bilingual | Same tokens; copy from `packages/i18n` — no hardcoded strings in components |
 
 ## 10. Screen shells (PRD mapping preview)
@@ -199,6 +199,8 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | Classes & subjects | `/admin/classes` | Admin web | AppShell, DataTable (class → division tree), Form modal, ErrorState | 4 |
 | Staff assignments | `/admin/assignments` | Admin web | AppShell, DataTable, Form modal (ClassTeacher + TeachingAssignment), ErrorState | 4 |
 | Daily attendance | `/admin/attendance` | Admin web | AppShell, PageLayout, DataTable, FieldSelect, DatePickerField, SidePanel filters, Badge, ErrorState | F6 |
+| Subject chat list | `/parent/chat` · `/teacher/chat` | Mobile | ChatThreadRow, EmptyState, LoadingState, ErrorState, ChildSwitcherChip (parent) | F7 |
+| Subject chat thread | `/chat/:threadId` | Mobile | MessageBubble, ComposerBar, Banner, ErrorState | F7 |
 
 **UX shape:** Admin roster is a four-screen CRUD shell under existing AppShell — no new layout primitives. Student create is a single transactional form: student fields + mandatory PrimaryGuardian selector (existing contact or inline create). Freeze/revoke states use `warning-muted` Badge + ConfirmDialog with plain-language DPDP copy (EN/ML via i18n). DataTable density per §9 admin rules; destructive actions always confirm.
 

@@ -1,8 +1,8 @@
 import { Children } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectEmpty, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { FieldLabel } from './FieldLabel';
 
 type FieldSelectOption = { value: string; label: string };
 
@@ -18,6 +18,9 @@ type FieldSelectProps = {
   emptyMessage?: string;
   required?: boolean;
   className?: string;
+  error?: string | null;
+  highlighted?: boolean;
+  shakeKey?: number;
 };
 
 export function FieldSelect({
@@ -30,22 +33,36 @@ export function FieldSelect({
   emptyMessage,
   required = true,
   className,
+  error = null,
+  highlighted = false,
+  shakeKey = 0,
 }: FieldSelectProps) {
   const { t } = useTranslation();
   const inputId = label.replace(/\s+/g, '-').toLowerCase();
   const emptyLabel = placeholder ?? t('roster.select');
   const optionCount = options ? options.length : Children.count(children);
   const isEmpty = optionCount === 0;
+  const invalid = Boolean(error) || highlighted;
+  const describedBy = error ? `${inputId}-error` : undefined;
 
   return (
-    <div className={cn('flex w-full min-w-0 flex-col gap-2', className)}>
-      <Label htmlFor={inputId}>{label}</Label>
+    <div
+      key={shakeKey}
+      className={cn('flex w-full min-w-0 flex-col gap-2', shakeKey > 0 && 'field-shake', className)}
+    >
+      <FieldLabel htmlFor={inputId} label={label} required={required} />
       <Select
         value={value || (!required && !isEmpty ? CLEAR_VALUE : undefined)}
         onValueChange={(next) => onChange(next === CLEAR_VALUE ? '' : next)}
         required={required}
       >
-        <SelectTrigger id={inputId} aria-required={required || undefined}>
+        <SelectTrigger
+          id={inputId}
+          aria-required={required || undefined}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={cn(invalid && 'border-error')}
+        >
           <SelectValue placeholder={emptyLabel} />
         </SelectTrigger>
         <SelectContent empty={isEmpty}>
@@ -67,6 +84,11 @@ export function FieldSelect({
           )}
         </SelectContent>
       </Select>
+      {error ? (
+        <p id={`${inputId}-error`} className="text-sm text-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

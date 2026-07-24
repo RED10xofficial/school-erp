@@ -15,8 +15,9 @@ As a LinkedContact or SubjectTeacher, I want a chat thread per student and subje
 9. [edge case] Mid-freeze in-flight send fails closed (no partial deliver).
 
 ## Screens
-- chat-list → `/parent/chat` · `/teacher/chat` · AC: 1–4
-- chat-thread → `/chat/:threadId` · AC: 5–9
+- chat-list → Parent tab `ParentChatList` (`/parent/chat`) · Teacher tab `TeacherChatList` (`/teacher/chat`) · components: `ChatThreadRow`, `EmptyState`, `LoadingState`, `ErrorState`, `ChildSwitcherChip` (parent) · AC: 1–4, 7
+- chat-thread → Stack `ChatThread` (`/chat/:threadId`) · components: `MessageBubble`, `ComposerBar`, `Banner`, `ErrorState` · AC: 2–6, 8–9
+- Screen map: `gothamFiles/design/F7/screen-map.md`
 
 ## Edge Cases & Error States
 - 7–9. [edge case] Multi-contact, scope, freeze fail-closed

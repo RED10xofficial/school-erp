@@ -41,3 +41,22 @@ export const type = {
   button: 16,
   link: 14,
 } as const;
+
+/** Mobile-only glass chrome — admin web stays flat (DESIGN.md). */
+export const glass = {
+  blurIntensity: 85,
+  chromeFill: 'rgba(255, 255, 255, 0.32)',
+  chromeFillAndroid: 'rgba(244, 247, 246, 0.92)',
+  sheetFill: 'rgba(255, 255, 255, 0.78)',
+  chromeBorder: 'rgba(216, 218, 214, 0.55)',
+  chromeShine: 'rgba(255, 255, 255, 0.65)',
+  ambientBase: 'rgba(230, 244, 241, 0.35)',
+  ambientPrimary: 'rgba(13, 107, 92, 0.22)',
+  ambientSecondary: 'rgba(47, 74, 107, 0.12)',
+  ambientMuted: 'rgba(13, 107, 92, 0.14)',
+  ambientBlobLarge: 320,
+  ambientBlobMedium: 240,
+  ambientBlobSmall: 180,
+  chromeHeaderInset: 52,
+  chromeLogoutInset: 36,
+} as const;

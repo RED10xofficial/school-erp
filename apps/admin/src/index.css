@@ -146,40 +146,53 @@ html[lang='ml'] .text-base {
   transform: translateX(100%);
 }
 
-.motion-menu {
-  transition: opacity var(--duration-fast) var(--ease-out-quart);
+@keyframes motion-dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.motion-menu[data-state='open'] {
-  opacity: 1;
+@keyframes motion-dropdown-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
-.motion-menu[data-state='closed'] {
-  opacity: 0;
+.motion-menu,
+.motion-select,
+.motion-popover {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, center);
 }
 
 .motion-select {
-  transition: opacity var(--duration-fast) var(--ease-out-quart);
-}
-
-.motion-select[data-state='open'] {
-  opacity: 1;
-}
-
-.motion-select[data-state='closed'] {
-  opacity: 0;
+  transform-origin: var(--radix-select-content-transform-origin, center);
 }
 
 .motion-popover {
-  transition: opacity var(--duration-fast) var(--ease-out-quart);
+  transform-origin: var(--radix-popover-content-transform-origin, center);
 }
 
+.motion-menu[data-state='open'],
+.motion-select[data-state='open'],
 .motion-popover[data-state='open'] {
-  opacity: 1;
+  animation: motion-dropdown-in var(--duration-fast) var(--ease-out-quart);
 }
 
+.motion-menu[data-state='closed'],
+.motion-select[data-state='closed'],
 .motion-popover[data-state='closed'] {
-  opacity: 0;
+  animation: motion-dropdown-out var(--duration-fast) var(--ease-out-quart);
+  pointer-events: none;
 }
 
 .motion-sidebar {
@@ -222,12 +235,15 @@ html[lang='ml'] .text-base {
   .motion-popover,
   .motion-sidebar,
   .motion-press,
-  .motion-route {
+  .motion-route,
+  .motion-menu[data-state='open'],
+  .motion-menu[data-state='closed'],
+  .motion-select[data-state='open'],
+  .motion-select[data-state='closed'],
+  .motion-popover[data-state='open'],
+  .motion-popover[data-state='closed'] {
     transition: none !important;
-  }
-
-  .motion-route {
-    animation: none;
+    animation: none !important;
   }
 
   .motion-dialog[data-state='open'],

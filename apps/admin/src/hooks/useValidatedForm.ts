@@ -1,5 +1,12 @@
 import { useCallback, useState } from 'react';
 
+export type FieldValidationRule = {
+  key: string;
+  value: string;
+  message: string;
+  test?: (value: string) => boolean;
+};
+
 export function useValidatedForm() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormErrorState] = useState<string | null>(null);
@@ -75,10 +82,27 @@ export function useValidatedForm() {
 
   const shakeKey = useCallback((field: string) => shake[field] ?? 0, [shake]);
 
+  const validateFields = useCallback(
+    (rules: FieldValidationRule[]) => {
+      const errors: Record<string, string> = {};
+      for (const rule of rules) {
+        const ok = rule.test ? rule.test(rule.value) : Boolean(rule.value.trim());
+        if (!ok) errors[rule.key] = rule.message;
+      }
+      if (Object.keys(errors).length > 0) {
+        applyFieldErrors(errors);
+        return false;
+      }
+      return true;
+    },
+    [applyFieldErrors],
+  );
+
   return {
     formError,
     applyFieldErrors,
     setFormError,
+    validateFields,
     isHighlighted,
     isInvalid,
     fieldError,

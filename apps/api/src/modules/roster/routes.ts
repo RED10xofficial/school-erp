@@ -8,17 +8,23 @@ import {
   createClass,
   createClassTeacher,
   createDivision,
+  createAdmin,
   createLinkedContact,
   createStudent,
   createStudentLink,
   createSubject,
   createTeacher,
   createTeachingAssignment,
+  deleteSubject,
+  deleteTeachingAssignment,
+  deactivateAdmin,
   deactivateLinkedContact,
   deactivateTeacher,
   linkedContactStudentView,
+  listAdmins,
   listClassTeachers,
   listClassesWithDivisions,
+  linkedStudentNamesByContactId,
   listLinkedContacts,
   listStudents,
   listSubjects,
@@ -28,6 +34,7 @@ import {
   revokePrimaryGuardian,
   revokeStudentLink,
   updateLinkedContact,
+  updateSubject,
   updateTeacher,
 } from './roster-store';
 
@@ -92,8 +99,57 @@ export async function deactivateTeacherRoute(c: Context<{ Bindings: Env; Variabl
   return c.json(teacher);
 }
 
+export async function listAdminsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  return c.json({ items: await listAdmins(c.env.KV) });
+}
+
+export async function createAdminRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
+  let body: { email?: string; display_name?: string; password?: string };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+  }
+  if (!body.email || !body.display_name || !body.password) {
+    return c.json(err('VALIDATION_ERROR', 'email, display_name, password required'), 400);
+  }
+  try {
+    const admin = await createAdmin(c.env.KV, {
+      email: body.email,
+      display_name: body.display_name,
+      password: body.password,
+    });
+    logFeatureSuccess(c, FEATURE, 'create_admin', { duration_ms: Date.now() - start });
+    return c.json(admin, 201);
+  } catch (e) {
+    logFeatureError(c, FEATURE, 'create_admin', e);
+    if (e instanceof Error && e.message === 'USER_EXISTS') {
+      return c.json(err('VALIDATION_ERROR', 'User already exists'), 422);
+    }
+    throw e;
+  }
+}
+
+export async function deactivateAdminRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const admin = await deactivateAdmin(c.env.KV, pathId(c, 'adminId'));
+  if (!admin) return c.json(err('NOT_FOUND', 'Admin not found'), 404);
+  return c.json(admin);
+}
+
 export async function listLinkedContactsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  return c.json({ items: await listLinkedContacts(c.env.KV) });
+  const items = await listLinkedContacts(c.env.KV);
+  const studentNamesByContact = await linkedStudentNamesByContactId(c.env.KV);
+  return c.json({
+    items: items.map((lc) => ({
+      id: lc.id,
+      display_name: lc.display_name,
+      email: lc.email,
+      phone: lc.phone,
+      status: lc.status,
+      linked_student_names: studentNamesByContact.get(lc.id) ?? [],
+    })),
+  });
 }
 
 export async function createLinkedContactRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
@@ -348,6 +404,38 @@ export async function createSubjectRoute(c: Context<{ Bindings: Env; Variables: 
   return c.json(await createSubject(c.env.KV, body.name), 201);
 }
 
+export async function updateSubjectRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  let body: { name?: string };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+  }
+  if (!body.name?.trim()) return c.json(err('VALIDATION_ERROR', 'name required'), 400);
+  const subject = await updateSubject(c.env.KV, pathId(c, 'subjectId'), body.name);
+  if (!subject) return c.json(err('NOT_FOUND', 'Subject not found'), 404);
+  return c.json(subject);
+}
+
+export async function deleteSubjectRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const subjectId = pathId(c, 'subjectId');
+  const result = await deleteSubject(c.env.KV, subjectId);
+  if (result === 'not_found') return c.json(err('NOT_FOUND', 'Subject not found'), 404);
+  if (result === 'in_use') {
+    return c.json(
+      err('SUBJECT_IN_USE', 'Remove teaching assignments for this subject before deleting it'),
+      422,
+    );
+  }
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'roster.delete_subject',
+    meta: { subject_id: subjectId },
+  });
+  logFeatureSuccess(c, FEATURE, 'delete_subject', { subject_id: subjectId });
+  return c.body(null, 204);
+}
+
 export async function listClassTeachersRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
   return c.json({ items: await listClassTeachers(c.env.KV) });
 }
@@ -402,6 +490,19 @@ export async function createTeachingAssignmentRoute(c: Context<{ Bindings: Env; 
   });
   if (!row) return c.json(err('NOT_FOUND', 'Assignment target not found'), 404);
   return c.json(row, 201);
+}
+
+export async function deleteTeachingAssignmentRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const assignmentId = pathId(c, 'assignmentId');
+  const ok = await deleteTeachingAssignment(c.env.KV, assignmentId);
+  if (!ok) return c.json(err('NOT_FOUND', 'Teaching assignment not found'), 404);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'roster.delete_teaching_assignment',
+    meta: { assignment_id: assignmentId },
+  });
+  logFeatureSuccess(c, FEATURE, 'delete_teaching_assignment', { assignment_id: assignmentId });
+  return c.body(null, 204);
 }
 
 export async function getLinkedContactStudentRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

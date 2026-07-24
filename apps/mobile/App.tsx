@@ -24,7 +24,10 @@ import { ParentShell } from './src/screens/ParentShell';
 import { ResetPasswordScreen } from './src/screens/ResetPasswordScreen';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
+import { GlassShellFrame } from './src/components/GlassShellFrame';
+import { MobileAmbientBackground } from './src/components/MobileAmbientBackground';
 import { colors, spacing } from './src/theme/tokens';
+import { glassScrollInsets } from './src/theme/glassInsets';
 import { fonts } from './src/theme/typography';
 
 type AuthFlow = 'splash' | 'welcome' | 'login' | 'forgot' | 'reset';
@@ -101,12 +104,19 @@ function AppRoot() {
   if (user && needsMode) {
     return (
       <SafeAreaView style={styles.app} edges={['top', 'bottom']}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t('app.name')}</Text>
-        </View>
-        <View style={styles.content}>
-          <ModeSelectScreen availableModes={session!.availableModes} onSuccess={bootstrap} />
-        </View>
+        <MobileAmbientBackground>
+          <GlassShellFrame
+            header={
+              <View style={styles.header}>
+                <Text style={styles.headerTitle}>{t('app.name')}</Text>
+              </View>
+            }
+          >
+            <View style={styles.content}>
+              <ModeSelectScreen availableModes={session!.availableModes} onSuccess={bootstrap} />
+            </View>
+          </GlassShellFrame>
+        </MobileAmbientBackground>
         <StatusBar style="dark" />
       </SafeAreaView>
     );
@@ -168,18 +178,15 @@ const styles = StyleSheet.create({
     color: colors.primaryForeground,
     opacity: 0.9,
   },
-  app: { flex: 1, backgroundColor: colors.surface },
+  app: { flex: 1 },
   header: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surfaceElevated,
   },
   headerTitle: {
     fontSize: 18,
     fontFamily: fonts.semibold,
     color: colors.text,
   },
-  content: { flex: 1, padding: spacing.md },
+  content: { flex: 1, ...glassScrollInsets({ tabBar: false, logout: false }) },
 });

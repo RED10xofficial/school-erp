@@ -17,6 +17,7 @@ import {
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { formStyles } from '../theme/formStyles';
+import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, radius, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
@@ -173,7 +174,11 @@ export function TeacherAttendanceScreen() {
   const header = `${sheet.class_division.class_name} · ${sheet.class_division.division_name}`;
 
   return (
-    <View style={styles.root}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[glassScrollInsets(), styles.scrollContent]}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.dateRow}>
         <Pressable
           style={styles.dateBtn}
@@ -195,23 +200,21 @@ export function TeacherAttendanceScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.list}>
-        {sheet.students.map((row) => (
-          <View key={row.student_id} style={styles.studentRow}>
-            <Text style={styles.studentName}>{row.display_name}</Text>
-            {row.editable ? (
-              <StatusPicker
-                value={marks[row.student_id]}
-                onChange={(status) =>
-                  setMarks((prev) => ({ ...prev, [row.student_id]: status }))
-                }
-              />
-            ) : (
-              <Text style={styles.unmarked}>{t('teacher.attendance.status.unmarked')}</Text>
-            )}
-          </View>
-        ))}
-      </ScrollView>
+      {sheet.students.map((row) => (
+        <View key={row.student_id} style={styles.studentRow}>
+          <Text style={styles.studentName}>{row.display_name}</Text>
+          {row.editable ? (
+            <StatusPicker
+              value={marks[row.student_id]}
+              onChange={(status) =>
+                setMarks((prev) => ({ ...prev, [row.student_id]: status }))
+              }
+            />
+          ) : (
+            <Text style={styles.unmarked}>{t('teacher.attendance.status.unmarked')}</Text>
+          )}
+        </View>
+      ))}
 
       <View style={styles.footer}>
         {!allMarked ? (
@@ -232,7 +235,7 @@ export function TeacherAttendanceScreen() {
           </Text>
         </Pressable>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -274,7 +277,8 @@ function StatusPicker({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, gap: spacing.md },
+  scroll: { flex: 1 },
+  scrollContent: { gap: spacing.md },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   muted: { fontSize: typeScale.link, color: colors.textMuted },
   error: { fontSize: typeScale.link, color: colors.error, textAlign: 'center' },
@@ -308,7 +312,7 @@ const styles = StyleSheet.create({
   dateCenter: { flex: 1, alignItems: 'center', gap: 2 },
   classLabel: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.text },
   dateLabel: { fontSize: typeScale.link, color: colors.textMuted },
-  list: { gap: spacing.sm, paddingBottom: spacing.lg },
+  list: { gap: spacing.sm },
   studentRow: {
     flexDirection: 'row',
     alignItems: 'center',

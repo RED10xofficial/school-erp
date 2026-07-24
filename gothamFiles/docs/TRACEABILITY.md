@@ -51,3 +51,12 @@
 | F6 | 7. No ClassTeacher — submit rejected | apps/api/src/modules/attendance/f6-attendance.test.ts | GET/PUT /v1/teacher/attendance |
 | F6 | 8. Mid-year admission — prior days unmarked | apps/api/src/modules/attendance/f6-attendance.test.ts | GET /v1/teacher/attendance?date= |
 | F6 | 9. Correction after notify audits + re-notifies | apps/api/src/modules/attendance/f6-attendance.test.ts | PATCH /v1/teacher/attendance/{studentId} |
+| F7 | 1. Latent thread student × subject with TeachingAssignment | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads |
+| F7 | 2. Assigned SubjectTeacher may send | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads/{threadId}/messages |
+| F7 | 3. Active LinkedContact send/read when not frozen | apps/api/src/modules/chat/f7-chat.test.ts | POST/GET /v1/chat/threads/{threadId}/messages |
+| F7 | 4. Either side may send first message | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads/{threadId}/messages |
+| F7 | 5. Assignment end — write banned; history readable | apps/api/src/modules/chat/f7-chat.test.ts | POST/GET /v1/chat/threads/{threadId}/messages |
+| F7 | 6. Frozen LinkedContact send/receive → 403 | apps/api/src/modules/chat/f7-chat.test.ts | POST/GET /v1/chat/threads/{threadId}/messages |
+| F7 | 7. Mother and father share same thread id | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads |
+| F7 | 8. Teacher without TeachingAssignment → 403 on send | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads/{threadId}/messages |
+| F7 | 9. Mid-freeze in-flight send fails closed | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads/{threadId}/messages |

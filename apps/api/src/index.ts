@@ -20,15 +20,20 @@ import {
   createClassRoute,
   createClassTeacherRoute,
   createDivisionRoute,
+  createAdminRoute,
   createLinkedContactRoute,
   createStudentLinkRoute,
   createStudentRoute,
   createSubjectRoute,
   createTeacherRoute,
   createTeachingAssignmentRoute,
+  deleteSubjectRoute,
+  deleteTeachingAssignmentRoute,
+  deactivateAdminRoute,
   deactivateLinkedContactRoute,
   deactivateTeacherRoute,
   getLinkedContactStudentRoute,
+  listAdminsRoute,
   listClassTeachersRoute,
   listClassesRoute,
   listLinkedContactsRoute,
@@ -41,6 +46,7 @@ import {
   revokeStudentLinkRoute,
   updateLinkedContactRoute,
   updateTeacherRoute,
+  updateSubjectRoute,
 } from './modules/roster/routes';
 import {
   getLinkedContactDashboardRoute,
@@ -57,6 +63,8 @@ import {
   postAdminAttendanceOverrideRoute,
   putTeacherAttendanceRoute,
 } from './modules/attendance/routes';
+import { ensureChatThreadRoute, listChatThreadsRoute } from './modules/chat/routes';
+import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
 
@@ -64,6 +72,13 @@ let started = false;
 app.use('*', async (c, next) => {
   if (!started) {
     logStartup(String(c.env.ENVIRONMENT ?? 'dev'));
+    if (String(c.env.ENVIRONMENT ?? 'dev') === 'dev' && String(c.env.SEED_DEV_ROSTER ?? '') === 'true') {
+      try {
+        await ensureSeedDevRoster(c.env.KV);
+      } catch (err) {
+        console.error('seed dev roster failed', err);
+      }
+    }
     started = true;
   }
   await next();
@@ -117,6 +132,10 @@ app.post('/v1/admin/roster/teachers', ...adminRoster, createTeacherRoute);
 app.patch('/v1/admin/roster/teachers/:teacherId', ...adminRoster, updateTeacherRoute);
 app.post('/v1/admin/roster/teachers/:teacherId/deactivate', ...adminRoster, deactivateTeacherRoute);
 
+app.get('/v1/admin/roster/admins', ...adminRoster, listAdminsRoute);
+app.post('/v1/admin/roster/admins', ...adminRoster, createAdminRoute);
+app.post('/v1/admin/roster/admins/:adminId/deactivate', ...adminRoster, deactivateAdminRoute);
+
 app.get('/v1/admin/roster/linked-contacts', ...adminRoster, listLinkedContactsRoute);
 app.post('/v1/admin/roster/linked-contacts', ...adminRoster, createLinkedContactRoute);
 app.patch('/v1/admin/roster/linked-contacts/:linkedContactId', ...adminRoster, updateLinkedContactRoute);
@@ -140,12 +159,19 @@ app.post('/v1/admin/roster/classes/:classId/divisions', ...adminRoster, createDi
 
 app.get('/v1/admin/roster/subjects', ...adminRoster, listSubjectsRoute);
 app.post('/v1/admin/roster/subjects', ...adminRoster, createSubjectRoute);
+app.patch('/v1/admin/roster/subjects/:subjectId', ...adminRoster, updateSubjectRoute);
+app.delete('/v1/admin/roster/subjects/:subjectId', ...adminRoster, deleteSubjectRoute);
 
 app.get('/v1/admin/roster/class-teachers', ...adminRoster, listClassTeachersRoute);
 app.post('/v1/admin/roster/class-teachers', ...adminRoster, createClassTeacherRoute);
 
 app.get('/v1/admin/roster/teaching-assignments', ...adminRoster, listTeachingAssignmentsRoute);
 app.post('/v1/admin/roster/teaching-assignments', ...adminRoster, createTeachingAssignmentRoute);
+app.delete(
+  '/v1/admin/roster/teaching-assignments/:assignmentId',
+  ...adminRoster,
+  deleteTeachingAssignmentRoute,
+);
 
 app.get(
   '/v1/linked-contact/students/:studentId',
@@ -180,5 +206,13 @@ app.get('/v1/admin/attendance/students/:studentId', ...adminRoster, getAdminStud
 app.get('/v1/admin/attendance/divisions/:divisionId', ...adminRoster, getAdminDivisionAttendanceRangeRoute);
 app.get('/v1/admin/attendance', ...adminRoster, getAdminAttendanceRoute);
 app.post('/v1/admin/attendance/override', ...adminRoster, postAdminAttendanceOverrideRoute);
+
+const chatAuth = [
+  sessionAuth,
+  requireCapability('Teacher', 'LinkedContact'),
+] as const;
+
+app.get('/v1/chat/threads', ...chatAuth, listChatThreadsRoute);
+app.post('/v1/chat/threads', ...chatAuth, ensureChatThreadRoute);
 
 export default app;

@@ -3,19 +3,22 @@ import {
   ActivityIndicator,
   FlatList,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useTranslation } from 'react-i18next';
 
 import type { LinkedChildSummary, LinkedChildrenPage } from '../lib/api';
 import { listChildrenMobile, setActiveChildMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { formStyles } from '../theme/formStyles';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { glassScrollInsets } from '../theme/glassInsets';
+import { colors, glass, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type ParentSwitchScreenProps = {
@@ -121,7 +124,7 @@ export function ParentSwitchScreen({ searchEnabled, onSelected }: ParentSwitchSc
       <FlatList
         data={items}
         keyExtractor={(item) => item.student_id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, glassScrollInsets({ tabBar: false, logout: false })]}
         onEndReached={() => {
           if (nextCursor && !loadingMore) {
             void load({ q: query.trim() || undefined, cursor: nextCursor, append: true });
@@ -173,19 +176,34 @@ export function ChildPickerSheet({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={sheetStyles.backdrop}>
         <View style={sheetStyles.panel}>
-          <View style={sheetStyles.header}>
-            <Text style={sheetStyles.headerTitle}>{t('parent.switch.title')}</Text>
-            <Pressable onPress={onClose} accessibilityRole="button">
-              <Text style={sheetStyles.close}>{t('common.close')}</Text>
-            </Pressable>
-          </View>
-          <ParentSwitchScreen
-            searchEnabled={searchEnabled}
-            onSelected={(child) => {
-              onSelected(child);
-              onClose();
-            }}
+          {Platform.OS === 'ios' ? (
+            <BlurView intensity={glass.blurIntensity} tint="light" style={StyleSheet.absoluteFill} />
+          ) : null}
+          <View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor:
+                  Platform.OS === 'ios' ? glass.sheetFill : glass.chromeFillAndroid,
+              },
+            ]}
           />
+          <View style={sheetStyles.panelInner}>
+            <View style={sheetStyles.header}>
+              <Text style={sheetStyles.headerTitle}>{t('parent.switch.title')}</Text>
+              <Pressable onPress={onClose} accessibilityRole="button">
+                <Text style={sheetStyles.close}>{t('common.close')}</Text>
+              </Pressable>
+            </View>
+            <ParentSwitchScreen
+              searchEnabled={searchEnabled}
+              onSelected={(child) => {
+                onSelected(child);
+                onClose();
+              }}
+            />
+          </View>
         </View>
       </View>
     </Modal>
@@ -193,7 +211,7 @@ export function ChildPickerSheet({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, gap: spacing.md },
+  root: { flex: 1, gap: spacing.md, ...glassScrollInsets({ tabBar: false, logout: false }) },
   title: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
@@ -237,9 +255,12 @@ const sheetStyles = StyleSheet.create({
   },
   panel: {
     maxHeight: '80%',
-    backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
+    overflow: 'hidden',
+  },
+  panelInner: {
+    flex: 1,
     padding: spacing.md,
   },
   header: {

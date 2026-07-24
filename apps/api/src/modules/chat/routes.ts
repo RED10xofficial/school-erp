@@ -1,0 +1,88 @@
+import type { Context } from 'hono';
+
+import type { Env } from '../../env';
+import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
+import type { AuthVars } from '../../middleware/session-auth';
+import { ensureChatThread, toChatThreadResponse } from './chat-store';
+
+const FEATURE = 'chat';
+
+function err(code: string, message: string) {
+  return { error: { code, message } };
+}
+
+/** GET /v1/chat/threads — list scaffold (AC1 foundation; full list in later ACs). */
+export async function listChatThreadsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const mode = c.get('activeMode');
+  if (mode !== 'Teacher' && mode !== 'LinkedContact') {
+    return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+  }
+  // ponytail: empty page until list filtering lands with AC3/AC7 wave
+  return c.json({ data: [], next_cursor: null });
+}
+
+/** POST /v1/chat/threads — ensure (get-or-create) latent Student × Subject thread. */
+export async function ensureChatThreadRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  let body: { student_id?: string; subject_id?: string };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+  }
+
+  const studentId = body.student_id?.trim();
+  const subjectId = body.subject_id?.trim();
+  if (!studentId || !subjectId) {
+    return c.json(err('VALIDATION_ERROR', 'student_id and subject_id are required'), 400);
+  }
+
+  const result = await ensureChatThread(c.env.KV, {
+    userId: c.get('userId'),
+    activeMode: c.get('activeMode'),
+    activeStudentId: c.get('session').activeStudentId,
+    studentId,
+    subjectId,
+  });
+
+  if (!result.ok) {
+    if (result.code === 'NOT_FOUND') {
+      logFeatureError(c, FEATURE, 'ensure_thread', result.code, {
+        student_id: studentId,
+        subject_id: subjectId,
+      });
+      return c.json(err('NOT_FOUND', 'Student or subject not found'), 404);
+    }
+    if (result.code === 'NO_ASSIGNMENT') {
+      logFeatureError(c, FEATURE, 'ensure_thread', result.code, {
+        student_id: studentId,
+        subject_id: subjectId,
+      });
+      return c.json(
+        err('FORBIDDEN', 'No active TeachingAssignment for this student and subject'),
+        403,
+      );
+    }
+    if (result.code === 'WRONG_MODE') {
+      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+    }
+    logFeatureError(c, FEATURE, 'ensure_thread', result.code, {
+      student_id: studentId,
+      subject_id: subjectId,
+    });
+    return c.json(err('FORBIDDEN', 'Not authorized for this chat thread'), 403);
+  }
+
+  logFeatureSuccess(c, FEATURE, 'ensure_thread', {
+    thread_id: result.thread.id,
+    created: result.created,
+    student_id: studentId,
+    subject_id: subjectId,
+  });
+
+  const payload = toChatThreadResponse(result.thread, {
+    can_write: result.can_write,
+    subject_name: result.subject_name,
+    student_display_name: result.student_display_name,
+  });
+  return c.json(payload, result.created ? 201 : 200);
+}
