@@ -5,6 +5,8 @@ import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
 import {
   ensureChatThread,
+  getAuthorizedChatThread,
+  listChatMessages,
   sendChatMessage,
   toChatMessageResponse,
   toChatThreadResponse,
@@ -138,4 +140,73 @@ export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables
   });
 
   return c.json(toChatMessageResponse(result.message), 201);
+}
+
+/** GET /v1/chat/threads/:threadId — thread metadata for authorized caller. */
+export async function getChatThreadRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const threadId = c.req.param('threadId')?.trim();
+  if (!threadId) {
+    return c.json(err('VALIDATION_ERROR', 'threadId is required'), 400);
+  }
+
+  const result = await getAuthorizedChatThread(c.env.KV, {
+    userId: c.get('userId'),
+    activeMode: c.get('activeMode'),
+    threadId,
+  });
+
+  if (!result.ok) {
+    if (result.code === 'NOT_FOUND') {
+      return c.json(err('NOT_FOUND', 'Thread not found'), 404);
+    }
+    if (result.code === 'WRONG_MODE') {
+      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+    }
+    return c.json(err('FORBIDDEN', 'Not authorized for this chat thread'), 403);
+  }
+
+  return c.json(
+    toChatThreadResponse(result.thread, {
+      can_write: result.can_write,
+      subject_name: result.subject_name,
+      student_display_name: result.student_display_name,
+    }),
+  );
+}
+
+/** GET /v1/chat/threads/:threadId/messages — list messages (AC3 LinkedContact read). */
+export async function listChatMessagesRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const threadId = c.req.param('threadId')?.trim();
+  if (!threadId) {
+    return c.json(err('VALIDATION_ERROR', 'threadId is required'), 400);
+  }
+
+  const result = await listChatMessages(c.env.KV, {
+    userId: c.get('userId'),
+    activeMode: c.get('activeMode'),
+    threadId,
+  });
+
+  if (!result.ok) {
+    if (result.code === 'NOT_FOUND') {
+      logFeatureError(c, FEATURE, 'list_messages', result.code, { thread_id: threadId });
+      return c.json(err('NOT_FOUND', 'Thread not found'), 404);
+    }
+    if (result.code === 'WRONG_MODE') {
+      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+    }
+    logFeatureError(c, FEATURE, 'list_messages', result.code, { thread_id: threadId });
+    return c.json(err('FORBIDDEN', 'Not authorized to read this thread'), 403);
+  }
+
+  logFeatureSuccess(c, FEATURE, 'list_messages', {
+    thread_id: threadId,
+    count: result.messages.length,
+  });
+
+  // ponytail: full page, no cursor until pagination needed
+  return c.json({
+    data: result.messages.map(toChatMessageResponse),
+    next_cursor: null,
+  });
 }

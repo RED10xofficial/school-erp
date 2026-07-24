@@ -318,3 +318,114 @@ export function toChatMessageResponse(message: ChatMessageRecord) {
     created_at: message.created_at,
   };
 }
+
+export type AuthorizeReadResult =
+  | { ok: true; can_write: boolean }
+  | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' };
+
+/** Read gate — active TeachingAssignment (teacher) or active unfrozen StudentLink. */
+export async function authorizeThreadRead(
+  kv: KVNamespace,
+  input: {
+    userId: string;
+    activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
+    thread: ChatThreadRecord;
+  },
+): Promise<AuthorizeReadResult> {
+  if (input.activeMode !== 'Teacher' && input.activeMode !== 'LinkedContact') {
+    return { ok: false, code: 'WRONG_MODE' };
+  }
+
+  const student = await getStudent(kv, input.thread.student_id);
+  if (!student) return { ok: false, code: 'NOT_FOUND' };
+
+  if (input.activeMode === 'Teacher') {
+    const teacher = await findTeacherByUserId(kv, input.userId);
+    if (!teacher) return { ok: false, code: 'FORBIDDEN' };
+    const mine = await findTeacherAssignmentForStudentSubject(
+      kv,
+      teacher.id,
+      student,
+      input.thread.subject_id,
+    );
+    // ponytail: AC3 active-path only; AC5 ended-assignment read lands later
+    if (!mine) return { ok: false, code: 'FORBIDDEN' };
+    return { ok: true, can_write: true };
+  }
+
+  const view = await linkedContactStudentView(kv, input.userId, input.thread.student_id);
+  if (!view.ok) {
+    return { ok: false, code: view.code === 'NOT_FOUND' ? 'NOT_FOUND' : 'FORBIDDEN' };
+  }
+  return { ok: true, can_write: true };
+}
+
+export type GetThreadResult =
+  | {
+      ok: true;
+      thread: ChatThreadRecord;
+      can_write: boolean;
+      subject_name: string;
+      student_display_name: string;
+    }
+  | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' };
+
+export async function getAuthorizedChatThread(
+  kv: KVNamespace,
+  input: {
+    userId: string;
+    activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
+    threadId: string;
+  },
+): Promise<GetThreadResult> {
+  const thread = await getChatThread(kv, input.threadId);
+  if (!thread) return { ok: false, code: 'NOT_FOUND' };
+
+  const authz = await authorizeThreadRead(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread,
+  });
+  if (!authz.ok) return { ok: false, code: authz.code };
+
+  const student = await getStudent(kv, thread.student_id);
+  const subject = await getSubject(kv, thread.subject_id);
+  return {
+    ok: true,
+    thread,
+    can_write: authz.can_write,
+    subject_name: subject?.name ?? '',
+    student_display_name: student?.name ?? '',
+  };
+}
+
+export type ListMessagesResult =
+  | { ok: true; messages: ChatMessageRecord[] }
+  | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' };
+
+export async function listChatMessages(
+  kv: KVNamespace,
+  input: {
+    userId: string;
+    activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
+    threadId: string;
+  },
+): Promise<ListMessagesResult> {
+  const thread = await getChatThread(kv, input.threadId);
+  if (!thread) return { ok: false, code: 'NOT_FOUND' };
+
+  const authz = await authorizeThreadRead(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread,
+  });
+  if (!authz.ok) return { ok: false, code: authz.code };
+
+  const ids = (await getJson<string[]>(kv, `${P.threadMsgs}${thread.id}`)) ?? [];
+  const messages: ChatMessageRecord[] = [];
+  for (const id of ids) {
+    const msg = await getJson<ChatMessageRecord>(kv, `${P.msg}${id}`);
+    if (msg) messages.push(msg);
+  }
+  return { ok: true, messages };
+}

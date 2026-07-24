@@ -65,6 +65,8 @@ import {
 } from './modules/attendance/routes';
 import {
   ensureChatThreadRoute,
+  getChatThreadRoute,
+  listChatMessagesRoute,
   listChatThreadsRoute,
   sendChatMessageRoute,
 } from './modules/chat/routes';
@@ -218,6 +220,8 @@ const chatAuth = [
 
 app.get('/v1/chat/threads', ...chatAuth, listChatThreadsRoute);
 app.post('/v1/chat/threads', ...chatAuth, ensureChatThreadRoute);
+app.get('/v1/chat/threads/:threadId', ...chatAuth, getChatThreadRoute);
+app.get('/v1/chat/threads/:threadId/messages', ...chatAuth, listChatMessagesRoute);
 app.post('/v1/chat/threads/:threadId/messages', ...chatAuth, sendChatMessageRoute);
 
 export default app;
