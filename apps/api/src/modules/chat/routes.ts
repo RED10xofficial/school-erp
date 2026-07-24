@@ -1,8 +1,9 @@
 import type { Context } from 'hono';
 
 import type { Env } from '../../env';
-import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
+import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
+import { appendAuditEvent } from '../auth/audit-store';
 import {
   ensureChatThread,
   getAuthorizedChatThread,
@@ -19,8 +20,14 @@ function err(code: string, message: string) {
   return { error: { code, message } };
 }
 
+function denyMode(c: Context, action: string) {
+  logAuthFailure(c, 'WRONG_MODE', `chat ${action}`);
+  return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+}
+
 /** GET /v1/chat/threads — Teacher assignments / LinkedContact active child (AC7 shared ids). */
 export async function listChatThreadsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
   const result = await listChatThreads(c.env.KV, {
     userId: c.get('userId'),
     activeMode: c.get('activeMode'),
@@ -28,11 +35,15 @@ export async function listChatThreadsRoute(c: Context<{ Bindings: Env; Variables
   });
 
   if (!result.ok) {
-    if (result.code === 'WRONG_MODE') {
-      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
-    }
+    if (result.code === 'WRONG_MODE') return denyMode(c, 'list_threads');
+    logAuthFailure(c, result.code, 'chat list_threads');
     return c.json(err('FORBIDDEN', 'Not authorized to list chat threads'), 403);
   }
+
+  logFeatureSuccess(c, FEATURE, 'list_threads', {
+    count: result.threads.length,
+    duration_ms: Date.now() - start,
+  });
 
   // ponytail: full page, no cursor until pagination needed
   return c.json({
@@ -49,6 +60,7 @@ export async function listChatThreadsRoute(c: Context<{ Bindings: Env; Variables
 
 /** POST /v1/chat/threads — ensure (get-or-create) latent Student × Subject thread. */
 export async function ensureChatThreadRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
   let body: { student_id?: string; subject_id?: string };
   try {
     body = await c.req.json();
@@ -79,23 +91,23 @@ export async function ensureChatThreadRoute(c: Context<{ Bindings: Env; Variable
       return c.json(err('NOT_FOUND', 'Student or subject not found'), 404);
     }
     if (result.code === 'NO_ASSIGNMENT') {
-      logFeatureError(c, FEATURE, 'ensure_thread', result.code, {
-        student_id: studentId,
-        subject_id: subjectId,
-      });
+      logAuthFailure(c, result.code, 'chat ensure_thread');
       return c.json(
         err('FORBIDDEN', 'No active TeachingAssignment for this student and subject'),
         403,
       );
     }
-    if (result.code === 'WRONG_MODE') {
-      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
-    }
-    logFeatureError(c, FEATURE, 'ensure_thread', result.code, {
-      student_id: studentId,
-      subject_id: subjectId,
-    });
+    if (result.code === 'WRONG_MODE') return denyMode(c, 'ensure_thread');
+    logAuthFailure(c, result.code, 'chat ensure_thread');
     return c.json(err('FORBIDDEN', 'Not authorized for this chat thread'), 403);
+  }
+
+  if (result.created) {
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get('userId'),
+      action: 'chat.ensure_thread',
+      meta: { thread_id: result.thread.id, student_id: studentId, subject_id: subjectId },
+    });
   }
 
   logFeatureSuccess(c, FEATURE, 'ensure_thread', {
@@ -103,6 +115,7 @@ export async function ensureChatThreadRoute(c: Context<{ Bindings: Env; Variable
     created: result.created,
     student_id: studentId,
     subject_id: subjectId,
+    duration_ms: Date.now() - start,
   });
 
   const payload = toChatThreadResponse(result.thread, {
@@ -115,6 +128,7 @@ export async function ensureChatThreadRoute(c: Context<{ Bindings: Env; Variable
 
 /** POST /v1/chat/threads/:threadId/messages — send text (AC2 teacher write). */
 export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
   const threadId = c.req.param('threadId')?.trim();
   if (!threadId) {
     return c.json(err('VALIDATION_ERROR', 'threadId is required'), 400);
@@ -143,19 +157,31 @@ export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables
       logFeatureError(c, FEATURE, 'send_message', result.code, { thread_id: threadId });
       return c.json(err('NOT_FOUND', 'Thread not found'), 404);
     }
-    if (result.code === 'WRONG_MODE') {
-      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
-    }
+    if (result.code === 'WRONG_MODE') return denyMode(c, 'send_message');
     if (result.code === 'UNPROCESSABLE') {
+      logFeatureError(c, FEATURE, 'send_message', result.code, { thread_id: threadId });
       return c.json(err('UNPROCESSABLE', 'Message body empty or exceeds 4000 characters'), 422);
     }
-    logFeatureError(c, FEATURE, 'send_message', result.code, { thread_id: threadId });
+    // Freeze / scope deny — fail-closed, audited (no message body in logs)
+    logAuthFailure(c, result.code, 'chat send_message');
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get('userId'),
+      action: 'chat.send_denied',
+      meta: { thread_id: threadId, reason: result.code },
+    });
     return c.json(err('FORBIDDEN', 'Not authorized to send in this thread'), 403);
   }
+
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'chat.send_message',
+    meta: { thread_id: threadId, message_id: result.message.id },
+  });
 
   logFeatureSuccess(c, FEATURE, 'send_message', {
     thread_id: threadId,
     message_id: result.message.id,
+    duration_ms: Date.now() - start,
   });
 
   return c.json(toChatMessageResponse(result.message), 201);
@@ -163,6 +189,7 @@ export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables
 
 /** GET /v1/chat/threads/:threadId — thread metadata for authorized caller. */
 export async function getChatThreadRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
   const threadId = c.req.param('threadId')?.trim();
   if (!threadId) {
     return c.json(err('VALIDATION_ERROR', 'threadId is required'), 400);
@@ -176,13 +203,18 @@ export async function getChatThreadRoute(c: Context<{ Bindings: Env; Variables: 
 
   if (!result.ok) {
     if (result.code === 'NOT_FOUND') {
+      logFeatureError(c, FEATURE, 'get_thread', result.code, { thread_id: threadId });
       return c.json(err('NOT_FOUND', 'Thread not found'), 404);
     }
-    if (result.code === 'WRONG_MODE') {
-      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
-    }
+    if (result.code === 'WRONG_MODE') return denyMode(c, 'get_thread');
+    logAuthFailure(c, result.code, 'chat get_thread');
     return c.json(err('FORBIDDEN', 'Not authorized for this chat thread'), 403);
   }
+
+  logFeatureSuccess(c, FEATURE, 'get_thread', {
+    thread_id: threadId,
+    duration_ms: Date.now() - start,
+  });
 
   return c.json(
     toChatThreadResponse(result.thread, {
@@ -195,6 +227,7 @@ export async function getChatThreadRoute(c: Context<{ Bindings: Env; Variables: 
 
 /** GET /v1/chat/threads/:threadId/messages — list messages (AC3 LinkedContact read). */
 export async function listChatMessagesRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
   const threadId = c.req.param('threadId')?.trim();
   if (!threadId) {
     return c.json(err('VALIDATION_ERROR', 'threadId is required'), 400);
@@ -211,16 +244,15 @@ export async function listChatMessagesRoute(c: Context<{ Bindings: Env; Variable
       logFeatureError(c, FEATURE, 'list_messages', result.code, { thread_id: threadId });
       return c.json(err('NOT_FOUND', 'Thread not found'), 404);
     }
-    if (result.code === 'WRONG_MODE') {
-      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
-    }
-    logFeatureError(c, FEATURE, 'list_messages', result.code, { thread_id: threadId });
+    if (result.code === 'WRONG_MODE') return denyMode(c, 'list_messages');
+    logAuthFailure(c, result.code, 'chat list_messages');
     return c.json(err('FORBIDDEN', 'Not authorized to read this thread'), 403);
   }
 
   logFeatureSuccess(c, FEATURE, 'list_messages', {
     thread_id: threadId,
     count: result.messages.length,
+    duration_ms: Date.now() - start,
   });
 
   // ponytail: full page, no cursor until pagination needed
