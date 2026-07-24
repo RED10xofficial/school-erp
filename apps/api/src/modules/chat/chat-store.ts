@@ -14,6 +14,8 @@ export type ChatThreadRecord = {
   subject_id: string;
   created_at: string;
   last_message_at: string | null;
+  /** Teachers who held TeachingAssignment while using this thread — AC5 read after end/delete. */
+  teacher_participant_ids?: string[];
 };
 
 export type ChatSenderRole = 'SubjectTeacher' | 'LinkedContact';
@@ -74,6 +76,20 @@ export async function findActiveAssignmentForStudentSubject(
   );
 }
 
+function matchesTeacherStudentSubject(
+  a: TeachingAssignmentRecord,
+  teacherId: string,
+  student: StudentRecord,
+  subjectId: string,
+) {
+  return (
+    a.teacher_id === teacherId &&
+    a.subject_id === subjectId &&
+    a.class_id === student.class_id &&
+    a.division_id === student.division_id
+  );
+}
+
 export async function findTeacherAssignmentForStudentSubject(
   kv: KVNamespace,
   teacherId: string,
@@ -83,14 +99,35 @@ export async function findTeacherAssignmentForStudentSubject(
   const rows = await listTeachingAssignments(kv);
   return (
     rows.find(
-      (a) =>
-        isActiveAssignment(a) &&
-        a.teacher_id === teacherId &&
-        a.subject_id === subjectId &&
-        a.class_id === student.class_id &&
-        a.division_id === student.division_id,
+      (a) => isActiveAssignment(a) && matchesTeacherStudentSubject(a, teacherId, student, subjectId),
     ) ?? null
   );
+}
+
+/** Any TeachingAssignment for teacher×student×subject, including ended (ends_on past). */
+export async function findTeacherAssignmentIncludingEnded(
+  kv: KVNamespace,
+  teacherId: string,
+  student: StudentRecord,
+  subjectId: string,
+): Promise<TeachingAssignmentRecord | null> {
+  const rows = await listTeachingAssignments(kv);
+  return rows.find((a) => matchesTeacherStudentSubject(a, teacherId, student, subjectId)) ?? null;
+}
+
+async function rememberTeacherParticipant(
+  kv: KVNamespace,
+  thread: ChatThreadRecord,
+  teacherId: string,
+): Promise<ChatThreadRecord> {
+  const ids = thread.teacher_participant_ids ?? [];
+  if (ids.includes(teacherId)) return thread;
+  const next: ChatThreadRecord = {
+    ...thread,
+    teacher_participant_ids: [...ids, teacherId],
+  };
+  await putJson(kv, `${P.thread}${thread.id}`, next);
+  return next;
 }
 
 export async function getChatThread(
@@ -144,6 +181,7 @@ export async function ensureChatThread(
   if (!anyAssignment) return { ok: false, code: 'NO_ASSIGNMENT' };
 
   let canWrite = false;
+  let teacherIdToRemember: string | null = null;
 
   if (input.activeMode === 'Teacher') {
     const teacher = await findTeacherByUserId(kv, input.userId);
@@ -156,6 +194,7 @@ export async function ensureChatThread(
     );
     if (!mine) return { ok: false, code: 'FORBIDDEN' };
     canWrite = true;
+    teacherIdToRemember = teacher.id;
   } else {
     if (input.activeStudentId && input.activeStudentId !== input.studentId) {
       return { ok: false, code: 'FORBIDDEN' };
@@ -169,10 +208,13 @@ export async function ensureChatThread(
 
   const existing = await getChatThreadByPair(kv, input.studentId, input.subjectId);
   if (existing) {
+    const thread = teacherIdToRemember
+      ? await rememberTeacherParticipant(kv, existing, teacherIdToRemember)
+      : existing;
     return {
       ok: true,
       created: false,
-      thread: existing,
+      thread,
       can_write: canWrite,
       subject_name: subject.name,
       student_display_name: student.name,
@@ -185,6 +227,7 @@ export async function ensureChatThread(
     subject_id: input.subjectId,
     created_at: new Date().toISOString(),
     last_message_at: null,
+    ...(teacherIdToRemember ? { teacher_participant_ids: [teacherIdToRemember] } : {}),
   };
   await putJson(kv, `${P.thread}${thread.id}`, thread);
   await kv.put(pairKey(input.studentId, input.subjectId), thread.id);
@@ -250,6 +293,7 @@ export async function authorizeThreadWrite(
       input.thread.subject_id,
     );
     if (!mine) return { ok: false, code: 'FORBIDDEN' };
+    await rememberTeacherParticipant(kv, input.thread, teacher.id);
     return { ok: true, sender_role: 'SubjectTeacher' };
   }
 
@@ -323,7 +367,7 @@ export type AuthorizeReadResult =
   | { ok: true; can_write: boolean }
   | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' };
 
-/** Read gate — active TeachingAssignment (teacher) or active unfrozen StudentLink. */
+/** Read gate — active TeachingAssignment (write) or prior/ended assignee (read-only); or active unfrozen StudentLink. */
 export async function authorizeThreadRead(
   kv: KVNamespace,
   input: {
@@ -342,15 +386,30 @@ export async function authorizeThreadRead(
   if (input.activeMode === 'Teacher') {
     const teacher = await findTeacherByUserId(kv, input.userId);
     if (!teacher) return { ok: false, code: 'FORBIDDEN' };
-    const mine = await findTeacherAssignmentForStudentSubject(
+
+    const active = await findTeacherAssignmentForStudentSubject(
       kv,
       teacher.id,
       student,
       input.thread.subject_id,
     );
-    // ponytail: AC3 active-path only; AC5 ended-assignment read lands later
-    if (!mine) return { ok: false, code: 'FORBIDDEN' };
-    return { ok: true, can_write: true };
+    if (active) return { ok: true, can_write: true };
+
+    // AC5: ended assignment still stored (ends_on) → history readable, no write
+    const ended = await findTeacherAssignmentIncludingEnded(
+      kv,
+      teacher.id,
+      student,
+      input.thread.subject_id,
+    );
+    if (ended) return { ok: true, can_write: false };
+
+    // AC5: hard-deleted assignment — prior teacher remembered on thread
+    if ((input.thread.teacher_participant_ids ?? []).includes(teacher.id)) {
+      return { ok: true, can_write: false };
+    }
+
+    return { ok: false, code: 'FORBIDDEN' };
   }
 
   const view = await linkedContactStudentView(kv, input.userId, input.thread.student_id);
