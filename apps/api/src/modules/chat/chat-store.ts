@@ -488,3 +488,75 @@ export async function listChatMessages(
   }
   return { ok: true, messages };
 }
+
+export type ListThreadsResult =
+  | {
+      ok: true;
+      threads: Array<{
+        thread: ChatThreadRecord;
+        can_write: boolean;
+        subject_name: string;
+        student_display_name: string;
+      }>;
+    }
+  | { ok: false; code: 'FORBIDDEN' | 'WRONG_MODE' };
+
+/** AC7: Student×Subject threads — all LinkedContacts of the active child see the same ids. */
+export async function listChatThreads(
+  kv: KVNamespace,
+  input: {
+    userId: string;
+    activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
+    activeStudentId: string | null | undefined;
+  },
+): Promise<ListThreadsResult> {
+  if (input.activeMode !== 'Teacher' && input.activeMode !== 'LinkedContact') {
+    return { ok: false, code: 'WRONG_MODE' };
+  }
+
+  // LinkedContact: fail closed when frozen for active child (equal visibility only when active)
+  if (input.activeMode === 'LinkedContact') {
+    if (!input.activeStudentId) {
+      return { ok: true, threads: [] };
+    }
+    const view = await linkedContactStudentView(kv, input.userId, input.activeStudentId);
+    if (!view.ok) {
+      return { ok: false, code: 'FORBIDDEN' };
+    }
+  }
+
+  const ids = (await getJson<string[]>(kv, P.list)) ?? [];
+  const out: Array<{
+    thread: ChatThreadRecord;
+    can_write: boolean;
+    subject_name: string;
+    student_display_name: string;
+  }> = [];
+
+  for (const id of ids) {
+    const thread = await getChatThread(kv, id);
+    if (!thread) continue;
+
+    if (input.activeMode === 'LinkedContact' && thread.student_id !== input.activeStudentId) {
+      continue;
+    }
+
+    const authz = await authorizeThreadRead(kv, {
+      userId: input.userId,
+      activeMode: input.activeMode,
+      thread,
+    });
+    if (!authz.ok) continue;
+
+    const student = await getStudent(kv, thread.student_id);
+    const subject = await getSubject(kv, thread.subject_id);
+    out.push({
+      thread,
+      can_write: authz.can_write,
+      subject_name: subject?.name ?? '',
+      student_display_name: student?.name ?? '',
+    });
+  }
+
+  return { ok: true, threads: out };
+}

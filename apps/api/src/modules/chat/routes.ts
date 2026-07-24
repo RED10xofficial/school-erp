@@ -7,6 +7,7 @@ import {
   ensureChatThread,
   getAuthorizedChatThread,
   listChatMessages,
+  listChatThreads,
   sendChatMessage,
   toChatMessageResponse,
   toChatThreadResponse,
@@ -18,14 +19,32 @@ function err(code: string, message: string) {
   return { error: { code, message } };
 }
 
-/** GET /v1/chat/threads — list scaffold (AC1 foundation; full list in later ACs). */
+/** GET /v1/chat/threads — Teacher assignments / LinkedContact active child (AC7 shared ids). */
 export async function listChatThreadsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  const mode = c.get('activeMode');
-  if (mode !== 'Teacher' && mode !== 'LinkedContact') {
-    return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+  const result = await listChatThreads(c.env.KV, {
+    userId: c.get('userId'),
+    activeMode: c.get('activeMode'),
+    activeStudentId: c.get('session').activeStudentId,
+  });
+
+  if (!result.ok) {
+    if (result.code === 'WRONG_MODE') {
+      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+    }
+    return c.json(err('FORBIDDEN', 'Not authorized to list chat threads'), 403);
   }
-  // ponytail: empty page until list filtering lands with AC3/AC7 wave
-  return c.json({ data: [], next_cursor: null });
+
+  // ponytail: full page, no cursor until pagination needed
+  return c.json({
+    data: result.threads.map((row) =>
+      toChatThreadResponse(row.thread, {
+        can_write: row.can_write,
+        subject_name: row.subject_name,
+        student_display_name: row.student_display_name,
+      }),
+    ),
+    next_cursor: null,
+  });
 }
 
 /** POST /v1/chat/threads — ensure (get-or-create) latent Student × Subject thread. */
