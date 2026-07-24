@@ -5,7 +5,7 @@ import { GlassChromeBar } from './GlassChromeBar';
 import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
-export type TeacherTabId = 'attendance' | 'more';
+export type TeacherTabId = 'attendance' | 'chat' | 'more';
 
 type TeacherTabBarProps = {
   active: TeacherTabId;
@@ -14,6 +14,7 @@ type TeacherTabBarProps = {
 
 const TABS: { id: TeacherTabId; labelKey: string }[] = [
   { id: 'attendance', labelKey: 'teacher.tab.attendance' },
+  { id: 'chat', labelKey: 'teacher.tab.chat' },
   { id: 'more', labelKey: 'teacher.tab.more' },
 ];
 

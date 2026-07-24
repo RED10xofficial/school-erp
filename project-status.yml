@@ -206,11 +206,13 @@ features:
     tests: true
     backend: true
     observability: true
+    frontend: true
     demo_approved: false
     notes:
       - "rework sub-2: AC9 history assert uses teacherAuth (revoke-primary freezes all LinkedContacts)"
       - "sub-3 done: chat threads+messages AC1–9 green"
       - "sub-3.5: chat INFO/WARN/ERROR + audit on ensure/send/deny"
+      - "sub-4: Parent/Teacher Chat tabs + shared ChatThread"
   - id: F8
     name: ClassTeacher class announce
     type: product

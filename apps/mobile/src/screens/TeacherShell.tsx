@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
 import { TeacherTabBar, type TeacherTabId } from '../components/TeacherTabBar';
-import type { MeUser } from '../lib/api';
+import type { ChatThread, MeUser } from '../lib/api';
+import { ChatListScreen } from './ChatListScreen';
+import { ChatThreadScreen } from './ChatThreadScreen';
 import { TeacherAttendanceScreen } from './TeacherAttendanceScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -18,13 +20,37 @@ type TeacherShellProps = {
 export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<TeacherTabId>('attendance');
+  const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
 
   function handleTabChange(next: TeacherTabId) {
-    if (next !== 'attendance') {
+    if (next === 'more') {
       Alert.alert(t('shell.page.comingSoon'));
       return;
     }
+    setActiveThread(null);
     setTab(next);
+  }
+
+  const inThread = tab === 'chat' && activeThread !== null;
+
+  let body = null;
+  if (tab === 'attendance') {
+    body = <TeacherAttendanceScreen />;
+  } else if (tab === 'chat' && activeThread) {
+    body = (
+      <ChatThreadScreen
+        thread={activeThread}
+        currentUserId={user.id}
+        onBack={() => setActiveThread(null)}
+      />
+    );
+  } else if (tab === 'chat') {
+    body = (
+      <ChatListScreen
+        titleKey="teacher.chat.title"
+        onOpenThread={setActiveThread}
+      />
+    );
   }
 
   return (
@@ -36,7 +62,7 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
             <Text style={styles.teacherName}>{user.display_name}</Text>
           </View>
         }
-        footer={<TeacherTabBar active={tab} onChange={handleTabChange} />}
+        footer={inThread ? undefined : <TeacherTabBar active={tab} onChange={handleTabChange} />}
         footerAccessory={
           <Text
             style={styles.logout}
@@ -48,7 +74,7 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
           </Text>
         }
       >
-        {tab === 'attendance' ? <TeacherAttendanceScreen /> : null}
+        {body}
       </GlassShellFrame>
     </MobileAmbientBackground>
   );

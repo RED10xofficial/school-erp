@@ -6,13 +6,15 @@ import { ChildSwitcherChip } from '../components/ChildSwitcherChip';
 import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
 import { ParentTabBar, type ParentTabId } from '../components/ParentTabBar';
-import type { LinkedChildSummary, MeUser } from '../lib/api';
+import type { ChatThread, LinkedChildSummary, MeUser } from '../lib/api';
 import {
   getMeMobile,
   listChildrenMobile,
   setActiveChildMobile,
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
+import { ChatListScreen } from './ChatListScreen';
+import { ChatThreadScreen } from './ChatThreadScreen';
 import { ParentHomeScreen } from './ParentHomeScreen';
 import { ParentAttendanceScreen } from './ParentAttendanceScreen';
 import { ChildPickerSheet, ParentSwitchScreen } from './ParentSwitchScreen';
@@ -26,7 +28,7 @@ type ParentShellProps = {
 };
 
 type Gate = 'loading' | 'switch' | 'tabs';
-type ParentScreen = 'home' | 'attendance';
+type ParentScreen = 'home' | 'attendance' | 'chat' | 'chat-thread';
 
 export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellProps) {
   const { t } = useTranslation();
@@ -36,6 +38,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   const [searchEnabled, setSearchEnabled] = useState(false);
   const [tab, setTab] = useState<ParentTabId>('home');
   const [screen, setScreen] = useState<ParentScreen>('home');
+  const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [homeKey, setHomeKey] = useState(0);
 
@@ -44,6 +47,8 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
       setActiveChild(child);
       setGate('tabs');
       setHomeKey((k) => k + 1);
+      setActiveThread(null);
+      setScreen((prev) => (prev === 'chat' || prev === 'chat-thread' ? 'chat' : 'home'));
       onSessionRefresh();
     },
     [onSessionRefresh],
@@ -103,11 +108,13 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   }, [applyChild, user.id]);
 
   function handleTabChange(next: ParentTabId) {
-    if (next !== 'home') {
+    if (next === 'fees' || next === 'more') {
       Alert.alert(t('shell.page.comingSoon'));
       return;
     }
     setTab(next);
+    setActiveThread(null);
+    setScreen(next === 'chat' ? 'chat' : 'home');
   }
 
   let body = null;
@@ -115,18 +122,42 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     body = <View style={styles.fill} />;
   } else if (gate === 'switch') {
     body = <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />;
+  } else if (screen === 'attendance' && activeChild) {
+    body = <ParentAttendanceScreen child={activeChild} onBack={() => setScreen('home')} />;
+  } else if (screen === 'chat-thread' && activeThread) {
+    body = (
+      <ChatThreadScreen
+        thread={activeThread}
+        currentUserId={user.id}
+        onBack={() => {
+          setActiveThread(null);
+          setScreen('chat');
+        }}
+      />
+    );
+  } else if (screen === 'chat') {
+    body = (
+      <ChatListScreen
+        titleKey="parent.chat.title"
+        onOpenThread={(thread) => {
+          setActiveThread(thread);
+          setScreen('chat-thread');
+        }}
+      />
+    );
+  } else if (tab === 'home') {
+    body = (
+      <ParentHomeScreen key={homeKey} onOpenAttendance={() => setScreen('attendance')} />
+    );
   } else {
-    body =
-      screen === 'attendance' && activeChild ? (
-        <ParentAttendanceScreen child={activeChild} onBack={() => setScreen('home')} />
-      ) : tab === 'home' ? (
-        <ParentHomeScreen key={homeKey} onOpenAttendance={() => setScreen('attendance')} />
-      ) : (
-        <View style={styles.center}>
-          <Text style={styles.placeholderText}>{t('shell.page.comingSoon')}</Text>
-        </View>
-      );
+    body = (
+      <View style={styles.center}>
+        <Text style={styles.placeholderText}>{t('shell.page.comingSoon')}</Text>
+      </View>
+    );
   }
+
+  const showTabs = gate === 'tabs' && (screen === 'home' || screen === 'chat');
 
   return (
     <MobileAmbientBackground>
@@ -143,11 +174,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
             ) : null}
           </View>
         }
-        footer={
-          gate === 'tabs' && screen === 'home' ? (
-            <ParentTabBar active={tab} onChange={handleTabChange} />
-          ) : undefined
-        }
+        footer={showTabs ? <ParentTabBar active={tab} onChange={handleTabChange} /> : undefined}
         footerAccessory={
           gate === 'tabs' ? (
             <Text
@@ -188,7 +215,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.text,
   },
-  body: { flex: 1 },
   fill: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   placeholderText: { fontSize: typeScale.link, color: colors.textMuted },
