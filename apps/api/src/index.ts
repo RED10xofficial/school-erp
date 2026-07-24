@@ -63,7 +63,11 @@ import {
   postAdminAttendanceOverrideRoute,
   putTeacherAttendanceRoute,
 } from './modules/attendance/routes';
-import { ensureChatThreadRoute, listChatThreadsRoute } from './modules/chat/routes';
+import {
+  ensureChatThreadRoute,
+  listChatThreadsRoute,
+  sendChatMessageRoute,
+} from './modules/chat/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
@@ -214,5 +218,6 @@ const chatAuth = [
 
 app.get('/v1/chat/threads', ...chatAuth, listChatThreadsRoute);
 app.post('/v1/chat/threads', ...chatAuth, ensureChatThreadRoute);
+app.post('/v1/chat/threads/:threadId/messages', ...chatAuth, sendChatMessageRoute);
 
 export default app;

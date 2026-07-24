@@ -16,12 +16,27 @@ export type ChatThreadRecord = {
   last_message_at: string | null;
 };
 
+export type ChatSenderRole = 'SubjectTeacher' | 'LinkedContact';
+
+export type ChatMessageRecord = {
+  id: string;
+  thread_id: string;
+  sender_user_id: string;
+  sender_role: ChatSenderRole;
+  body: string;
+  created_at: string;
+};
+
 // ponytail: KV chat store — ceiling until D1 + Drizzle per F7 DATABASE.md
 const P = {
   thread: 'chat:thread:',
   byPair: 'chat:thread_pair:',
   list: 'chat:list:threads',
+  msg: 'chat:msg:',
+  threadMsgs: 'chat:thread_msgs:',
 };
+
+const BODY_MAX = 4000;
 
 async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
   const raw = await kv.get(key);
@@ -202,5 +217,104 @@ export function toChatThreadResponse(
     can_write: extras.can_write,
     last_message_at: thread.last_message_at,
     created_at: thread.created_at,
+  };
+}
+
+export type AuthorizeWriteResult =
+  | { ok: true; sender_role: ChatSenderRole }
+  | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' };
+
+/** Write gate for send — TeachingAssignment (teacher) or active unfrozen StudentLink. */
+export async function authorizeThreadWrite(
+  kv: KVNamespace,
+  input: {
+    userId: string;
+    activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
+    thread: ChatThreadRecord;
+  },
+): Promise<AuthorizeWriteResult> {
+  if (input.activeMode !== 'Teacher' && input.activeMode !== 'LinkedContact') {
+    return { ok: false, code: 'WRONG_MODE' };
+  }
+
+  const student = await getStudent(kv, input.thread.student_id);
+  if (!student) return { ok: false, code: 'NOT_FOUND' };
+
+  if (input.activeMode === 'Teacher') {
+    const teacher = await findTeacherByUserId(kv, input.userId);
+    if (!teacher) return { ok: false, code: 'FORBIDDEN' };
+    const mine = await findTeacherAssignmentForStudentSubject(
+      kv,
+      teacher.id,
+      student,
+      input.thread.subject_id,
+    );
+    if (!mine) return { ok: false, code: 'FORBIDDEN' };
+    return { ok: true, sender_role: 'SubjectTeacher' };
+  }
+
+  const view = await linkedContactStudentView(kv, input.userId, input.thread.student_id);
+  if (!view.ok) {
+    return { ok: false, code: view.code === 'NOT_FOUND' ? 'NOT_FOUND' : 'FORBIDDEN' };
+  }
+  return { ok: true, sender_role: 'LinkedContact' };
+}
+
+export type SendMessageResult =
+  | { ok: true; message: ChatMessageRecord }
+  | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' | 'UNPROCESSABLE' };
+
+export async function sendChatMessage(
+  kv: KVNamespace,
+  input: {
+    userId: string;
+    activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
+    threadId: string;
+    body: string;
+  },
+): Promise<SendMessageResult> {
+  const thread = await getChatThread(kv, input.threadId);
+  if (!thread) return { ok: false, code: 'NOT_FOUND' };
+
+  const authz = await authorizeThreadWrite(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread,
+  });
+  if (!authz.ok) return { ok: false, code: authz.code };
+
+  const body = input.body.trim();
+  if (!body) return { ok: false, code: 'UNPROCESSABLE' };
+  if (body.length > BODY_MAX) return { ok: false, code: 'UNPROCESSABLE' };
+
+  const now = new Date().toISOString();
+  const message: ChatMessageRecord = {
+    id: `cmsg_${crypto.randomUUID().slice(0, 8)}`,
+    thread_id: thread.id,
+    sender_user_id: input.userId,
+    sender_role: authz.sender_role,
+    body,
+    created_at: now,
+  };
+
+  await putJson(kv, `${P.msg}${message.id}`, message);
+  const ids = (await getJson<string[]>(kv, `${P.threadMsgs}${thread.id}`)) ?? [];
+  ids.push(message.id);
+  await putJson(kv, `${P.threadMsgs}${thread.id}`, ids);
+
+  thread.last_message_at = now;
+  await putJson(kv, `${P.thread}${thread.id}`, thread);
+
+  return { ok: true, message };
+}
+
+export function toChatMessageResponse(message: ChatMessageRecord) {
+  return {
+    id: message.id,
+    thread_id: message.thread_id,
+    sender_user_id: message.sender_user_id,
+    sender_role: message.sender_role,
+    body: message.body,
+    created_at: message.created_at,
   };
 }

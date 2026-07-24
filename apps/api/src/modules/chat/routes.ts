@@ -3,7 +3,12 @@ import type { Context } from 'hono';
 import type { Env } from '../../env';
 import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
-import { ensureChatThread, toChatThreadResponse } from './chat-store';
+import {
+  ensureChatThread,
+  sendChatMessage,
+  toChatMessageResponse,
+  toChatThreadResponse,
+} from './chat-store';
 
 const FEATURE = 'chat';
 
@@ -85,4 +90,52 @@ export async function ensureChatThreadRoute(c: Context<{ Bindings: Env; Variable
     student_display_name: result.student_display_name,
   });
   return c.json(payload, result.created ? 201 : 200);
+}
+
+/** POST /v1/chat/threads/:threadId/messages — send text (AC2 teacher write). */
+export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const threadId = c.req.param('threadId')?.trim();
+  if (!threadId) {
+    return c.json(err('VALIDATION_ERROR', 'threadId is required'), 400);
+  }
+
+  let body: { body?: string };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+  }
+
+  if (typeof body.body !== 'string') {
+    return c.json(err('VALIDATION_ERROR', 'body is required'), 400);
+  }
+
+  const result = await sendChatMessage(c.env.KV, {
+    userId: c.get('userId'),
+    activeMode: c.get('activeMode'),
+    threadId,
+    body: body.body,
+  });
+
+  if (!result.ok) {
+    if (result.code === 'NOT_FOUND') {
+      logFeatureError(c, FEATURE, 'send_message', result.code, { thread_id: threadId });
+      return c.json(err('NOT_FOUND', 'Thread not found'), 404);
+    }
+    if (result.code === 'WRONG_MODE') {
+      return c.json(err('WRONG_MODE', 'Teacher or LinkedContact mode required'), 403);
+    }
+    if (result.code === 'UNPROCESSABLE') {
+      return c.json(err('UNPROCESSABLE', 'Message body empty or exceeds 4000 characters'), 422);
+    }
+    logFeatureError(c, FEATURE, 'send_message', result.code, { thread_id: threadId });
+    return c.json(err('FORBIDDEN', 'Not authorized to send in this thread'), 403);
+  }
+
+  logFeatureSuccess(c, FEATURE, 'send_message', {
+    thread_id: threadId,
+    message_id: result.message.id,
+  });
+
+  return c.json(toChatMessageResponse(result.message), 201);
 }
