@@ -68,7 +68,7 @@ export function ChatListScreen({ titleKey, onOpenThread }: ChatListScreenProps) 
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
-          glassScrollInsets({ tabBar: true, logout: true }),
+          glassScrollInsets({ tabBar: true, logout: false }),
           styles.scrollContent,
         ]}
         refreshControl={
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.text,
+    color: colors.profileSheetText,
     marginBottom: spacing.sm,
   },
   center: {
@@ -146,31 +146,31 @@ const styles = StyleSheet.create({
   empty: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
+    color: colors.profileSheetMuted,
     textAlign: 'center',
   },
   error: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.error,
+    color: colors.errorOnDark,
     textAlign: 'center',
   },
   banner: {
-    backgroundColor: colors.warningMuted,
+    backgroundColor: colors.warningOnDarkBg,
     borderRadius: radius.md,
     padding: spacing.md,
   },
   bannerText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.warning,
+    color: colors.warningOnDark,
   },
   row: {
     minHeight: touch.comfort,
-    backgroundColor: colors.surfaceElevated,
+    backgroundColor: colors.profileSheetGlass,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.profileSheetInputBorder,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
     justifyContent: 'center',
@@ -179,11 +179,11 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.text,
+    color: colors.profileSheetText,
   },
   rowMeta: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
+    color: colors.profileSheetMuted,
   },
 });

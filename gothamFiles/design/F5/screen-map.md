@@ -6,7 +6,7 @@
 
 | PRD screen | Nav name | Stack / tab | Layout | Components | Tokens / i18n | AC |
 |------------|----------|-------------|--------|------------|---------------|-----|
-| child-switcher | `ParentSwitch` | Root stack (LinkedContact gate) | Full-screen list + optional search | `ChildSwitcherList`, `ChildRow`, `SearchField` (when N > 12), `EmptyState` | `colors.surface`, `spacing.md`, keys `parent.switch.*` | 1–4, 6–7 |
+| child-switcher | `ParentSwitch` | Root stack (LinkedContact gate) | Netflix-style 2-col avatar grid + optional search | `ChildAvatarTile`, `SearchField` (when N > 12), `EmptyState` | `avatarPalette`, `spacing.lg`, keys `parent.switch.*` | 1–4, 6–7 |
 | child-dashboard | `ParentHome` | Bottom tab **Home** (first tab) | Header child chip + scroll body | `ChildSwitcherChip`, `DashboardSection` ×4, `QuickLinkRow` | `surfaceElevated`, `radius.lg`, keys `parent.dashboard.*` | 5, 8 |
 
 **Navigation flow (LinkedContact mode only):**
@@ -63,7 +63,7 @@ App (session + mode = LinkedContact)
 
 | Key | EN (stub) | ML (stub) |
 |-----|-----------|-----------|
-| `parent.switch.title` | Choose a child | കുട്ടിയെ തിരഞ്ഞെടുക്കുക |
+| `parent.switch.title` | Whose day? | ആരുടെ ദിനം? |
 | `parent.switch.search` | Search children | കുട്ടികളെ തിരയുക |
 | `parent.switch.empty_frozen` | Contact the school office | സ്കൂൾ ഓഫീസുമായി ബന്ധപ്പെടുക |
 | `parent.dashboard.score` | Overall score | മൊത്തം മാർക്ക് |
@@ -79,4 +79,4 @@ App (session + mode = LinkedContact)
 - Admin web screens
 - Live attendance/marks/chat/fees data
 - Teacher mode tabs (unchanged stub)
-- Netflix-style visual polish (note in PRD — later pass)
+- Photo avatars / Add Profile (Bruce may request later)

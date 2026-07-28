@@ -1,0 +1,33 @@
+{
+  "feature": "F7",
+  "at": "2026-07-28T06:41:25.658Z",
+  "code_fingerprint": "811f3e2be773747d82f0",
+  "smoke_required": true,
+  "web_app": true,
+  "agent": "Use browser MCP: snapshot PRD critical paths, save screenshots here",
+  "paths": [
+    "gothamFiles/.gate/demo-F7/"
+  ],
+  "status": "pass",
+  "ac_paths": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "screenshots": [
+    "gothamFiles/.gate/demo-F7/parent-chat-smoke.png"
+  ],
+  "screenshot_artifacts": [
+    {
+      "path": "gothamFiles/.gate/demo-F7/parent-chat-smoke.png",
+      "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+    }
+  ],
+  "source": "api-integration"
+}

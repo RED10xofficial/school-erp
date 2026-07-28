@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { ChildSwitcherChip } from '../components/ChildSwitcherChip';
 import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
 import { ParentTabBar, type ParentTabId } from '../components/ParentTabBar';
@@ -17,6 +16,7 @@ import { ChatListScreen } from './ChatListScreen';
 import { ChatThreadScreen } from './ChatThreadScreen';
 import { ParentHomeScreen } from './ParentHomeScreen';
 import { ParentAttendanceScreen } from './ParentAttendanceScreen';
+import { ParentMoreScreen } from './ParentMoreScreen';
 import { ChildPickerSheet, ParentSwitchScreen } from './ParentSwitchScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -28,10 +28,11 @@ type ParentShellProps = {
 };
 
 type Gate = 'loading' | 'switch' | 'tabs';
-type ParentScreen = 'home' | 'attendance' | 'chat' | 'chat-thread';
+type ParentScreen = 'home' | 'attendance' | 'chat' | 'chat-thread' | 'more';
 
 export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellProps) {
   const { t } = useTranslation();
+  const { width: windowWidth } = useWindowDimensions();
   const [gate, setGate] = useState<Gate>('loading');
   const [activeChild, setActiveChild] = useState<LinkedChildSummary | null>(null);
   const [multiChild, setMultiChild] = useState(false);
@@ -108,13 +109,36 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   }, [applyChild, user.id]);
 
   function handleTabChange(next: ParentTabId) {
-    if (next === 'fees' || next === 'more') {
+    if (next === 'fees') {
       Alert.alert(t('shell.page.comingSoon'));
       return;
     }
     setTab(next);
     setActiveThread(null);
-    setScreen(next === 'chat' ? 'chat' : 'home');
+    if (next === 'chat') setScreen('chat');
+    else if (next === 'more') setScreen('more');
+    else setScreen('home');
+  }
+
+  function handleCenterPress() {
+    Alert.alert(t('parent.dock.compose'), undefined, [
+      {
+        text: t('parent.dashboard.quick.chat'),
+        onPress: () => {
+          setTab('chat');
+          setScreen('chat');
+        },
+      },
+      {
+        text: t('parent.attendance.title'),
+        onPress: () => setScreen('attendance'),
+      },
+      {
+        text: t('parent.dashboard.quick.leave'),
+        onPress: () => Alert.alert(t('shell.page.comingSoon')),
+      },
+      { text: t('common.close'), style: 'cancel' },
+    ]);
   }
 
   let body = null;
@@ -145,9 +169,16 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         }}
       />
     );
+  } else if (screen === 'more') {
+    body = <ParentMoreScreen onLogout={onLogout} />;
   } else if (tab === 'home') {
     body = (
-      <ParentHomeScreen key={homeKey} onOpenAttendance={() => setScreen('attendance')} />
+      <ParentHomeScreen
+        key={homeKey}
+        multiChild={multiChild}
+        onOpenAttendance={() => setScreen('attendance')}
+        onSwitchChild={() => setPickerOpen(true)}
+      />
     );
   } else {
     body = (
@@ -157,34 +188,47 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     );
   }
 
-  const showTabs = gate === 'tabs' && (screen === 'home' || screen === 'chat');
+  const showTabs =
+    gate === 'tabs' && (screen === 'home' || screen === 'chat' || screen === 'more');
+  const showHeader = gate === 'tabs' && screen !== 'home' && screen !== 'attendance';
+
+  if (gate === 'switch') {
+    return (
+      <View style={styles.fill}>
+        <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />
+        <ChildPickerSheet
+          visible={pickerOpen}
+          searchEnabled={searchEnabled}
+          onClose={() => setPickerOpen(false)}
+          onSelected={applyChild}
+        />
+      </View>
+    );
+  }
 
   return (
     <MobileAmbientBackground>
       <GlassShellFrame
+        footerFloating
         header={
-          <View style={styles.header}>
-            <Text style={styles.appName}>{t('app.name')}</Text>
-            {gate === 'tabs' && activeChild ? (
-              <ChildSwitcherChip
-                child={activeChild}
-                multiChild={multiChild}
-                onPress={() => setPickerOpen(true)}
-              />
-            ) : null}
-          </View>
+          showHeader ? (
+            <View style={styles.header}>
+              <Text style={styles.appName}>
+                {screen === 'chat' || screen === 'chat-thread'
+                  ? t('parent.chat.title')
+                  : t('parent.tab.more')}
+              </Text>
+            </View>
+          ) : undefined
         }
-        footer={showTabs ? <ParentTabBar active={tab} onChange={handleTabChange} /> : undefined}
-        footerAccessory={
-          gate === 'tabs' ? (
-            <Text
-              style={styles.logout}
-              onPress={onLogout}
-              accessibilityRole="button"
-              accessibilityLabel={t('auth.logout')}
-            >
-              {t('auth.logout')}
-            </Text>
+        footer={
+          showTabs ? (
+            <ParentTabBar
+              width={windowWidth}
+              active={tab}
+              onChange={handleTabChange}
+              onCenterPress={handleCenterPress}
+            />
           ) : undefined
         }
       >
@@ -213,16 +257,9 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.text,
+    color: colors.profileSheetText,
   },
   fill: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  placeholderText: { fontSize: typeScale.link, color: colors.textMuted },
-  logout: {
-    textAlign: 'center',
-    paddingVertical: spacing.sm,
-    fontSize: typeScale.link,
-    fontFamily: fonts.semibold,
-    color: colors.primary,
-  },
+  placeholderText: { fontSize: typeScale.link, color: colors.profileSheetMuted },
 });

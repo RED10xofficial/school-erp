@@ -59,10 +59,10 @@ const styles = StyleSheet.create({
   label: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
+    color: colors.profileSheetMuted,
   },
   labelActive: {
     fontFamily: fonts.semibold,
-    color: colors.primary,
+    color: colors.primaryOnDark,
   },
 });

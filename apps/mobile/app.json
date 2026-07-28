@@ -10,6 +10,11 @@
       "android"
     ],
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#0D6B5C"
+    },
     "ios": {
       "infoPlist": {
         "NSAppTransportSecurity": {
@@ -21,9 +26,19 @@
       "usesCleartextTraffic": true
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "cover",
+          "backgroundColor": "#0D6B5C"
+        }
+      ],
       "expo-secure-store",
-      "expo-font",
-      "expo-blur"
-    ]
+      "expo-font"
+    ],
+    "experiments": {
+      "autolinkingModuleResolution": true
+    }
   }
 }

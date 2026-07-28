@@ -1,0 +1,55 @@
+---
+description: Icon-only controls must expose a tooltip (and aria-label)
+globs: apps/**/*.{tsx,jsx}
+alwaysApply: false
+---
+
+# Icon-only controls need tooltips
+
+An **icon-only control** is any interactive element (button, link, icon button) where the user sees **no visible text label** — only an icon, glyph (×), or symbol.
+
+## Required
+
+1. **`title`** — native browser tooltip on hover/focus (primary requirement).
+2. **`aria-label`** — same meaning for screen readers (must match `title` text).
+3. **i18n** — tooltip text from translation keys (`t('…')`), not hardcoded strings.
+
+## When label is visible, skip tooltip
+
+If the control shows a text label beside or inside it, do **not** add `title` — redundant tooltips annoy users.
+
+```tsx
+// Collapsed nav: icon only → tooltip
+<NavLink title={collapsed ? label : undefined} aria-label={collapsed ? label : undefined}>
+
+// Expanded nav: icon + text → no tooltip
+<NavLink aria-label={undefined} title={undefined}>
+```
+
+## Examples
+
+```tsx
+// ❌ Icon-only, no tooltip
+<button type="button" onClick={onClose}>
+  <X className="size-5" />
+</button>
+
+// ✅ Tooltip + accessible name
+<button
+  type="button"
+  onClick={onClose}
+  title={t('common.close')}
+  aria-label={t('common.close')}
+>
+  <X className="size-5" aria-hidden />
+</button>
+```
+
+Mark decorative icons with `aria-hidden`; the control carries the accessible name.
+
+## Checklist (review)
+
+- [ ] Collapsed sidebar / toolbar items
+- [ ] Password show/hide toggles
+- [ ] Modal dismiss (×) buttons
+- [ ] Floating action / add buttons that are icon-only

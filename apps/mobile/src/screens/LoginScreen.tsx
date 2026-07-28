@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AuthField } from '../components/AuthField';
 import { AuthHeroLayout } from '../components/AuthHeroLayout';
 import { MailIcon } from '../components/AuthIcons';
 import { AuthPasswordField } from '../components/AuthPasswordField';
+import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import { loginMobile } from '../lib/api';
 import { setSessionToken } from '../lib/session';
 import { formStyles } from '../theme/formStyles';
-import { colors } from '../theme/tokens';
 
 type LoginScreenProps = {
   onSuccess: () => void;
@@ -51,10 +51,7 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
   }
 
   return (
-    <AuthHeroLayout
-      heroTitle={t('auth.mobile.login.hero')}
-      panelTitle={t('auth.login.title')}
-    >
+    <AuthHeroLayout panelTitle={t('auth.login.title')}>
       {error ? (
         <View style={formStyles.errorBox} accessibilityLiveRegion="polite">
           <Text style={formStyles.errorText}>{error}</Text>
@@ -63,15 +60,16 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
 
       <AuthField
         icon={<MailIcon />}
+        label={t('auth.login.identifier')}
         value={identifier}
         onChangeText={setIdentifier}
-        placeholder={t('auth.login.mobileIdentifierPlaceholder')}
+        placeholder={t('auth.login.identifierPlaceholder')}
         autoCapitalize="none"
         autoComplete="username"
-        accessibilityLabel={t('auth.login.identifier')}
       />
 
       <AuthPasswordField
+        label={t('auth.login.password')}
         value={password}
         onChangeText={setPassword}
         placeholder={t('auth.login.passwordPlaceholder')}
@@ -84,18 +82,9 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
         </Pressable>
       </View>
 
-      <Pressable
-        style={[formStyles.primaryButton, loading ? formStyles.primaryButtonDisabled : null]}
-        onPress={handleSubmit}
-        disabled={loading}
-        accessibilityRole="button"
-      >
-        {loading ? (
-          <ActivityIndicator color={colors.primaryForeground} />
-        ) : (
-          <Text style={formStyles.primaryButtonText}>{t('auth.login.submit')}</Text>
-        )}
-      </Pressable>
+      <GlassPrimaryButton onPress={handleSubmit} loading={loading}>
+        {t('auth.login.submit')}
+      </GlassPrimaryButton>
     </AuthHeroLayout>
   );
 }

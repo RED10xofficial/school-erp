@@ -1,9 +1,9 @@
 {
-  "at": "2026-07-18T12:56:31.115Z",
+  "at": "2026-07-28T06:41:33.206Z",
   "mode": "RESUME",
   "phase": "feature_loop",
-  "feature": "F6",
-  "sub_step": "0",
+  "feature": "F7",
+  "sub_step": "5",
   "track": "oracle",
   "complexity": "enterprise",
   "inferred_track": "oracle",
@@ -13,9 +13,14 @@
   ],
   "yaml_parser": true,
   "feature_loop_gate": "mandatory",
-  "next": "Design prep — PRD screen mapping (sub-step 0)",
-  "gate_verdict": "PASS",
-  "gate_issues": [],
+  "next": "fix gate",
+  "gate_verdict": "FAIL",
+  "gate_issues": [
+    {
+      "level": "fail",
+      "message": "Fox Lock — Verify fingerprint stale vs patrol state"
+    }
+  ],
   "parallel_opportunity": null,
   "robin_payloads": null,
   "robin_auto_dispatch": false,
@@ -27,10 +32,9 @@
   "bruce_action": "block",
   "auto_proceed": false,
   "fresh_patrol": false,
-  "new_chat_required": false,
+  "new_chat_required": true,
   "fox_tasks": [
-    "orient",
-    "alfred-next"
+    "orient"
   ],
   "config": {
     "fox_lock": "true",
@@ -79,21 +83,22 @@
     "reservation_stale_hours": "4",
     "ceremony_tier": ""
   },
-  "status_mtime": 1784379366143.4668,
-  "session_sub_step_count": 0,
-  "recommend_fresh_chat": false,
+  "status_mtime": 1785216027290.0764,
+  "session_sub_step_count": 9,
+  "recommend_fresh_chat": true,
   "superpowers_strict": true,
   "superpowers_bundle": true,
   "superpowers_skills": [
     "verification-before-completion",
-    "test-driven-development"
+    "test-driven-development",
+    "finishing-a-development-branch"
   ],
   "context_budget": {
     "max_files": 4,
     "wave_pending": 0,
     "wave_required": false,
-    "recommend_fresh_chat": false,
-    "session_sub_steps": 0,
+    "recommend_fresh_chat": true,
+    "session_sub_steps": 9,
     "utilization": "ok"
   },
   "stack_preset": null,
@@ -105,20 +110,20 @@
   "foundation_skip": null,
   "auto_track_applied": false,
   "loop_mode": "bat-loop",
-  "context_quality": "PEAK",
-  "context_bytes": 142670,
-  "context_tokens": 35668,
+  "context_quality": "DEGRADING",
+  "context_bytes": 31281,
+  "context_tokens": 7821,
   "context_signal": "OK",
   "context_warn_at": 70000,
   "context_rotate_at": 80000,
   "auto_commit": true,
   "stuck": true,
   "stuck_causes": [
-    "Fox Lock — Verify fingerprint stale vs patrol state",
-    "F3: TDD red-green evidence missing before backend implementation",
-    "F1: source changed since last verify — re-run Fox --verify"
+    "F7: TDD red-green evidence missing before backend implementation",
+    "F1: source changed since last verify — re-run Fox --verify",
+    "F7: smoke — smoke evidence missing"
   ],
-  "failure_layer": "spec",
+  "failure_layer": "code",
   "open_questions_count": 0,
   "workflow_profile": "saas-web",
   "workflow_phase_chain": [
@@ -384,10 +389,16 @@
   "lean_compact": true,
   "plan_check_required": true,
   "impeccable_required": true,
-  "plan_check": null,
+  "plan_check": {
+    "ok": true,
+    "uncovered": [],
+    "missing": [],
+    "total": 9,
+    "covered": 9
+  },
   "kickoff_research": null,
   "kickoff_research_payloads": null,
   "skip_observability": false,
-  "context_fingerprint": "7060a9c50eed",
+  "context_fingerprint": "5380cc58b639",
   "patrol_state": "gothamFiles/.gate/STATE.md"
 }

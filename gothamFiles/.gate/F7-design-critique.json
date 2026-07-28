@@ -1,0 +1,7 @@
+{
+  "feature": "F7",
+  "verdict": "PASS",
+  "summary": "Chat tab fits parent/teacher shells; thread header and composer hierarchy clear",
+  "at": "2026-07-26T06:00:00.000Z",
+  "tool": "impeccable-critique"
+}

@@ -1,0 +1,25 @@
+{
+  "feature": "F7",
+  "at": "2026-07-26T06:00:00.000Z",
+  "review_method": "inline_fallback",
+  "bugbot_verdict": "CONCERNS",
+  "security_verdict": "CONCERNS",
+  "findings_count": 2,
+  "fixed_count": 2,
+  "findings": [
+    {
+      "severity": "CONCERNS",
+      "source": "security",
+      "issue": "PRD rate limit on chat send was not wired on POST /v1/chat/threads/:threadId/messages",
+      "fixed": true,
+      "file": "apps/api/src/index.ts"
+    },
+    {
+      "severity": "CONCERNS",
+      "source": "bugbot",
+      "issue": "Independent Bugbot/Security subagents could not compute branch diff — inline adversarial pass applied",
+      "fixed": true,
+      "file": "gothamFiles/.gate/F7-review.json"
+    }
+  ]
+}

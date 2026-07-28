@@ -1,8 +1,9 @@
-import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { glass as glassTokens } from '../theme/tokens';
+import { GlassBackdrop } from './GlassSurface';
+import { glass as glassTokens, spacing } from '../theme/tokens';
 
 type GlassChromeBarProps = {
   children: ReactNode;
@@ -10,33 +11,23 @@ type GlassChromeBarProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Frosted shell chrome (header / tab bar). Content scrolls underneath in GlassShellFrame. */
+/** Frosted shell chrome — content scrolls underneath (GlassShellFrame). */
 export function GlassChromeBar({ children, edge = 'top', style }: GlassChromeBarProps) {
+  const insets = useSafeAreaInsets();
   const borderStyle = edge === 'top' ? styles.borderBottom : styles.borderTop;
   const shineStyle = edge === 'top' ? styles.shineBottom : styles.shineTop;
+  const safePad =
+    edge === 'top'
+      ? { paddingTop: Math.max(insets.top, spacing.sm) }
+      : { paddingBottom: Math.max(insets.bottom, spacing.sm) };
 
   return (
     <View style={[styles.wrap, style]}>
-      {Platform.OS === 'ios' ? (
-        <BlurView
-          intensity={glassTokens.blurIntensity}
-          tint="systemChromeMaterialLight"
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
-      <View
-        pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            backgroundColor:
-              Platform.OS === 'ios' ? glassTokens.chromeFill : glassTokens.chromeFillAndroid,
-          },
-        ]}
-      />
+      <GlassBackdrop variant="chrome" />
+      <View pointerEvents="none" style={[styles.liquidSheen, edge === 'bottom' && styles.liquidSheenBottom]} />
       <View pointerEvents="none" style={[styles.shine, shineStyle]} />
       <View pointerEvents="none" style={[styles.hairline, borderStyle]} />
-      <View style={styles.content}>{children}</View>
+      <View style={[styles.content, safePad]}>{children}</View>
     </View>
   );
 }
@@ -48,6 +39,19 @@ const styles = StyleSheet.create({
   },
   content: {
     position: 'relative',
+  },
+  liquidSheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
+    backgroundColor: glassTokens.liquidSpecular,
+    opacity: 0.9,
+  },
+  liquidSheenBottom: {
+    top: undefined,
+    bottom: 0,
   },
   shine: {
     position: 'absolute',

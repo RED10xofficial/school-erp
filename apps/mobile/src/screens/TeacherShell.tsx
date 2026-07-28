@@ -92,18 +92,18 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.text,
+    color: colors.profileSheetText,
   },
   teacherName: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
+    color: colors.profileSheetMuted,
   },
   logout: {
     textAlign: 'center',
     paddingVertical: spacing.sm,
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
-    color: colors.primary,
+    color: colors.primaryOnDark,
   },
 });

@@ -1,10 +1,10 @@
 {
-  "at": "2026-07-18T12:56:31.107Z",
+  "at": "2026-07-28T06:41:33.193Z",
   "causes": [
-    "Fox Lock — Verify fingerprint stale vs patrol state",
-    "F3: TDD red-green evidence missing before backend implementation",
-    "F1: source changed since last verify — re-run Fox --verify"
+    "F7: TDD red-green evidence missing before backend implementation",
+    "F1: source changed since last verify — re-run Fox --verify",
+    "F7: smoke — smoke evidence missing"
   ],
-  "count": 96,
-  "failure_layer": "spec"
+  "count": 109,
+  "failure_layer": "code"
 }

@@ -1,0 +1,7 @@
+{
+  "feature": "F7",
+  "verdict": "PASS",
+  "summary": "Chat list/thread use shell tokens; i18n parent.chat/teacher.chat/chat keys; composer and bubbles semantic spacing",
+  "at": "2026-07-26T06:00:00.000Z",
+  "tool": "impeccable-audit"
+}

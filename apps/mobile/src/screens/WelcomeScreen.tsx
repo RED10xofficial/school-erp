@@ -1,9 +1,15 @@
-import { Pressable, StyleSheet, Text, View, Image } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { colors, radius, spacing, touch } from '../theme/tokens';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { HillCap } from '../components/HillCap';
+import { HillHeroTitles } from '../components/HillHeroTitles';
+import { classSyncHeroSource } from '../assets/images';
+import { colors, hill, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
-import WelcomeIllustration from '../assets/welcome-illustration.png';
+
+const HERO_RATIO = 0.56;
 
 type WelcomeScreenProps = {
   onContinue: () => void;
@@ -12,28 +18,62 @@ type WelcomeScreenProps = {
 export function WelcomeScreen({ onContinue }: WelcomeScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { width, height: windowHeight } = useWindowDimensions();
+  const heroHeight = Math.max(280, windowHeight * HERO_RATIO);
+  const sheetTop = heroHeight - hill.overlap;
 
   return (
     <View style={styles.root}>
-      <View style={[styles.hero, { paddingTop: insets.top + spacing.lg }]}>
-        <View style={styles.illustrationWrap}>
-          <View style={styles.imageCard}>
-            <Image 
-              source={WelcomeIllustration} 
-              style={styles.image}
-              resizeMode="cover"
-            />
-          </View>
-        </View>
+      <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+        <Image
+          source={classSyncHeroSource}
+          style={{
+            position: 'absolute',
+            width: width * 1.35,
+            height: windowHeight * 1.2,
+            left: -width * 0.22,
+            top: -windowHeight * 0.06,
+          }}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+        />
+        <Svg width={width} height={windowHeight} style={StyleSheet.absoluteFill} preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id="welcomeScrim" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#000000" stopOpacity={0.15} />
+              <Stop offset="0.5" stopColor="#000000" stopOpacity={0.28} />
+              <Stop offset="1" stopColor="#000000" stopOpacity={0.45} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width={width} height={windowHeight} fill="url(#welcomeScrim)" />
+        </Svg>
       </View>
 
-      <View style={[styles.panel, { paddingBottom: insets.bottom + spacing.lg }]}>
-        <Text style={styles.brand}>{t('app.name')}</Text>
-        <Text style={styles.title}>{t('auth.mobile.welcome.title')}</Text>
-        <Text style={styles.subtitle}>{t('auth.mobile.welcome.subtitle')}</Text>
+      <View style={[styles.sheetPinned, { top: sheetTop }]} pointerEvents="none">
+        <View style={styles.sheetFill} />
+        <HillCap width={width} />
+      </View>
 
+      <View style={[styles.hero, { height: heroHeight, paddingTop: insets.top + spacing.lg }]}>
+        <HillHeroTitles
+          brand={t('app.name')}
+          title={t('auth.mobile.welcome.title')}
+          style={styles.heroTitles}
+        />
+      </View>
+
+      <View
+        style={[
+          styles.panel,
+          {
+            paddingTop: hill.cap + spacing.md,
+            paddingBottom: insets.bottom + spacing.xl,
+          },
+        ]}
+      >
+        <Text style={styles.subtitle}>{t('auth.mobile.welcome.subtitle')}</Text>
         <Pressable
-          style={styles.button}
+          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
           onPress={onContinue}
           accessibilityRole="button"
         >
@@ -45,63 +85,41 @@ export function WelcomeScreen({ onContinue }: WelcomeScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.primary },
-  hero: {
+  root: { flex: 1, backgroundColor: colors.profileSheet },
+  sheetPinned: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 1,
+    overflow: 'hidden',
+  },
+  sheetFill: {
+    ...StyleSheet.absoluteFillObject,
+    top: hill.cap - 1,
+    backgroundColor: colors.profileSheetGlass,
+  },
+  hero: { zIndex: 2 },
+  heroTitles: {
     flex: 1,
     justifyContent: 'flex-end',
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.lg,
-  },
-  illustrationWrap: { 
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  imageCard: {
-    width: 280,
-    height: 280,
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: radius.authPanel,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
+    paddingBottom: hill.overlap + spacing.md,
   },
   panel: {
-    backgroundColor: colors.surfaceElevated,
-    borderTopLeftRadius: radius.authPanel,
-    borderTopRightRadius: radius.authPanel,
+    zIndex: 2,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    gap: spacing.md,
+    gap: spacing.lg,
     alignItems: 'center',
   },
-  brand: {
-    fontSize: 28,
-    fontFamily: fonts.semibold,
-    color: colors.primary,
-    letterSpacing: -0.5,
-  },
-  title: {
-    fontSize: 22,
-    lineHeight: 30,
-    fontFamily: fonts.semibold,
-    color: colors.text,
-    textAlign: 'center',
-  },
   subtitle: {
-    fontSize: 15,
+    fontSize: typeScale.input,
     lineHeight: 24,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
+    color: colors.profileSheetMuted,
     textAlign: 'center',
     paddingHorizontal: spacing.sm,
   },
   button: {
-    marginTop: spacing.sm,
     width: '100%',
     minHeight: touch.comfort,
     borderRadius: radius.xl,
@@ -109,8 +127,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonPressed: { opacity: 0.9 },
   buttonText: {
-    fontSize: 16,
+    fontSize: typeScale.button,
     fontFamily: fonts.semibold,
     color: colors.primaryForeground,
   },

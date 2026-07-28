@@ -1,0 +1,39 @@
+{
+  "feature": "F6",
+  "at": "2026-07-19T13:15:00.000Z",
+  "review_method": "subagent",
+  "bugbot_verdict": "CONCERNS",
+  "security_verdict": "PASS",
+  "findings_count": 4,
+  "fixed_count": 4,
+  "findings": [
+    {
+      "severity": "FAIL",
+      "source": "bugbot",
+      "issue": "DatePickerField toIsoDate used UTC — wrong calendar day in IST",
+      "fixed": true,
+      "file": "apps/admin/src/components/DatePickerField.tsx"
+    },
+    {
+      "severity": "FAIL",
+      "source": "bugbot",
+      "issue": "AttendancePage todayIso used UTC",
+      "fixed": true,
+      "file": "apps/admin/src/routes/AttendancePage.tsx"
+    },
+    {
+      "severity": "FAIL",
+      "source": "bugbot",
+      "issue": "Clear student filter did not reload rows",
+      "fixed": true,
+      "file": "apps/admin/src/routes/AttendancePage.tsx"
+    },
+    {
+      "severity": "CONCERNS",
+      "source": "bugbot",
+      "issue": "FieldSelect could not reset optional division filter",
+      "fixed": true,
+      "file": "apps/admin/src/components/FieldSelect.tsx"
+    }
+  ]
+}

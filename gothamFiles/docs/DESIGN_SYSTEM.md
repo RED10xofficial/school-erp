@@ -99,10 +99,10 @@ Use Tailwind semantic utilities only: `bg-primary`, `text-muted-foreground`, `bg
 | **Modal** | centered dialog (`motion-dialog`) | Short confirms only |
 | **FieldSelect** | labeled `Select` wrapper | Class, division, status filters |
 | **DatePickerField** | labeled popover calendar | Date filters (attendance) |
-| **AuthLayout** | hero + form panel (web); stack screen (mobile) | F2 — no AppShell chrome |
-| **AppShell** | admin-sidebar, mobile drawer `< lg` | Layout wrappers |
-| **ChildSwitcher** | chip + sheet | F5 — search in sheet |
+| **AuthLayout** | hero + form panel (web) | **Admin web** — F2; no AppShell chrome |
+| **AppShell** | admin-sidebar, mobile drawer `< lg` | Admin web responsive shell |
 | **ModeSwitcher** | banner + modal | F3 |
+| **AppearanceSwitcher** | light / dark control | **Mobile app** — F17; persist preference |
 | **EmptyState** | icon + title + action | No messages, no fees |
 | **LoadingState** | skeleton cards / spinner | TanStack Query pending |
 | **ErrorState** | error message + retry | Network fail |
@@ -114,6 +114,20 @@ Use Tailwind semantic utilities only: `bg-primary`, `text-muted-foreground`, `bg
 | **ConsentBlock** | processing, ai | PrimaryGuardian flows |
 
 Base primitives: **shadcn/ui** styled with tokens above — no default theme unmodified.
+
+### 5.1 Mobile-only components (`apps/mobile` — not admin web)
+
+Hill glass, hero titles, and tactile glass **must not** be copied into `apps/admin`. Admin auth stays **AuthLayout** + flat tokens (§11).
+
+| Component | Variants | Notes |
+|-----------|----------|-------|
+| **AuthHeroLayout** | hill hero + sheet | F2 welcome / login / forgot / reset |
+| **HillHeroTitles** | brand + large title | Welcome, auth, child switcher |
+| **HillCap** | upward arc for sheets | Auth, welcome, ParentSwitch |
+| **AuthField / AuthPasswordField** | labeled inset fields on dark glass | F2 mobile |
+| **GlassSurface / GlassPressable / GlassPrimaryButton** | liquid glass + tactile press | Chrome, panels, CTAs |
+| **GlassPanel / GlassChromeBar / GlassShellFrame** | dashboard shell | Parent/teacher tabs |
+| **ChildSwitcher** (`ParentSwitchScreen`) | hill sheet + browse search | F5 — gate 2×2; search when N>3 |
 
 ## 6. Patterns
 
@@ -156,11 +170,13 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 
 | Client | Adaptation |
 |--------|------------|
-| Admin web | DataTable density, keyboard nav in tables |
-| Mobile RN | Bottom tabs, safe area, pull-to-refresh; **glass chrome** on header/tab/sheet only (§9 + DESIGN.md) |
+| Admin web | DataTable density, keyboard nav — **light flat UI only** (§11) |
+| Mobile RN (`apps/mobile`) | Hill glass, `HillHeroTitles`, tactile liquid glass — **DESIGN.md mobile section + §12**; F17 light/dark |
 | Bilingual | Same tokens; copy from `packages/i18n` — no hardcoded strings in components |
 
 ## 10. Screen shells (PRD mapping preview)
+
+**Platform column is authoritative:** rows marked **Mobile** use `apps/mobile` hill/glass UI; **Admin web** rows use `apps/admin` light AuthLayout / AppShell only.
 
 | Route | Platform | Shell | Feature |
 |-------|----------|-------|---------|
@@ -168,10 +184,12 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | `/forgot-password` | Admin web | AuthLayout | F2 |
 | `/reset-password` | Admin web | AuthLayout | F2 |
 | `/admin/*` | Admin web | AppShell admin-sidebar | F4+ |
-| `/login` … AuthStack | Mobile | RN stack | F2 |
-| `/mode` | Mobile | Full-screen ModeSelect | F3 |
-| `/parent/*` | Mobile | AppShell mobile-tabs + ChildSwitcher | F5+ |
-| `/teacher/*` | Mobile | AppShell mobile-tabs (teacher set) | F6+ |
+| `/login` … AuthStack | Mobile | `AuthHeroLayout` — hero + `HillHeroTitles` + curved dark glass sheet | F2 |
+| `/welcome` | Mobile | Same hill titles pattern; sheet = subtitle + CTA | F2 |
+| `/mode` | Mobile | Full-screen ModeSelect on dark ambient | F3 |
+| `/parent/*` | Mobile | Dark ambient + glass tabs + ChildSwitcher / dashboard | F5+ |
+| `/teacher/*` | Mobile | Same dark ambient shell (teacher tab set) | F6+ |
+| Appearance | Mobile | More / settings — light ↔ dark | F17 |
 
 ### F2 — Auth & sessions (sub-step 0)
 
@@ -181,7 +199,9 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | Forgot password | `/forgot-password` | Admin web | AuthLayout, Input, Button, Toast, ErrorState | 4, 8 |
 | Reset password | `/reset-password?token=` | Admin web | AuthLayout, Input×2, Button, ErrorState | 4, 8 |
 | Logout | AppShell TopBar | Admin web | Button ghost/destructive → POST logout | 3, 7 |
-| Mobile AuthStack | Login → Forgot → Reset | Mobile | same primitives (RN), secure storage for session | 1–6 |
+| Welcome | AuthFlow welcome | Mobile | HillHeroTitles, HillCap, primary CTA | — |
+| Mobile AuthStack | Login → Forgot → Reset | Mobile | AuthHeroLayout, AuthField, AuthPasswordField, GlassPrimaryButton, secure session | 1–6 |
+| Child switcher | ParentSwitch | Mobile | SwitchHero + HillHeroTitles + HillCap sheet (same heading language as auth) | F5 |
 
 ### F3 — RBAC & dual-role mode (sub-step 0)
 
@@ -283,3 +303,34 @@ Import `Button` from `@/components/ui/button` or `@/components/Button` (re-expor
 - [ ] Decorative motion (`animate-in`, slide-up on success toasts)
 - [ ] Uppercase tracked section kickers in sidebar or page body
 - [ ] Hardcoded colors or arbitrary Tailwind values (`bg-red-500`, `pt-[10px]`)
+
+## 12. Mobile RN only — implementation rules (`apps/mobile`)
+
+> **Admin web:** §11 only — do not import mobile glass/hill components into admin.
+> Source of truth: `apps/mobile/src/theme/tokens.ts`, `apps/mobile/src/components/{Hill*,Glass*,Auth*}`.
+
+### Component layers
+
+| Layer | Path | Use |
+|-------|------|-----|
+| Tokens | `theme/tokens.ts` | Colors, `hill`, `glass`, spacing, type — no hex in screens |
+| Hill | `HillCap`, `HillHeroTitles` | Shared curve + brand/title on welcome, auth, switcher |
+| Auth shell | `AuthHeroLayout`, `AuthField`, `AuthPasswordField` | Login / forgot / reset |
+| Glass | `GlassSurface`, `GlassPressable`, `GlassPrimaryButton`, `GlassPanel`, `GlassChromeBar` | Tactile liquid glass chrome |
+| Switcher | `ParentSwitchScreen` (+ SwitchHero) | Same titles language as auth |
+
+### Patterns
+
+- Hero copy: `HillHeroTitles` only — scrim + text shadow; no title chips.
+- Short auth forms: vertically balance inside the hill sheet (`AuthHeroLayout` sheet body).
+- Fields: visible label + placeholder; `glass.fieldFill` / `fieldBorder` / `fieldPlaceholder`.
+- Press: `GlassPressable` / primary button scale+opacity; optional light haptic on primary.
+- Tokens first: new visual need → `DESIGN-TOKENS.md` + `tokens.ts`, then use.
+
+### Anti-patterns (mobile)
+
+- [ ] Opaque title chips on hill heroes
+- [ ] Divergent welcome vs login vs switcher headings
+- [ ] Hardcoded rgba/hex in screens (use tokens)
+- [ ] Light mint glass wash on dark shell (unless F17 light)
+- [ ] Curve fill opacity differing from sheet body

@@ -38,7 +38,7 @@ phases:
 
   prd:
     status: done
-    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16]
+    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17]
 
   architecture:
     status: done
@@ -64,7 +64,7 @@ phases:
     interview: true
     wcag_validated: true
     skills_loaded: true
-    revision: 1
+    revision: 2
 
   production_readiness:
     status: pending
@@ -86,7 +86,7 @@ milestones:
     features: [F2, F3, F4, F5, F6, F7, F8, F9]
   - id: M2
     name: School ops
-    features: [F10, F11, F12, F13]
+    features: [F10, F11, F12, F13, F17]
   - id: M3
     name: Fees and bus
     features: [F14, F15]
@@ -207,12 +207,14 @@ features:
     backend: true
     observability: true
     frontend: true
+    code_review: true
     demo_approved: false
     notes:
       - "rework sub-2: AC9 history assert uses teacherAuth (revoke-primary freezes all LinkedContacts)"
       - "sub-3 done: chat threads+messages AC1–9 green"
       - "sub-3.5: chat INFO/WARN/ERROR + audit on ensure/send/deny"
       - "sub-4: Parent/Teacher Chat tabs + shared ChatThread"
+      - "sub-4.5: inline code review + smoke; chat send rate limit wired (prod KV)"
   - id: F8
     name: ClassTeacher class announce
     type: product
@@ -276,6 +278,13 @@ features:
     risk: high
     milestone: M4
     demo_approved: false
+  - id: F17
+    name: Appearance theme switcher
+    type: product
+    status: pending
+    risk: low
+    milestone: M2
+    demo_approved: false
 
 parallel: []
 roadmap:
@@ -289,6 +298,7 @@ notes:
   - "2026-07-16: Kickoff brief + Tower idea grill requested before FEATURE_LIST"
   - "2026-07-16: Alfred concern — parent-facing AI (Q16-C) elevates DPDP risk; consent/retention must be locked before FEATURE_LIST"
   - "2026-07-16: FEATURE_LIST F1–F16 drafted (16 features >8); 3 open questions block PRD"
+  - "2026-07-26: Mobile dark hill glass documented; F17 appearance (light/dark) switcher added to FEATURE_LIST (M2)"
 decisions:
   - date: "2026-07-16"
     decision: "Product ClassSync — Kerala school teacher/parent comms; RN mobile + React admin web; Hono/CF/D1/KV/R2; DPDP strict"

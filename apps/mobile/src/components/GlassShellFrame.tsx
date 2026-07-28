@@ -4,9 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import { GlassChromeBar } from './GlassChromeBar';
 
 type GlassShellFrameProps = {
-  header: ReactNode;
+  header?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** When true, footer is not wrapped in full-bleed GlassChromeBar (floating dock). */
+  footerFloating?: boolean;
   footerAccessory?: ReactNode;
 };
 
@@ -15,17 +17,26 @@ export function GlassShellFrame({
   header,
   children,
   footer,
+  footerFloating = false,
   footerAccessory,
 }: GlassShellFrameProps) {
   return (
     <View style={styles.frame}>
       <View style={styles.content}>{children}</View>
-      <GlassChromeBar edge="top" style={styles.headerChrome}>
-        {header}
-      </GlassChromeBar>
+      {header ? (
+        <GlassChromeBar edge="top" style={styles.headerChrome}>
+          {header}
+        </GlassChromeBar>
+      ) : null}
       {footer || footerAccessory ? (
         <View style={styles.footerStack} pointerEvents="box-none">
-          {footer ? <GlassChromeBar edge="bottom">{footer}</GlassChromeBar> : null}
+          {footer ? (
+            footerFloating ? (
+              footer
+            ) : (
+              <GlassChromeBar edge="bottom">{footer}</GlassChromeBar>
+            )
+          ) : null}
           {footerAccessory}
         </View>
       ) : null}

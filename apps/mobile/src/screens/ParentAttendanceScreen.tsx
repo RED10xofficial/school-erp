@@ -76,7 +76,7 @@ export function ParentAttendanceScreen({ child, onBack }: ParentAttendanceScreen
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
-          glassScrollInsets({ tabBar: false, logout: true }),
+          glassScrollInsets({ tabBar: false, logout: false }),
           styles.scrollContent,
         ]}
         refreshControl={
@@ -128,31 +128,31 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   scrollContent: { gap: spacing.md },
   topBar: { gap: spacing.sm },
-  back: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primary },
-  title: { fontSize: typeScale.input, fontFamily: fonts.semibold, color: colors.text },
-  subtitle: { fontSize: typeScale.link, color: colors.textMuted },
+  back: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primaryOnDark },
+  title: { fontSize: typeScale.input, fontFamily: fonts.semibold, color: colors.profileSheetText },
+  subtitle: { fontSize: typeScale.link, color: colors.profileSheetMuted },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  error: { fontSize: typeScale.link, color: colors.error, textAlign: 'center' },
+  error: { fontSize: typeScale.link, color: colors.errorOnDark, textAlign: 'center' },
   frozen: {
     flex: 1,
     justifyContent: 'center',
     padding: spacing.lg,
-    backgroundColor: colors.warningMuted,
+    backgroundColor: colors.warningOnDarkBg,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.profileSheetInputBorder,
   },
-  frozenText: { fontSize: typeScale.input, color: colors.warning, textAlign: 'center' },
+  frozenText: { fontSize: typeScale.input, color: colors.warningOnDark, textAlign: 'center' },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.surfaceElevated,
+    backgroundColor: colors.profileSheetGlass,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.profileSheetInputBorder,
     padding: spacing.md,
   },
-  rowDate: { fontSize: typeScale.input, color: colors.text },
-  rowStatus: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primary },
+  rowDate: { fontSize: typeScale.input, color: colors.profileSheetText },
+  rowStatus: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primaryOnDark },
 });

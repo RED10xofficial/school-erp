@@ -6,8 +6,9 @@ import {
   useFonts,
 } from '@expo-google-fonts/ibm-plex-mono';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import * as ExpoSplashScreen from 'expo-splash-screen';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
   getMeMobile,
@@ -22,8 +23,9 @@ import { LoginScreen } from './src/screens/LoginScreen';
 import { ModeSelectScreen } from './src/screens/ModeSelectScreen';
 import { ParentShell } from './src/screens/ParentShell';
 import { ResetPasswordScreen } from './src/screens/ResetPasswordScreen';
-import { SplashScreen } from './src/screens/SplashScreen';
+import { SplashScreen as AppSplashScreen } from './src/screens/SplashScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
+import { ClassSyncHeroImage } from './src/components/ClassSyncHeroImage';
 import { GlassShellFrame } from './src/components/GlassShellFrame';
 import { MobileAmbientBackground } from './src/components/MobileAmbientBackground';
 import { colors, spacing } from './src/theme/tokens';
@@ -38,6 +40,10 @@ type SessionState = {
   availableModes: ActiveMode[];
 };
 
+ExpoSplashScreen.preventAutoHideAsync().catch(() => {});
+
+const BOOTSTRAP_MS = 10_000;
+
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -48,10 +54,11 @@ export default function App() {
 
 function AppRoot() {
   const { t } = useTranslation();
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     IBMPlexMono_400Regular,
     IBMPlexMono_600SemiBold,
   });
+  const fontsReady = fontsLoaded || !!fontError;
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<SessionState | null>(null);
   const [authFlow, setAuthFlow] = useState<AuthFlow>('splash');
@@ -77,24 +84,55 @@ function AppRoot() {
   }, []);
 
   useEffect(() => {
-    bootstrap().finally(() => setReady(true));
+    let cancelled = false;
+    const cap = setTimeout(() => {
+      if (!cancelled) setReady(true);
+    }, BOOTSTRAP_MS);
+
+    bootstrap().finally(() => {
+      if (!cancelled) {
+        clearTimeout(cap);
+        setReady(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(cap);
+    };
   }, [bootstrap]);
+
+  useEffect(() => {
+    if (fontsReady || ready) {
+      ExpoSplashScreen.hideAsync().catch(() => {});
+    }
+  }, [fontsReady, ready]);
+
+  const finishBrandedSplash = useCallback(() => setAuthFlow('welcome'), []);
 
   async function handleLogout() {
     const token = await getSessionToken();
     if (token) await logoutMobile(token);
     await clearSessionToken();
     setSession(null);
-    setAuthFlow('login');
+    setAuthFlow('splash');
   }
 
-  if (!ready || !fontsLoaded) {
+  if (!fontsReady) {
     return (
-      <SafeAreaView style={styles.boot}>
-        <ActivityIndicator color={colors.primaryForeground} size="large" />
-        <Text style={styles.bootText}>{t('auth.loading')}</Text>
+      <View style={styles.boot}>
+        <ClassSyncHeroImage />
         <StatusBar style="light" />
-      </SafeAreaView>
+      </View>
+    );
+  }
+
+  if (!ready) {
+    return (
+      <View style={styles.boot}>
+        <ClassSyncHeroImage />
+        <StatusBar style="light" />
+      </View>
     );
   }
 
@@ -103,7 +141,7 @@ function AppRoot() {
 
   if (user && needsMode) {
     return (
-      <SafeAreaView style={styles.app} edges={['top', 'bottom']}>
+      <View style={styles.app}>
         <MobileAmbientBackground>
           <GlassShellFrame
             header={
@@ -117,15 +155,15 @@ function AppRoot() {
             </View>
           </GlassShellFrame>
         </MobileAmbientBackground>
-        <StatusBar style="dark" />
-      </SafeAreaView>
+        <StatusBar style="light" />
+      </View>
     );
   }
 
   if (user) {
     const isParent = user.active_mode === 'LinkedContact';
     return (
-      <SafeAreaView style={styles.app} edges={['top', 'bottom']}>
+      <View style={styles.app}>
         {isParent ? (
           <ParentShell
             user={user}
@@ -135,14 +173,14 @@ function AppRoot() {
         ) : (
           <TeacherShell user={user} onLogout={handleLogout} />
         )}
-        <StatusBar style="dark" />
-      </SafeAreaView>
+        <StatusBar style="light" />
+      </View>
     );
   }
 
   let screen = null;
   if (authFlow === 'splash') {
-    screen = <SplashScreen onFinish={() => setAuthFlow('welcome')} />;
+    screen = <AppSplashScreen onFinish={finishBrandedSplash} />;
   } else if (authFlow === 'welcome') {
     screen = <WelcomeScreen onContinue={() => setAuthFlow('login')} />;
   } else if (authFlow === 'login') {
@@ -167,16 +205,6 @@ const styles = StyleSheet.create({
   authRoot: { flex: 1, backgroundColor: colors.primary },
   boot: {
     flex: 1,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-  },
-  bootText: {
-    fontSize: 14,
-    fontFamily: fonts.regular,
-    color: colors.primaryForeground,
-    opacity: 0.9,
   },
   app: { flex: 1 },
   header: {

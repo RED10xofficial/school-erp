@@ -1,0 +1,51 @@
+{
+  "feature": "F7",
+  "at": "2026-07-28T06:41:33.194Z",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "[AC 1] Latent thread exists or is created on first message for each Student × Subject with an active TeachingAssignment.",
+      "passes": true
+    },
+    {
+      "id": "T2",
+      "title": "[AC 2] Teacher with TeachingAssignment for that subject may send messages in the thread.",
+      "passes": true
+    },
+    {
+      "id": "T3",
+      "title": "[AC 3] Any active LinkedContact of the student may send/read when not frozen.",
+      "passes": true
+    },
+    {
+      "id": "T4",
+      "title": "[AC 4] Either side may send the first message.",
+      "passes": true
+    },
+    {
+      "id": "T5",
+      "title": "[AC 5] When TeachingAssignment ends, prior teacher loses write; history remains readable to authorized parties; new assignee may write.",
+      "passes": true
+    },
+    {
+      "id": "T6",
+      "title": "[AC 6] Frozen LinkedContacts cannot send or receive new messages; API returns 403.",
+      "passes": true
+    },
+    {
+      "id": "T7",
+      "title": "[AC 7] Mother and father both LinkedContacts share the same thread (equal visibility).",
+      "passes": true
+    },
+    {
+      "id": "T8",
+      "title": "[AC 8] Teacher without TeachingAssignment for subject receives 403 on send.",
+      "passes": true
+    },
+    {
+      "id": "T9",
+      "title": "[AC 9] Mid-freeze in-flight send fails closed (no partial deliver).",
+      "passes": true
+    }
+  ]
+}

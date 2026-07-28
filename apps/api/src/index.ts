@@ -222,6 +222,11 @@ app.get('/v1/chat/threads', ...chatAuth, listChatThreadsRoute);
 app.post('/v1/chat/threads', ...chatAuth, ensureChatThreadRoute);
 app.get('/v1/chat/threads/:threadId', ...chatAuth, getChatThreadRoute);
 app.get('/v1/chat/threads/:threadId/messages', ...chatAuth, listChatMessagesRoute);
-app.post('/v1/chat/threads/:threadId/messages', ...chatAuth, sendChatMessageRoute);
+app.post(
+  '/v1/chat/threads/:threadId/messages',
+  ...chatAuth,
+  rateLimit({ windowSecs: 60, maxRequests: 30, keyPrefix: 'rl:chat_send' }),
+  sendChatMessageRoute,
+);
 
 export default app;

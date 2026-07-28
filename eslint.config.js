@@ -11,5 +11,7 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
     },
   },
-  { ignores: ['**/dist/**', '**/.wrangler/**', '**/node_modules/**'] }
+  {
+    ignores: ['**/dist/**', '**/.wrangler/**', '**/node_modules/**', '**/metro.config.js'],
+  }
 );

@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AuthField } from '../components/AuthField';
 import { AuthHeroLayout } from '../components/AuthHeroLayout';
 import { MailIcon } from '../components/AuthIcons';
+import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import { forgotPasswordMobile } from '../lib/api';
 import { formStyles } from '../theme/formStyles';
-import { colors, type as typeScale } from '../theme/tokens';
+import { type as typeScale, colors } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type ForgotPasswordScreenProps = {
@@ -38,10 +39,7 @@ export function ForgotPasswordScreen({ onBack }: ForgotPasswordScreenProps) {
   }
 
   return (
-    <AuthHeroLayout
-      heroTitle={t('auth.mobile.forgot.hero')}
-      panelTitle={t('auth.forgot.title')}
-    >
+    <AuthHeroLayout panelTitle={t('auth.forgot.title')}>
       {sent ? (
         <Text style={styles.body}>{t('auth.forgot.success')}</Text>
       ) : (
@@ -53,24 +51,15 @@ export function ForgotPasswordScreen({ onBack }: ForgotPasswordScreenProps) {
           ) : null}
           <AuthField
             icon={<MailIcon />}
+            label={t('auth.forgot.identifier')}
             value={identifier}
             onChangeText={setIdentifier}
-            placeholder={t('auth.login.mobileIdentifierPlaceholder')}
+            placeholder={t('auth.forgot.identifierPlaceholder')}
             autoCapitalize="none"
-            accessibilityLabel={t('auth.forgot.identifier')}
           />
-          <Pressable
-            style={[formStyles.primaryButton, loading ? formStyles.primaryButtonDisabled : null]}
-            onPress={handleSubmit}
-            disabled={loading}
-            accessibilityRole="button"
-          >
-            {loading ? (
-              <ActivityIndicator color={colors.primaryForeground} />
-            ) : (
-              <Text style={formStyles.primaryButtonText}>{t('auth.forgot.submit')}</Text>
-            )}
-          </Pressable>
+          <GlassPrimaryButton onPress={handleSubmit} loading={loading}>
+            {t('auth.forgot.submit')}
+          </GlassPrimaryButton>
         </>
       )}
       <Pressable onPress={onBack} accessibilityRole="button" style={formStyles.textLink}>
@@ -85,7 +74,7 @@ const styles = StyleSheet.create({
     fontSize: typeScale.input,
     lineHeight: 24,
     fontFamily: fonts.regular,
-    color: colors.text,
+    color: colors.profileSheetText,
     textAlign: 'center',
   },
 });

@@ -1551,3 +1551,473 @@ notes:
 - Repeated gate FAIL (×95): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
 
 - Repeated gate FAIL (×96): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×97): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×98): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×99): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×100): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×101): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×102): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×103): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×104): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×105): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×106): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×107): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×108): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×109): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×110): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×111): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×112): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×113): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×114): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×115): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×116): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×117): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×118): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F6: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F6: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F6: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F6: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F6: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F6: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×119): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×120): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×121): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×122): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×123): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×124): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×125): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×126): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×127): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×128): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×129): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×130): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×131): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×132): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×133): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×134): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×135): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×136): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×137): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×138): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×139): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×140): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×141): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×142): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×143): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×144): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×145): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×146): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×147): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×148): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×149): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×150): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×151): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×152): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×153): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×154): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×155): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×156): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×157): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×158): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×159): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×160): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×161): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×162): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×163): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F6: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): Fox Lock — Verify fingerprint stale vs patrol state — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×164): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×165): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×166): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×167): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×168): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×169): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×170): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×171): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×172): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×173): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×174): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×175): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×176): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×177): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×178): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×179): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×180): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F6: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F6: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): Fox Lock — Verify fingerprint stale vs patrol state — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F7: F6 must be demo_approved before starting F7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F7: F6 must be demo_approved before starting F7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F7: F6 must be demo_approved before starting F7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F7: TRACEABILITY.md missing rows for all PRD ACs — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F7: TRACEABILITY.md missing rows for all PRD ACs — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F7: TRACEABILITY.md missing rows for all PRD ACs — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F7: TRACEABILITY.md missing rows for all PRD ACs — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F7: TRACEABILITY.md missing rows for all PRD ACs — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F7: TRACEABILITY.md missing rows for all PRD ACs — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F7: TRACEABILITY.md missing rows for all PRD ACs — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F7: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F7: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F7: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F7: smoke — smoke evidence missing — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F7: smoke — smoke evidence stale — source changed — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F7: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol

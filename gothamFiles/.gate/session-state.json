@@ -1,9 +1,9 @@
 {
   "last_phase": "feature_loop",
-  "last_feature": "F6",
-  "sub_step_count": 0,
-  "context_bytes": 142670,
-  "rotate_pending": false,
-  "last_sub_step": "0",
-  "at": "2026-07-18T12:56:31.106Z"
+  "last_feature": "F7",
+  "sub_step_count": 9,
+  "context_bytes": 31281,
+  "rotate_pending": true,
+  "last_sub_step": "5",
+  "at": "2026-07-28T06:41:33.192Z"
 }

@@ -1,6 +1,7 @@
 # ClassSync — Design Tokens
 
-> Wired into Tailwind v4 `@theme { }` at F1 scaffold (`apps/admin/src/index.css`, mobile theme file).
+> **Admin web (`apps/admin`):** semantic colors, spacing, type below → Tailwind v4 `@theme { }` in `apps/admin/src/index.css`.
+> **Mobile app (`apps/mobile`):** shares **brand primary** and core semantics with admin; **hill / profile / liquid-glass tokens are mobile-only** → `apps/mobile/src/theme/tokens.ts` (documented in § Mobile appearance tokens — not wired into admin CSS).
 > WCAG **AA** validated 2026-07-16.
 
 ## Color palette
@@ -141,28 +142,72 @@ CSS utilities live in `apps/admin/src/index.css`: `motion-overlay`, `motion-dial
 - Malayalam body: use `--leading-relaxed`; allow button `min-height: var(--spacing-touch)` with horizontal padding `--spacing-md`.
 - Do not fix-width primary buttons — use `min-w` token or full-width on mobile.
 
-## Interview record (inferred 2026-07-16)
+## Interview record (inferred 2026-07-16; mobile hill theme 2026-07-26; polish 2026-07-28)
 
 | Topic | Decision |
 |-------|----------|
 | Brand mood | Calm, trustworthy |
-| Theme | Light (v1) |
+| Theme | **Admin web:** light. **Mobile:** dark hill glass default; **F17** light/dark switcher |
 | Primary color | `#0D6B5C` deep teal-green |
-| Neutrals | Warm gray-green |
+| Neutrals | Admin: cool gray-green. Mobile dark: navy sheet `#1e2736` |
 | Typography | IBM Plex Sans + Noto Sans Malayalam |
 | Density | Spacious mobile / balanced admin |
-| Icons | Lucide |
-| Corner radius | Subtle (6–8px) |
-| Mobile chrome | Glass header/tab/sheet (`apps/mobile/src/theme/tokens.ts` → `glass`) |
+| Icons | Lucide (admin); RN custom icons where needed (auth) |
+| Corner radius | Subtle (6–8px); **mobile-only** hill curve on welcome/auth/switcher sheets |
+| Mobile chrome | **Mobile app only:** dark liquid glass + tactile press (`apps/mobile/src/theme/tokens.ts`) |
+| Hill titles | **Mobile app only:** shared `HillHeroTitles` — brand + large title; no title chips |
 
-## Mobile glass tokens (`apps/mobile` only)
+## Mobile appearance tokens — **`apps/mobile` only (not admin web)**
+
+> Do **not** add these to `apps/admin/src/index.css` or admin components. Admin uses the light palette tables above.
+> Code source of truth: `apps/mobile/src/theme/tokens.ts`. Keep this section in sync when shipping mobile token changes.
+
+### Profile / hill sheet (dark default)
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `glass.blurIntensity` | `48` | iOS `BlurView` for chrome + sheets |
-| `glass.chromeFill` | `rgba(255,255,255,0.72)` | iOS chrome tint over blur |
-| `glass.chromeFillAndroid` | `rgba(244,247,246,0.94)` | Android chrome (no blur) |
-| `glass.sheetFill` | `rgba(255,255,255,0.88)` | Child picker sheet |
-| `glass.chromeBorder` | `rgba(216,218,214,0.65)` | Hairline under header / above tab bar |
-| `glass.ambientPrimary` | `rgba(13,107,92,0.12)` | Background wash blob |
-| `glass.ambientMuted` | `rgba(230,244,241,0.55)` | Secondary wash blob |
+| `profileSheet` | `#1e2736` | Solid navy fallback / root behind glass |
+| `profileSheetGlass` | `rgba(30, 39, 54, 0.94)` | Hill sheet + panel fill (curve + body same opacity) |
+| `profileSheetText` | `#F1F5F9` | Primary text on dark glass |
+| `profileSheetMuted` | `#B0BCC9` | Secondary labels / captions (≥4.5:1 on sheet) |
+| `profileHeroScrim` | `rgba(8, 12, 20, 0.62)` | Lang control / optional overlays on hero |
+| `profileSheetInputBg` | `rgba(255, 255, 255, 0.1)` | Legacy search / sheet inputs |
+| `profileSheetInputBorder` | `rgba(255, 255, 255, 0.18)` | Sheet input borders |
+| `fieldPlaceholder` | `#A8B4C2` | Auth field placeholders (≥4.5:1 on field fill) |
+| `fieldBorder` | `rgba(255, 255, 255, 0.32)` | Auth field borders (clearer than sheet hairline) |
+| `primaryOnDark` | `#5EEAD4` | Selected icons / focus on dark glass |
+
+### Hill geometry
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `hill.overlap` | `64` | Sheet pull-up over hero |
+| `hill.cap` | `52` | `HillCap` curve height |
+| `hill.stroke` | `rgba(255, 255, 255, 0.14)` | Curve edge hairline |
+
+### Glass chrome (dark default — liquid / tactile)
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `glass.blurTint` | `dark` | `BlurView` tint for chrome + panels |
+| `glass.blurIntensity` | `48` | iOS blur strength |
+| `glass.chromeFill` | `rgba(30, 39, 54, 0.78)` | Header chrome over blur |
+| `glass.chromeFillAndroid` | `rgba(30, 39, 54, 0.92)` | Android chrome |
+| `glass.sheetFill` | `rgba(30, 39, 54, 0.9)` | Sheet glass layer |
+| `glass.panelFill` | `rgba(30, 39, 54, 0.82)` | Dashboard `GlassPanel` |
+| `glass.dockFill` | `rgba(30, 39, 54, 0.96)` | Parent tab dock shape |
+| `glass.chromeBorder` | `rgba(255, 255, 255, 0.14)` | Hairlines / dock stroke |
+| `glass.chromeShine` | `rgba(255, 255, 255, 0.18)` | Specular edge |
+| `glass.liquidSpecular` | `rgba(255, 255, 255, 0.07)` | Soft liquid highlight wash |
+| `glass.fieldFill` | `rgba(255, 255, 255, 0.12)` | Auth / inset fields |
+| `glass.fieldFillFocused` | `rgba(255, 255, 255, 0.16)` | Focused field fill |
+| `glass.chipFill` | `rgba(30, 39, 54, 0.68)` | Child / chrome chips |
+| `glass.ambientBase` | `#1e2736` | Shell background |
+| `glass.ambientPrimary` | `rgba(13, 107, 92, 0.22)` | Teal wash blob |
+| `glass.pressScale` | `0.97` | `GlassPressable` press |
+| `glass.pressOpacity` | `0.92` | Press fade |
+| `glass.focusRingWidth` | `2` | WCAG focus ring |
+
+### F17 light mode (planned)
+
+When appearance = light, remap mobile surfaces to the **admin light palette** above (`surface`, `text`, light `glass.*` fills). Keep primary teal CTAs. Persist preference locally (and optionally sync later — not required for F17 v1).

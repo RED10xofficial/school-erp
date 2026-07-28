@@ -35,6 +35,8 @@ export type DashboardSection = {
   href: string | null;
   today_status?: AttendanceMarkStatus | 'unmarked';
   today_label?: string;
+  items?: string[];
+  trend?: Array<{ label: string; value: number }>;
 };
 
 export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
@@ -75,7 +77,11 @@ type ApiError = { error?: { code?: string; message?: string } };
 type ApiBody = ApiError &
   Partial<MeResponse> & { access_token?: string; active_mode?: ActiveMode; user?: MeUser };
 
+const FETCH_MS = 12_000;
+
 async function apiFetch(path: string, init: RequestInit, token?: string | null) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_MS);
   const headers = new Headers(init.headers);
   headers.set('X-Client', 'mobile');
   if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -85,8 +91,9 @@ async function apiFetch(path: string, init: RequestInit, token?: string | null) 
 
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal: controller.signal });
   } catch {
+    clearTimeout(timeout);
     return {
       ok: false,
       status: 0,
@@ -98,6 +105,7 @@ async function apiFetch(path: string, init: RequestInit, token?: string | null) 
       } as ApiBody,
     };
   }
+  clearTimeout(timeout);
 
   const text = await res.text();
   let body: ApiBody = {};

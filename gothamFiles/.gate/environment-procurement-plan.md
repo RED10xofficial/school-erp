@@ -1,4 +1,4 @@
-# Environment procurement plan — 2026-07-18
+# Environment procurement plan — 2026-07-28
 
 **Profile:** mobile
 **Preset:** none

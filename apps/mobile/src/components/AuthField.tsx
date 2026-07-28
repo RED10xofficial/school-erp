@@ -1,44 +1,59 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
-import { fonts } from '../theme/typography';
+import { useId, useState } from 'react';
+import { Text, TextInput, View, type TextInputProps } from 'react-native';
+
+import { GlassSurface } from './GlassSurface';
+import { glassFieldStyles } from '../theme/glassFieldStyles';
+import { colors } from '../theme/tokens';
 
 type AuthFieldProps = TextInputProps & {
+  label: string;
   icon: React.ReactNode;
 };
 
-export function AuthField({ icon, style, ...props }: AuthFieldProps) {
+export function AuthField({
+  label,
+  icon,
+  style,
+  onFocus,
+  onBlur,
+  accessibilityLabel,
+  placeholder,
+  ...props
+}: AuthFieldProps) {
+  const [focused, setFocused] = useState(false);
+  const labelId = useId();
+  const a11yLabel = accessibilityLabel ?? label;
+
   return (
-    <View style={styles.wrap}>
-      <View style={styles.icon}>{icon}</View>
-      <TextInput
-        {...props}
-        style={[styles.input, style]}
-        placeholderTextColor={colors.textMuted}
-      />
+    <View style={glassFieldStyles.group}>
+      <Text nativeID={labelId} style={glassFieldStyles.label}>
+        {label}
+      </Text>
+      <GlassSurface
+        variant="field"
+        liquid={false}
+        style={[glassFieldStyles.shell, focused && glassFieldStyles.shellFocused]}
+      >
+        <View style={glassFieldStyles.row}>
+          <View style={glassFieldStyles.icon}>{icon}</View>
+          <TextInput
+            {...props}
+            placeholder={placeholder}
+            accessibilityLabel={a11yLabel}
+            accessibilityLabelledBy={labelId}
+            style={[glassFieldStyles.input, style]}
+            placeholderTextColor={colors.fieldPlaceholder}
+            onFocus={(e) => {
+              setFocused(true);
+              onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              onBlur?.(e);
+            }}
+          />
+        </View>
+      </GlassSurface>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: touch.comfort,
-    borderRadius: radius.xl,
-    backgroundColor: colors.surfaceSunken,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
-  icon: {
-    width: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  input: {
-    flex: 1,
-    fontSize: typeScale.input,
-    fontFamily: fonts.regular,
-    color: colors.text,
-    paddingVertical: spacing.sm,
-  },
-});

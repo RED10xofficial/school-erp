@@ -1,49 +1,86 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { DashboardShell } from '../lib/api';
+import { ChildAvatarMark } from '../components/ChildAvatarTile';
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
+import { SwitchChildIcon } from '../components/TabIcons';
+import type { AttendanceStatus, DashboardSection, DashboardShell } from '../lib/api';
 import { getDashboardMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, type as typeScale } from '../theme/tokens';
+import { colors, glass, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
-const SECTION_KEYS: Record<string, string> = {
-  overall_score: 'parent.dashboard.score',
-  attendance: 'parent.dashboard.attendance',
-  timetable: 'parent.dashboard.timetable',
-  quick_links: 'parent.dashboard.quickLinks',
+type ParentHomeScreenProps = {
+  multiChild?: boolean;
+  onOpenAttendance?: () => void;
+  onSwitchChild?: () => void;
 };
 
-export function ParentHomeScreen({ onOpenAttendance }: { onOpenAttendance?: () => void }) {
+const STATUS_KEYS: Record<AttendanceStatus, string> = {
+  present: 'parent.dashboard.status.present',
+  absent: 'parent.dashboard.status.absent',
+  leave: 'parent.dashboard.status.leave',
+  unmarked: 'parent.dashboard.status.unmarked',
+};
+
+function sectionById(sections: DashboardSection[], id: string) {
+  return sections.find((s) => s.id === id);
+}
+
+function statusTone(status: AttendanceStatus | undefined) {
+  switch (status) {
+    case 'present':
+      return { bg: colors.successOnDarkBg, fg: colors.successOnDark };
+    case 'absent':
+      return { bg: colors.errorOnDarkBg, fg: colors.errorOnDark };
+    case 'leave':
+      return { bg: colors.warningOnDarkBg, fg: colors.warningOnDark };
+    default:
+      return { bg: 'rgba(13, 107, 92, 0.35)', fg: colors.primaryOnDark };
+  }
+}
+
+export function ParentHomeScreen({
+  multiChild = false,
+  onOpenAttendance,
+  onSwitchChild,
+}: ParentHomeScreenProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [data, setData] = useState<DashboardShell | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
     setError(null);
     const token = await getSessionToken();
     if (!token) {
       setError(t('parent.error.load'));
-      setLoading(false);
-      return;
+      return false;
     }
-    const result = await getDashboardMobile(token);
-    if (!result.ok) {
+    const dash = await getDashboardMobile(token);
+    if (!dash.ok) {
       setError(t('parent.error.load'));
-      setLoading(false);
-      return;
+      return false;
     }
-    setData(result.body as DashboardShell);
-    setLoading(false);
+    setData(dash.body as DashboardShell);
+    return true;
   }, [t]);
 
   useEffect(() => {
-    void load();
+    void load().finally(() => setLoading(false));
   }, [load]);
 
   async function handleRefresh() {
@@ -52,10 +89,34 @@ export function ParentHomeScreen({ onOpenAttendance }: { onOpenAttendance?: () =
     setRefreshing(false);
   }
 
+  const achievement = useMemo(
+    () => (data ? sectionById(data.sections, 'overall_score') : undefined),
+    [data],
+  );
+  const attendance = useMemo(
+    () => (data ? sectionById(data.sections, 'attendance') : undefined),
+    [data],
+  );
+  const todayCovered = useMemo(
+    () => (data ? sectionById(data.sections, 'today_covered') : undefined),
+    [data],
+  );
+  const assignments = useMemo(
+    () => (data ? sectionById(data.sections, 'home_assignments') : undefined),
+    [data],
+  );
+
+  const trend = achievement?.trend ?? [];
+  const trendMax = useMemo(
+    () => Math.max(1, ...trend.map((p) => p.value)),
+    [trend],
+  );
+
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryOnDark} />
+        <Text style={styles.loadingHint}>{t('parent.switch.loading')}</Text>
       </View>
     );
   }
@@ -68,67 +129,272 @@ export function ParentHomeScreen({ onOpenAttendance }: { onOpenAttendance?: () =
     );
   }
 
+  const status = (attendance?.today_status ?? 'unmarked') as AttendanceStatus;
+  const tone = statusTone(status);
+  const statusLabel = t(STATUS_KEYS[status]);
+  const classLine = `${data.student.class_name} · ${data.student.division_name}`;
+  const achievementValue = achievement?.placeholder ?? t('parent.dashboard.placeholderScore');
+
   return (
     <ScrollView
-      contentContainerStyle={[styles.scroll, glassScrollInsets()]}
+      style={styles.scrollView}
+      contentContainerStyle={[
+        styles.scroll,
+        {
+          ...glassScrollInsets(),
+          paddingTop: Math.max(insets.top, spacing.md) + spacing.lg,
+        },
+      ]}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => void handleRefresh()}
+          tintColor={colors.primaryOnDark}
+          colors={[colors.primaryOnDark]}
+        />
       }
     >
-      {data.sections.map((section) => {
-        const isAttendance = section.id === 'attendance';
-        const content = (
-          <>
-            <Text style={styles.cardTitle}>
-              {SECTION_KEYS[section.id] ? t(SECTION_KEYS[section.id]) : section.title}
+      <GlassPanel style={styles.profileCard}>
+        <View style={styles.profileRow}>
+          <ChildAvatarMark child={data.student} size={56} />
+          <View style={styles.profileText}>
+            <Text style={styles.profileName} numberOfLines={1}>
+              {data.student.display_name}
             </Text>
-            <Text style={styles.placeholder}>
-              {section.today_label ? section.today_label : section.placeholder}
+            <Text style={styles.profileMeta} numberOfLines={1}>
+              {classLine}
             </Text>
-          </>
-        );
-        if (isAttendance && onOpenAttendance) {
-          return (
-            <Pressable
-              key={section.id}
-              style={styles.card}
-              onPress={onOpenAttendance}
-              accessibilityRole="button"
-            >
-              {content}
-            </Pressable>
-          );
-        }
-        return (
-          <View key={section.id} style={styles.card}>
-            {content}
           </View>
-        );
-      })}
+          {multiChild && onSwitchChild ? (
+            <GlassPressable
+              style={styles.switchBtn}
+              haptic="selection"
+              onPress={onSwitchChild}
+              accessibilityRole="button"
+              accessibilityLabel={t('parent.switch.title')}
+            >
+              <SwitchChildIcon color={colors.primaryOnDark} />
+            </GlassPressable>
+          ) : null}
+        </View>
+      </GlassPanel>
+
+      {/* Overall achievement + progress graph (F9 wires live marks) */}
+      <GlassPanel style={styles.achievementCard}>
+        <Text style={styles.cardLabel}>{t('parent.dashboard.achievement')}</Text>
+        <Text style={styles.achievementValue}>{achievementValue}</Text>
+        {trend.length > 0 ? (
+          <>
+            <Text style={styles.chartSubtitle}>{t('parent.dashboard.achievementTrend')}</Text>
+            <View style={styles.chartRow}>
+              {trend.map((point) => {
+                const barPx = Math.max(8, Math.round((point.value / trendMax) * 96));
+                return (
+                  <View key={point.label} style={styles.chartCol}>
+                    <View style={styles.chartTrack}>
+                      <View style={[styles.chartBar, { height: barPx }]} />
+                    </View>
+                    <Text style={styles.chartLabel}>{point.label}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
+      </GlassPanel>
+
+      {/* Single attendance fact — detail on Attendance screen */}
+      <GlassPressable
+        haptic="light"
+        onPress={onOpenAttendance}
+        disabled={!onOpenAttendance}
+        accessibilityRole={onOpenAttendance ? 'button' : undefined}
+        accessibilityLabel={`${t('parent.dashboard.attendanceLine')}: ${statusLabel}`}
+      >
+        <GlassPanel style={styles.attendanceRow}>
+          <Text style={styles.attendanceLabel}>{t('parent.dashboard.attendanceLine')}</Text>
+          <View style={[styles.statusPill, { backgroundColor: tone.bg }]}>
+            <Text style={[styles.statusPillText, { color: tone.fg }]}>{statusLabel}</Text>
+          </View>
+        </GlassPanel>
+      </GlassPressable>
+      <GlassPanel style={styles.listCard}>
+        {(todayCovered?.items?.length ?? 0) > 0 ? (
+          todayCovered!.items!.map((line) => (
+            <Text key={line} style={styles.listItem}>
+              {line}
+            </Text>
+          ))
+        ) : (
+          <Text style={styles.listEmpty}>
+            {todayCovered?.placeholder ?? t('parent.dashboard.placeholderTimetable')}
+          </Text>
+        )}
+      </GlassPanel>
+
+      <Text style={styles.sectionTitle}>{t('parent.dashboard.homeAssignments')}</Text>
+      <GlassPanel style={styles.listCard}>
+        {(assignments?.items?.length ?? 0) > 0 ? (
+          assignments!.items!.map((line) => (
+            <Text key={line} style={styles.listItem}>
+              {line}
+            </Text>
+          ))
+        ) : (
+          <Text style={styles.listEmpty}>
+            {assignments?.placeholder ?? t('parent.dashboard.placeholderTimetable')}
+          </Text>
+        )}
+      </GlassPanel>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  scrollView: { flex: 1, backgroundColor: 'transparent' },
   scroll: { gap: spacing.md },
-  card: {
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+  profileCard: {
+    padding: spacing.md,
+  },
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  profileText: { flex: 1, gap: spacing.sm },
+  profileName: {
+    fontSize: typeScale.title,
+    fontFamily: fonts.semibold,
+    color: colors.profileSheetText,
+  },
+  profileMeta: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetMuted,
+  },
+  switchBtn: {
+    width: touch.min,
+    height: touch.min,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.profileSheetInputBg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.profileSheetInputBorder,
+  },
+  pressed: { opacity: 0.85 },
+  achievementCard: {
     padding: spacing.lg,
     gap: spacing.sm,
   },
-  cardTitle: {
-    fontSize: typeScale.input,
-    fontFamily: fonts.semibold,
-    color: colors.text,
-  },
-  placeholder: {
+  cardLabel: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
+    color: colors.profileSheetMuted,
   },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  error: { fontSize: typeScale.link, color: colors.error, textAlign: 'center' },
+  achievementValue: {
+    fontSize: typeScale.brand,
+    fontFamily: fonts.semibold,
+    color: colors.profileSheetText,
+  },
+  chartSubtitle: {
+    fontSize: typeScale.caption,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetMuted,
+    marginTop: spacing.sm,
+  },
+  chartRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    height: 112,
+    marginTop: spacing.sm,
+  },
+  chartCol: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: '100%',
+  },
+  chartTrack: {
+    flex: 1,
+    width: '72%',
+    justifyContent: 'flex-end',
+    borderRadius: radius.md,
+    backgroundColor: glass.chartTrack,
+    overflow: 'hidden',
+    minHeight: 96,
+  },
+  chartBar: {
+    width: '100%',
+    backgroundColor: colors.primaryOnDark,
+    borderTopLeftRadius: radius.sm,
+    borderTopRightRadius: radius.sm,
+  },
+  chartLabel: {
+    fontSize: typeScale.caption,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetMuted,
+  },
+  attendanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: spacing.md,
+    minHeight: touch.comfort,
+  },
+  attendanceLabel: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+    color: colors.profileSheetText,
+  },
+  statusPill: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+  },
+  statusPillText: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.semibold,
+  },
+  sectionTitle: {
+    fontSize: typeScale.title,
+    fontFamily: fonts.semibold,
+    color: colors.profileSheetText,
+    marginTop: spacing.sm,
+  },
+  listCard: {
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  listItem: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetText,
+    lineHeight: typeScale.input * 1.4,
+  },
+  listEmpty: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetMuted,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  loadingHint: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetMuted,
+  },
+  error: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.errorOnDark,
+    textAlign: 'center',
+  },
 });

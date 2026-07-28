@@ -3,6 +3,10 @@ import { colors, radius, spacing, touch, type as typeScale } from './tokens';
 import { fonts } from './typography';
 
 export const formStyles = StyleSheet.create({
+  primaryButtonShell: {
+    marginTop: spacing.sm,
+    alignSelf: 'stretch',
+  },
   primaryButton: {
     minHeight: touch.comfort,
     borderRadius: radius.xl,
@@ -16,15 +20,16 @@ export const formStyles = StyleSheet.create({
   secondaryButton: {
     minHeight: touch.comfort,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.surfaceElevated,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.profileSheetInputBorder,
+    backgroundColor: colors.profileSheetInputBg,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
+    overflow: 'hidden',
   },
   secondaryButtonText: {
-    color: colors.primary,
+    color: colors.profileSheetText,
     fontSize: typeScale.button,
     fontFamily: fonts.semibold,
   },
@@ -33,6 +38,8 @@ export const formStyles = StyleSheet.create({
     fontSize: typeScale.button,
     fontFamily: fonts.semibold,
   },
+  primaryButtonPressed: { opacity: 0.9 },
+  secondaryButtonPressed: { opacity: 0.85 },
   forgotRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -44,19 +51,19 @@ export const formStyles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   textLinkLabel: {
-    color: colors.primary,
+    color: colors.primaryOnDark,
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
   },
   errorBox: {
-    backgroundColor: colors.errorMuted,
+    backgroundColor: colors.errorOnDarkBg,
     borderColor: colors.error,
     borderWidth: 1,
     borderRadius: radius.lg,
     padding: spacing.md,
   },
   errorText: {
-    color: colors.error,
+    color: colors.errorOnDark,
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
   },

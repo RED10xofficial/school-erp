@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AuthHeroLayout } from '../components/AuthHeroLayout';
 import { AuthPasswordField } from '../components/AuthPasswordField';
+import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import { resetPasswordMobile } from '../lib/api';
 import { formStyles } from '../theme/formStyles';
-import { colors, type as typeScale } from '../theme/tokens';
+import { type as typeScale, colors } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type ResetPasswordScreenProps = {
@@ -47,10 +48,7 @@ export function ResetPasswordScreen({ token, onBack }: ResetPasswordScreenProps)
   }
 
   return (
-    <AuthHeroLayout
-      heroTitle={t('auth.mobile.reset.hero')}
-      panelTitle={t('auth.reset.title')}
-    >
+    <AuthHeroLayout panelTitle={t('auth.reset.title')}>
       {!token ? (
         <View style={formStyles.errorBox}>
           <Text style={formStyles.errorText}>{t('auth.reset.missingToken')}</Text>
@@ -65,31 +63,22 @@ export function ResetPasswordScreen({ token, onBack }: ResetPasswordScreenProps)
             </View>
           ) : null}
           <AuthPasswordField
+            label={t('auth.reset.password')}
             value={password}
             onChangeText={setPassword}
             placeholder={t('auth.reset.passwordPlaceholder')}
             autoComplete="password-new"
-            accessibilityLabel={t('auth.reset.password')}
           />
           <AuthPasswordField
+            label={t('auth.reset.confirm')}
             value={confirm}
             onChangeText={setConfirm}
             placeholder={t('auth.reset.confirmPlaceholder')}
             autoComplete="password-new"
-            accessibilityLabel={t('auth.reset.confirm')}
           />
-          <Pressable
-            style={[formStyles.primaryButton, loading ? formStyles.primaryButtonDisabled : null]}
-            onPress={handleSubmit}
-            disabled={loading}
-            accessibilityRole="button"
-          >
-            {loading ? (
-              <ActivityIndicator color={colors.primaryForeground} />
-            ) : (
-              <Text style={formStyles.primaryButtonText}>{t('auth.reset.submit')}</Text>
-            )}
-          </Pressable>
+          <GlassPrimaryButton onPress={handleSubmit} loading={loading}>
+            {t('auth.reset.submit')}
+          </GlassPrimaryButton>
         </>
       )}
       <Pressable onPress={onBack} accessibilityRole="button" style={formStyles.textLink}>
@@ -104,7 +93,7 @@ const styles = StyleSheet.create({
     fontSize: typeScale.input,
     lineHeight: 24,
     fontFamily: fonts.regular,
-    color: colors.text,
+    color: colors.profileSheetText,
     textAlign: 'center',
   },
 });
