@@ -26,6 +26,12 @@
         "command": "node \".cursor/skills/impeccable/scripts/hook-before-edit.mjs\"",
         "timeout": 5
       }
+    ],
+    "afterShellExecution": [
+      {
+        "command": "node .cursor/hooks/alfred-after-status.mjs",
+        "matcher": "alfred-(?:fox|gate|next|patrol)|project-status\\.(?:yml|json)|gothamFiles"
+      }
     ]
   }
 }

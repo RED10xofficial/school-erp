@@ -7,11 +7,11 @@
 
 ## TRACK: bat-signal (quick fix)
 
-*"A narrow beam, Master Bruce â€” not the full patrol."*
+*"A narrow beam, Master Bruce — not the full patrol."*
 
 **When:** `project.track: bat-signal` OR Bruce says `Alfred bat-signal`.
 
-**Loop:** If intent unclear, gap scan then up to **3** questions for UNKNOWNs only â€” one at a time. Then: tests or repro â†’ fix â†’ lint â†’ Bruce approves.
+**Loop:** If intent unclear, gap scan then up to **3** questions for UNKNOWNs only — one at a time. Then: tests or repro → fix → lint → Bruce approves.
 
 **Stop:** max 5 iterations; tests green; lint clean.
 

@@ -9,6 +9,7 @@
 | Bruce says | Action |
 |------------|--------|
 | *Alfred ready* / *install Alfred* / *set up Alfred* | Run onboarding (this file) |
+| *skip grill* / *skip tower* | Fox `--workflow-override --step grill|tower_review --value skip`; Fox refreshes the derived ledger |
 | *Alfred* on a fresh repo with only skill copied | Offer onboarding first |
 | Ponytail or scripts missing (gate/bootstrap FAIL) | Offer onboarding once |
 
@@ -24,19 +25,18 @@
    ```
    node .cursor/skills/alfred/install.mjs --install --prune-bundle --json
    ```
-3. **Progressive scaffold** — Alfred creates only what is needed now, not the full tree upfront:
-   - **Nano / bat-signal:** `project-status.yml` only. No `gothamFiles/` tree.
-   - **Gotham-lite:** `project-status.yml` + `gothamFiles/.gate/`. Rest created on first PRD.
-   - **Gotham / oracle:** full `gothamFiles/` scaffold.
+3. **Standard scaffold** — the installer creates the full standard `gothamFiles/` directory scaffold for every track. The inferred track controls which artifacts Alfred populates and when; it does not change the installed directory tree.
    - **Brownfield (code exists, no FEATURE_LIST.md):** install sets `mode: RETROFIT`, runs Fox `--context`, routes to retrofit survey — not greenfield discovery.
-   Alfred infers which tier from the first brief. Bruce is not asked.
+   Alfred infers the track from the first brief. Bruce is not asked.
 4. **Report** compactly (voice-economy):
    - What was missing and what was installed
    - *Reload Cursor once* so session hooks register (Settings → Hooks)
    - Tier 1 only (soft hooks) — tier 3 git hooks **only if Bruce asks**
-5. **Next** — one line:
-   - If new project: *Describe your app — Alfred will proceed when the brief is clear.*
-   - If `project-status.yml` exists: Fox orient → resume (Alfred executes next step; Bruce approves demos only)
+5. **Next** — follow `session-flow.md`:
+   - Report setup complete; set `phases.kickoff.status: pending`
+   - **Ask for the idea:** *"Manor secured. Reload Cursor once, then tell me what you are building."*
+   - Do **not** start discovery artifacts until session-flow gates pass (idea → kickoff → grill? → feature_list → tower? → approval)
+6. Fox writes `gothamFiles/.gate/workflow-track.json` on orient — Alfred reads compact `workflow_*` fields from `orientation.json` every turn (full ledger on status/stale only)
 
 **Do not** run a discovery interview during onboarding. **Do not** ask *"shall I install?"* if Bruce already said *Alfred ready* — install, then report.
 
@@ -50,13 +50,13 @@ Copy the folder **`.cursor/skills/alfred/`** into the project. Open Agent and sa
 Alfred ready
 ```
 
-Alfred installs Ponytail, hooks, scripts, and the appropriate scaffold automatically. Full guide: `INSTALL.md`.
+Alfred installs Ponytail, hooks, scripts, and the standard scaffold automatically. Full guide: `INSTALL.md`.
 
-## Auto-install via Cursor hook (zero-copy path)
+## Project availability
 
-When the Cursor session hook is already registered (e.g. Alfred was previously installed in a different project), the hook detects `Alfred ready` in chat and runs `install.mjs --install` silently in the same turn — Bruce never manually copies skill files for subsequent projects.
+Cursor hooks are project-scoped and do not copy Alfred into unrelated projects. Each project must receive the Alfred skill through the supported bundle/deploy or plugin path first; only then can `Alfred ready` run that project's onboarding flow.
 
-**Plugin path (preferred for new users):** Alfred is available as a Cursor plugin. Install once from the plugin registry → available in every project without copying files. `Alfred ready` triggers the same onboarding flow.
+**Plugin path (when available):** install Alfred through the plugin registry to make the skill available without manual folder copying. The plugin provides the skill; `Alfred ready` still performs project-local setup.
 
 ---
 
@@ -64,8 +64,9 @@ When the Cursor session hook is already registered (e.g. Alfred was previously i
 
 ```
 node scripts/alfred-hooks.mjs install
-git config core.hooksPath .githooks
 ```
+
+The safe installer preserves and uses the active Git hooks path; do not set `core.hooksPath` manually afterward.
 
 ---
 

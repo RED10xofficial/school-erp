@@ -1,0 +1,13 @@
+# Alfred preset — React Native / Expo mobile application
+name = "react-native-mobile"
+match = "react native|react-native|expo|expo-router"
+
+[stack]
+frontend = "React Native / Expo"
+testing = "Jest + React Native testing tools"
+
+[project]
+type = "mobile"
+
+[manifest_hints]
+layers = ["react-native", "jest", "react-native-performance", "react-native-accessibility", "ui-ux-pro-max", "impeccable"]

@@ -86,7 +86,7 @@ phases:
     overall_score: null
 
 current_phase: feature_loop
-current_feature: F8
+current_feature: F9
 
 milestones:
   - id: M0
@@ -238,7 +238,7 @@ features:
   - id: F8
     name: ClassTeacher class announce
     type: product
-    status: in_progress
+    status: done
     risk: low
     milestone: M1
     design: true
@@ -252,6 +252,7 @@ features:
     frontend: true
     code_review: true
     demo_approved: true
+    git_committed: true
     notes:
       - "sub-2.5: Playwright live-API journey e2e/F8-classteacher-announce.e2e.ts + Maestro e2e/mobile/F8-classteacher-announce.yaml"
       - "sub-4.5: inline review PASS; rate limit on create; 8/8 + 2/2 E2E green"
@@ -259,7 +260,7 @@ features:
   - id: F9
     name: Marks & reports publish
     type: product
-    status: pending
+    status: in_progress
     risk: medium
     milestone: M1
     demo_approved: false

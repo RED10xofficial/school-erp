@@ -1,0 +1,12 @@
+# Cursor index exclusions — Alfred seeds on install (idempotent merge)
+node_modules/
+dist/
+build/
+.next/
+out/
+.turbo/
+coverage/
+.git/
+*.log
+.DS_Store
+Thumbs.db

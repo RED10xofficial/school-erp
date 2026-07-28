@@ -23,10 +23,13 @@ import {
   yamlNestedVal,
   activationMode,
   writePreflight,
+  buildSecondaryContextBudget,
+  MAX_SECONDARY_BYTES,
   buildOrientation,
   writeOrientation,
   productionReadinessReportDone,
   playbookShard,
+  detectEngagementMode,
   MAX_PREFLIGHT,
   buildFileSlices,
   buildLeanManifest,
@@ -46,6 +49,7 @@ function main() {
   const mode = detectMode();
   const ponytailOk = existsSync(join(root, '.cursor/rules/ponytail.mdc'));
   const statusPath = join(root, 'project-status.yml');
+  let engagementMode = mode === 'RETROFIT' ? 'retrofit' : 'greenfield';
 
   log('━━━━━━━━ Bat-computer ━━━━━━━━');
   log(`Mode      : ${mode}`);
@@ -70,9 +74,11 @@ function main() {
   const prodScore = yamlNestedVal(statusText, 'production_readiness', 'overall_score');
   const trackMatch = statusText.match(/^\s+track:\s*(\S+)/m);
   const projectTrack = trackMatch ? trackMatch[1] : 'gotham';
+  engagementMode = detectEngagementMode(statusText);
   const act = activationMode(phase, projectTrack);
 
   log(`Track     : ${projectTrack}`);
+  log(`Engage    : ${engagementMode}`);
   log(`Phase     : ${phase}`);
   log(`Feature   : ${feature ?? '—'}`);
   log(`Activation: ${act.toUpperCase()} — see gothamFiles/.gate/preflight.json`);
@@ -136,7 +142,15 @@ function main() {
     }
   }
   skillPaths = [...skillPaths, ...superpowersFromOrient(orient)];
+  const uniqueSkills = [...new Set(skillPaths.filter((s) => !s.startsWith('(')))];
+  const playbook = playbookShard(phase, projectTrack, {
+    mode,
+    engagement: engagementMode,
+    statusText,
+  });
+  const secondary = buildSecondaryContextBudget(uniqueSkills, playbook, MAX_SECONDARY_BYTES);
 
+  // Token cut: do not embed full orientation — agents read orientation.json once.
   writePreflight({
     at: new Date().toISOString(),
     activation: act,
@@ -144,12 +158,17 @@ function main() {
     feature: feature ?? null,
     sub_step: subStep === '—' ? null : subStep,
     preflight_max: MAX_PREFLIGHT,
-    playbook: playbookShard(phase, projectTrack),
+    playbook,
     files: pf,
     file_slices: phase === 'feature_loop' && feature ? buildFileSlices(feature, subStep === '—' ? null : subStep, projectTrack) : [],
     lean_manifest: act === 'lean' ? 'gothamFiles/.gate/alfred-lean.md' : null,
-    skills: [...new Set(skillPaths.filter((s) => !s.startsWith('(')))],
-    orientation: orient,
+    skills: secondary.skills,
+    skill_slices: secondary.skill_slices,
+    secondary_budget_bytes: secondary.secondary_budget_bytes,
+    secondary_bytes: secondary.secondary_bytes,
+    secondary_over_budget: secondary.secondary_over_budget,
+    secondary_warnings: secondary.warnings,
+    orientation_path: 'gothamFiles/.gate/orientation.json',
     skip_load:
       act === 'lean'
         ? [
@@ -157,18 +176,25 @@ function main() {
             'standing-orders.md',
             'reference.md',
             'playbook-new.md',
+            'COOKBOOK.md',
             'fox.md',
             'autonomy.md',
             'voice-economy.md',
             'intents.md',
+            'concerns-capture.md',
+            'workflow-track.json',
+            'orientation-detail.json',
           ]
-        : [],
-    next: gateBlocked ? 'fix Gatekeeper' : nextLabel,
-    bruce_action:
-      subStep === '5' ? 'approve' : gateBlocked ? 'block' : 'none',
+        : ['workflow-track.json'],
+    next: gateBlocked ? 'Fix Gatekeeper' : nextLabel,
+    bruce_action: orient.bruce_action,
+    bruce_next_action: orient.bruce_next_action,
+    fresh_chat_prompt: orient.fresh_chat_prompt ?? null,
+    new_chat_required: orient.new_chat_required ?? false,
+    recommend_fresh_chat: orient.recommend_fresh_chat ?? false,
   });
 
-  writeOrientation(buildOrientation(status));
+  writeOrientation(orient);
 
   log(`Pre-flight @ (exactly ${pf.length}/${MAX_PREFLIGHT}):`);
   pf.forEach((f) => log(`  @${f}`));
@@ -176,9 +202,10 @@ function main() {
     log(`  ⛔ Bat-computer error: preflight exceeds ${MAX_PREFLIGHT}`);
   }
 
-  if (skillPaths.length) {
-    log('Skills (extra — not in the 5):');
-    skillPaths.forEach((s) => log(`  @${s}`));
+  if (secondary.skills.length || secondary.skill_slices.length) {
+    log(`Skills (secondary ≤${MAX_SECONDARY_BYTES} bytes):`);
+    secondary.skills.forEach((s) => log(`  @${s}`));
+    secondary.skill_slices.forEach((s) => log(`  slice @${s.path} (≤${s.max_chars} chars)`));
   } else if (phase === 'feature_loop' && !skillManifest?.approved) {
     log('Skills    : ⚠ manifest not approved — run Alfred skills before feature_loop');
   }

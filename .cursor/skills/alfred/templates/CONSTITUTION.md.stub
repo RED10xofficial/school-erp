@@ -11,6 +11,7 @@
 
 ## Approval gates (Bruce only)
 - Kickoff debrief → *proceed*
+- Feature intent lock (sub-step 0 reflect-back) → *proceed*
 - Feature demo → *I approve*
 
 ## Enforcement

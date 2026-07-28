@@ -66,18 +66,20 @@ const parts = [
   orient.kickoff_research ? `KICKOFF RESEARCH: @${orient.kickoff_research.path}` : null,
   orient.skip_observability ? 'OBS 3.5 skipped (lite)' : null,
   orient.context_quality === 'POOR' ? 'CONTEXT POOR — heavy work blocked' : null,
-  orient.new_chat_required ? 'FRESH PATROL: new chat + @gothamFiles/.gate/preflight.json' : null,
+  orient.new_chat_required && orient.fresh_chat_prompt
+    ? `FRESH PATROL — paste in new chat: ${orient.fresh_chat_prompt}`
+    : orient.new_chat_required
+      ? 'FRESH PATROL: new chat + @gothamFiles/.gate/preflight.json'
+      : null,
   orient.robin_auto_dispatch ? `ROBIN ${orient.robin_payloads?.opportunity?.robin} dispatched` : null,
   orient.wave_auto_dispatch
     ? `WAVE ${orient.wave_payloads?.pending_count} fresh Task(s) sub ${orient.sub_step}`
     : null,
   orient.wave_required ? 'WAVE REQUIRED — dispatch Tasks' : null,
   orient.context_budget?.recommend_fresh_chat ? 'FRESH CHAT recommended' : null,
-  orient.bruce_action === 'approve' ? 'AWAIT I approve' : null,
-  orient.bruce_action === 'production_readiness_suggested'
-    ? 'SOLSTICE suggested — Bruce may say yes when ready'
+  orient.bruce_action && orient.bruce_action !== 'none'
+    ? `BRUCE NEXT: ${orient.bruce_next_action ?? orient.bruce_action}`
     : null,
-  orient.bruce_action === 'block' ? 'BLOCKED fix gate' : null,
   orient.fox_lock ? 'FOX LOCK — no PASS without Fox verify evidence' : null,
   orient.receipt_valid === false ? 'NO PASS without fresh verify / spot-verify evidence' : null,
   orient.foundation_skip ? `F1 skip eligible: ${orient.foundation_skip.join(', ')}` : null,
@@ -86,7 +88,7 @@ const parts = [
 const ctx = [
   parts.join(' · ') || 'Alfred active.',
   '@gothamFiles/.gate/STATE.md for patrol memory — not chat history.',
-  'autonomy.md: execute next sub-step; Bruce approves demos only.',
+  'Intent split: “what next?” reports status + BRUCE NEXT only; “continue/proceed” executes Alfred-owned work.',
   'Bat-Loop: @gothamFiles/.gate/alfred-lean.md includes loop-engineering.md.',
   'Fox orient done — do not ask Bruce to run scripts.',
   'Receipt ≤4 lines after sub-steps.',

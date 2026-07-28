@@ -31,11 +31,23 @@ const jsonOut = args.has('--json');
 const doInstall = args.has('--install');
 const doCheck = args.has('--check') || (!doInstall && args.size === 0);
 const pruneBundle = args.has('--prune-bundle');
+const MAKER_ONLY_SCRIPTS = [
+  'alfred-audit-smoke.mjs',
+  'alfred-benchmark-smoke.mjs',
+  'alfred-build-bundle.mjs',
+  'alfred-ci.mjs',
+  'alfred-deploy.mjs',
+  'alfred-patrol-resume-smoke.mjs',
+  'alfred-quality-smoke.mjs',
+  'alfred-runtime-smoke.mjs',
+  'alfred-scaffold-smoke.mjs',
+];
 
 const THEMED_OK = {
   skill: 'Alfred      · at your service',
   ponytail: 'Ponytail    · Manor discipline fitted',
   tailwind_design: 'Design      · cave tokens secured',
+  code_structure: 'Structure   · file boundaries secured',
   hooks: 'Bat-signal  · session hooks armed',
   hook_scripts: 'Fox         · surveillance online',
   scripts: 'Bat-computer· patrol scripts deployed',
@@ -47,9 +59,13 @@ const THEMED_OK = {
   presets: 'Presets     · stack kits in the cave',
   alfred_project_rule: 'Alfred      · project rule active',
   alfred_config: 'Bat-Loop    · patrol defaults seeded',
+  alfred_project_config: 'Ledger      · alfred.toml at repo root',
   constitution: 'Charter     · Wayne constitution drafted',
+  gitignore: 'Ledger      · .gitignore secured',
+  cursorignore: 'Manor       · .cursorignore fitted',
   status: 'Ledger      · project-status opened',
   retrofit_context: 'Fox         · brownfield map started',
+  retrofit_audit: 'Fox         · dependency patrol recorded',
   impeccable: 'Impeccable  · slop patrol enlisted',
   deploy_bundle: 'Satchel     · deploy bundle removed',
 };
@@ -92,6 +108,12 @@ const CHECKS = [
     path: '.cursor/rules/tailwind-design.mdc',
     required: true,
   },
+  {
+    id: 'code_structure',
+    label: 'Code structure rule',
+    path: '.cursor/rules/code-structure.mdc',
+    required: true,
+  },
   { id: 'hooks', label: 'Cursor hooks', path: '.cursor/hooks.json', required: true },
   {
     id: 'hook_scripts',
@@ -106,6 +128,12 @@ const CHECKS = [
   { id: 'benchmark', label: '9+ evidence benchmark', path: 'scripts/alfred-benchmark.mjs', required: true },
   { id: 'alfred_spec', label: 'Spec query CLI', path: 'scripts/alfred-spec.mjs', required: true },
   { id: 'gotham', label: 'gothamFiles tree', path: 'gothamFiles/.gate', required: true },
+  {
+    id: 'alfred_project_config',
+    label: 'alfred.toml (project config)',
+    path: 'alfred.toml',
+    required: false,
+  },
   {
     id: 'status',
     label: 'project-status.yml',
@@ -190,6 +218,44 @@ function copyFile(src, dest) {
   copyFileSync(src, dest);
 }
 
+function copyTree(src, dest) {
+  mkdirSync(dest, { recursive: true });
+  for (const entry of readdirSync(src, { withFileTypes: true })) {
+    const from = join(src, entry.name);
+    const to = join(dest, entry.name);
+    if (entry.isDirectory()) copyTree(from, to);
+    else copyFile(from, to);
+  }
+}
+
+/** Idempotent ignore file — create from stub or append missing lines. */
+function seedIgnoreFile(stubName, destRel) {
+  const stubPath = join(skillRoot, 'templates', stubName);
+  const destPath = abs(destRel);
+  if (!existsSync(stubPath)) return { action: 'skip', reason: `${stubName} missing` };
+
+  const stub = readFileSync(stubPath, 'utf8');
+  if (!existsSync(destPath)) {
+    writeFileSync(destPath, stub.endsWith('\n') ? stub : `${stub}\n`);
+    return { action: 'created' };
+  }
+
+  const existing = readFileSync(destPath, 'utf8');
+  const mustHave = ['node_modules/', 'node_modules'];
+  const missing = mustHave.some((line) => !existing.includes(line));
+  if (!missing) return { action: 'present' };
+
+  const append = stub
+    .split('\n')
+    .filter((line) => line.trim() && !line.startsWith('#'))
+    .filter((line) => !existing.includes(line.trim()));
+  if (append.length === 0) return { action: 'present' };
+
+  const prefix = existing.endsWith('\n') ? existing : `${existing}\n`;
+  writeFileSync(destPath, `${prefix}\n# Alfred — added missing patterns\n${append.join('\n')}\n`);
+  return { action: 'patched' };
+}
+
 function mergeHooksJson() {
   const vendorPath = join(vendorRoot, 'hooks.json');
   const destPath = abs('.cursor/hooks.json');
@@ -267,10 +333,45 @@ function runCheck() {
   };
 }
 
+function mergeCustomTomlStub(stubPath, destPath) {
+  if (!existsSync(stubPath) || !existsSync(destPath)) return { merged: false, added: [] };
+  const stubText = readFileSync(stubPath, 'utf8');
+  const stubEntries = new Map();
+  for (const line of stubText.split('\n')) {
+    const m = line.match(/^\s*([a-z_][a-z0-9_]*)\s*=/i);
+    if (m) stubEntries.set(m[1], line.trimEnd());
+  }
+  const destText = readFileSync(destPath, 'utf8');
+  const destKeys = new Set();
+  for (const line of destText.split('\n')) {
+    const m = line.match(/^\s*([a-z_][a-z0-9_]*)\s*=/i);
+    if (m) destKeys.add(m[1]);
+  }
+  const added = [...stubEntries.entries()].filter(([key]) => !destKeys.has(key)).map(([, line]) => line);
+  if (!added.length) return { merged: false, added: [] };
+  writeFileSync(destPath, `${destText.trimEnd()}\n\n# Merged from alfred.toml.stub on install\n${added.join('\n')}\n`);
+  return { merged: true, added: added.map((line) => line.split('=')[0].trim()) };
+}
+
 function runInstall() {
   const actions = [];
   if (!existsSync(vendorRoot)) {
     return { ok: false, error: 'vendor/ missing inside skill folder — reinstall Alfred skill pack' };
+  }
+  const requiredPayload = [
+    'hooks.json',
+    'hooks/alfred-session.mjs',
+    'scripts/alfred-next.mjs',
+    'scripts/alfred-fox.mjs',
+    'scripts/package.json',
+    'skills/production-readiness/SKILL.md',
+  ];
+  const missingPayload = requiredPayload.filter((rel) => !existsSync(join(vendorRoot, rel)));
+  if (missingPayload.length > 0) {
+    return {
+      ok: false,
+      error: `Alfred skill payload incomplete (${missingPayload.join(', ')}). Copy the complete skill folder or use the deploy bundle.`,
+    };
   }
 
   if (present('.cursor/skills/alfred/SKILL.md')) {
@@ -292,6 +393,12 @@ function runInstall() {
     actions.push({ item: 'tailwind_design', action: 'installed' });
   }
 
+  const codeStructureSrc = join(vendorRoot, 'code-structure.mdc');
+  if (existsSync(codeStructureSrc)) {
+    copyFile(codeStructureSrc, abs('.cursor/rules/code-structure.mdc'));
+    actions.push({ item: 'code_structure', action: 'installed' });
+  }
+
   const hooksMerge = mergeHooksJson();
   actions.push({ item: 'hooks', ...hooksMerge });
 
@@ -306,6 +413,10 @@ function runInstall() {
 
   const scriptDir = join(vendorRoot, 'scripts');
   if (existsSync(scriptDir)) {
+    for (const name of MAKER_ONLY_SCRIPTS) {
+      const stale = abs(join('scripts', name));
+      if (existsSync(stale)) rmSync(stale, { force: true });
+    }
     for (const name of readdirSync(scriptDir)) {
       if (!name.endsWith('.mjs') && name !== 'package.json') continue;
       copyFile(join(scriptDir, name), abs(join('scripts', name)));
@@ -328,9 +439,11 @@ function runInstall() {
     }
   }
 
-  const solsticeSkill = join(vendorRoot, 'skills', 'production-readiness', 'SKILL.md');
-  if (existsSync(solsticeSkill)) {
-    copyFile(solsticeSkill, abs('.cursor/skills/production-readiness/SKILL.md'));
+  const solsticeSkill = join(vendorRoot, 'skills', 'production-readiness');
+  if (existsSync(join(solsticeSkill, 'SKILL.md'))) {
+    const solsticeDest = abs('.cursor/skills/production-readiness');
+    rmSync(solsticeDest, { recursive: true, force: true });
+    copyTree(solsticeSkill, solsticeDest);
     actions.push({ item: 'production_readiness', action: 'installed' });
   } else {
     actions.push({ item: 'production_readiness', action: 'skip', reason: 'vendor skill missing' });
@@ -386,11 +499,18 @@ function runInstall() {
     actions.push({ item: 'alfred_project_rule', action: 'installed' });
   }
 
-  const customStub = join(skillRoot, 'templates/custom.toml.stub');
-  const customDest = abs('gothamFiles/.alfred/custom.toml');
-  if (existsSync(customStub) && !existsSync(customDest)) {
-    writeFileSync(customDest, readFileSync(customStub, 'utf8'));
-    actions.push({ item: 'alfred_config', action: 'created' });
+  const alfredStub = join(skillRoot, 'templates/alfred.toml.stub');
+  const alfredDest = abs('alfred.toml');
+  if (existsSync(alfredStub) && !existsSync(alfredDest)) {
+    writeFileSync(alfredDest, readFileSync(alfredStub, 'utf8'));
+    actions.push({ item: 'alfred_project_config', action: 'created' });
+  } else if (existsSync(alfredStub) && existsSync(alfredDest)) {
+    const merged = mergeCustomTomlStub(alfredStub, alfredDest);
+    actions.push({
+      item: 'alfred_project_config',
+      action: merged.merged ? 'merged' : 'present',
+      ...(merged.added.length && { keys: merged.added.join(', ') }),
+    });
   }
 
   const constitutionStub = join(skillRoot, 'templates/CONSTITUTION.md.stub');
@@ -400,6 +520,9 @@ function runInstall() {
     writeFileSync(constitutionDest, readFileSync(constitutionStub, 'utf8'));
     actions.push({ item: 'constitution', action: 'created' });
   }
+
+  actions.push({ item: 'gitignore', ...seedIgnoreFile('.gitignore.stub', '.gitignore') });
+  actions.push({ item: 'cursorignore', ...seedIgnoreFile('.cursorignore.stub', '.cursorignore') });
 
   const stub = join(skillRoot, 'templates/project-status.yml.stub');
   const statusPath = abs('project-status.yml');
@@ -417,7 +540,7 @@ function runInstall() {
   }
 
   if (isBrownfield() && existsSync(abs('scripts/alfred-fox.mjs'))) {
-    const ctx = spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--context', '--quiet'], {
+    const ctx = spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--map', '--quiet'], {
       cwd: projectRoot,
       encoding: 'utf8',
       timeout: 120000,
@@ -425,7 +548,17 @@ function runInstall() {
     actions.push({
       item: 'retrofit_context',
       action: ctx.status === 0 ? 'mapped' : 'skip',
-      ...(ctx.status !== 0 && { reason: 'run manually: node scripts/alfred-fox.mjs --context' }),
+      ...(ctx.status !== 0 && { reason: 'run manually: node scripts/alfred-fox.mjs --map' }),
+    });
+    const audit = spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--dependency-audit', '--quiet'], {
+      cwd: projectRoot,
+      encoding: 'utf8',
+      timeout: 180000,
+    });
+    actions.push({
+      item: 'retrofit_audit',
+      action: audit.status === 0 ? 'recorded' : 'skip',
+      ...(audit.status !== 0 && { reason: 'dependency audit found critical issues or could not run; inspect DEPENDENCY_AUDIT.md' }),
     });
   }
 

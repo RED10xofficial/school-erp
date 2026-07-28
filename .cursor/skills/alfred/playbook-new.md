@@ -1,5 +1,10 @@
+---
+load_scope: never-lean
+---
+
 # Alfred — New Project Playbook (legacy full copy)
 
+> **load_scope: never-lean** — LEAN must not load this file.
 > **LEAN / feature_loop:** load `playbook-index.md` → one shard from `preflight.json → playbook` — **not this file**.
 > Bruce never chooses shards; Fox sets `playbook` in preflight.
 > For existing projects → `playbook-retrofit.md`
@@ -445,16 +450,20 @@ Alfred, read @gothamFiles/docs/FEATURE_LIST.md @gothamFiles/docs/CONSTRAINTS.md 
 
 1. Verify NFR.md has no blank fields — flag missing items
 2. Verify i18n field is present and answered
-3. List all features with F-ids, risk level, and milestone groupings
-4. Create or update ROADMAP.md (root)
-5. Update project-status.yml:
+3. Verify platform baseline + **domain completeness** (see playbook-discovery.md)
+4. List all features with F-ids, risk level, and milestone groupings
+5. Create or update ROADMAP.md (root)
+6. Update project-status.yml:
    - discovery.status: done
    - discovery.nfr: true
+   - discovery.domain_completeness_pass: done
    - Fill features array (with risk field from FEATURE_LIST)
    - Set project.type: [web-app | api | cli | mobile | library] — infer from CONSTRAINTS.md / brief
    - Set current_phase: prd
-6. Tell me the next step, Alfred.
+7. Tell me the next step, Alfred.
 ```
+
+> **Domain completeness (mandatory):** Full protocol in `playbook-discovery.md`. Noun CRUD without joins/workflows/surfaces (or explicit deferral) is a discovery FAIL for every domain.
 
 ---
 
@@ -706,6 +715,7 @@ B. gothamFiles/docs/DATABASE.md
 
 Alfred, flag any cross-module DB queries if arch_pattern = modular-monolith.
 Alfred, flag any entity not linked to a feature in FEATURE_LIST.
+Alfred, flag any relationship (FK / one-to-many / many-to-many) with **no** matching association F-id in FEATURE_LIST `## Domain associations` and no OUT_OF_SCOPE / OPEN_QUESTION deferral — do not invent silent joins.
 
 ────────────────────────────────────────
 C. gothamFiles/docs/CICD.md
@@ -1011,7 +1021,7 @@ Tell Master Bruce design_system is complete and recommend the next step (cave in
 **Run all sub-steps per feature. Start from the lowest incomplete step.**
 Alfred checks `project-status.yml features[FN]` to determine where to begin.
 
-**LEAN loop:** `node scripts/alfred-next.mjs` → `@gothamFiles/.gate/preflight.json` + listed files only. New chat per sub-step.
+**LEAN loop:** `node scripts/alfred-next.mjs` → `@gothamFiles/.gate/preflight.json` + listed files only. Keep the same chat while context is PEAK/GOOD; rotate only when Fox marks DEGRADING/ROTATE/POOR.
 
 **Skills for this sub-step** (token-optimal):
 1. Always: `@.agents/skills/[project]/SKILL.md` (distilled index)
@@ -1302,9 +1312,9 @@ Update project-status.yml features[FN].backend: true when green.
 
 *"What cannot be observed cannot be trusted, Master Bruce. Every feature must speak."*
 
-**Sub-step 3.5 is mandatory** for all tracks including gotham-lite and bat-signal. Minimum scope for lite/bat-signal: WARN/ERROR log on the critical path only (2–3 lines). Full scope for gotham/oracle.
+**Required:** gotham/oracle features with a backend run sub-step 3.5. For gotham-lite and bat-signal, `custom.toml → skip_observability_lite = true` skips 3.5 by default and Alfred records the reason in `notes[]`.
 
-**Skip only when:** `custom.toml → skip_observability_lite = true` is explicitly set by the team admin. This is an opt-out, not an opt-in. Alfred logs the skip reason in `notes[]`.
+When the lite skip is disabled, minimum scope is WARN/ERROR logging on the critical path only (2–3 lines). Frontend-only/CLI/library features with no applicable runtime signal mark the step `skipped` with reason.
 
 ```
 Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/docs/OBSERVABILITY.md
@@ -1487,7 +1497,7 @@ update docs → @theme/components → React, re-demo until approved.
 
 If `custom.toml → staging_demo = true`: Alfred confirms staging URL is live and smoke passes before accepting "I approve". Alfred asks Bruce for the staging URL on first feature if not in CICD.md.
 
-**Fox converge (before Bruce approves):** `node scripts/alfred-fox.mjs --converge --feature FN` — every AC covered in code/tests. Fix gaps; re-run until PASS (skipped when `converge_required = false` or `track: bat-signal`).
+**Fox before Bruce approves:** `node scripts/alfred-fox.mjs --converge --feature FN` then **`--graph-check`** — every AC covered and graph PASS (`pre_demo_ready`). Fix gaps; re-run until PASS (skipped when `converge_required = false` or `track: bat-signal`). Do not invite Bruce while `graph_pre_demo.pre_demo_ready: false`.
 
 If approved:
 - TRACEABILITY.md covers every AC for FN (Gatekeeper checks)

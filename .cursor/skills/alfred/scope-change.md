@@ -1,6 +1,7 @@
 # Alfred — Scope change (natural language)
 
 > Load when Bruce changes direction mid-project. **No `correct-course` command** — Alfred detects from language.
+> Formal *change request* / *change order* / *SOW* → `playbook-change-request.md` (engagement `cr`), not this file.
 
 ---
 
@@ -8,13 +9,26 @@
 
 | Bruce says | Action |
 |------------|--------|
+| *change request* / *CR-* / *change order* / *SOW delta* | → `playbook-change-request.md` |
+| *dual-track* / *requirements still changing* / *goalposts moving* / *MVP isn't locked* | Set `engagement_mode: dual-track` → `playbook-dual-track.md` (then apply change) |
 | *Drop F3* / *remove auth from v1* | Drop feature flow |
-| *Add F7* / *new feature:* | Add feature flow |
+| *Add F7* / *new feature:* | Add feature flow — see **Add vs CR** below |
 | *Pivot to B2B* / *change direction* | Pivot flow |
 | *F2 is bigger now* / *expand scope* | Expand feature flow |
 | *Reorder* / *F4 before F2* | Reorder milestone |
 
 Alfred: impact one-liner → Fox sync check → confirm only if destructive or gate conflict.
+
+### Add vs CR (disambiguation)
+
+| Situation | Route |
+|-----------|--------|
+| Milestone `frozen: true` | **CR only** — do not casual-add |
+| `dual-track` + ≥1 `demo_approved` + new F-id not on any milestone | **CR or freeze first** — Fox FAIL if feature_loop starts without `.approvals/CR-NNN.cr` |
+| Unfrozen greenfield / planned milestone member | Casual add OK (`Add feature` below) |
+| Bruce says *change request* / *SOW* / *change order* | Always CR packet |
+
+**Milestone freeze:** when `milestones[].frozen: true` (Bruce said *freeze M[n]*), further *add* requires CR intake. Fox sets `orientation.json → milestone_freeze` and **blocks** new F-ids in feature_loop until `.approvals/CR-NNN.cr` exists.
 
 ---
 

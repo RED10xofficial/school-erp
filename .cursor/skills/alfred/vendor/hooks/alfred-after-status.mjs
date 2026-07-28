@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * postToolUse — run Gatekeeper after project-status.yml edits (planning + build phases).
+ * postToolUse / afterShellExecution — refresh workflow-track.json after workflow source changes.
+ * The tracker is derived; agents never edit it manually.
  */
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
@@ -11,7 +12,20 @@ function extractPath(input) {
   return String(ti.path ?? ti.file_path ?? ti.target_notebook ?? '').replace(/\\/g, '/');
 }
 
+function extractCommand(input) {
+  const ti = input.tool_input ?? input.input ?? input.arguments ?? {};
+  return String(input.command ?? ti.command ?? '');
+}
+
 function readPhase() {
+  const jsonPath = join(process.cwd(), 'project-status.json');
+  if (existsSync(jsonPath)) {
+    try {
+      return JSON.parse(readFileSync(jsonPath, 'utf8')).current_phase ?? null;
+    } catch {
+      return null;
+    }
+  }
   const statusPath = join(process.cwd(), 'project-status.yml');
   if (!existsSync(statusPath)) return null;
   const text = readFileSync(statusPath, 'utf8');
@@ -35,13 +49,23 @@ try {
 }
 
 const tool = String(input.tool_name ?? input.tool ?? input.name ?? '');
-if (!/Write|StrReplace|EditNotebook/i.test(tool)) {
+const editTool = /Write|StrReplace|EditNotebook/i.test(tool);
+const command = extractCommand(input);
+const shellEvent = !!command || /Shell|Terminal/i.test(tool);
+if (!editTool && !shellEvent) {
   console.log('{}');
   process.exit(0);
 }
 
 const path = extractPath(input);
-if (!path.endsWith('project-status.yml')) {
+const statusEdit = /(?:^|\/)project-status\.(?:yml|json)$/.test(path);
+const artifactEdit =
+  /(?:^|\/)gothamFiles\/docs\//.test(path) ||
+  /(?:^|\/)gothamFiles\/\.approvals\//.test(path) ||
+  /(?:^|\/)gothamFiles\/\.gate\/(?:tower-review|rework)\.json$/.test(path);
+const workflowShell =
+  shellEvent && /\b(?:alfred-(?:fox|gate|next|patrol)|project-status\.(?:yml|json)|gothamFiles)\b/i.test(command);
+if (!statusEdit && !artifactEdit && !workflowShell) {
   console.log('{}');
   process.exit(0);
 }
@@ -56,7 +80,7 @@ const gatedPhase =
 
 let gateLine = 'Fox re-orients — run node scripts/alfred-gate.mjs if unsure.';
 
-if (gatedPhase) {
+if (statusEdit && gatedPhase) {
   const gate = spawnSync(process.execPath, ['scripts/alfred-gate.mjs', '--json'], {
     cwd: process.cwd(),
     encoding: 'utf8',
@@ -77,15 +101,18 @@ if (gatedPhase) {
       gateLine = 'Fox Lock — Gatekeeper ran — read gate output.';
     }
   }
-  spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--orient', '--recompute', '--quiet'], {
-    cwd: process.cwd(),
-    encoding: 'utf8',
-    timeout: 30000,
-  });
 }
+
+const orient = spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--orient', '--recompute', '--quiet'], {
+  cwd: process.cwd(),
+  encoding: 'utf8',
+  timeout: 30000,
+});
+const refreshed = (orient.status ?? 1) === 0;
+if (!refreshed) gateLine += ` — workflow refresh failed (exit ${orient.status ?? 'null'})`;
 
 console.log(
   JSON.stringify({
-    additional_context: `project-status.yml changed — ${gateLine} Receipt PASS requires matching verify-last.json fingerprint.`,
+    additional_context: `${statusEdit ? 'Project status' : 'Workflow artifact'} changed — workflow-track.json ${refreshed ? 'refreshed' : 'stale'}. ${gateLine} Receipt PASS requires matching verify-last.json fingerprint.`,
   })
 );

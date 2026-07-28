@@ -1,6 +1,6 @@
 # Alfred — Team mode
 
-> Load when `project.team.mode: team` in `project-status.yml`, or when Bruce mentions multiple developers during discovery/architecture. Each developer runs Alfred in their own Cursor session — Alfred identifies them via `git config` at orient.
+> Load when `project.team.mode: team` in `project-status.yml`, or when Bruce mentions multiple developers during discovery/architecture. Each developer runs Alfred in their own Cursor session. Git identity is used when available; non-git projects use explicit/local identity and remain fully supported.
 
 ---
 
@@ -15,9 +15,9 @@ Solo project: `project.team.mode: solo` — this file never loads.
 
 ---
 
-## Developer registration (zero questions — Fox reads git)
+## Developer registration
 
-**No onboarding question is asked.** Fox discovers the team automatically from the git history.
+Fox discovers identity from git when available. Without git, Alfred registers the local OS identity or the name Bruce supplies; git initialization is never required.
 
 ### How Fox builds the team register
 
@@ -33,9 +33,10 @@ Fox runs this at `--orient` whenever `team.mode: team`. Each unique `name|email`
 | Existing repo with commits | Reads all unique committers; registers everyone found |
 | Greenfield (no commits yet) | Registers the current `git config user.name` as first developer (and lead) |
 | New developer commits for first time | Fox detects the new entry at that developer's next orient; registers them silently |
-| No git config on workstation | *"Fox could not read your git identity — run `git config user.name 'Your Name'` and restart."* |
+| Git repository without user config | Fox uses explicit `--name` or the local OS username; it does not block |
+| No git repository | `Fox --who --name "Alice"` registers an explicit identity; otherwise the local OS username is used |
 
-**No question is ever asked about team membership.** The git log is the source of truth.
+Git history is a convenience, not a prerequisite. `gothamFiles/.gate/team-state.json` is Alfred's operational team register.
 
 ### Lead assignment
 

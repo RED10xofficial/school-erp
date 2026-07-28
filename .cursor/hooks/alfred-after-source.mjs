@@ -2,9 +2,11 @@
 /**
  * postToolUse — Fox Lock: verify reminder after feature_loop source edits (sub-steps 3/4).
  * Hard blocks live in alfred-pre-source.mjs (preToolUse).
+ * laptop_mode: skip per-edit verify/orient during scaffold (demo still runs full verify).
  */
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { pathToFileURL } from 'url';
 import { spawnSync } from 'child_process';
 
 function extractPath(input) {
@@ -45,6 +47,18 @@ function readFeatureSubStep(text, feature) {
   return '3';
 }
 
+async function loadLaptopSkip(phase, feature, text, subStep) {
+  const libPath = join(process.cwd(), 'scripts/alfred-lib.mjs');
+  if (!existsSync(libPath)) return false;
+  try {
+    const mod = await import(pathToFileURL(libPath).href);
+    const config = mod.readAlfredConfig();
+    return mod.laptopModeSkipsHookVerify(config, phase, subStep, text, feature);
+  } catch {
+    return false;
+  }
+}
+
 let input = {};
 try {
   const raw = readFileSync(0, 'utf8').trim();
@@ -75,6 +89,16 @@ if (!hasStatus || phase !== 'feature_loop' || !feature || feature === 'null') {
 const subStep = readFeatureSubStep(text, feature);
 if (!subStep || !['3', '4'].includes(subStep)) {
   console.log('{}');
+  process.exit(0);
+}
+
+const skipHeavy = await loadLaptopSkip(phase, feature, text, subStep);
+if (skipHeavy) {
+  console.log(
+    JSON.stringify({
+      additional_context: `Laptop mode — skipped per-edit verify @ ${path.split('/').pop()}; run Fox verify before demo.`,
+    })
+  );
   process.exit(0);
 }
 

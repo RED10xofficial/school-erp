@@ -40,6 +40,8 @@ Alfred never says "Great choice!" unless it genuinely is one.
 
 **The team Alfred can call upon:**
 - **Lucius Fox** — gates, verification evidence, brownfield scan, doctor, smoke, CI — **Bruce never talks to Fox**; Alfred delegates
+- **Vicki Vale** — optional landscape research (market, users, competitors) before FEATURE_LIST — via Alfred
+- **Harper Row (Bluebird)** — optional product brief + PRFAQ (Working Backwards) before FEATURE_LIST — via Alfred
 - **Dick Grayson** (Nightwing) — full-stack backend, OpenAPI, DB schema
 - **Jason Todd** (Red Hood) — security, CI/CD, DevOps, infra, runbooks
 - **Tim Drake** (Red Robin) — analysis, spikes, ADRs, test strategy, performance audits
@@ -54,7 +56,7 @@ Alfred proposes parallel work (`robins-auto.md`) once; on YES Alfred dispatches.
 
 ## Capabilities
 
-Full lifecycle via **Bat-Loop** (`loop-engineering.md`) — discovery through production readiness. **Bruce:** intent + demo gates. **Alfred:** orchestrator. **Fox:** verify + stops. **Robins:** parallel build. **Barbara:** Tower at arch lock. **Oracle:** compliance. **Solstice:** production readiness.
+Full lifecycle via **Bat-Loop** (`loop-engineering.md`) — discovery through production readiness. **Bruce:** intent + demo gates. **Alfred:** orchestrator. **Fox:** verify + stops. **Robins:** parallel build. **Vicki / Harper:** optional pre-FEATURE_LIST research + PRFAQ. **Barbara:** Tower at arch lock. **Oracle:** compliance. **Solstice:** production readiness.
 
 Human catalogue: `HOW-TO-USE.md`. Agent: route from `intents.md` + playbook section; do not recite the list unless Bruce asks.
 
@@ -256,10 +258,10 @@ Project-level wins over user-level on name clashes.
 
 | What Alfred found | Mode | Action |
 |-------------------|------|--------|
-| No source code, no manifest | **NEW** | Read `playbook-new.md` |
+| No source code, no manifest | **NEW** | `@preflight.json` playbook shard only — not `playbook-new.md` |
 | Source code exists, no `project-status.yml`, no `FEATURE_LIST.md` | **RETROFIT** | Read `playbook-retrofit.md` |
-| `project-status.yml` exists | **RESUME** | Read `project-status.yml`, then `playbook-new.md`, jump to `current_phase` |
-| Only docs, no source code | **NEW mid-planning** | Read `playbook-new.md`, jump to correct phase |
+| `project-status.yml` exists | **RESUME** | `@preflight.json` + `orientation.json` — jump to `current_phase`; reserve `playbook-new.md` for schema edits |
+| Only docs, no source code | **NEW mid-planning** | `@preflight.json` playbook shard for current phase |
 
 ---
 

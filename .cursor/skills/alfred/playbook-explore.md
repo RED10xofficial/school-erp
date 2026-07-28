@@ -36,7 +36,7 @@
 | ≤12 lines total (FULL shape) | Write FEATURE_LIST, PRD, yaml |
 | One clarifying question if blocking | Run kickoff debrief |
 | Infer from CONSTRAINTS if declared | Ask stack Bruce already stated |
-| Suggest track (gotham-lite / bat-signal) | Ask Bruce to pick a workflow |
+| Suggest bat-signal when scope fits; keep gotham-lite provisional until ≤8 features + discovery + all PRDs + architecture + cave PASS | Ask Bruce to pick a workflow |
 
 ---
 

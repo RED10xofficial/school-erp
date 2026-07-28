@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+/**
+ * Reference adapter — wire your Playwright + axe + screenshot tooling here.
+ * Alfred does not ship a full E2E runner; this stub shows the evidence contract
+ * Fox accepts via: node scripts/alfred-fox.mjs --rendered-quality --feature FN --input <out.json>
+ *
+ * Expected output JSON (written to --out):
+ * {
+ *   "source": "playwright-axe",
+ *   "raw_artifacts": ["test-results/report.json", "test-results/home.png"],
+ *   "journeys": { "passed": 2, "total": 2 },
+ *   "accessibility": { "serious": 0, "critical": 0 },
+ *   "visual": { "verdict": "PASS", "changed": 0, "reviewed": true }
+ * }
+ *
+ * Suggested stack (consumer installs):
+ *   @playwright/test, @axe-core/playwright
+ * Viewports: mobile (375) + tablet (768) + desktop (1280); light/dark when DESIGN.md says both.
+ */
+import { writeFileSync, mkdirSync } from 'fs';
+import { dirname, join } from 'path';
+
+const feature = process.argv.includes('--feature')
+  ? process.argv[process.argv.indexOf('--feature') + 1]
+  : 'F1';
+const out =
+  process.argv.includes('--out')
+    ? process.argv[process.argv.indexOf('--out') + 1]
+    : join('gothamFiles', '.gate', `${feature}-rendered-quality.input.json`);
+
+// ponytail: placeholder evidence — replace body with real Playwright/axe results.
+const evidence = {
+  source: 'rendered-quality-adapter-stub',
+  raw_artifacts: [],
+  journeys: { passed: 0, total: 0 },
+  accessibility: { serious: 0, critical: 0 },
+  visual: { verdict: 'UNKNOWN', changed: 0, reviewed: false },
+  note: 'Replace this stub with Playwright journeys + axe + screenshot review before demo.',
+};
+
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(out, `${JSON.stringify(evidence, null, 2)}\n`);
+console.log(`Wrote ${out} — fill journeys/a11y/visual then Fox --rendered-quality --feature ${feature} --input ${out}`);
+process.exit(1);

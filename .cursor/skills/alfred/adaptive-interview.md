@@ -29,7 +29,7 @@ Scan in order:
 
 | Source | What to extract |
 |--------|-----------------|
-| Bruce's **current message** | users, budget, stack, audience, problem, features, compliance, timeline |
+| Bruce's **current message** | users, budget, stack, audience, problem, features, compliance, timeline, **production target date**, delivery team size/collaboration, **design sources** (Figma/XD URLs, web reference URLs, explicit *none*) |
 | **This conversation** (active chat) | same |
 | `concerns-capture.md` | declarations already persisted |
 | `gothamFiles/docs/CONSTRAINTS.md` | stack, limits |
@@ -64,18 +64,62 @@ For every topic the phase needs, assign:
 | *must be GDPR* | `NFR` compliance GDPR Y; `track: oracle` if heavy | compliance yes/no |
 | *React, Express, monorepo…* | full stack per `concerns-capture.md` | all stack questions |
 | *I want to build a todo app for my team* | problem + audience known | "who are the users" / "what problem" |
+| *figma.com/design/…* or *Figma: [url]* | `design_sources.status: provided`; append URL to `design_sources.figma[]`; `resolved: true` | design-sources question (UI) |
+| *match stripe.com* / *like linear.app* | `design_sources.status: provided`; append to `design_sources.web[]`; stub `DESIGN.md` → References | design-sources question |
+| *no design yet* / *none* / *define look later* | `design_sources.status: none`; `resolved: true` | design-sources question (UI) |
+| *ship by [date]* / *production [date]* / *go live [month]* | `schedule.production_target: YYYY-MM-DD`; `schedule.source: bruce`; `resolved: true` | schedule question |
+| *no date* / *no deadline* / *whenever* / *none* (for schedule) | `schedule.production_target: null`; `schedule.source: none`; `resolved: true` — Alfred proposes dated milestones at FEATURE_LIST | schedule question |
 
 **Risky inference** (confirm with one question): regulated health data, payment processing, multi-tenant isolation, 99.9% uptime — if Bruce did not say but app type implies.
+
+**Greenfield exception — delivery team is a main question, not a deferrable guess.** Product users are not the development team. Unless Bruce explicitly states how many humans will build the project and how they will collaborate, keep this topic `UNKNOWN` and ask one combined question before kickoff approval:
+
+> *"How many humans will build this, Master Bruce — and will they work sequentially, pair, or own features in parallel?"*
+
+Persist the answer immediately:
+
+```yaml
+team:
+  mode: solo | team
+  size: 1
+  collaboration: solo | sequential | paired | parallel_owners
+  parallel_work_enabled: false
+project:
+  ceremony_tier: lite | standard | enterprise
+```
+
+Set `parallel_work_enabled: true` only for `parallel_owners`. Infer the ceremony tier from `workflow-profiles.md`. Do not treat the stub's `team.mode: solo` / `size: 1` as confirmation; an explicit answer or an explicit statement in Bruce's brief is required.
+
+**Greenfield exception — production schedule is a main question, not a silent skip.** Unless Bruce states a target production / go-live date **or** explicitly says *none* / *no deadline*, keep this topic `UNKNOWN` and ask before kickoff approval:
+
+> *"Do you have a target production date, Master Bruce — or say none and I shall propose dated milestones once the feature list is forged?"*
+
+Persist the answer immediately:
+
+```yaml
+schedule:
+  production_target: "2026-12-01"   # ISO date, or null when none
+  source: bruce | none              # bruce = Bruce set the date; none = Alfred will date milestones
+  resolved: true
+  notes: ""
+```
+
+When `source: bruce`, Alfred back-plans `milestones[].target_date` from `production_target` at FEATURE_LIST time. When `source: none`, Alfred assigns a sensible date per milestone (and a derived production target) and presents them for confirmation with the feature list. Fox warns when a milestone `target_date` is overdue and the milestone is not `complete`.
 
 ### Step 4 — Priority when multiple gaps
 
 Ask **one** question, highest priority first:
 
 1. **Cannot name v1** — no problem, no users, no features at all
-2. **Blocks arch pattern** — contradictory signals only
-3. **Blocks security/compliance** — sensitive data unclear
-4. **Blocks feature list** — domain unknown
-5. Everything else — defer to `OPEN_QUESTIONS.md` with sensible defaults
+2. **Greenfield delivery team** — human count + collaboration model not explicitly known
+3. **Design sources (UI only)** — `project.type` is `web-app` or `mobile` and Bruce has not supplied Figma/web URLs **nor** explicitly said *none* / *no refs*
+4. **Production schedule** — target production date not stated and not explicitly *none*
+5. **Blocks arch pattern** — contradictory signals only
+6. **Blocks security/compliance** — sensitive data unclear
+7. **Blocks feature list** — domain unknown
+8. Everything else — defer to `OPEN_QUESTIONS.md` with sensible defaults
+
+**Foundation rule:** ask **one** highest-priority UNKNOWN per turn until kickoff may proceed. If Bruce's first message (or attached PRD) already covers every foundation topic → **zero questions** — persist all KNOWN/INFERRED values and deliver kickoff debrief immediately.
 
 ### Step 5 — End interview early
 
@@ -98,6 +142,9 @@ Alfred does **not** walk this list — only checks gaps against it.
 | Problem / value | Yes — unless stated |
 | Who uses it | Yes — unless stated or inferable |
 | v1 features (rough) | Yes — unless stated |
+| Delivery team | Yes for greenfield — explicit human count + collaboration model; never silently default solo |
+| Design sources | Yes for `web-app` / `mobile` — Figma/web/XD URLs **or** explicit *none*; N/A for `api` / `cli` / `library` |
+| Production schedule | Yes for greenfield — ISO production/go-live date **or** explicit *none* (Alfred dates milestones); never silently omit |
 | Scale | Can infer from user count hints |
 | Budget posture | Can infer from "cost effective" etc. |
 | Stack | Only if Bruce cares — else defer to architecture |
@@ -115,6 +162,33 @@ Alfred does **not** walk this list — only checks gaps against it.
 | Compliance | KNOWN from NFR or ask one question if domain suggests regulation |
 
 **Topic pool in playbook is reference for inference — not a questionnaire to administer.**
+
+### Design sources (UI projects — gap only)
+
+When `project.type` is `web-app` or `mobile`:
+
+| Status | Meaning | Action |
+|--------|---------|--------|
+| **KNOWN provided** | Figma/XD/web URLs in message, PRD, or `SUPPLIED-REQUIREMENTS.md` | Persist URLs; `design_sources.status: provided`; `resolved: true`; stub `DESIGN.md` → References |
+| **KNOWN none** | *no design*, *none*, *define later*, *no Figma* | `design_sources.status: none`; `resolved: true` |
+| **UNKNOWN** | UI project, no URLs and no explicit none | Ask once: *"Do you have design references — Figma, Adobe XD export, or a site whose look we should match? URLs welcome; none is fine."* |
+
+Persist immediately:
+
+```yaml
+design_sources:
+  status: none | provided | pending
+  resolved: true
+  figma: []    # figma.com URLs
+  web: []      # reference site URLs
+  xd: []       # Adobe XD share/export notes or URLs
+  notes: ""
+phases:
+  discovery:
+    design_sources: true
+```
+
+Do **not** fetch Figma at foundation — record URLs only. Import runs at `design_system` when MCP is available.
 
 ---
 
@@ -160,11 +234,12 @@ When no questions needed:
 
 ## Standing orders
 
-1. **Never** open discovery with a generic question if Bruce's first message already contains product + scale hints
-2. **Never** ask a question answerable from the current message, prior messages, or artifacts
-3. **question_count** reflects questions **asked**, not topics **covered**
-4. **≤5 target, max 10** applies to questions asked — not to a mandatory checklist
-5. Bat-signal: max **3** questions only if repro intent unclear — same gap scan applies
+1. **Never** open discovery with a generic question if Bruce's first message already contains product + scale hints; ask foundation gaps **only** for topics still UNKNOWN (team, design sources on UI, etc.)
+2. **Never** ask any foundation question when the brief + artifacts already resolve that topic — a complete PRD with Figma links and team size may yield **question_count: 0**
+3. **Never** ask a question answerable from the current message, prior messages, or artifacts
+4. **question_count** reflects questions **asked**, not topics **covered**
+5. **≤5 target, max 10** applies to questions asked — not to a mandatory checklist
+6. Bat-signal: max **3** questions only if repro intent unclear — same gap scan applies
 
 ---
 
@@ -191,3 +266,20 @@ If Alfred can propose a sensible FEATURE_LIST from domain knowledge without aski
 If feature scope ambiguous:
 
 → **1 question**: *"For ten users, shall v1 cover tasks and assignments only, or do you need comments and due dates as well?"*
+
+### Example: complete brief — zero foundation questions
+
+**Bruce:** *"Two devs in parallel. Team task tracker for ~10 users, cost-effective. Figma: https://figma.com/design/abc. React + Node."*
+
+**Alfred gap scan:**
+
+| Topic | Status |
+|-------|--------|
+| Problem | KNOWN |
+| Users | KNOWN |
+| Delivery team | KNOWN — 2, parallel |
+| Design sources | KNOWN — Figma URL |
+| Budget / scale | INFERRED |
+| Stack | KNOWN |
+
+→ **0 questions**, persist all, kickoff debrief, *Proceed?*

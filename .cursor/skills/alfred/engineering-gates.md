@@ -24,15 +24,37 @@ Set `phases.discovery.feasibility: true`.
 
 ---
 
-## 1.6. Intent debt (Bat-Loop — demo rejected 2×, escalates at 3×)
+## 1.1. Durable demo feedback (first rejection — docs before code)
 
-**When:** Bruce rejects demo twice for the same F-id (`rework.json` count ≥ 2 or two `notes[]` entries *demo rejected F[N]*).
+**When:** Bruce's demo feedback changes product behavior, scope, acceptance criteria, a design token/rule, architecture, API/data contracts, security, constraints, or an NFR.
+
+**Gate:** Alfred must classify the change and update the durable source of truth before any code rework:
+
+| Feedback changes | Required source-of-truth update |
+|---|---|
+| Requirement / scope / AC | Feature PRD; FEATURE_LIST / OUT_OF_SCOPE if scope or ordering changed |
+| Design token / visual rule / component contract | DESIGN-TOKENS + token CSS `@theme`; DESIGN_SYSTEM / DESIGN as applicable |
+| Architecture / API / data | ADR / ARCHITECTURE / OpenAPI / schema plan as applicable |
+| Security / quality / operational constraint | SECURITY / NFR / CONSTRAINTS / TEST_STRATEGY as applicable |
+| Implementation defect only | No requirement rewrite; preserve AC and record failing evidence |
+
+Alfred tells Bruce which category was detected and names the artifacts being changed. Then update `project-status.yml` notes, reconcile TRACEABILITY and affected test/design plans, and rerun the earliest invalidated sub-step. **FAIL** if implementation changes begin while durable feedback exists only in chat or `notes[]`.
+
+Fox persists `gothamFiles/.gate/FN-rejections.json` and `FN-docs-reconciled.json`. Product source remains locked until Alfred records the touched PRD/token/ADR/NFR artifacts with `--docs-reconciled --feature FN --artifacts ...`.
+
+This first-rejection gate preserves the decision for future sessions. The counter below remains the escalation mechanism for repeated rejection.
+
+---
+
+## 1.1a. Intent debt (Bat-Loop — demo rejected 2×, escalates at 3×)
+
+**When:** Bruce rejects demo twice for the same F-id (`FN-rejections.json → count >= 2`).
 
 **Fox:** run `--reconcile --feature FN` before any further code sub-steps.
 
 **Alfred:** Receipt `Blocker: intent debt — spec reconcile required`. Do not patch code until PRD/OpenAPI/TRACEABILITY align with Bruce's rejection notes.
 
-**Escalation at 3rd rejection (`rework.json` count ≥ 3 on the same F-id):** `--reconcile` alone has already failed to close the gap twice — repeating it a third time is not a fix, it's a loop. Alfred stops proposing spec patches and instead:
+**Escalation at 3rd rejection (`FN-rejections.json → count >= 3`):** `--reconcile` alone has already failed to close the gap twice — repeating it a third time is not a fix, it's a loop. Alfred stops proposing spec patches and instead:
 
 1. Sets `features[FN].status: escalated` and Receipt: `Blocker: 3x demo rejection — escalating, not re-patching`.
 2. Offers Barbara tower-review (idea mode) on **this feature alone**: *"Master Bruce, F[N] has missed the mark three times — before I try a fourth patch, I'd like Barbara to challenge the PRD itself. Shall I?"*
@@ -41,7 +63,7 @@ Set `phases.discovery.feasibility: true`.
 
 ---
 
-## 1.5. Architecture templates (architecture — stack declared)
+## 1.2. Architecture templates (architecture — stack declared)
 
 **When:** `project.stack` is already declared in `CONSTRAINTS.md`.
 
@@ -57,7 +79,7 @@ Instead of writing `SECURITY.md`, `TEST_STRATEGY.md`, and `ARCHITECTURE.md` from
 
 ---
 
-## 1.7. API versioning strategy gate (architecture — mandatory for APIs)
+## 1.3. API versioning strategy gate (architecture — mandatory for APIs)
 
 **When:** `project.type: api` OR `project.type: web-app` with a backend API.
 
@@ -180,7 +202,7 @@ Set `architecture.test_strategy_doc: true`.
 
 ---
 
-## 4.5. DX_SETUP verify commands (polyglot — mandatory when no package.json)
+## 4.1. DX_SETUP verify commands (polyglot — mandatory when no package.json)
 
 **When:** `project.type` is not Node-only OR repo has no `package.json` scripts.
 
@@ -256,7 +278,7 @@ Perf sub-step 5.5 is **mandatory** at milestone debrief when this section exists
 
 ---
 
-## 6.5. `.env.example` gate (cave inspection — mandatory)
+## 7.1. `.env.example` gate (cave inspection — mandatory)
 
 **When:** `project.type` requires a backend AND any features are in `feature_loop` status.
 
@@ -276,14 +298,14 @@ Cave inspection blocks on FAIL. CONCERNS blocks unless Bruce acknowledges.
 
 ---
 
-## 6.5b. Repo-wide secret scan (cave inspection + pre-commit — mandatory)
+## 7.2. Repo-wide secret scan (cave inspection + pre-commit — mandatory)
 
 **When:** Every cave inspection, and every commit when tier 3 git hooks are installed. Not limited to `.env.example` — this scans tracked source files and staged diffs.
 
 **Tool priority (Fox auto-detects):**
 1. `gitleaks detect --source . --no-git -v` (or `gitleaks protect --staged` pre-commit) — preferred
 2. `trufflehog filesystem . --only-verified` — fallback if gitleaks unavailable
-3. Regex fallback (same patterns as gate 6.5: `sk_live_`, `-----BEGIN`, AWS `AKIA[0-9A-Z]{16}`, 32+ char hex/base64 assigned to a var named `key`/`secret`/`token`/`password`) scoped to tracked files, excluding `node_modules`, `.git`, lockfiles
+3. Regex fallback (same patterns as gate 7.1: `sk_live_`, `-----BEGIN`, AWS `AKIA[0-9A-Z]{16}`, 32+ char hex/base64 assigned to a var named `key`/`secret`/`token`/`password`) scoped to tracked files, excluding `node_modules`, `.git`, lockfiles
 
 ```bash
 gitleaks detect --source . --no-git -v --report-path gothamFiles/.gate/secret-scan.json
@@ -302,7 +324,7 @@ Set `security.secret_scan_clean: true` in yaml after PASS or acknowledged CONCER
 
 ---
 
-## 6.6. Deployable app gate (cave inspection — web-app / api)
+## 7.3. Deployable app gate (cave inspection — web-app / api)
 
 **When:** `project.type` is `web-app`, `api`, or `mobile-backend`, OR `CICD.md` mentions Docker/Kubernetes/deploy.
 
@@ -317,7 +339,7 @@ Skip for `cli`, `library`, and internal tools with no deployment path.
 
 ---
 
-## 6.7. post_ship Solstice gate (Fox — mandatory when `post_ship_requires_solstice = true`)
+## 7.4. post_ship Solstice gate (Fox — mandatory when `post_ship_requires_solstice = true`)
 
 **When:** `current_phase: post_ship` OR `phases.post_ship.status` is `in_progress` / `done`.
 
@@ -520,7 +542,7 @@ Alfred must add a `## Data retention` section to `SECURITY.md` before cave inspe
 | PII in emails/logs | 0 days (never persisted) | Scrubbed at ingest | Data minimisation |
 ```
 
-**Gatekeeper blocks cave PASS** when `track: oracle` AND `SECURITY.md` has no `## Data retention` section.
+**Gatekeeper blocks cave PASS** when `track: oracle` **or** NFR signals PII/GDPR/HIPAA/SOC2, and `SECURITY.md` has no `## Data retention` section (Fox `validateSecurityDocQuality`).
 
 **Alfred also checks at sub-step 3 (backend):**
 - Every table containing PII has a `deleted_at` column or equivalent soft-delete
@@ -563,15 +585,15 @@ Output: `gothamFiles/.gate/FN-analyze.json`
 
 Runs requirements + design-gate + OpenAPI route checks. Output: `gothamFiles/.gate/FN-converge.json` — blocks demo when `converge_required = true` (default) and FAIL.
 
-### 14.5b Requirements (sub-step 1 — before OpenAPI merge)
+### 14.6 Requirements (sub-step 1 — before OpenAPI merge)
 
 `node scripts/alfred-fox.mjs --requirements --feature FN`
 
-Checks: AC ids (`1.` or `AC-1`), `FN.execution.md` present, requirements_clarity pass, AC ↔ OpenAPI/TRACEABILITY mapping.
+Checks: AC ids (`1.` or `AC-1`), `FN.execution.md` present, requirements_clarity pass, AC ↔ OpenAPI `x-ac-ids` **or** TRACEABILITY row (explicit only — keyword heuristic removed).
 
 Output: `gothamFiles/.gate/FN-requirements.json`
 
-### 14.5c Design gate (before demo — web-app only)
+### 14.7 Design gate (before demo — web-app only)
 
 `node scripts/alfred-fox.mjs --design-gate --feature FN`
 
@@ -587,15 +609,15 @@ After Alfred runs `/impeccable critique <target>`:
 
 Opt out of Impeccable audit stamp only: `gothamFiles/.alfred/custom.toml` → `impeccable_required = false`.
 
-### 14.6 Security heuristics (`--verify`)
+### 14.8 Security heuristics (`--verify`)
 
 Fox scans source for secret patterns; checks `.env.example`. Runs with sub-step 3/4 verify.
 
-### 14.7 Superpowers strict (default on for gotham/oracle)
+### 14.9 Superpowers strict (default on for gotham/oracle)
 
 `superpowers_strict = true` (stub default) loads TDD + verification-before-completion on feature sub-steps 2–4.5. Fox also blocks backend sub-step 3 without red-green evidence. Turn off only for bat-signal/nano speed runs.
 
-### 14.8 FAIL layer triage (BMAD Quick Dev)
+### 14.10 FAIL layer triage (BMAD Quick Dev)
 
 On gate FAIL / STUCK / block, Fox sets `failure_layer`:
 
@@ -745,7 +767,7 @@ govulncheck ./... > gothamFiles/.gate/dependency-audit-intake.json
 
 Set `phases.done.dependency_audit: true` in yaml after audit is acknowledged (not after all CVEs are fixed — acknowledgement is sufficient to unblock).
 
-### 18.5 Dependency license compliance (same trigger as 18)
+### 18.1 Dependency license compliance (same trigger as 18)
 
 **When:** Same trigger as the CVE audit above (RETROFIT intake, and any sub-step 3 that adds a new package) — runs alongside `--dependency-audit`, not as a separate ceremony.
 
@@ -795,3 +817,30 @@ Set `features[FN].license_clean: true` (per-feature, new deps only) and `phases.
 - If Solstice flags critical gaps: Gatekeeper CONCERNS until `risk_accepted: true` or gaps resolved
 
 **Gate enforces:** Gatekeeper blocks `current_phase: post_ship` (or any deploy action) until either `solstice_report: true` OR `risk_accepted: true`. Silent proceed (neither flag set) is FAIL.
+
+---
+
+## 20. Legal / procurement review gate (enterprise / oracle — optional elsewhere)
+
+**When:** `project.ceremony_tier: enterprise` OR `project.track: oracle` OR Bruce explicitly asks.
+
+**Skip when:** `project.type: cli / library / internal-web` with no external users or commercial distribution.
+
+Alfred must confirm the following are documented before `post_ship`:
+
+```markdown
+## Legal / procurement checklist
+- [ ] Terms of Service: [none / drafted / reviewed by counsel]
+- [ ] Privacy Policy: [none / drafted / reviewed by counsel] — required if PII collected
+- [ ] Cookie / consent policy: [none / required for GDPR/CCPA tracking]
+- [ ] Vendor contracts reviewed: [payment processor, email provider, hosting — list]
+- [ ] Export / sanctions compliance: [skip if not applicable]
+- [ ] Open-source license review: see dependency license compliance (§18.1)
+```
+
+**Verdict:**
+- **FAIL** if PII is collected and no privacy policy status is recorded — do not ship until Bruce acknowledges.
+- **CONCERNS** if any commercial vendor contract is missing or legal review is pending.
+- **PASS** if all items checked or explicitly deferred with Bruce acknowledgement.
+
+Set `phases.post_ship.legal_review: pass | concerns | fail` in yaml. Alfred does not draft legal documents; he records whether Bruce has handled them.

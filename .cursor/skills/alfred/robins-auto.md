@@ -77,6 +77,21 @@ DO NOT: ponytail; no yaml flags; no sub-step tracking
 
 ---
 
+## Graph spawn policy + ownership
+
+Every Robin dispatch carries `graph_id` / `run_id` / `node_id` / `node_kind=agent`.
+
+| Rule | Behavior |
+|------|----------|
+| Nesting | Robins **must not** dispatch further Robins/Tasks (`may_spawn_agents: false`) |
+| Inherit | `file_locks`, SoT paths, correlation IDs, org `owns[]` |
+| Org mandate | Default owns by Robin role; override via `gothamFiles/.gate/org-graph.yml` |
+| Outside owns | Soft warning; with `graph_org_strict = true` → dispatch blocked |
+| Token budget | Soft cap `graph_node_token_budget` (default 80000) — warn in telemetry |
+| Timeout | `sequential_fallback` — Alfred continues the main loop |
+
+---
+
 ## Two-stage review (Superpowers pattern)
 
 After Robin Task completes, Alfred dispatches two readonly reviewer Tasks in parallel:

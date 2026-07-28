@@ -59,3 +59,16 @@ license_policy_warn = ["LGPL-2.1", "LGPL-3.0", "MPL-2.0", "CDDL-1.0"]
 reservation_stale_hours = 4
 # lite | standard | enterprise — Fox infers from FEATURE_LIST size if unset.
 ceremony_tier = ""
+
+# Merged from custom.toml.stub on install
+loop_mode = "bat-loop"
+graph_engineering = true
+graph_model_tiering = true
+graph_node_token_budget = 80000
+graph_org_strict = false
+loop_auto_discovery = true
+loop_same_chat = true
+loop_max_discovery_turns = 12
+ac_test_check_required = true
+contract_check_required = true
+client_acceptance_required = false

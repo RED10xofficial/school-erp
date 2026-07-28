@@ -19,6 +19,8 @@
 
 **Rule:** Each Robin operates alone in their own chat. They do not communicate. All results flow back through Alfred.
 
+**Graph:** Each Robin is an `agent` node with `graph_id` / `run_id` / `node_id`. Robins do **not** nest further agents. File locks should stay inside org-graph `owns[]` for that Robin (`org-graph.yml` or defaults).
+
 ---
 
 ## When Alfred Proposes Parallel Work

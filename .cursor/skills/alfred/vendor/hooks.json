@@ -16,6 +16,12 @@
         "matcher": "Write|StrReplace|EditNotebook"
       }
     ],
+    "afterShellExecution": [
+      {
+        "command": "node .cursor/hooks/alfred-after-status.mjs",
+        "matcher": "alfred-(?:fox|gate|next|patrol)|project-status\\.(?:yml|json)|gothamFiles"
+      }
+    ],
     "preToolUse": [
       {
         "command": "node .cursor/hooks/alfred-pre-source.mjs",

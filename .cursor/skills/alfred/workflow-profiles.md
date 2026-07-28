@@ -10,11 +10,11 @@
 ```
 1. Infer profile from Bruce's description (below)
 2. State profile + phase chain in kickoff debrief Workflow section
-3. After FEATURE_LIST draft → platform baseline pass (playbook-discovery.md)
-4. Fox --clarify scans baseline gaps before PRD
+3. After FEATURE_LIST draft → platform baseline pass + **domain completeness passes** (playbook-discovery.md)
+4. Fox --clarify scans baseline + domain completeness + spike/integration gaps before PRD
 5. When CONSTRAINTS exist → Fox writes skill-procurement-plan.md (see skill-procurement.md)
 6. When skill manifest approved → Fox writes environment-procurement-plan.md (see environment-procurement.md)
-7. orientation.json → workflow_checklist[] — Alfred reads every turn
+7. orientation.json → `workflow_checklist_summary` / `workflow_pending_required` every turn (full `workflow_checklist[]` lives in `orientation-detail.json` — load only for status asks)
 ```
 
 Bruce never picks a profile. Alfred infers and proposes; Bruce confirms on *proceed* or answers clarify gaps.
@@ -32,6 +32,9 @@ Bruce never picks a profile. Alfred infers and proposes; Bruce confirms on *proc
 | **cli** | CLI, terminal, command-line | discovery → prd → architecture → feature_loop | skip |
 | **library** | npm package, SDK, library | discovery → prd → architecture → feature_loop | skip |
 | **mobile** | iOS, Android, React Native, Flutter | discovery → prd → architecture → **design_system** → feature_loop | required |
+| **desktop** | Electron, Tauri, Wails, native desktop | discovery → prd → architecture → **design_system** → feature_loop | required |
+| **data-platform** | ETL/ELT, warehouse, lakehouse, dbt, Airflow, pipelines | discovery → prd → architecture → feature_loop | skip |
+| **integration** | webhooks, vendor API wrap, iPaaS, connector, event bus | discovery → prd → architecture → feature_loop | skip |
 
 Set `project.workflow_profile` in `project-status.yml` when discovery completes.
 
@@ -66,9 +69,14 @@ When profile **requires auth** and NFR authentication is not `none`, FEATURE_LIS
 | **web-app** | F2-auth if users/account implied |
 | **api** | F2-auth: JWT/API key auth if clients/users implied |
 | **mobile** | F2-auth: login, logout, forgot password |
+| **desktop** | F2-auth if accounts/SSO implied |
+| **data-platform** | F2-pipeline idempotent ingest + schema contracts; F2-quality row counts/checksums/freshness; auth if PII/RBAC |
 | **cli** / **library** | none unless brief states auth |
+| **integration** | F2-auth: API key/OAuth client credentials if vendor requires; webhook signature verify feature if inbound events |
 
 **F1 stays foundation/scaffold only** — auth is never folded into F1 (`standing-orders.md`).
+
+**Integration baseline (propose if missing):** inbound webhook receiver + signature verify; outbound client with retry/idempotency keys; contract tests against vendor sandbox; dead-letter / failure queue note in OBSERVABILITY.
 
 ---
 
@@ -87,11 +95,13 @@ Alfred runs this **before** marking discovery done:
 
 **Never** translate Bruce's list literally without baseline pass — *"different role users"* implies auth + RBAC.
 
+**Domain completeness (every domain):** after the platform baseline, Alfred must write triggered FEATURE_LIST sections — associations, workflows, entity surfaces, role actions, reporting/analytics — or explicit `None`/`Deferred`. Profile baselines beyond auth (data-platform ingest/quality, integration webhook/retry) are hard gaps. Full protocol: `playbook-discovery.md`.
+
 ---
 
 ## Workflow checklist (Fox-maintained)
 
-Fox writes `gothamFiles/.gate/workflow-checklist.md` and exposes `workflow_checklist[]` in `orientation.json`.
+Fox writes `gothamFiles/.gate/workflow-checklist.md` and exposes `workflow_checklist_summary` / `workflow_pending_required` in hot `orientation.json` (full `workflow_checklist[]` in `orientation-detail.json`).
 
 Alfred uses it to:
 - Know what is done vs pending **for this profile**

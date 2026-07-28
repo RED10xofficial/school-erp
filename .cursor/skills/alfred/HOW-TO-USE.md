@@ -217,8 +217,9 @@ Human one-pager: `INSTALL.md` in the skill folder.
 
 ```bash
 node scripts/alfred-hooks.mjs install
-git config core.hooksPath .githooks
 ```
+
+The installer preserves and uses the active Git hooks path; do not set `core.hooksPath` manually afterward.
 
 ### Step 2 — Open Agent and describe your project
 
@@ -331,7 +332,7 @@ flowchart TB
 **Golden rules:**
 
 - One feature at a time in `feature_loop`
-- New Agent chat per sub-step when possible
+- Keep one Agent chat while Fox reports PEAK/GOOD; rotate only when Fox signals context pressure
 - Attach only Bat-computer pre-flight files (max 5) — see `gothamFiles/.gate/preflight.json`
 - Cave inspection before feature code
 - **LEAN** activation in build loops; **FULL** for discovery/architecture
@@ -491,10 +492,9 @@ When tier 1 reminders are not enough and you want **commit blocking**:
 
 ```bash
 node scripts/alfred-hooks.mjs install
-git config core.hooksPath .githooks
 ```
 
-Pre-commit runs `alfred-gate.mjs --strict`. Enable only after you catch yourself or the agent skipping gates.
+The installer preserves and uses the active Git hooks path. Pre-commit runs `alfred-gate.mjs --strict`. Enable only after you catch yourself or the agent skipping gates.
 
 ### CI (tier 3 — optional)
 
@@ -541,9 +541,9 @@ Latency, uptime, WCAG, auth — Gatekeeper checks NFR at cave inspection.
 
 OpenAPI before code. Failing tests before implementation.
 
-### 6. One feature, one branch, one chat per sub-step
+### 6. One feature, one branch, bounded chat context
 
-Branch `feature/fN-name`. New chat per sub-step. Max 5 `@` files from `preflight.json`.
+Branch `feature/fN-name`. Chain sub-steps in the same chat while context is PEAK/GOOD; rotate on Fox's DEGRADING/ROTATE/POOR signal. Max 5 `@` files from `preflight.json`.
 
 ### 7. Robins for parallelism
 

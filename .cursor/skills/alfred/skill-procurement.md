@@ -58,15 +58,17 @@
 
 | Layer | When required |
 |-------|---------------|
-| frontend | React/Next/Vue/Svelte in CONSTRAINTS |
-| backend | Express/Hono/FastAPI/Django/etc. |
-| database | Drizzle/Prisma/ORM declared |
+| frontend | React/Next/Vue/Svelte or React Native/Expo in CONSTRAINTS, project state, or `package.json` |
+| backend | Express/Hono/FastAPI/Django/etc.; search the detected framework, never substitute Express for Hono |
+| database | ORM, driver, or service detected (Drizzle/Prisma/Postgres/SQLite/MongoDB/Realm/etc.) |
 | testing | Vitest/Jest/Playwright/Pytest in CONSTRAINTS |
 | performance | Web UI profiles (saas-web, web-app) |
 | process | Always (TDD for sub-step 2) |
 | design, design_craft, accessibility | UI profiles — defaults in manifest stub |
 
-React projects: frontend layer **must** be a React skill (e.g. `vercel-labs/agent-skills@vercel-react-best-practices`).
+Web React projects: frontend layer **must** be a React web skill (e.g. `vercel-labs/agent-skills@vercel-react-best-practices`).
+
+React Native/Expo projects: frontend, accessibility, performance, and testing searches **must say React Native**; do not use a web React skill as the mobile primary.
 
 ---
 

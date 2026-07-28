@@ -129,6 +129,28 @@ Add 2–3 **positive** rules unique to this project.
 - [tone gaps only]
 ```
 
+**Fox enforces:** `## References`, `## Anti-slop rules`, and `## Quality checks` (or explicit squint/word-swap/competitor language) must exist before UI design-gate PASS.
+
+### Scored critique (sub-step 5 / before demo)
+
+After `/impeccable critique`, write scores JSON then stamp with provenance:
+
+```bash
+# gothamFiles/.gate/FN-critique-scores.json
+{
+  "hierarchy": { "verdict": "PASS", "evidence": "one primary action above fold" },
+  "brand_signal": { "verdict": "PASS", "evidence": "product name hero-level" },
+  "anti_slop": { "verdict": "PASS", "evidence": "no purple-indigo default" },
+  "responsive": { "verdict": "PASS", "evidence": "mobile + desktop journeys" },
+  "a11y": { "verdict": "PASS", "evidence": "axe serious=0" },
+  "token_conformance": { "verdict": "PASS", "evidence": "semantic @theme utilities only" }
+}
+
+node scripts/alfred-fox.mjs --design-critique --feature FN --verdict PASS \
+  --report gothamFiles/.gate/FN-critique-report.md \
+  --scores gothamFiles/.gate/FN-critique-scores.json
+```
+
 **Write `PRODUCT.md` at project root** (impeccable context bridge — one write, read by the hook on every UI file edit):
 
 ```markdown
@@ -328,7 +350,7 @@ Impeccable is the **craft + enforcement layer** (shape/build/audit + verifying w
 
 ### No Figma / no design reference (default path)
 
-When PRD has no Figma URL and `DESIGN.md` References are empty or sparse:
+When `design_sources.status: none` (explicit at foundation) or PRD has no Figma URL and `DESIGN.md` References are empty or sparse:
 
 1. **design_system / first UI work:** ensure `PRODUCT.md` at project root (Step 2). If missing → `/impeccable init` (or write PRODUCT.md from DESIGN.md).
 2. **Sub-step 0:** load Impeccable skill → `/impeccable shape <feature>` when screens/IA are undefined — confirm brief before intent lock.

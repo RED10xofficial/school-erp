@@ -25,7 +25,7 @@ Alfred delivers kickoff debrief → you say **proceed**.
 |-------|------|
 | **nano** | 1 file, tiny fix |
 | **bat-signal** | bug, ≤3 ACs |
-| **gotham-lite** | ≤5 features, internal/small |
+| **gotham-lite** | ≤8 features only after discovery + all PRDs + architecture + cave PASS; stack declared; no compliance signal |
 | **gotham** | default product |
 | **oracle** | GDPR/HIPAA in NFR |
 
@@ -75,11 +75,9 @@ Contract-first. Fox spot-checks test claims. Stale verify blocks demo.
 
 ## Parallel work
 
-Robins/wave/worktrees **off by default** (safer on live branches). Enable when you want parallel patrol:
+Robin and Wave dispatch are **on by default** when Fox finds collision-safe parallel work. To opt into isolated worktrees:
 
 ```toml
-auto_robin = true
-wave_auto_dispatch = true
 robin_worktrees = true
 feature_worktrees = true
 ```
@@ -92,7 +90,7 @@ Install detects code without `FEATURE_LIST.md` → **RETROFIT** mode. Alfred sur
 
 1. Start session → ask *Alfred, what's next?*
 2. `@gothamFiles/.gate/preflight.json` only in LEAN loops
-3. New chat per sub-step when Fox says `fresh patrol`
+3. Stay in the same chat while Fox reports PEAK/GOOD; rotate only when Fox says `fresh patrol`
 4. Demo → test ACs → **I approve**
 
 ## Recovery

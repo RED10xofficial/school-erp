@@ -21,6 +21,7 @@ import { randomUUID } from 'crypto';
 
 export const PATROL_RUNTIME_VERSION = 1;
 export const DEFAULT_MAX_ITERATIONS = 20;
+const ownedPatrolLocks = new Map();
 
 export function runtimePaths(projectRoot) {
   const gate = join(projectRoot, 'gothamFiles', '.gate');
@@ -54,15 +55,20 @@ export function writeJsonAtomic(path, value) {
 export function acquirePatrolLock(projectRoot) {
   const paths = runtimePaths(projectRoot);
   mkdirSync(paths.gate, { recursive: true });
+  const token = randomUUID();
   try {
     const fd = openSync(paths.lock, 'wx');
-    writeFileSync(fd, `${JSON.stringify({ pid: process.pid, at: new Date().toISOString() })}\n`);
+    writeFileSync(fd, `${JSON.stringify({ pid: process.pid, token, at: new Date().toISOString() })}\n`);
     closeSync(fd);
-    return { ok: true, path: paths.lock };
+    ownedPatrolLocks.set(paths.lock, token);
+    return { ok: true, path: paths.lock, token };
   } catch {
     const holder = readJson(paths.lock, null);
     if (staleLock(holder)) {
       try {
+        if (!sameLockHolder(holder, readJson(paths.lock, null))) {
+          return { ok: false, path: paths.lock, holder: readJson(paths.lock, null) };
+        }
         unlinkSync(paths.lock);
         return acquirePatrolLock(projectRoot);
       } catch {
@@ -75,11 +81,15 @@ export function acquirePatrolLock(projectRoot) {
 
 export function releasePatrolLock(projectRoot) {
   const path = runtimePaths(projectRoot).lock;
-  if (!existsSync(path)) return;
+  const token = ownedPatrolLocks.get(path);
+  if (!token || !existsSync(path)) return;
   try {
+    if (readJson(path, null)?.token !== token) return;
     unlinkSync(path);
   } catch {
     // A stale lock is safer than deleting another live patrol's lock.
+  } finally {
+    ownedPatrolLocks.delete(path);
   }
 }
 
@@ -240,6 +250,8 @@ export function approvalPolicyDecision({ risk = 'low', config = {}, evidence = {
   if (evidence.web_app) required.push('design_pass');
   if (configFlag(config, 'runtime_proof_required', false)) required.push('runtime_proof');
   if (configFlag(config, 'rendered_quality_required', false)) required.push('rendered_quality');
+  // Graph engineering (default on): machine approval must not skip pre-demo honesty.
+  if (configFlag(config, 'graph_engineering', true)) required.push('graph_pass');
   const missing = required.filter((key) => evidence[key] !== true);
   if (missing.length) {
     return { action: 'ask_bruce', reason: `machine approval evidence missing: ${missing.join(', ')}`, missing };
@@ -302,8 +314,17 @@ export function decidePatrolAction(orientation = {}, state = {}, config = {}) {
   if (orientation.context_quality === 'POOR' && orientation.new_chat_required) {
     return { action: 'execute', fresh_context: true, reason: 'rotate saturated context' };
   }
-  if (orientation.bruce_action === 'approve' || String(orientation.sub_step) === '5') {
-    return { action: 'review', status: 'awaiting_approval', reason: 'demo boundary' };
+  if (
+    orientation.bruce_action === 'approve' ||
+    orientation.bruce_action === 'commit' ||
+    String(orientation.sub_step) === '5' ||
+    String(orientation.sub_step) === '5.1'
+  ) {
+    return {
+      action: 'review',
+      status: 'awaiting_approval',
+      reason: orientation.bruce_action === 'commit' ? 'commit boundary' : 'demo boundary',
+    };
   }
   if (['done', 'post_ship'].includes(orientation.phase) && !orientation.next) {
     return { action: 'stop', status: 'completed', reason: 'patrol complete' };
@@ -372,11 +393,16 @@ function nonNegativeNumber(value) {
 
 function staleLock(holder) {
   if (!holder?.pid || !holder?.at) return true;
-  if (Date.now() - new Date(holder.at).getTime() > 6 * 60 * 60 * 1000) return true;
   try {
     process.kill(Number(holder.pid), 0);
     return false;
   } catch {
     return true;
   }
+}
+
+function sameLockHolder(left, right) {
+  if (!left || !right) return left === right;
+  if (left.token || right.token) return left.token === right.token;
+  return left.pid === right.pid && left.at === right.at;
 }

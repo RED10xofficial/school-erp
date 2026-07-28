@@ -5,13 +5,14 @@
 
 ---
 
-## Bruce's 3 gates
+## Bruce's 3 gates (+ commit checkpoint)
 
 | # | Moment | Bruce says | Never skip |
 |---|--------|------------|------------|
 | 1 | **Intent freeze** | *proceed* / *go* | Kickoff debrief (greenfield) |
 | 2 | **Spec freeze** | *proceed* | Sub-step 0 five-bullet reflect-back |
 | 3 | **Verification** | *I approve* | Demo per feature by default; risk autonomy is an explicit standing-order exception for low-risk only |
+| — | **Commit checkpoint** (sub-step 5.1, git workspaces only) | *commit* / *I approve* | After each feature demo — Alfred syncs ROADMAP + CHANGELOG, then Fox commits before F(n+1) |
 
 Everything between: **Alfred proceeds** — Receipt ≤4 lines, no *Shall I proceed?*
 
@@ -45,10 +46,11 @@ Everything between: **Alfred proceeds** — Receipt ≤4 lines, no *Shall I proc
 
 ## One feature at a time
 
-Even with 35 features: **F2 demo → F3 demo → …** Alfred sets
-`current_feature` to the next pending feature after approval. Default:
-Bruce approves each. Explicit risk autonomy may machine-approve low-risk only;
-medium/high risk and incomplete evidence still stop.
+In git workspaces, even with 35 features: **F1 demo → F1 commit → F2 demo → F2 commit → …** Alfred sets
+`current_feature` to the next pending feature **only after** `git_committed: true`. In non-git workspaces,
+the commit checkpoint is skipped after demo approval; Alfred never requires git initialization. Default:
+Bruce approves each demo and each commit. Explicit risk autonomy may machine-approve low-risk demo only;
+**commit gate is never skipped when git is available** between features.
 
 ---
 
@@ -73,7 +75,9 @@ Alfred must **not** scaffold or create repo structure before this chain complete
 | **Alfred** | Loop orchestrator |
 | **Fox** | Verify, state, circuit breakers |
 | **Robins** | Parallel implement (auto-dispatch) |
-| **Barbara** | Tower review — **idea** (kickoff/discovery) + **technical** (arch lock), offer once |
+| **Barbara** | Tower review — **idea** (after FEATURE_LIST draft) + **technical** (arch lock), offer once |
+| **Vicki Vale** | Optional landscape research before FEATURE_LIST — Alfred offers once |
+| **Harper Row** | Optional product brief + PRFAQ before FEATURE_LIST — Alfred offers once |
 | **Oracle** | Compliance (`track: oracle`) |
 | **Stephanie** | Design prep (sub-step 0) |
 | **Solstice** | Production readiness at `done` |
@@ -92,12 +96,12 @@ Alfred must **not** scaffold or create repo structure before this chain complete
 | Demo | sub-step 5 | Bruce by default; machine only under explicit low-risk policy |
 | Context ROTATE | ≥80k tokens (bytes÷4) | `Fresh patrol — context ROTATE` |
 | Context POOR | sub-step load or ROTATE | `Blocker: context saturated` |
-| Discovery cap | `loop_max_discovery_turns` (default 12) | `Blocker: intent unclear` |
+| Discovery cap | Persist each answer same turn; block before turn 13 | `Blocker: intent unclear` |
 | Intent debt | Demo rejected 2× same F-id | Force `--reconcile` |
 
 **FAIL layer triage** (BMAD Quick Dev): Fox sets `orientation.json → failure_layer` to `intent` | `spec` | `code`. Receipt includes `Layer:`. Alfred repairs that layer only.
 
-**9+ polish (still Alfred):** compact LEAN · plan-check before backend · kickoff research lanes · lite skips 3.5 / skill-find ceremony when presets resolve — **never** skip Fox verify, cave, or Bruce demo.
+**Quality polish (still Alfred):** compact LEAN · plan-check before backend · kickoff research lanes · lite skips 3.5 / skill-find ceremony when presets resolve — **never** skip Fox verify, cave, or Bruce demo. See maker `gothamFiles/specs/QUALITY-LEVERS.md`.
 
 ---
 
@@ -107,6 +111,7 @@ Alfred must **not** scaffold or create repo structure before this chain complete
 - New chat per sub-step when `context_quality` is PEAK or GOOD and `loop_same_chat: true`
 - Mark `demo_approved` without Bruce *I approve* unless explicit risk policy,
   machine approval enabled, feature risk is low, and every configured hard gate passes
+- Start F(n+1) while F(n) lacks `git_committed: true` — Alfred prompts Bruce to commit first
 - Retry code when `failure_layer` is `intent` or `spec` — clarify / `--reconcile` first
 - Claim PASS without Fox verify evidence (Superpowers verification-before-completion)
 
@@ -116,4 +121,16 @@ Alfred must **not** scaffold or create repo structure before this chain complete
 
 Bruce: *overnight* / *finish F3 through sub 4* → Alfred enables
 `headless_patrol`, follows `loop-patrol.md`, and uses the deterministic patrol
-runtime when configured. Default stops before demo.
+runtime only when an executor adapter passes preflight. Without one, patrol is
+blocked rather than simulated by Fox's one-iteration preparation. Default stops
+before demo.
+
+---
+
+## Graph layer (loop + graph — Alfred decides)
+
+Bat-Loop is one operational loop. **Graph engineering** wires Fox, Barbara, Solstice, benchmark, and Bruce demo as supervisory loops with counter-metrics — so Fox-green cannot drift from what Bruce will reject.
+
+- Alfred owns topology; Bruce never picks loop vs graph
+- Before sub-step **5**: Fox `--graph-check` must PASS (`orientation.json → graph_pre_demo.pre_demo_ready`)
+- Detail: `graph-engineering.md` (load on demand in FULL; Fox exposes hot summary in orient)

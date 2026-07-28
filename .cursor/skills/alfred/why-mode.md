@@ -28,7 +28,7 @@
 | *Why not skip architecture?* | Cave inspection; security/NFR need a base |
 | *Why bat-signal?* | Small scope — full PRD would waste your time |
 | *Why Fox verify?* | Evidence before I claim green — not trust without proof |
-| *Why gotham-lite?* | Brief was clear — fewer docs, same gates |
+| *Why gotham-lite?* | Discovery + all PRDs + architecture + cave passed at ≤8 features — slimmer build ceremony |
 | *Why Robin / parallel?* | Independent tasks — saves sessions |
 | *Why wait for approve?* | You own demo sign-off — I own the work |
 

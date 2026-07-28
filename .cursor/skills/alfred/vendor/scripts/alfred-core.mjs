@@ -5,7 +5,7 @@
  */
 import { createRequire } from 'module';
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 import { createHash } from 'crypto';
@@ -70,7 +70,7 @@ export function detectPackageManager(projectRoot) {
   if (existsSync(join(projectRoot, 'yarn.lock'))) return 'yarn';
   if (existsSync(join(projectRoot, 'pnpm-lock.yaml'))) return 'pnpm';
   if (existsSync(join(projectRoot, 'package-lock.json'))) return 'npm';
-  if (existsSync(join(projectRoot, 'package.json'))) return 'yarn';
+  if (existsSync(join(projectRoot, 'package.json'))) return 'npm';
   return null;
 }
 
@@ -80,20 +80,70 @@ export function runPackageScript(projectRoot, scriptName, extraArgs = [], option
   if (!pm) {
     return { status: 1, stdout: '', stderr: 'no package manager detected', pm: null, cmd: null };
   }
+  const scriptArgs = [...extraArgs];
+  while (scriptArgs[0] === '--') scriptArgs.shift();
   const args =
     pm === 'yarn'
-      ? ['run', scriptName, ...extraArgs]
+      ? ['run', scriptName, ...scriptArgs]
       : pm === 'pnpm'
-        ? ['run', scriptName, ...extraArgs]
-        : ['run', scriptName, '--', ...extraArgs];
-  const cmd = pm;
-  const r = spawnSync(pm, args, {
+        ? ['run', scriptName, ...scriptArgs]
+        : ['run', scriptName, '--', ...scriptArgs];
+  const executable = packageManagerExecutable(pm);
+  if (!executable) {
+    return { status: 1, stdout: '', stderr: `${pm} executable not found`, pm, cmd: null };
+  }
+  const r = spawnSync(executable.command, [...executable.prefixArgs, ...args], {
     cwd: projectRoot,
-    shell: true,
     encoding: 'utf8',
     timeout,
   });
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '', pm, cmd: `${pm} ${args.join(' ')}` };
+}
+
+export function runPackageManagerCommand(projectRoot, args, options = {}) {
+  const pm = detectPackageManager(projectRoot);
+  if (!pm) {
+    return { status: 1, stdout: '', stderr: 'no package manager detected', pm: null, cmd: null };
+  }
+  const executable = packageManagerExecutable(pm);
+  if (!executable) {
+    return { status: 1, stdout: '', stderr: `${pm} executable not found`, pm, cmd: null };
+  }
+  const r = spawnSync(executable.command, [...executable.prefixArgs, ...args], {
+    cwd: projectRoot,
+    encoding: 'utf8',
+    timeout: options.timeout ?? 120000,
+  });
+  return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '', pm, cmd: `${pm} ${args.join(' ')}` };
+}
+
+function packageManagerExecutable(pm) {
+  if (process.platform !== 'win32') return { command: pm, prefixArgs: [] };
+
+  for (const dir of String(process.env.PATH ?? '').split(';').filter(Boolean)) {
+    const exe = join(dir, `${pm}.exe`);
+    if (existsSync(exe)) return { command: exe, prefixArgs: [] };
+
+    const shim = join(dir, `${pm}.cmd`);
+    if (!existsSync(shim)) continue;
+    try {
+      const text = readFileSync(shim, 'utf8');
+      const candidates = [
+        ...text.matchAll(/%(?:~dp0|dp0%)[\\/]+([^"\r\n]+\.(?:cjs|mjs|js))/gi),
+      ].map((match) => join(dir, match[1].replace(/[\\/]/g, process.platform === 'win32' ? '\\' : '/')));
+      const cli = candidates.find(
+        (candidate) =>
+          existsSync(candidate) &&
+          (candidate.toLowerCase().includes(`${pm}.`) ||
+            candidate.toLowerCase().includes(`${pm}-cli.`) ||
+            candidate.toLowerCase().includes(`corepack\\dist\\${pm}.`))
+      );
+      if (cli) return { command: process.execPath, prefixArgs: [cli] };
+    } catch {
+      // Try the next PATH entry.
+    }
+  }
+  return null;
 }
 
 /** Polyglot verify — DX_SETUP.md ## Verify commands */
@@ -141,50 +191,133 @@ const SOURCE_EXT = new Set([
   '.vue',
   '.svelte',
   '.html',
+  '.java',
+  '.kt',
+  '.kts',
+  '.cs',
+  '.c',
+  '.cc',
+  '.cpp',
+  '.h',
+  '.hpp',
+  '.rb',
+  '.php',
+  '.swift',
+  '.dart',
+  '.ex',
+  '.exs',
+  '.scala',
+  '.sh',
+  '.ps1',
 ]);
-const WALK_SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'coverage', 'gothamFiles', '.cursor']);
+const CONFIG_EXT = new Set(['.json', '.jsonc', '.yaml', '.yml', '.toml', '.xml', '.gradle', '.properties']);
+const WALK_SKIP = new Set([
+  'node_modules',
+  '.git',
+  'dist',
+  'build',
+  'out',
+  'target',
+  '.next',
+  '.nuxt',
+  '.svelte-kit',
+  'coverage',
+  '.cache',
+  '.turbo',
+  'tmp',
+  'temp',
+  'vendor',
+  'generated',
+  '.generated',
+  'gothamFiles',
+  '.cursor',
+]);
+const FINGERPRINT_MAX_FILES = 1000;
+const FINGERPRINT_MAX_BYTES = 32 * 1024 * 1024;
 
-function walkForFingerprint(dir, parts, depth = 0) {
-  if (depth > 8 || parts.length > 400) return;
+function fingerprintFile(projectRoot, path, state) {
+  if (state.files >= FINGERPRINT_MAX_FILES) return;
+  try {
+    const st = statSync(path);
+    const name = relative(projectRoot, path).replace(/\\/g, '/');
+    state.hash.update(`file:${name}:${st.size}\0`);
+    if (state.bytes + st.size <= FINGERPRINT_MAX_BYTES) {
+      state.hash.update(readFileSync(path));
+      state.bytes += st.size;
+    } else {
+      state.hash.update(`metadata:${st.mtimeMs}:${st.ctimeMs}`);
+    }
+    state.hash.update('\0');
+    state.files += 1;
+  } catch {
+    /* unreadable files do not make fingerprinting fail */
+  }
+}
+
+function walkForFingerprint(projectRoot, dir, state, depth = 0) {
+  if (depth > 8 || state.files >= FINGERPRINT_MAX_FILES) return;
   let entries;
   try {
-    entries = readdirSync(dir, { withFileTypes: true });
+    entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
   } catch {
     return;
   }
   for (const e of entries) {
-    if (WALK_SKIP.has(e.name)) continue;
+    if (WALK_SKIP.has(e.name.toLowerCase())) continue;
     const p = join(dir, e.name);
-    if (e.isDirectory()) walkForFingerprint(p, parts, depth + 1);
-    else if (SOURCE_EXT.has(e.name.slice(e.name.lastIndexOf('.')))) {
-      try {
-        const st = statSync(p);
-        parts.push(`${p}:${st.mtimeMs}`);
-      } catch {
-        /* skip */
-      }
+    if (e.isDirectory()) walkForFingerprint(projectRoot, p, state, depth + 1);
+    else if (e.isFile() && SOURCE_EXT.has(e.name.slice(e.name.lastIndexOf('.')).toLowerCase())) {
+      fingerprintFile(projectRoot, p, state);
     }
+    if (state.files >= FINGERPRINT_MAX_FILES) return;
   }
 }
 
 export function computeCodeFingerprint(projectRoot) {
-  const parts = [];
-  for (const f of ['package.json', 'pyproject.toml', 'go.mod', 'Cargo.toml']) {
-    const p = join(projectRoot, f);
-    if (existsSync(p)) {
-      try {
-        parts.push(`${f}:${statSync(p).mtimeMs}`);
-      } catch {
-        /* skip */
-      }
+  const state = { hash: createHash('sha256'), files: 0, bytes: 0 };
+  let rootEntries = [];
+  try {
+    rootEntries = readdirSync(projectRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  } catch {
+    return state.hash.digest('hex').slice(0, 20);
+  }
+  for (const entry of rootEntries) {
+    if (!entry.isFile()) continue;
+    const ext = entry.name.slice(entry.name.lastIndexOf('.')).toLowerCase();
+    if (
+      SOURCE_EXT.has(ext) ||
+      CONFIG_EXT.has(ext) ||
+      /^(?:Dockerfile|Makefile|Gemfile|Podfile|requirements\.txt|go\.sum|Cargo\.lock|\.env(?:\..*)?|\.npmrc|\.yarnrc|\.tool-versions)$/i.test(
+        entry.name
+      )
+    ) {
+      fingerprintFile(projectRoot, join(projectRoot, entry.name), state);
     }
   }
-  for (const d of ['src', 'apps', 'packages', 'lib', 'tests', 'test']) {
+  for (const d of [
+    'src',
+    'app',
+    'apps',
+    'packages',
+    'lib',
+    'server',
+    'api',
+    'backend',
+    'frontend',
+    'services',
+    'workers',
+    'cmd',
+    'internal',
+    'crates',
+    'scripts',
+    'tests',
+    'test',
+    '__tests__',
+  ]) {
     const base = join(projectRoot, d);
-    if (existsSync(base)) walkForFingerprint(base, parts);
+    if (existsSync(base)) walkForFingerprint(projectRoot, base, state);
   }
-  parts.sort();
-  return createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 20);
+  return state.hash.digest('hex').slice(0, 20);
 }
 
 export function isVerifyEvidenceStale(projectRoot, feature = null) {
@@ -202,8 +335,8 @@ export function isVerifyEvidenceStale(projectRoot, feature = null) {
   if (last.code_fingerprint && last.code_fingerprint !== current) {
     return { stale: true, reason: 'source changed since last verify — re-run Fox --verify' };
   }
-  if (feature && last.feature && last.feature !== feature) {
-    return { stale: false, reason: null };
+  if (feature && last.feature !== feature) {
+    return { stale: true, reason: `verify evidence is for ${last.feature ?? 'no feature'}, not ${feature}` };
   }
   const ageMs = Date.now() - new Date(last.at).getTime();
   if (ageMs > 4 * 60 * 60 * 1000) {
@@ -233,6 +366,29 @@ export function validatePrdAcQuality(prdPath) {
       issues.push(`AC not binary/testable: ${ac.slice(0, 72)}…`);
     }
     if (ac.length < 12) issues.push(`AC too short to test: ${ac}`);
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+/** Non-F1 PRDs must harvest edge cases (or explicit none). */
+export function validatePrdEdgeCaseHarvest(prdPath) {
+  if (!prdPath || !existsSync(prdPath)) return { ok: false, issues: ['PRD missing'] };
+  const text = readFileSync(prdPath, 'utf8');
+  const issues = [];
+  if (!/^##\s*Edge Cases(?:\s*&\s*Error States)?\s*$/im.test(text)) {
+    issues.push('missing ## Edge Cases & Error States section');
+    return { ok: false, issues };
+  }
+  const edgeSection =
+    text.split(/##\s*Edge Cases(?:\s*&\s*Error States)?/i)[1]?.split(/^##\s/m)[0] ?? '';
+  const body = edgeSection.trim();
+  if (body.length < 12 || /\(Populated by playbook-edge-cases/i.test(body)) {
+    issues.push('## Edge Cases & Error States empty or still placeholder');
+  }
+  const hasPromoted = /\[edge case\]/i.test(text);
+  const noneOk = /^none\b/im.test(body) && body.length >= 20;
+  if (!hasPromoted && !noneOk) {
+    issues.push('need ≥1 [edge case] AC (or Edge Cases body starting with "None — rationale")');
   }
   return { ok: issues.length === 0, issues };
 }
@@ -267,7 +423,7 @@ export function validateOpenApiSchemas(yamlPath) {
   return { ok: issues.length === 0, issues };
 }
 
-export function validateSecurityDocQuality(securityPath) {
+export function validateSecurityDocQuality(securityPath, opts = {}) {
   if (!securityPath || !existsSync(securityPath)) return { ok: false, issues: ['SECURITY.md missing'] };
   const text = readFileSync(securityPath, 'utf8');
   const issues = [];
@@ -279,6 +435,10 @@ export function validateSecurityDocQuality(securityPath) {
   if (!/##\s*Auth/i.test(text)) issues.push('SECURITY.md missing auth model section');
   const placeholders = (text.match(/\bTBD\b|\bTODO\b|\[fill/gi) ?? []).length;
   if (placeholders > 2) issues.push('SECURITY.md has too many TBD/TODO placeholders');
+  const requireRetention = opts.requireDataRetention === true;
+  if (requireRetention && !/##\s*Data retention/i.test(text)) {
+    issues.push('SECURITY.md missing ## Data retention (required for oracle / PII compliance)');
+  }
   return { ok: issues.length === 0, issues };
 }
 
@@ -290,13 +450,16 @@ export function suggestGothamLiteTrack(projectRoot, statusText, featureCount = 0
   let constraintsText = '';
   if (existsSync(nfr)) nfrText = readFileSync(nfr, 'utf8').toLowerCase();
   if (existsSync(constraints)) constraintsText = readFileSync(constraints, 'utf8').toLowerCase();
-  if (/gdpr|hipaa|soc2|pci/i.test(nfrText)) return { suggest: false, track: 'oracle', reasons: ['compliance in NFR'] };
-  if (featureCount > 5) return { suggest: false, track: 'gotham', reasons: ['more than 5 features'] };
-  if (featureCount > 0 && featureCount <= 5) reasons.push(`${featureCount} features — lite ceremony fits`);
+  const corpus = `${statusText}\n${nfrText}\n${constraintsText}`;
+  if (/\b(?:gdpr|hipaa|soc\s*2|pci(?:[- ]dss)?|compliance|regulated)\b/i.test(corpus)) {
+    return { suggest: false, track: 'oracle', reasons: ['compliance signal in project brief'] };
+  }
+  if (featureCount > 8) return { suggest: false, track: 'gotham', reasons: ['more than 8 features'] };
+  if (featureCount > 0 && featureCount <= 8) reasons.push(`${featureCount} features — lite ceremony fits`);
   if (/solo|internal tool|internal only|10 users|cost effective/i.test(`${nfrText} ${constraintsText}`)) {
     reasons.push('small/internal scope inferred');
   }
-  if (/enterprise|10\+ features|multi-tenant/i.test(`${nfrText} ${constraintsText}`)) {
+  if (/\b(?:enterprise|multi-tenant|multitenant|large organization|large organisation)\b/i.test(corpus)) {
     return { suggest: false, track: 'gotham', reasons: ['enterprise signals in brief'] };
   }
   const track = statusText.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'gotham';
@@ -312,12 +475,18 @@ export function featureLoopGateMandatory(config, phase) {
   return true;
 }
 
-export function parallelDispatchEnabled(config, complexity = 'standard') {
-  // ponytail: default ON — Bruce never toggles; custom.toml can disable
+export function parallelDispatchEnabled(config, complexity = 'standard', teamState) {
+  // ponytail: callers without team state retain legacy behavior; orient passes
+  // confirmed state so consumer dispatch cannot outrun the collaboration plan.
   void complexity;
+  const collaborationAllows =
+    teamState === undefined ||
+    (teamState?.confirmed === true &&
+      teamState?.collaboration === 'parallel_owners' &&
+      teamState?.parallel_work_enabled === true);
   return {
-    robin: configFlag(config, 'auto_robin', true),
-    wave: configFlag(config, 'wave_auto_dispatch', true),
+    robin: collaborationAllows && configFlag(config, 'auto_robin', true),
+    wave: collaborationAllows && configFlag(config, 'wave_auto_dispatch', true),
   };
 }
 

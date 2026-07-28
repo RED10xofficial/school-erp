@@ -10,6 +10,10 @@ project:
 
   type: ""
 
+  workflow_profile: ""
+
+  ceremony_tier: ""
+
   track: gotham
 
   complexity: standard
@@ -42,6 +46,12 @@ project:
 
 phases:
 
+  kickoff:
+
+    status: pending
+
+    approved_at: ""
+
   discovery:
 
     status: pending
@@ -56,7 +66,21 @@ phases:
 
     grill: false
 
+    design_sources: false
+
     feasibility: false
+
+    association_pass: pending
+
+    workflow_pass: pending
+
+    surface_pass: pending
+
+    role_action_pass: pending
+
+    domain_completeness_pass: pending
+
+    approval: pending
 
 
 
@@ -186,6 +210,10 @@ team:
 
   size: 1
 
+  confirmed: false                # Bruce explicitly confirmed delivery team
+
+  collaboration: ""               # solo | sequential | paired | parallel_owners
+
   parallel_work_enabled: false
 
   developers: []
@@ -196,6 +224,22 @@ team:
   #   paired_with: ""             # optional — for pairing
 
   pivot_log_triggered_by: true    # record git_name on every PIVOT-LOG entry
+
+
+
+design_sources:
+
+  status: pending                 # pending | none | provided
+
+  resolved: false                 # true when Bruce supplied URLs or explicit none
+
+  figma: []                       # figma.com frame/file URLs
+
+  web: []                         # reference site URLs
+
+  xd: []                          # Adobe XD share/export notes or URLs
+
+  notes: ""
 
 
 

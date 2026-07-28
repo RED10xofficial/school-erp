@@ -1,6 +1,6 @@
 # Alfred — Bruce Concerns Capture
 
-> Alfred reads this with `intents.md` on **every activation**.
+> Load **on demand** when Bruce declares preferences (stack, structure, NFR, design) — not every activation.
 > Bruce states preferences in passing — at any phase, in any message. Alfred **captures, persists, and routes** from them. Do not wait for the architecture interview or a formal phase.
 
 ---
@@ -37,6 +37,7 @@ Listen for declarative language:
 | Auth / data | *JWT*, *OAuth*, *row-level security*, *multi-tenant* |
 | Quality | *WCAG AA*, *must work offline*, *i18n from day one* |
 | Design / tone | *calm*, *like Stripe*, *reference: [url]*, *not another purple SaaS*, *spacious*, *enterprise* |
+| Design sources | *figma.com/…*, *match [site]*, *no design refs*, *Adobe XD link* |
 | Hosting / ops | *AWS*, *Vercel frontend*, *Docker*, *no serverless* |
 | Compliance | *GDPR*, *HIPAA*, *SOC2 later* |
 
@@ -58,6 +59,7 @@ For each declaration, map to artifacts:
 | Database | `project.stack.database` | `CONSTRAINTS.md`, later `DATABASE.md` | if significant |
 | Styling / UI | — | `CONSTRAINTS.md` (Tailwind, component lib) | rarely |
 | Design tone / references | `phases.design_system.tone_doc` when DESIGN.md written | `DESIGN.md` → Tone, References, Anti-slop | rarely |
+| **Design sources (URLs)** | `design_sources.*`, `phases.discovery.design_sources` | `DESIGN.md` → References (stub); PRD `screens:` may cite Figma later | no |
 | State management | — | `CONSTRAINTS.md` (e.g. Zustand — not Redux) | if non-obvious |
 | Arch pattern | `project.arch_pattern` | `CONSTRAINTS.md`, `ARCHITECTURE.md` when exists | **yes** for modular-monolith vs microservices |
 | Repo layout | — | `CONSTRAINTS.md` + `ARCHITECTURE.md` (monorepo: apps/, packages/) | **yes** for monorepo tool choice |
@@ -87,6 +89,25 @@ decisions:
 ```
 
 Set `project.last_updated`. If `CONSTRAINTS.md` does not exist yet, **create it** with a `## Stack & structure (Bruce declarations)` section.
+
+**Design source URLs** — persist in the same turn (foundation, not design_system):
+
+```yaml
+design_sources:
+  status: provided   # or none
+  resolved: true
+  figma:
+    - https://figma.com/design/...
+  web:
+    - https://example.com
+  xd: []
+  notes: ""
+phases:
+  discovery:
+    design_sources: true
+```
+
+Append URLs to `gothamFiles/docs/DESIGN.md` → References when the file exists; otherwise create a minimal stub with References only.
 
 ---
 

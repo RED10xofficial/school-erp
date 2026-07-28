@@ -26,6 +26,8 @@ node scripts/alfred-patrol.mjs --feature F3 --executor "<agent adapter command>"
 - `approval_policy = "risk"` plus `machine_approval = true` may auto-approve **low-risk only**
   after every configured hard gate passes. Medium/high risk always stops for Bruce.
 
+**Executor invariant:** headless patrol cannot start without a configured, executable adapter. If `patrol_executor_command` is empty or its preflight fails, set the patrol state to blocked and report `Blocker: patrol executor not configured`; do not claim unattended execution and do not substitute Fox `--headless`.
+
 The executor adapter receives the prompt on stdin and:
 
 - `ALFRED_PROMPT_FILE`, `ALFRED_RESULT_FILE`
@@ -45,7 +47,7 @@ This only prepares one dispatch iteration. It is not the autonomous runner.
 
 ---
 
-## Optional fallback: Cursor `/loop` (Bruce invisible)
+## Optional interactive fallback: Cursor `/loop` (not headless)
 
 Alfred may suggest — Bruce does not need to learn syntax:
 
@@ -53,8 +55,9 @@ Alfred may suggest — Bruce does not need to learn syntax:
 /loop 30m Alfred: read @gothamFiles/.gate/preflight.json and @gothamFiles/.gate/STATE.md — execute next sub-step per loop-engineering.md; Fox orient first; Receipt only; stop at demo or STUCK.
 ```
 
-Use only when `headless_patrol` is on, feature_loop is active, and no patrol
-executor adapter is configured.
+This can help continue supervised work when no executor adapter is configured,
+but it does not satisfy a headless/overnight request. Headless state remains
+blocked until an executor passes preflight.
 
 ---
 
@@ -69,6 +72,7 @@ executor adapter is configured.
 - no state progress after 3 executor runs
 - code review exceeds `patrol_max_review_cycles`
 - required telemetry missing
+- executor missing or not executable (block before first iteration)
 
 ---
 

@@ -25,6 +25,10 @@ gothamFiles/           ← all Alfred-managed project documents
     NFR.md
     OUT_OF_SCOPE.md
     FEASIBILITY.md      ← vague brief only (engineering-gates.md §1)
+    RESEARCH.md         ← optional — Vicki Vale landscape research
+    SUPPLIED-REQUIREMENTS.md ← Bruce PRD / feature spec paste (Option F)
+    PRODUCT-BRIEF.md    ← optional — Harper Row one-pager
+    PRFAQ.md            ← optional — Harper Row Working Backwards
     TRACEABILITY.md     ← AC → test → OpenAPI (§5)
     ARCHITECTURE.md
     SECURITY.md
@@ -76,12 +80,12 @@ gothamFiles/           ← all Alfred-managed project documents
 
 - [ ] **F3 — [Feature name]** `M2` — [what is being built right now]
 
-## 📋 [Milestone M2 — name] — Planned
+## 📋 [Milestone M2 — name] — target YYYY-MM-DD — Planned
 
 - [ ] **F4 — [Feature name]** — [brief intent]
 - [ ] **F5 — [Feature name]** — [brief intent]
 
-## 📋 [Milestone M3 — name] — Planned
+## 📋 [Milestone M3 — name] — target YYYY-MM-DD — Planned
 
 - [ ] **F6 — [Feature name]**
 
@@ -104,7 +108,8 @@ Sourced from `gothamFiles/docs/OUT_OF_SCOPE.md`.
 |-------|-----------------|
 | New feature added to FEATURE_LIST | Adds to correct Planned milestone section |
 | `current_feature` set | Moves feature from Planned → 🚧 In Progress |
-| `demo_approved: true` | Moves from In Progress → ✅ Completed |
+| `demo_approved: true` | Moves from In Progress → ✅ Completed (at **commit gate**, sub-step 5.1 — not at demo alone) |
+| `git_committed: true` | Fox stamp required; unlocks next feature |
 | Feature dropped | Moves to ❌ Out of Scope |
 | New idea (not committed) | Adds to 💡 Backlog + `gothamFiles/docs/PROPOSED.md` |
 | All features in milestone done | Sets milestone `status: complete` in `project-status.yml` |
@@ -136,40 +141,69 @@ Set "Last updated" to today's date.
 
 ## Milestones — Alfred's Guide
 
-*"A milestone is not a deadline, Master Bruce. It is a destination. There is a difference."*
+*"A milestone is a destination with a calendar, Master Bruce — feature-boxed first, dated so we notice when Gotham drifts."*
 
-Milestones group features into meaningful releases. They are **feature-boxed**, not time-boxed. Alfred does not do sprints.
+Milestones group features into meaningful releases. They are **feature-boxed** (not sprint-boxed) **and dated**. Alfred does not invent agile ceremonies; he does warn on overdue target dates.
+
+### Foundation schedule (mandatory greenfield)
+
+Before kickoff, Bruce answers the schedule question (`adaptive-interview.md`):
+
+| Bruce says | Persist |
+|------------|---------|
+| ISO / clear go-live date | `schedule.production_target`, `source: bruce`, `resolved: true` |
+| *none* / *no deadline* / *whenever* | `production_target: null`, `source: none`, `resolved: true` |
+
+At FEATURE_LIST time Alfred always creates milestones with `target_date`:
+
+1. **Bruce dated** — last milestone (and `schedule.production_target`) = Bruce's date; earlier milestones evenly spaced from today → production
+2. **Bruce said none** — Alfred proposes dates (~1 week per feature in the milestone, minimum 2 weeks per milestone) and sets `schedule.production_target` to the final milestone date with `date_source: alfred` on each milestone
+3. Present dates with the feature list for confirmation before discovery approval
 
 ### When to use milestones
 
-- Any project with 4 or more features
+- Greenfield projects after FEATURE_LIST (always — even 1–3 features get at least M1 dated)
 - When you want to ship incrementally (v0.1 usable, v0.2 adds depth)
 - When features depend on earlier features being done first
 
-### When milestones are unnecessary
+### Overdue warnings (Fox)
 
-- Projects with 1–3 features — F-ids alone are sufficient
-- Pure prototypes or proof-of-concept with no release plan
+Fox orient surfaces `schedule_warnings[]` when `target_date` is past and milestone `status` is not `complete`. Alfred mentions overdue / at-risk dates on *status?* / activation Receipt — soft warn, not a hard gate (Bruce may re-date).
+
+- **overdue** — `target_date` < today and not complete
+- **at_risk** — within 7 days and not complete
 
 ### Milestone schema in project-status.yml
 
 ```yaml
+schedule:
+  production_target: "2026-12-01"   # ISO or null
+  source: bruce | none | alfred     # alfred = derived after none + FEATURE_LIST
+  resolved: true
+  notes: ""
+
 milestones:
   - id: M1
     name: "v0.1 — Foundation"
     goal: "The application is usable end-to-end for the core workflow"
     features: [F1, F2, F3]
     status: pending            # pending | in_progress | complete
+    target_date: "2026-09-01"  # ISO date
+    date_source: bruce | alfred
   - id: M2
     name: "v0.2 — Collaboration"
     goal: "Multiple users can work together effectively"
     features: [F4, F5]
     status: pending
+    target_date: "2026-10-15"
+    date_source: bruce | alfred
   - id: M3
     name: "v0.3 — Discovery"
     goal: "Users can find and manage their work at scale"
     features: [F6, F7]
     status: pending
+    target_date: "2026-12-01"
+    date_source: bruce | alfred
 ```
 
 ### Milestone status rules
@@ -177,11 +211,12 @@ milestones:
 - `in_progress` — at least one feature in the milestone has `backend: true`
 - `complete` — ALL features in the milestone have `demo_approved: true`
 - Alfred updates milestone status automatically on each demo approval
+- Re-dating: Bruce may change `target_date` / `production_target` anytime; Alfred syncs ROADMAP and clears stale warnings on next Fox orient
 
 ### Prompt to define milestones
 
 ```
-Alfred, read @gothamFiles/docs/FEATURE_LIST.md
+Alfred, read @gothamFiles/docs/FEATURE_LIST.md @project-status.yml
 
 Help me group features into milestones:
 1. Which features must ship together to make the app useful at all? → M1
@@ -191,9 +226,14 @@ Help me group features into milestones:
 For each milestone, write one goal sentence:
 "After M[N], a user can [do something meaningful]."
 
-Alfred, flag any milestone that has more than 5 features — that may be too large.
+Assign target_date:
+- If schedule.source is bruce: back-plan from schedule.production_target
+- If schedule.source is none: propose Alfred dates and set production_target to the last milestone
 
-Output: milestones array for project-status.yml + milestone sections for ROADMAP.md.
+Alfred, flag any milestone that has more than 5 features — that may be too large.
+Alfred, warn if Bruce's production date allows fewer than ~3 days per feature.
+
+Output: schedule + milestones array for project-status.yml + milestone sections for ROADMAP.md (include dates).
 Ask me to confirm before writing to files.
 ```
 
@@ -237,8 +277,9 @@ Alfred runs Gatekeeper before any build loop sub-step and after every yaml updat
 **Pre-commit (once per clone):**
 ```bash
 node scripts/alfred-hooks.mjs install
-git config core.hooksPath .githooks
 ```
+
+The installer preserves and uses the active Git hooks path; do not set `core.hooksPath` manually afterward.
 
 ---
 
@@ -594,8 +635,8 @@ Alfred reads `project-status.yml`, prints his status report including debt items
 | Rule | Why |
 |------|-----|
 | **Receipt after sub-steps** | `voice-economy.md` — ≤4 lines when work done; no diff recap |
-| **LEAN activation** | `preflight.json` + `intents.md` only in feature_loop — not character.md |
-| New chat per sub-step | Architecture context pollutes backend loops |
+| **LEAN activation** | `preflight.json` + `alfred-lean.md` only — never double-load intents/autonomy/voice-economy |
+| Same chat while PEAK/GOOD | Rotate only when Fox marks DEGRADING/ROTATE/POOR |
 | `@` only `preflight.json` → `files` | Bat-computer enforces max 5 paths |
 | Skills from `preflight.json` → `skills` | Manifest layers — extra, not in the 5 |
 | `--verify` after backend/frontend | Catches API hallucination vs OpenAPI |
@@ -608,19 +649,19 @@ Alfred reads `project-status.yml`, prints his status report including debt items
 
 ### Intent routing (natural language)
 
-Alfred reads `intents.md` every activation. Bruce speaks normally; Alfred routes to playbook, scripts, or global skills. Shortcuts are legacy fallback only.
+LEAN: intent routing is distilled into `alfred-lean.md`. FULL: read `intents.md` as source. Bruce speaks normally; Alfred routes to playbook, scripts, or global skills. Shortcuts are legacy fallback only.
 
-See `intents.md` for the full phrase → action table.
+See `intents.md` (FULL) / `alfred-lean.md` (LEAN) for the phrase → action table.
 
 ### Which Alfred file to load when
 
 | Situation | Load |
 |-----------|------|
-| feature_loop / continue | `activation-modes.md` → `preflight.json` + `intents.md` |
-| Bruce sends any message | `intents.md` |
+| feature_loop / continue | `preflight.json` + `alfred-lean.md` (LEAN) |
+| Bruce sends any message | LEAN: lean manifest; FULL: `intents.md` |
 | Starting FULL session | `activation-modes.md` + playbook **section** |
 | Bat-computer only | `node scripts/alfred-next.mjs` |
-| Mid feature-loop | **only** `preflight.json` files — nothing else |
+| Mid feature-loop | **only** `preflight.json` files + budgeted `skills[]` / `skill_slices[]` |
 
 ### All Alfred files (inside `.cursor/skills/alfred/`)
 
@@ -645,7 +686,6 @@ scripts/alfred-gate.mjs
 scripts/alfred-bootstrap.mjs
 .cursor/rules/ponytail.mdc
 .cursor/rules/tailwind-design.mdc
-how-to-use.txt       ← short pointer at repo root (optional)
 ```
 
 Typical session: skill `alfred` + `intents.md` = routed on Bruce's message without shortcut commands.

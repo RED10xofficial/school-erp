@@ -7,7 +7,8 @@
  * may claim 9+.
  *
  *   node scripts/alfred-benchmark.mjs --annotate --run patrol-id --evidence evaluation.json
- *   node scripts/alfred-benchmark.mjs [--baseline benchmark-baseline.json] [--json]
+ *   node scripts/alfred-benchmark.mjs --aggregate-baseline [--json]
+ *   node scripts/alfred-benchmark.mjs --lock-baseline [--json]
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs';
 import { createHash, randomUUID } from 'crypto';
@@ -96,6 +97,61 @@ function annotate() {
   };
   writeJsonAtomic(path, { ...current, evaluation });
   return { ok: true, run_id: runId, evaluation };
+}
+
+function aggregateBaseline() {
+  const scenarioSpec = readScenarioSpec();
+  const requiredScenarios = scenarioSpec.scenarios.map((item) => item.id);
+  const baseline = readBaseline();
+  if (!baseline.data) throw new Error('baseline file missing — run --init-baseline first');
+  const dir = runtimePaths(root).benchmarkRuns;
+  const runs = existsSync(dir)
+    ? readdirSync(dir)
+        .filter((name) => name.endsWith('.json'))
+        .map((name) => readJson(join(dir, name), null))
+        .filter((run) => run?.benchmark_scenario && completeEvaluation(run.evaluation))
+    : [];
+  const scenarios = Object.fromEntries(
+    requiredScenarios.map((id) => {
+      const scenarioRuns = runs.filter((run) => run.evaluation.scenario === id);
+      const accepted_acs = sum(scenarioRuns, (run) => run.evaluation.accepted_acs);
+      const total_tokens = sum(scenarioRuns, (run) => run.usage?.total_tokens);
+      return [
+        id,
+        {
+          runs: scenarioRuns.length,
+          accepted_acs,
+          total_tokens,
+          verdict: scenarioRuns.length >= Number(scenarioSpec.runs_per_scenario ?? 3) ? 'complete' : 'pending',
+        },
+      ];
+    })
+  );
+  const next = {
+    ...baseline.data,
+    scenarios,
+    aggregated_at: new Date().toISOString(),
+    aggregated_from_runs: runs.length,
+    locked: false,
+  };
+  writeJsonAtomic(baseline.path, next);
+  return { ok: true, path: relativeRootPath(baseline.path), scenarios, evaluated_runs: runs.length };
+}
+
+function lockBaseline() {
+  const scenarioSpec = readScenarioSpec();
+  const requiredScenarios = scenarioSpec.scenarios.map((item) => item.id);
+  const baseline = readBaseline();
+  if (!baseline.data) throw new Error('baseline file missing — run --init-baseline first');
+  const check = validateBaseline(baseline.data, requiredScenarios);
+  if (!check.ok) throw new Error(`baseline not ready to lock: ${check.issues.join('; ')}`);
+  const next = {
+    ...baseline.data,
+    locked: true,
+    locked_at: new Date().toISOString(),
+  };
+  writeJsonAtomic(baseline.path, next);
+  return { ok: true, path: relativeRootPath(baseline.path), baseline_sha256: hashFile(baseline.path) };
 }
 
 function report() {
@@ -397,11 +453,12 @@ function initBaseline() {
   const out = join(root, 'gothamFiles/.gate/benchmark-baseline.json');
   if (existsSync(out)) throw new Error(`baseline already exists: ${out} — delete it to reinitialize`);
   const scenarioSpec = readScenarioSpec();
-  const scenarioResults = scenarioSpec.scenarios.map((s) => ({
-    scenario_id: s.id,
-    runs: [],
-    verdict: 'pending',
-  }));
+  const scenarioResults = Object.fromEntries(
+    scenarioSpec.scenarios.map((scenario) => [
+      scenario.id,
+      { runs: 0, accepted_acs: 0, total_tokens: 0, verdict: 'pending' },
+    ])
+  );
   const baseline = {
     schema: 1,
     baseline_id: randomUUID(),
@@ -433,11 +490,13 @@ function checkBaseline() {
     if (baseline.data.schema !== 1) issues.push('schema field must be 1');
     if (!baseline.data.model || baseline.data.model.startsWith('FILL_IN')) issues.push('model field not filled in');
     if (!baseline.data.prompt_sha256 || baseline.data.prompt_sha256.startsWith('FILL_IN')) issues.push('prompt_sha256 not filled in');
-    if (!Array.isArray(baseline.data.scenarios) || baseline.data.scenarios.length === 0) issues.push('no scenarios defined');
+    if (!baseline.data.scenarios || Array.isArray(baseline.data.scenarios) || Object.keys(baseline.data.scenarios).length === 0) {
+      issues.push('scenarios must be an object keyed by scenario id');
+    }
     const scenarioSpec = readScenarioSpec();
     const missingScenarios = scenarioSpec.scenarios
       .map((s) => s.id)
-      .filter((id) => !baseline.data.scenarios.some((r) => r.scenario_id === id));
+      .filter((id) => !baseline.data.scenarios?.[id]);
     if (missingScenarios.length) issues.push(`missing scenarios in baseline: ${missingScenarios.join(', ')}`);
   }
   if (issues.length) {
@@ -445,7 +504,7 @@ function checkBaseline() {
     process.exitCode = 1;
   } else {
     const lockedMsg = baseline.data.locked ? 'locked' : 'unlocked (awaiting patrol runs)';
-    const pendingCount = baseline.data.scenarios?.filter((s) => s.verdict === 'pending').length ?? 0;
+    const pendingCount = Object.values(baseline.data.scenarios ?? {}).filter((scenario) => scenario.verdict === 'pending').length;
     console.log(`  PASS  baseline present · ${lockedMsg} · ${pendingCount} scenario(s) pending`);
   }
 }
@@ -455,6 +514,20 @@ try {
     initBaseline();
   } else if (flags.has('--check-baseline')) {
     checkBaseline();
+  } else if (flags.has('--aggregate-baseline')) {
+    const result = aggregateBaseline();
+    if (flags.has('--json')) console.log(JSON.stringify(result, null, 2));
+    else {
+      console.log(`Baseline aggregated → ${result.path}`);
+      console.log(`  evaluated runs: ${result.evaluated_runs}`);
+      for (const [id, entry] of Object.entries(result.scenarios)) {
+        console.log(`  ${id}: ${entry.runs} runs · ${entry.accepted_acs} ACs · ${entry.total_tokens} tokens · ${entry.verdict}`);
+      }
+    }
+  } else if (flags.has('--lock-baseline')) {
+    const result = lockBaseline();
+    if (flags.has('--json')) console.log(JSON.stringify(result, null, 2));
+    else console.log(`Baseline locked → ${result.path} (${result.baseline_sha256.slice(0, 12)}…)`);
   } else {
     const result = flags.has('--annotate') ? annotate() : report();
     if (flags.has('--json') || flags.has('--annotate')) console.log(JSON.stringify(result, null, 2));

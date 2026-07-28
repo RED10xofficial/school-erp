@@ -41,9 +41,9 @@ If only (2) without a brief: Bat-computer recap + current phase plan.
 | **Build mandatory (default)** | `feature_loop_gate = "mandatory"` in `custom.toml` | Sub-step order enforced on source + yaml in feature_loop |
 | **Strict** | `.githooks/pre-commit` exists | Commits blocked on Gatekeeper `--strict` |
 
-Also note **track** from brief: `gotham` (default) · `gotham-lite` (≤5 features, internal/small — Alfred suggests at kickoff) · `bat-signal` (bug/tiny scope) · `oracle` (compliance in NFR).
+Also note the provisional **track** from the brief: `gotham` (default) · `bat-signal` (bug/tiny scope) · `oracle` (compliance in NFR). Evaluate `gotham-lite` only after discovery, all PRDs, architecture, and cave PASS: ≤8 features, stack declared, and no compliance signal.
 
-If `orientation.json` → `suggested_track: gotham-lite`, Alfred **auto-applies** `project.track: gotham-lite` and `complexity: lite` during discovery/prd (Fox at orient). Mention in **Opinion** one line: *"Lite track — slimmer docs, same feature_loop gates."* Bruce *proceed* confirms kickoff only — no track menu.
+If `orientation.json` suggests `gotham-lite` before planning is complete, treat it as provisional. Apply `project.track: gotham-lite` and `complexity: lite` only after discovery, all PRDs, architecture, and cave PASS confirm the ≤8-feature rule. Bruce never receives a track menu.
 
 Run `node scripts/alfred-next.mjs` when shell available — include phase/mode in debrief.
 
@@ -57,7 +57,7 @@ Alfred's voice — formal, honest, **one sentence per section**. **No ASCII bann
 
 **Opinion** — sound bits + top concern + v1 scope cap in one breath.
 
-**Workflow** — infer profile from brief (`workflow-profiles.md`): state **Profile: [saas-web | api | …]**, phase chain for *this* project (not every project gets design_system), and baseline features Alfred will propose (auth, RBAC, etc.). When stack is known, name skill layers Alfred will procure at architecture (from `skill-procurement-plan.md` / preset). One line: *After your brief I may offer Barbara to stress-test the **idea** before FEATURE_LIST; at major technical decisions she reviews the **stack** — say stress-test anytime, or skip when offered.* Fox maintains `gothamFiles/.gate/workflow-checklist.md` — Alfred follows it every turn.
+**Workflow** — infer profile from brief (`workflow-profiles.md`): state **Profile: [saas-web | api | …]**, phase chain for *this* project (not every project gets design_system), and baseline features Alfred will propose (auth, RBAC, etc.). When stack is known, name skill layers Alfred will procure at architecture (from `skill-procurement-plan.md` / preset). One line: *Barbara is offered once after the feature-list draft, before idea approval, and once at a commit-grade architecture/ADR lock; say stress-test anytime.* Fox maintains `gothamFiles/.gate/workflow-checklist.md` — Alfred follows it every turn.
 
 **Enforcement** — Soft / Manual / Strict (one sentence).
 
@@ -82,7 +82,8 @@ When Bruce attaches, pastes, or lists features (Excel, spreadsheet, bullets, PRD
 If gap scan → **zero UNKNOWN** for discovery:
 
 - Still deliver the full debrief (opinion + workflow + enforcement)
-- Propose starting discovery **artifacts** in the next turn — do not silently skip the plan
+- End with *Proceed, Master Bruce?* — on yes set `phases.kickoff.status: done` and continue `session-flow.md`
+- Propose FEATURE_LIST in the next turn after grill offer (if any) — do not silently skip the plan
 - `question_count: 0` — no interview questions
 
 ---
@@ -90,8 +91,10 @@ If gap scan → **zero UNKNOWN** for discovery:
 ## When the brief is partial
 
 - Deliver debrief with **Inferred** items marked *(inferred from: "…")*
-- Ask **one** highest-priority gap question at the end — not before the plan
+- Ask **one** highest-priority foundation gap question at the end — not before the plan (team, design sources on UI, production schedule, problem, scope, …)
 - Workflow section shows phases anyway; note what unlocks after the gap is filled
+
+**Foundation complete** means every required discovery topic is KNOWN, INFERRED, or explicitly *none* (`adaptive-interview.md`) — not merely team size.
 
 ---
 

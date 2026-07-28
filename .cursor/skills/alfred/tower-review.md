@@ -13,9 +13,9 @@ Read `gothamFiles/.alfred/custom.toml` → `stress_review`:
 
 | Value | Behavior |
 |-------|----------|
-| `on_request` | **Default.** Alfred offers once at **idea lock** (kickoff / before FEATURE_LIST) and once at **commit-grade tech locks** |
-| `idea` | Auto-offer once after kickoff debrief (*proceed* pending) and once before discovery closes |
-| `architecture` | Also auto-offer once at architecture phase / ADR lock |
+| `on_request` | **Default.** Offer once after the FEATURE_LIST draft, before idea approval, and once at the architecture/ADR lock |
+| `idea` | Emphasize the single post-FEATURE_LIST idea offer; technical review remains available when Bruce asks |
+| `architecture` | Emphasize the single architecture/ADR-lock offer; idea review remains available when Bruce asks |
 
 Never auto-run in bat-signal, NANO, or feature_loop mid-build unless Bruce asks.
 In **explore**, offer only after Bruce commits to one option (not while still comparing).
@@ -36,7 +36,7 @@ Alfred picks mode from context. Bruce can say *stress-test the idea* vs *stress-
 ## Alfred gates entry (mandatory)
 
 ```
-1. Alfred detects idea lock OR commit-grade technical lock (below)
+1. Alfred reaches the post-FEATURE_LIST approval checkpoint OR a commit-grade technical lock
 2. Alfred one butler concern line — voice-economy.md (*If I may…* / *…concerns me*)
 3. Alfred offers once:
    - Idea: *"Shall I ask Barbara to stress-test the idea before we lock the feature list?"*
@@ -55,8 +55,7 @@ Barbara **advises**. Alfred **decides execution** and updates artifacts. Bruce o
 
 ## When to apply — idea review
 
-- Kickoff debrief delivered — Bruce's idea/problem/users are on the table, FEATURE_LIST not yet written
-- Discovery — before finalizing `FEATURE_LIST.md` / scope
+- Discovery — FEATURE_LIST is drafted, before Bruce approves it and discovery closes
 - Bruce: *stress-test the idea*, *is this idea good*, *will this solve*, *poke holes in my idea*, *who is this for really*
 - Alfred sees thin problem statement, crowded market, or scope that outruns the stated user
 - Half-formed concept — Barbara pressure-tests; **explore** compares options without adversarial kill (different tool)
@@ -82,7 +81,7 @@ Barbara **advises**. Alfred **decides execution** and updates artifacts. Bruce o
 
 ## Barbara protocol — idea review
 
-Interrupt before FEATURE_LIST / PRD crystallize the wrong product.
+Interrupt after the FEATURE_LIST draft but before approval/PRD crystallizes the wrong product.
 
 ### Step 1 — Name the idea under test
 
@@ -218,4 +217,4 @@ No mandatory Gatekeeper gate. Review yields CONCERNS in Alfred's voice when warr
 
 Models commit early and rationalize backward. Tower review interrupts that pattern for **ideas and technical choices** before docs and code lock.
 
-**ponytail:** `clinic-review.md` (Leslie) — scope/feasibility escalation; add when v1 scope creep is a recurring pattern.
+**ponytail:** For recurring v1 scope creep, return to `playbook-discovery.md` and record cuts or unresolved feasibility in the existing discovery artifacts.

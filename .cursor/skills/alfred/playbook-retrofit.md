@@ -29,7 +29,7 @@ Fox counts source files (excluding node_modules, .git, dist, build):
 - **150-500 files:** domain-chunked survey -- Fox maps top-level directories first, surveys each domain separately in sequence
 - **> 500 files:** Fox runs `--map` first (MAP-REPORT.md) then surveys by domain slice; Alfred tells Bruce: *"This is a large estate, Master Bruce. I shall survey it in sections."*
 
-Open a **new chat**, no skills needed. Run this prompt:
+Use the current chat while Fox reports PEAK/GOOD. Rotate only when Fox requires fresh context; no additional skills are needed for the survey prompt:
 
 ```
 Alfred, survey this project. Report only - no changes yet.
@@ -310,9 +310,21 @@ Alfred presents the table — **In the armoury** / **Curated for manifest** / **
 
 ---
 
+## Hybrid — new surface on legacy estate
+
+> When `project.engagement_mode: hybrid` (Bruce said *wrap legacy*, *new app on old API*, *strangler front*).
+
+1. Run STEP 1 survey focused on **legacy boundary** (APIs, auth, shared DB). Write `gothamFiles/docs/LEGACY-BOUNDARY.md` **or** `PROJECT-CONTEXT.md` § **Legacy boundary** (Fox FAIL on architecture/feature_loop without it).
+2. Do **not** rewrite legacy. F1 scaffolds the **new** surface only.
+3. Add contract tests against legacy before new features depend on them.
+4. FEATURE_LIST for the new product; mark pre-existing backend capabilities as retrofit-complete where evidence exists.
+5. If Bruce later wants full replacement → switch engagement to `rewrite` and load `playbook-replatform.md`.
+
+---
+
 ## What Alfred will not do in retrofit
 
-- Rewrite working code just to fit the loop-engineering pattern
+- Rewrite working code just to fit the loop-engineering pattern (use `playbook-replatform.md` when replacement is the goal)
 - Run PRD loops on features that are permanently done and will never change
 - Write tests that cannot actually fail — *"Coverage theater helps no one, Master Bruce"*
 - Mark `demo_approved: true` without explicit instruction

@@ -1,18 +1,19 @@
 # Alfred — Activation modes (token + speed)
 
-> Read **with `autonomy.md` + `voice-economy.md`** before anything else.
+> **LEAN:** read `alfred-lean.md` only (compiled from autonomy + voice-economy + intents) — never double-load those shards.
+> **FULL:** read `autonomy.md` + `voice-economy.md` + `intents.md` as source shards.
 
 ---
 
-## Step 0 — Fox orient (once per session, silent)
+## Step 0 — Fox orient (every activation, silent)
 
 ```bash
 node scripts/alfred-fox.mjs --orient
 ```
 
-Read `gothamFiles/.gate/orientation.json` + `preflight.json`. Alfred uses this to **act** — not to lecture Bruce.
+Read `gothamFiles/.gate/orientation.json` for phase/gates/next, then `preflight.json` for playbook + `files[]` only. Do **not** expect a nested full orientation inside preflight. Bulk plans live in `orientation-detail.json` — load only when architecture/procurement needs them.
 
-**Cache rule:** orientation.json is valid for the entire session unless `project-status.yml` changes. Alfred re-runs orient only after a yaml write or on explicit *"what's next?"* — not on every turn.
+**Cache rule:** run orient at activation start. Within that activation, reuse `orientation.json` until a workflow source changes; after project status, planning docs, approvals, or workflow overrides change, refresh before acting again.
 
 Opening line (optional, ≤2 lines): phase/feature · next · *awaiting approval* if `bruce_action: approve`.
 
@@ -44,12 +45,12 @@ Trust `preflight.json` → `activation` after orient.
 ## LEAN (~3 reads)
 
 1. `gothamFiles/.gate/alfred-lean.md` (Fox-compiled — replaces autonomy + voice-economy + intents)
-2. `orientation.json` + `preflight.json` → load `playbook` shard only
+2. `orientation.json` (control surface) + `preflight.json` (playbook path + files — no nested orient)
 3. `@` only `files[]` (max 5) — prefer `file_slices[]` sections when present
 4. `skills[]` from preflight
 5. One playbook shard for current phase/sub-step — **not** `playbook-new.md`
 
-**Never in LEAN:** full playbooks, `fox.md` (unless Fox task active), `character.md` essay, `reference.md`
+**Never in LEAN:** full playbooks, `fox.md` (unless Fox task active), `character.md` essay, `reference.md`, `workflow-track.json`, `orientation-detail.json`, `concerns-capture.md` (unless Bruce declares prefs this turn)
 
 **Always in LEAN (via `alfred-lean.md`):** Alfred identity in `voice-economy.md` — butler to Master Bruce; no generic-AI drift.
 
@@ -64,18 +65,19 @@ Trust `preflight.json` → `activation` after orient.
 - **LEAN compact** (`lean_compact = true`): `@alfred-lean.md` is distilled — identity + gates, not full essays
 - **Plan-check** before sub-step 3: every PRD AC must appear in `FN-tasks.json` (`Fox --plan-check`)
 - **Kickoff research** in discovery: `@kickoff-research.md` — parallel stack/product/arch/pitfalls when useful
-- **Gotham-lite express:** skip obs 3.5 + skill-find ceremony when stack presets fill layers — gates stay
+- **Gotham-lite express:** `skip_observability_lite = true` skips obs 3.5 by default; skill-find ceremony may skip when stack presets fill layers — remaining gates stay
 
 ---
 
 ## FULL
 
 1. Orient + autonomy + intents
-2. `concerns-capture.md` if declarations
+2. `concerns-capture.md` **only if** Bruce declared stack/structure/prefs this turn (not every activation)
 3. `adaptive-interview.md` if gaps remain
-4. `character.md` STEPS ≤8 lines
+4. `character.md` STEPS ≤8 lines (not the full essay)
 5. One playbook section
 6. Kickoff → Bruce *proceed* gate only
+7. Trust orientation `workflow_*` fields — load `workflow-track.json` only for status / stale ledger
 
 ---
 
@@ -102,17 +104,24 @@ Fox sets `context_quality` in `orientation.json` every orient:
 | **PEAK** | 0–30% | Proceed normally |
 | **GOOD** | 30–50% | Proceed normally |
 | **DEGRADING** | 50–70% | Offer fresh chat **once** this session; proceed if Bruce says no |
-| **POOR** | 70%+ | **Do not start a new heavy sub-step** (3, 4, architecture). Receipt: `Blocker: context saturated — open fresh chat, say "Alfred".` |
+| **POOR** | 70%+ | **Do not start a new heavy sub-step** (3, 4, architecture). Receipt ends with copy-paste prompt from `fresh_chat_prompt`. |
 
 Computed from: `session_sub_step_count` weight + number of files loaded this session + whether current sub-step is heavy (3, 4, architecture = heavy).
 
 **DEGRADING offer (one line, never repeated):**
 *"Context is running warm, Master Bruce — shall I continue in a fresh chat? The session-digest will carry our state."*
 
-On YES → Fox appends current session block to `gothamFiles/.gate/session-digest.md` → Alfred says: *"Open a new chat, say 'Alfred' — the digest carries our state."*
+On YES → Fox appends current session block to `gothamFiles/.gate/session-digest.md` → Alfred gives a **copy-paste prompt** from `orientation.json → fresh_chat_prompt` (also in `preflight.json`):
+
+```
+Open a new Agent chat and paste:
+
+Alfred: read @gothamFiles/.gate/preflight.json @gothamFiles/.gate/STATE.md — continue …
+```
+
 On NO → Alfred continues. Does not offer again.
 
-**POOR enforcement:** not advisory — Alfred stops before starting the sub-step. Fresh chat is mandatory. Session-digest is always current (appended after every sub-step), so the handoff is seamless.
+**POOR enforcement:** not advisory — Alfred stops before starting the sub-step. Fresh chat is mandatory. Alfred **must** end with the copy-paste block from `fresh_chat_prompt` — session-digest carries state; Bruce should not re-explain.
 
 ---
 
@@ -154,22 +163,14 @@ Fox `--context` once if no `PROJECT-CONTEXT.md`. Include in preflight files.
 
 ## Discovery token bleed guard
 
-**Problem:** Discovery/interview turns accumulate silently -- Bruce answers one question per turn, each turn reloads context. In a 12-question interview, session_sub_step_count grows but context_quality may not yet trigger because no "heavy" sub-step was detected.
+**Problem:** Discovery/interview turns accumulate silently while Bruce answers one question per turn.
 
-**Fix -- discovery-specific token guard:**
+**Single guard:** `loop_max_discovery_turns` defaults to **12**. Persist each answer to the relevant artifact in the same turn; do not wait for interview completion or a batch threshold. Before asking a 13th discovery question, write the current partial state, set the discovery blocker, and stop with one focused intent question for Bruce.
 
-| Discovery turn count | Action |
-|----------------------|--------|
-| 1-4 turns | Normal |
-| 5 turns | Fox appends a digest block: `## [date] · discovery · turn [N] · partial` -- answers captured so far written to their artifacts immediately |
-| 8 turns | Alfred writes all answers captured so far to artifacts (FEATURE_LIST, NFR, CONSTRAINTS, OPEN_QUESTIONS) **even if interview not yet complete** -- then starts fresh |
-| 10 turns (hard cap) | Alfred says: *"We have reached ten turns in discovery, Master Bruce. I am writing what I have to the artifacts now. Open a fresh chat and say Alfred to continue -- the session-digest will carry our state."* |
-
-**Write-early rule (no waiting for "interview complete"):**
-After every 3 Q&A turns, Alfred writes the answers received so far to the correct artifacts. This means:
-- Artifacts accumulate answers progressively -- not in one final dump
-- If context rotates mid-interview: the next session resumes from artifacts (not from memory)
-- Interview log in `project-status.yml → interview.log[]` is cleared after each batch write
+This means:
+- Artifacts accumulate answers progressively, not in one final dump
+- Context rotation resumes from artifacts, not memory
+- `project-status.yml → interview.log[]` is compacted after each persisted answer
 
 **Token discipline in discovery:**
 - Do not load `character.md` (8 KB) after turn 3 of a discovery interview -- voice-economy identity is sufficient

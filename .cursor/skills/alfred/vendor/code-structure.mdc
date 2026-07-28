@@ -1,0 +1,24 @@
+---
+description: Framework-neutral source file and domain boundaries
+alwaysApply: true
+---
+
+# Code structure
+
+- This portable baseline assumes no UI framework. During architecture, Alfred tailors this rule's globs and component terminology to the stack declared in `CONSTRAINTS.md`.
+- Keep handwritten source files at or below 300 lines.
+- Split by responsibility before crossing the limit. Never compress formatting or readability to comply.
+- Exempt generated code, vendored code, migrations, lockfiles, and data snapshots.
+- Record any other necessary exception beside the file or in the architecture docs.
+
+## UI modules
+
+- When the selected UI framework uses components, views, widgets, or screens, keep one primary UI unit per file, including private helpers.
+- Use the selected framework's native unit and naming conventions. Do not assume React.
+- Keep only that UI unit's tightly coupled types, constants, state, and helpers beside it.
+
+## Schemas
+
+- When the project has database or validation schemas, keep one domain/entity per file using the stack's naming convention: `schema/user.*`, `schema/student.*`, etc.
+- A schema index or registry may re-export/register modules but must not define schemas.
+- Never accumulate unrelated schemas in a single catch-all schema file.

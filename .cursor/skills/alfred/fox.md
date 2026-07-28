@@ -16,9 +16,11 @@
 | After any gate FAIL | `--guardrails --append` | Zero — Fox writes Signs silently |
 | Same gate FAIL 3× in one session | `--stuck` | Receipt: `Blocker: STUCK — [cause]` |
 | Before PRD (Bat-Loop) | `--clarify` | Blocks if `OPEN_QUESTIONS.md`, `open_questions[]`, missing FEATURE_LIST, or discovery incomplete |
-| Before demo approval | `--verify` + `--design-gate` + `--converge` + optional `--smoke` | *Fox confirms coverage* |
-| After `/impeccable audit` | `--impeccable-audit --feature FN --verdict PASS` | Stamp for design-gate when `impeccable_required` |
-| After `/impeccable critique` | `--design-critique --feature FN --verdict PASS` | Stamp for design-gate |
+| Before demo approval | `--verify` + `--design-gate` + `--converge` + **`--graph-check`** + optional `--smoke` | *Fox confirms coverage* |
+| Pre-demo graph (or via gate) | `--graph-check` · also chained from `alfred-gate --converge` | Silent unless FAIL — Alfred fixes before inviting Bruce |
+| After `/impeccable audit` | `--impeccable-audit --feature FN --verdict PASS --report path.md` | Provenance-bound stamp (`report_hash` + UI fingerprint) |
+| After `/impeccable critique` | `--design-critique --feature FN --verdict PASS --report path.md --scores scores.json` | Bound stamp + scored critique dimensions |
+| Before demo (UI) | `--design-spot-verify --feature FN` | Re-validates stamp hashes + rendered evidence |
 | After sub-step 1 (OpenAPI) | `--requirements` | (silent unless FAIL) |
 | After sub-step 2 (tests) | `--analyze` | (silent unless FAIL) |
 | Before PRD phase (post-discovery) | `--clarify` | *Fox found [N] gaps before PRDs* |
@@ -152,14 +154,16 @@ node scripts/alfred-fox.mjs --clarify
 ```
 
 Run **once, automatically, before PRD phase begins** (after discovery is marked done). Fox scans:
-- `FEATURE_LIST.md` features vs. `NFR.md` (missing scale/auth/compliance signals)
-- `CONSTRAINTS.md` vs. features that require stack capabilities not declared
-- Features with `risk: high` that have no spike flag
-- Features that imply external integrations with no third-party listed in CONSTRAINTS
+- Open questions, FEATURE_LIST presence, discovery done, thin CONSTRAINTS/NFR
+- **Platform baseline** — auth/RBAC + profile baselines (data-platform ingest/quality, integration webhook/retry)
+- **Domain completeness** — `## Domain associations`, `## Domain workflows`, `## Entity surfaces`, `## Role actions`, `## Reporting & analytics` (when triggered)
+- **Clarify coverage** — `risk: high` without spike; OAuth/payment/storage/email implied without CONSTRAINTS/NFR/OUT_OF_SCOPE; PII/compliance without audit/retention/soft-delete account
+- Skill procurement + SDLC evidence gaps
+- After PRDs exist: non-F1 PRDs missing edge-case harvest (`[edge case]` AC or `None — rationale`)
 
-Outputs ≤5 blocking gaps as `gothamFiles/.gate/clarify-gaps.md`. Alfred presents to Bruce in **one turn** — not as an interview, as a named list:
+Outputs blocking gaps as `gothamFiles/.gate/clarify-gaps.md`. Alfred presents to Bruce in **one turn** — not as an interview, as a named list:
 
-*"Fox found 3 gaps before PRDs begin, Master Bruce: [1] F3 requires OAuth but auth provider is undeclared; [2] F5 implies file storage — no bucket strategy in CONSTRAINTS; [3] F6 risk: high with no spike. Shall I proceed with what's known and flag these in OPEN_QUESTIONS?"*
+*"Fox found 3 gaps before PRDs begin, Master Bruce: [1] Domain associations missing; [2] OAuth implied but undeclared in CONSTRAINTS; [3] F6 risk: high with no spike. Shall I resolve these or park OPEN_QUESTIONS?"*
 
 Bruce answers once; Alfred records resolutions and proceeds to PRD. Gaps left unresolved → `OPEN_QUESTIONS.md` automatically.
 
@@ -220,7 +224,9 @@ node scripts/alfred-fox.mjs --orient [--json] [--recompute]
 
 **Token rule:** orient returns cached `orientation.json` when yaml mtime matches and snapshot is fresh — use `--recompute` only after yaml edits.
 
-Writes `gothamFiles/.gate/orientation.json` and **`gothamFiles/.gate/STATE.md`** (lean patrol memory — GSD-style; Bruce never edits):
+Writes `gothamFiles/.gate/orientation.json` (agent hot-path), `orientation-detail.json` (full config / checklists / procurement plans), and **`gothamFiles/.gate/STATE.md`** (lean patrol memory — GSD-style; Bruce never edits). Preflight does **not** embed orientation.
+
+Hot-path fields:
 
 - `phase`, `feature`, `sub_step`, `track`, `complexity`, `next`, `gate_verdict`
 - `context_fingerprint` — ties verify evidence to patrol state
@@ -244,6 +250,7 @@ Writes `gothamFiles/.gate/orientation.json` and **`gothamFiles/.gate/STATE.md`**
 ```bash
 node scripts/alfred-fox.mjs --spot-verify
 node scripts/alfred-gate.mjs --spot-verify
+node scripts/alfred-fox.mjs --design-spot-verify --feature F2
 ```
 
 Fox re-runs the last `verify-last.json` claim, scoped to matching feature
@@ -251,18 +258,28 @@ tests when available. A successful rerun upgrades the entry to
 `source: fox_spot_verify`; mismatch is a **hard FAIL** and agent-reported
 evidence cannot support a PASS until this succeeds.
 
-**Design-gate stamps are in scope, not exempt.** `--impeccable-audit` and
-`--design-critique` verdicts are agent-self-reported the same way code
-evidence is — `--spot-verify` re-checks them before demo instead of trusting
-the stamp alone:
-- Re-reads the actual audited screen/route against the specific findings
-  claimed fixed in `FN-impeccable-audit.json` / `FN-design-critique.json`
-  (contrast ratio, focus states, responsive breakpoints named in the report)
-- A claimed-fixed finding that is still present on re-check is a **hard
-  FAIL** on `design_gate` — same severity as a code spot-verify mismatch;
-  Alfred cannot claim design PASS on the strength of the self-report alone
-- Passes upgrade the design-gate entry to `source: fox_spot_verify` exactly
-  like code evidence
+**What spot-verify does (code):** re-runs the package script named in the claim,
+checks exit 0, fingerprints sources. It does **not** re-measure contrast ratios,
+focus rings, or responsive breakpoints in a browser.
+
+**Design stamps — separate design-spot path:** `--impeccable-audit` and
+`--design-critique` require provenance (`--report` or `--report-hash`, plus
+`command` and UI `source_fingerprint`). Bare `--verdict PASS` is rejected.
+When `design: true`, `--spot-verify` also calls design-spot revalidation:
+- Re-checks critique/audit stamp hashes against current UI fingerprint
+- Re-validates rendered-quality JSON when `rendered_quality_required`
+- Does **not** claim browser contrast/focus re-measure — that lives in the
+  project's Playwright/axe adapter evidence
+- Passes upgrade stamps to `source: fox_spot_verify`
+
+```bash
+# Provenance-bound stamps (required)
+node scripts/alfred-fox.mjs --impeccable-audit --feature F2 --verdict PASS \
+  --report gothamFiles/.gate/F2-impeccable-report.md --command "impeccable audit"
+node scripts/alfred-fox.mjs --design-critique --feature F2 --verdict PASS \
+  --report gothamFiles/.gate/F2-critique-report.md \
+  --scores gothamFiles/.gate/F2-critique-scores.json
+```
 
 ## `--robin-payloads` / `--rework`
 
@@ -278,7 +295,8 @@ Rework: writes `gothamFiles/.gate/rework.json` so Alfred resumes the rejected su
 
 ```bash
 node scripts/alfred-fox.mjs --tasks --feature F2          # sync FN-tasks.json from execution packet
-node scripts/alfred-fox.mjs --tasks --feature F2 --pass T1   # marks pass + auto-commit (Conventional Commits)
+node scripts/alfred-fox.mjs --tasks --feature F2 --pass T1   # marks pass + auto-commit (Conventional Commits, imperative)
+node scripts/alfred-fox.mjs --feature-commit --feature F1   # feature gate — ROADMAP + CHANGELOG required first
 node scripts/alfred-fox.mjs --context-bytes [--add N] [--reset]  # Ralph byte counter; orient accumulates preflight sizes
 node scripts/alfred-fox.mjs --wave [--feature F2] [--sub-step 3]  # fresh Task payloads per pending task
 node scripts/alfred-fox.mjs --change-init [--feature F2]   # brownfield change folder (orient also auto-runs)
@@ -313,9 +331,12 @@ replace Alfred skills or Fox gates. Default approval remains Bruce-only.
 **Orientation fields (Bat-computer):**
 - `auto_proceed` — Alfred runs next sub-step while gate PASS (Bruce approves demo only)
 - `fresh_patrol` / `new_chat_required` — start new chat at sub-step boundary; `@STATE.md` not chat history
+- `fresh_chat_prompt` — copy-paste one-liner for Bruce's next Agent window (mirrored in `preflight.json` when fresh chat recommended)
+- `graph_node_telemetry` — per-node runs/tokens by tier (`graph-nodes.jsonl`)
 - `context_quality` — PEAK | GOOD | DEGRADING | POOR; merged with `context_signal`
 - `context_signal` — OK | WARN | ROTATE (70k/80k token thresholds; configurable in custom.toml)
-- `auto_commit` — when true, `--tasks --pass` runs atomic git commit per task (`commit-convention.md`)
+- `auto_commit` — when true, `--tasks --pass` runs atomic git commit per task (`commit-convention.md`, imperative mood)
+- **Feature commit gate** — after demo, Alfred prompts Bruce; on approval syncs ROADMAP + CHANGELOG then `--feature-commit` (never skipped between features)
 - `stuck` / `stuck_cause` — STUCK protocol active; Alfred halts loop
 - `steering_pending` — Bruce wrote to steering.md; Alfred reads before next sub-step
 - `robin_auto_dispatch` — Robin Task brief ready; may include `worktree` path + `dependency_edges` DAG
@@ -459,19 +480,23 @@ Gate: block writing `demo_approved: true` if verify-last older than code changes
 
 ---
 
-## Custom config (P2 — team admin, not Bruce)
+## Custom config
 
-Fox reads merge:
+Fox reads merge (later wins):
 
 ```
-gothamFiles/.alfred/custom.toml       # team
-gothamFiles/.alfred/custom.user.toml  # gitignored personal
+alfred.toml                           # repo root — edit all project toggles here
+gothamFiles/.alfred/custom.user.toml  # gitignored personal overrides
 ```
 
-Stub: `templates/custom.toml.stub`. Keys affect orient output only — Alfred applies silently.
+Legacy `gothamFiles/.alfred/custom.toml` is read only if still present (lowest priority) — delete on upgrade.
+
+Install seeds **`alfred.toml`** from `templates/alfred.toml.stub` (missing keys merged on re-install).
 
 | Key | Effect |
 |-----|--------|
+| `e2e_required = false` | E2E sub-step 2.5 off by default; set `true` for web-app E2E — Alfred sets this in `alfred.toml`, never package.json scripts |
+| `protect_alfred_infra = true` | **Default on** — Fox Lock denies edits to `.cursor/skills/alfred`, `.cursor/hooks`, `scripts/alfred-*`, etc. Edit **`alfred.toml`**, **`project-status.yml`**, or **`gothamFiles/`** instead |
 | `enforcement = "soft"\|"strict"` | Gate exit behaviour |
 | `feature_loop_gate = "mandatory"\|"soft"` | Full Gatekeeper on yaml edits in feature_loop (default mandatory) |
 | `smoke_required = true` | Demo blocked without smoke pass |

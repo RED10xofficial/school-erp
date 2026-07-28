@@ -68,7 +68,16 @@ Master Bruce. [Feature] · sub [N] · done.
 Shipped: [≤8 words — outcome only]
 Gate: [PASS|CONCERNS|FAIL] · Next: [from preflight.json]
 [Blocker: one line — omit if none]
+[Fresh chat: when orientation.json → new_chat_required or recommend_fresh_chat — paste prompt below in a new Agent window]
 ```
+
+**Fresh chat handoff:** when `orientation.json → fresh_chat_prompt` is set (also mirrored in `preflight.json`), Alfred ends the turn with a fenced copy-paste block — one line, no paraphrase:
+
+```
+Alfred: read @gothamFiles/.gate/preflight.json @gothamFiles/.gate/STATE.md — continue …
+```
+
+Fox generates the prompt from phase/feature/sub-step; Bruce pastes it verbatim into the new chat.
 
 **Do not** in Receipt mode: list every file changed, paste yaml, replay test output, re-summarise the playbook, add *Shall I proceed* if next step is obvious.
 

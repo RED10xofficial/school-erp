@@ -8,8 +8,8 @@
 
 ## Purpose
 
-Alfred's PRD template has an `## Edge Cases & Error States` section but no systematic generation process.
-This shard gives Alfred a checklist to run against every feature before the PRD is finalised.
+Alfred's PRD template has an `## Edge Cases & Error States` section; this shard is the generation process.
+Fox enforces harvest for non-F1 PRDs (`validatePrdEdgeCaseHarvest`) at clarify (post-PRD), Gatekeeper (architecture+), and cave — ≥1 `[edge case]` AC or Edge Cases body starting with `None — rationale`.
 
 **Rule:** Edge cases that could cause data corruption, silent wrong behaviour, or security exposure → **numbered ACs** in the PRD.
 Edge cases that are UX cosmetic or obviously guarded by the framework → **notes only** in `## Edge Cases & Error States`.
@@ -26,7 +26,7 @@ Edge cases that are UX cosmetic or obviously guarded by the framework → **note
 | 4 | **Boundary conditions** | First or last record? Exactly at the declared limit? Single item in a list? Page boundary (0, 1, last page + 1)? |
 | 5 | **External failures** | Third-party API down or timeout? Partial / malformed response? Webhook not delivered? Queue full? |
 | 6 | **Data integrity** | Missing FK? Orphaned record after parent delete? Cascade side-effects? Race between two writes? |
-| 7 | **UX states** | Zero-data empty state? Loading / skeleton? Error message — what does it say and where? Multi-step flow interrupted midway? |
+| 7 | **UX states** | Zero-data empty state? Loading / skeleton? Error message — what does it say and where? Multi-step flow interrupted midway? **Text overflow** — any field with maxlength > ~40 or free-form user content: does the display container handle the maximum-length value without breaking layout? |
 | 8 | **Volume / performance** | Response at realistic row count (from NFR.md scale)? N+1 query risk? Payload too large for client? |
 
 ---
@@ -114,6 +114,32 @@ Then continues to the next PRD or sub-step without asking for confirmation unles
 | Volume / performance | NFR.md scale < 1 000 users and no numeric p95 target |
 | UX states | Feature is API-only (project.type: api, no frontend) |
 | Boundary conditions | Feature has no lists, no limits, no pagination |
+
+---
+
+## Text overflow rule (Category 7 — display context decides)
+
+When a field with `maxlength > ~40` (or any free-form user content) is rendered in the UI, Alfred must identify every display context for that field and apply:
+
+| Display context | Treatment | Implementation |
+|---|---|---|
+| Table / list row | Ellipsis + tooltip | `truncate` / `text-overflow: ellipsis` on cell; `title` attr or tooltip component with full value |
+| Card title / header | Ellipsis, 1–2 lines max, + tooltip | `line-clamp-2` + tooltip |
+| Form field / detail view / profile | Wrap freely | `break-words` / `overflow-wrap: break-word`; no truncation |
+| Notification / toast | Ellipsis, no tooltip | No space; user navigates to source for full value |
+| Badge / chip / tag | Ellipsis, no tooltip | Fixed shape; truncation expected |
+
+**Rule in one sentence:** scanning context (table, grid, list) → ellipsis + tooltip. Reading context (form, detail) → wrap.
+
+**Tooltip is mandatory with ellipsis** — ellipsis without tooltip is an information hole. The only exceptions are toast and badge where navigation to source is the recovery path.
+
+**This is a container decision, not a field decision.** The same `first_name` field wraps in the profile detail and truncates in the user list. Alfred flags each display context separately as an `[edge case]` AC when a field has a long maxlength.
+
+**AC format for this edge case:**
+```
+N. [edge case] first_name displayed in the users table is truncated with ellipsis when it exceeds the column width, and the full value is shown in a tooltip on hover.
+N. [edge case] first_name displayed in the profile detail view wraps to multiple lines without breaking the layout container.
+```
 
 ---
 
