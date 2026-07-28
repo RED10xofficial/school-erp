@@ -8,13 +8,16 @@
  * Alfred step; Fox remains the checker and state remains on disk.
  */
 import {
+  accessSync,
+  constants,
   existsSync,
   mkdirSync,
   readFileSync,
   renameSync,
+  statSync,
   writeFileSync,
 } from 'fs';
-import { dirname, join } from 'path';
+import { delimiter, dirname, extname, isAbsolute, join, resolve } from 'path';
 import { spawnSync } from 'child_process';
 import {
   root,
@@ -24,8 +27,10 @@ import {
   runFeatureConverge,
   runDesignGate,
   runFeatureTasksGate,
+  runGraphCheck,
   featureBlock,
   findPrdPath,
+  isValidFeatureId,
 } from './alfred-lib.mjs';
 import { isVerifyEvidenceStale } from './alfred-core.mjs';
 import {
@@ -63,6 +68,62 @@ function output(value) {
       `${value.status ?? 'running'} · ${value.feature ?? 'project'} · iteration ${value.iteration ?? 0}`;
     console.log(`Alfred patrol: ${line}`);
   }
+}
+
+const UNSUPPORTED_SHELL_BUILTINS = new Set(
+  process.platform === 'win32'
+    ? ['assoc', 'call', 'cd', 'chdir', 'cls', 'copy', 'del', 'dir', 'echo', 'erase', 'for', 'if', 'md', 'mkdir', 'move', 'path', 'pause', 'popd', 'pushd', 'rd', 'rem', 'ren', 'rename', 'rmdir', 'set', 'shift', 'start', 'type', 'ver', 'verify', 'vol']
+    : ['alias', 'bg', 'cd', 'command', 'eval', 'exec', 'export', 'fg', 'jobs', 'read', 'set', 'shift', 'source', 'trap', 'type', 'ulimit', 'umask', 'unalias', 'unset', 'wait']
+);
+
+function firstCommandToken(command) {
+  const text = String(command ?? '').trim();
+  if (!text) return null;
+  const match = text.match(/^(?:"([^"]+)"|'([^']+)'|([^\s]+))/);
+  return match?.[1] ?? match?.[2] ?? match?.[3] ?? null;
+}
+
+function executableCandidate(path) {
+  try {
+    accessSync(path, process.platform === 'win32' ? constants.F_OK : constants.X_OK);
+    return statSync(path).isFile() ? path : null;
+  } catch {
+    return null;
+  }
+}
+
+export function validateExecutorAdapter(command, cwd = root) {
+  const token = firstCommandToken(command);
+  if (!token) return { ok: false, reason: 'executor command is empty' };
+  const lower = token.toLowerCase();
+  if (UNSUPPORTED_SHELL_BUILTINS.has(lower)) {
+    return { ok: false, reason: `executor shell builtin "${token}" is unsupported; configure an executable adapter` };
+  }
+  if (/^[&|;<>`(){}]$/.test(token) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(token)) {
+    return { ok: false, reason: `executor must begin with an executable, got "${token}"` };
+  }
+
+  const hasPath = isAbsolute(token) || token.includes('/') || token.includes('\\');
+  const bases = hasPath
+    ? [isAbsolute(token) ? token : resolve(cwd, token)]
+    : String(process.env.PATH ?? '').split(delimiter).filter(Boolean).map((dir) => join(dir, token));
+  const pathExt = String(process.env.PATHEXT ?? '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean);
+  const tokenExt = extname(token);
+  const extensions =
+    process.platform !== 'win32'
+      ? ['']
+      : tokenExt
+        ? pathExt.some((extension) => extension.toLowerCase() === tokenExt.toLowerCase())
+          ? ['']
+          : []
+        : pathExt;
+  for (const base of bases) {
+    for (const extension of extensions) {
+      const found = executableCandidate(`${base}${extension}`);
+      if (found) return { ok: true, executable: found, token };
+    }
+  }
+  return { ok: false, reason: `executor executable not found: ${token}` };
 }
 
 function foxOrient(recompute = true) {
@@ -186,6 +247,7 @@ function approvalEvidence(feature, statusText, config) {
   const converge = runFeatureConverge(feature, statusText);
   const tasks = runFeatureTasksGate(feature);
   const design = runDesignGate(feature, statusText);
+  const graph = runGraphCheck(feature, statusText, { preDemo: true });
   const verify = isVerifyEvidenceStale(root, feature);
   const webApp = /^\s+type:\s*web-app\s*$/m.test(statusText);
   return {
@@ -194,6 +256,7 @@ function approvalEvidence(feature, statusText, config) {
     converge_pass: converge.verdict === 'PASS',
     tasks_pass: tasks.ok === true,
     design_pass: design.verdict === 'PASS',
+    graph_pass: graph.pre_demo_ready === true && graph.verdict === 'PASS',
     web_app: webApp,
     runtime_proof: gate.verdict === 'PASS' || config.runtime_proof_required !== 'true',
     rendered_quality: design.verdict === 'PASS' || config.rendered_quality_required !== 'true',
@@ -202,6 +265,7 @@ function approvalEvidence(feature, statusText, config) {
       converge: converge.verdict,
       tasks: tasks.ok ? 'PASS' : `pending ${tasks.pending?.join(', ') ?? 'unknown'}`,
       design: design.verdict,
+      graph: graph.verdict,
       verify: verify.reason ?? 'fresh',
     },
   };
@@ -258,6 +322,10 @@ function updateDemoApproved(statusPath, text, feature) {
 async function main() {
   const config = readAlfredConfig();
   const feature = arg('feature') ?? readStatus()?.feature ?? null;
+  if (feature && !isValidFeatureId(feature)) {
+    output({ status: 'blocked', message: 'invalid feature id — expected F followed by a positive integer' });
+    process.exit(2);
+  }
   const benchmarkScenario = arg('benchmark-scenario');
   const command = arg('executor') ?? config.patrol_executor_command ?? process.env.ALFRED_PATROL_EXECUTOR;
   if (!command && !flags.has('--resume-only')) {
@@ -267,6 +335,13 @@ async function main() {
         'executor missing — pass --executor "command" or set patrol_executor_command; Alfred will not pretend to be autonomous',
     });
     process.exit(2);
+  }
+  if (command && !flags.has('--resume-only')) {
+    const preflight = validateExecutorAdapter(command);
+    if (!preflight.ok) {
+      output({ status: 'blocked', message: `invalid executor adapter — ${preflight.reason}` });
+      process.exit(2);
+    }
   }
   const lock = acquirePatrolLock(root);
   if (!lock.ok) {

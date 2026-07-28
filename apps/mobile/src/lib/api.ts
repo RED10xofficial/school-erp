@@ -256,3 +256,52 @@ export async function sendChatMessageMobile(token: string, threadId: string, bod
     token,
   );
 }
+
+export type AnnouncementSummary = {
+  id: string;
+  title: string;
+  body: string;
+  published_at: string;
+  scope: string;
+  class_id: string;
+  division_id: string;
+  author_display_name: string;
+};
+
+export type TeacherAnnouncementPage = {
+  class_id: string;
+  division_id: string;
+  data: AnnouncementSummary[];
+  next_cursor: string | null;
+};
+
+export type TeacherAnnouncementCreateResult = {
+  announcement: AnnouncementSummary;
+  delivered_count: number;
+  skipped_count: number;
+};
+
+export type LinkedContactAnnouncementPage = {
+  student: LinkedChildSummary;
+  data: AnnouncementSummary[];
+  next_cursor: string | null;
+};
+
+export async function listTeacherAnnouncementsMobile(token: string) {
+  return apiFetch('/v1/teacher/announcements', { method: 'GET' }, token);
+}
+
+export async function createTeacherAnnouncementMobile(
+  token: string,
+  payload: { title: string; body: string },
+) {
+  return apiFetch(
+    '/v1/teacher/announcements',
+    { method: 'POST', body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export async function listLinkedContactAnnouncementsMobile(token: string) {
+  return apiFetch('/v1/linked-contact/announcements', { method: 'GET' }, token);
+}

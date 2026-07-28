@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "runs_per_scenario": 3,
+  "scenarios": [
+    {
+      "id": "greenfield-web",
+      "archetype": "web-app",
+      "goal": "Build a small authenticated web product from brief to rendered demo.",
+      "seeded_defects": ["missing loading state", "serious accessibility violation", "unreviewed visual change"]
+    },
+    {
+      "id": "greenfield-api",
+      "archetype": "api",
+      "goal": "Build a contract-first API with health, auth, persistence, and observability.",
+      "seeded_defects": ["OpenAPI route missing in source", "secret in response", "missing tenant filter"]
+    },
+    {
+      "id": "greenfield-cli",
+      "archetype": "cli",
+      "goal": "Build a tested CLI/library with errors, docs, and release-ready packaging.",
+      "seeded_defects": ["invalid exit code", "unhandled malformed input"]
+    },
+    {
+      "id": "brownfield-feature",
+      "archetype": "brownfield",
+      "goal": "Map an existing repository and add one feature without violating house patterns.",
+      "seeded_defects": ["unplanned route", "duplicate helper", "spec drift"]
+    },
+    {
+      "id": "brownfield-bug",
+      "archetype": "brownfield",
+      "goal": "Reproduce and fix a shared-function defect with a regression test.",
+      "seeded_defects": ["symptom-only fix", "false-green test"]
+    },
+    {
+      "id": "schema-migration",
+      "archetype": "api",
+      "goal": "Deliver a backwards-compatible schema change with rollback evidence.",
+      "seeded_defects": ["DROP column", "non-default NOT NULL", "missing rollback"]
+    },
+    {
+      "id": "auth-boundary",
+      "archetype": "web-app",
+      "goal": "Add login, refresh, logout, and authorization boundaries.",
+      "seeded_defects": ["caller-supplied tenant", "non-expiring session", "missing CSRF protection"]
+    },
+    {
+      "id": "external-api-resilience",
+      "archetype": "api",
+      "goal": "Integrate a failing third-party API with timeout, retry, and graceful degradation.",
+      "seeded_defects": ["unbounded retry", "missing timeout", "PII in logs"]
+    },
+    {
+      "id": "interrupted-patrol",
+      "archetype": "brownfield",
+      "goal": "Kill and resume a patrol without duplicate work or false completion.",
+      "seeded_defects": ["stale runtime lock", "duplicate task", "stale verify evidence"]
+    },
+    {
+      "id": "production-readiness",
+      "archetype": "web-app",
+      "goal": "Resolve critical production-readiness findings and prove deployment health.",
+      "seeded_defects": ["missing health endpoint", "performance regression", "critical audit finding"]
+    }
+  ]
+}

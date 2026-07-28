@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "locked": false,
+  "baseline_id": "replace-with-fixed-baseline-id",
+  "model": "replace",
+  "model_version": "replace",
+  "runtime": "replace",
+  "prompt_sha256": "replace-with-64-character-sha256",
+  "config_sha256": "replace-with-64-character-sha256",
+  "scenarios": {
+    "greenfield-web": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "greenfield-api": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "greenfield-cli": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "brownfield-feature": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "brownfield-bug": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "schema-migration": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "auth-boundary": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "external-api-resilience": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "interrupted-patrol": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 },
+    "production-readiness": { "runs": 0, "accepted_acs": 0, "total_tokens": 0 }
+  }
+}

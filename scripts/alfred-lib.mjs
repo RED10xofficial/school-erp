@@ -2,20 +2,35 @@
 /**
  * Shared Alfred state + artifact checks (Bat-computer + Gatekeeper).
  */
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, unlinkSync } from 'fs';
-import { join, basename, dirname } from 'path';
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  realpathSync,
+  readdirSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'path';
 import { spawnSync } from 'child_process';
 import { createHash } from 'crypto';
+import { homedir } from 'os';
 import {
   parseProjectStatusDocument,
   validateProjectStatusStructure,
   detectPackageManager,
   runPackageScript,
+  runPackageManagerCommand,
   parseDxSetupVerifyCommands,
   runVerifyCommand,
   computeCodeFingerprint,
   isVerifyEvidenceStale,
   validatePrdAcQuality,
+  validatePrdEdgeCaseHarvest,
   validateOpenApiSchemas,
   validateSecurityDocQuality,
   suggestGothamLiteTrack,
@@ -26,11 +41,93 @@ import {
 } from './alfred-core.mjs';
 
 export const root = process.cwd();
-export { hasYamlParser, computeCodeFingerprint, suggestGothamLiteTrack, featureLoopGateMandatory };
+export {
+  hasYamlParser,
+  computeCodeFingerprint,
+  suggestGothamLiteTrack,
+  featureLoopGateMandatory,
+  validatePrdEdgeCaseHarvest,
+};
 export const MAX_PREFLIGHT = 5;
 
 function hashText(text) {
   return createHash('sha256').update(text ?? '').digest('hex').slice(0, 16);
+}
+
+function writeTextAtomic(path, text) {
+  mkdirSync(dirname(path), { recursive: true });
+  const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(temp, text);
+  renameSync(temp, path);
+}
+
+export function writeJsonAtomic(path, payload) {
+  writeTextAtomic(path, `${JSON.stringify(payload, null, 2)}\n`);
+}
+
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function withFileLock(path, update) {
+  mkdirSync(dirname(path), { recursive: true });
+  const lockPath = `${path}.lock`;
+  let fd;
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    try {
+      fd = openSync(lockPath, 'wx');
+      break;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      try {
+        if (Date.now() - statSync(lockPath).mtimeMs > 30000) unlinkSync(lockPath);
+      } catch {
+        /* lock disappeared */
+      }
+      sleepSync(25);
+    }
+  }
+  if (fd == null) throw new Error(`Timed out waiting for ${basename(path)} lock`);
+  try {
+    return update();
+  } finally {
+    closeSync(fd);
+    try {
+      unlinkSync(lockPath);
+    } catch {
+      /* already removed */
+    }
+  }
+}
+
+export function isValidFeatureId(fid) {
+  return /^F[1-9]\d*$/.test(String(fid ?? ''));
+}
+
+export function resolveContainedRelativePath(base, candidate) {
+  if (!candidate || isAbsolute(candidate)) return null;
+  const lexicalBase = resolve(base);
+  const target = resolve(lexicalBase, candidate);
+  const rel = relative(lexicalBase, target);
+  if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    return null;
+  }
+  if (!existsSync(lexicalBase)) return null;
+  let ancestor = target;
+  while (!existsSync(ancestor)) {
+    const parent = dirname(ancestor);
+    if (parent === ancestor) return null;
+    ancestor = parent;
+  }
+  try {
+    const realBase = realpathSync(lexicalBase);
+    const realAncestor = realpathSync(ancestor);
+    const realRel = relative(realBase, realAncestor);
+    if (realRel === '..' || realRel.startsWith(`..${sep}`) || isAbsolute(realRel)) return null;
+  } catch {
+    return null;
+  }
+  return target;
 }
 
 /** Team cap via custom.toml — clamped to MAX_PREFLIGHT (fox.md). */
@@ -101,24 +198,300 @@ export function yamlVal(text, key) {
 }
 
 export function yamlNestedVal(text, section, key) {
-  const blockRe = new RegExp(`^${section}:\\s*\\n([\\s\\S]*?)(?=^[a-z_]+:\\s*$|^[a-z_]+:\\s*[^\\s]|$)`, 'm');
-  const block = text.match(blockRe)?.[1] ?? '';
+  const sectionMatch = text.match(new RegExp(`^${section}:\\s*(?:#.*)?$`, 'm'));
+  if (!sectionMatch || sectionMatch.index == null) return null;
+  const tail = text.slice(sectionMatch.index + sectionMatch[0].length);
+  const nextSection = tail.search(/^[a-z_][a-z0-9_]*:\s*.*$/m);
+  const block = nextSection < 0 ? tail : tail.slice(0, nextSection);
   const m = block.match(new RegExp(`^\\s+${key}:\\s*["']?([^"'\n#]*)["']?`, 'm'));
   return m ? m[1].trim() : null;
 }
 
+const TEAM_COLLABORATION = new Set(['solo', 'sequential', 'paired', 'parallel_owners']);
+
+export function readTeamState(statusText = '') {
+  const mode = yamlNestedVal(statusText, 'team', 'mode') || 'solo';
+  const sizeRaw = Number(yamlNestedVal(statusText, 'team', 'size') ?? 1);
+  const size = Number.isFinite(sizeRaw) && sizeRaw >= 1 ? Math.floor(sizeRaw) : 1;
+  const collaborationRaw = yamlNestedVal(statusText, 'team', 'collaboration') || '';
+  const collaboration = TEAM_COLLABORATION.has(collaborationRaw)
+    ? collaborationRaw
+    : mode === 'solo' && size === 1
+      ? 'solo'
+      : '';
+  const confirmedRaw = yamlNestedVal(statusText, 'team', 'confirmed');
+  const kickoffDone = phaseIsDone(statusText, 'kickoff');
+  const confirmed =
+    confirmedRaw === 'true' ||
+    (confirmedRaw == null && kickoffDone);
+  const parallelRequested = yamlNestedVal(statusText, 'team', 'parallel_work_enabled') === 'true';
+  const ceremonyExplicit = yamlNestedVal(statusText, 'project', 'ceremony_tier');
+  const track = yamlNestedVal(statusText, 'project', 'track') ?? 'gotham';
+  const featureCount = parseFeatures(statusText).length;
+  const ceremony_tier =
+    ceremonyExplicit ||
+    (track === 'oracle' || featureCount > 20
+      ? 'enterprise'
+      : size > 1 || featureCount > 5
+        ? 'standard'
+        : 'lite');
+  return {
+    mode,
+    size,
+    collaboration,
+    confirmed,
+    parallel_work_enabled:
+      confirmed && collaboration === 'parallel_owners' && parallelRequested,
+    ceremony_tier,
+  };
+}
+
+export function isGreenfieldTeamConfirmed(statusText = '') {
+  const mode = statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode();
+  if (mode === 'RETROFIT') return true;
+  const track = yamlNestedVal(statusText, 'project', 'track') ?? 'gotham';
+  if (track === 'bat-signal' || track === 'nano') return true;
+  return readTeamState(statusText).confirmed;
+}
+
+export function projectRequiresDesignSources(statusText = '') {
+  const type = yamlNestedVal(statusText, 'project', 'type') ?? '';
+  return type === 'web-app' || type === 'mobile';
+}
+
+export function readDesignSourcesState(statusText = '') {
+  const status = yamlNestedVal(statusText, 'design_sources', 'status') ?? 'pending';
+  const resolvedRaw = yamlNestedVal(statusText, 'design_sources', 'resolved');
+  const kickoffDone = phaseIsDone(statusText, 'kickoff');
+  const resolved =
+    resolvedRaw === 'true' ||
+    status === 'none' ||
+    status === 'provided' ||
+    (resolvedRaw == null && kickoffDone && (status === 'none' || status === 'provided'));
+  return { status, resolved };
+}
+
+export function isDesignSourcesResolved(statusText = '') {
+  const mode = statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode();
+  if (mode === 'RETROFIT') return true;
+  const track = yamlNestedVal(statusText, 'project', 'track') ?? 'gotham';
+  if (track === 'bat-signal' || track === 'nano') return true;
+  if (!projectRequiresDesignSources(statusText)) return true;
+  return readDesignSourcesState(statusText).resolved;
+}
+
+export function readScheduleState(statusText = '') {
+  const productionRaw = yamlNestedVal(statusText, 'schedule', 'production_target');
+  const production_target =
+    !productionRaw || productionRaw === 'null' || productionRaw === '~' || productionRaw === ''
+      ? null
+      : productionRaw;
+  const source = yamlNestedVal(statusText, 'schedule', 'source') || '';
+  const resolvedRaw = yamlNestedVal(statusText, 'schedule', 'resolved');
+  const kickoffDone = phaseIsDone(statusText, 'kickoff');
+  const resolved =
+    resolvedRaw === 'true' ||
+    (resolvedRaw == null && kickoffDone) ||
+    source === 'bruce' ||
+    source === 'none' ||
+    source === 'alfred';
+  return {
+    production_target,
+    source: source || (resolved ? (production_target ? 'bruce' : 'none') : ''),
+    resolved,
+    notes: yamlNestedVal(statusText, 'schedule', 'notes') || '',
+  };
+}
+
+export function isScheduleResolved(statusText = '') {
+  const mode = statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode();
+  if (mode === 'RETROFIT') return true;
+  const track = yamlNestedVal(statusText, 'project', 'track') ?? 'gotham';
+  if (track === 'bat-signal' || track === 'nano') return true;
+  return readScheduleState(statusText).resolved;
+}
+
+/** Parse milestones[] from project-status.yml (id, status, target_date, features). */
+export function parseMilestones(statusText = '') {
+  const milestones = [];
+  const start = statusText.match(/^milestones:\s*\n/m);
+  if (!start || start.index == null) return milestones;
+  const tail = statusText.slice(start.index + start[0].length);
+  const section = tail.split(
+    /^(?:current_phase|current_feature|features|parallel|roadmap|tech_debt|open_questions|notes|decisions|skill_manifest|environment_manifest|team|interview|schedule|phases):/m
+  )[0];
+  if (!section.trim() || section.trim() === '[]') return milestones;
+  const blocks = section.split(/^\s*- id:\s*/m).slice(1);
+  for (const block of blocks) {
+    const id = block.match(/^(\S+)/)?.[1];
+    if (!id) continue;
+    const name = block.match(/^\s+name:\s*["']?([^"'\n]*)["']?/m)?.[1]?.trim() ?? '';
+    const status = block.match(/^\s+status:\s*(\S+)/m)?.[1] ?? 'pending';
+    const target_date = block.match(/^\s+target_date:\s*["']?([^"'\n#]*)["']?/m)?.[1]?.trim() || null;
+    const date_source = block.match(/^\s+date_source:\s*(\S+)/m)?.[1] ?? '';
+    const featuresRaw = block.match(/^\s+features:\s*\[([^\]]*)\]/m)?.[1] ?? '';
+    const features = featuresRaw
+      .split(',')
+      .map((f) => f.trim().replace(/['"]/g, ''))
+      .filter(Boolean);
+    const frozen = /^\s+frozen:\s*true\b/m.test(block);
+    milestones.push({
+      id,
+      name,
+      status,
+      target_date: target_date && target_date !== 'null' ? target_date : null,
+      date_source,
+      features,
+      frozen,
+    });
+  }
+  return milestones;
+}
+
+/** Milestone freeze window — further scope adds need CR (engagement-modes / scope-change). */
+export function milestoneFreezeState(statusText = '') {
+  const milestones = parseMilestones(statusText);
+  const frozen = milestones.filter((m) => m.frozen);
+  const allowed_features = [...new Set(frozen.flatMap((m) => m.features))];
+  return {
+    active: frozen.length > 0,
+    ids: frozen.map((m) => m.id),
+    allowed_features,
+    requires_cr_for_adds: frozen.length > 0,
+  };
+}
+
+function parseIsoDateOnly(value) {
+  if (!value || typeof value !== 'string') return null;
+  const m = value.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function utcToday(now = new Date()) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+function addUtcDays(date, days) {
+  const d = new Date(date.getTime());
+  d.setUTCDate(d.getUTCDate() + days);
+  return d;
+}
+
+function formatIsoDate(date) {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Propose ISO target dates for N milestones.
+ * Bruce production date → evenly spaced from today to that date.
+ * No date → ~1 week per feature (min 14 days) per milestone.
+ */
+export function proposeMilestoneDates({
+  milestoneCount,
+  productionTarget = null,
+  featureCounts = [],
+  startDate = null,
+  now = new Date(),
+} = {}) {
+  const n = Math.max(1, Number(milestoneCount) || 1);
+  const start = parseIsoDateOnly(startDate) ?? utcToday(now);
+  let end = parseIsoDateOnly(productionTarget);
+  const date_source = end ? 'bruce' : 'alfred';
+  if (!end) {
+    let totalDays = 0;
+    for (let i = 0; i < n; i++) {
+      const feats = Number(featureCounts[i]) || 1;
+      totalDays += Math.max(14, feats * 7);
+    }
+    end = addUtcDays(start, totalDays);
+  }
+  if (end.getTime() <= start.getTime()) {
+    end = addUtcDays(start, Math.max(14, n * 14));
+  }
+  const span = end.getTime() - start.getTime();
+  const dates = [];
+  for (let i = 0; i < n; i++) {
+    const t = start.getTime() + Math.round(((i + 1) / n) * span);
+    dates.push(formatIsoDate(new Date(t)));
+  }
+  return {
+    dates,
+    production_target: dates[dates.length - 1],
+    date_source,
+  };
+}
+
+/** Soft schedule warnings for Fox orient / status Receipt. */
+export function computeMilestoneScheduleWarnings(statusText = '', now = new Date()) {
+  const warnings = [];
+  const today = utcToday(now);
+  const schedule = readScheduleState(statusText);
+  const milestones = parseMilestones(statusText);
+  for (const ms of milestones) {
+    if (!ms.target_date || ms.status === 'complete') continue;
+    const target = parseIsoDateOnly(ms.target_date);
+    if (!target) continue;
+    const days = Math.round((target.getTime() - today.getTime()) / 86400000);
+    if (days < 0) {
+      warnings.push({
+        level: 'overdue',
+        milestone: ms.id,
+        target_date: ms.target_date,
+        days_overdue: Math.abs(days),
+        message: `${ms.id} target ${ms.target_date} is ${Math.abs(days)} day(s) overdue`,
+      });
+    } else if (days <= 7) {
+      warnings.push({
+        level: 'at_risk',
+        milestone: ms.id,
+        target_date: ms.target_date,
+        days_remaining: days,
+        message: `${ms.id} target ${ms.target_date} is in ${days} day(s)`,
+      });
+    }
+  }
+  if (schedule.production_target) {
+    const prod = parseIsoDateOnly(schedule.production_target);
+    if (prod) {
+      const days = Math.round((prod.getTime() - today.getTime()) / 86400000);
+      const allComplete =
+        milestones.length > 0 && milestones.every((m) => m.status === 'complete');
+      if (!allComplete && days < 0) {
+        warnings.push({
+          level: 'overdue',
+          milestone: 'production',
+          target_date: schedule.production_target,
+          days_overdue: Math.abs(days),
+          message: `production target ${schedule.production_target} is ${Math.abs(days)} day(s) overdue`,
+        });
+      } else if (!allComplete && days <= 7) {
+        warnings.push({
+          level: 'at_risk',
+          milestone: 'production',
+          target_date: schedule.production_target,
+          days_remaining: days,
+          message: `production target ${schedule.production_target} is in ${days} day(s)`,
+        });
+      }
+    }
+  }
+  return warnings;
+}
+
 /** Read a field under `phases.<phase>` in project-status.yml */
 export function phaseField(text, phase, key) {
-  // ponytail: normalize CRLF; never use `|$` under /m (`$` matches EOL and truncates).
-  // End-of-string via (?![\s\S]) — escape \\s in the string so RegExp gets a real class.
-  const src = String(text).replace(/\r\n/g, '\n');
-  const phasesBlock =
-    src.match(
-      /^phases:\s*\n([\s\S]*?)(?=^current_phase:|^current_feature:|^milestones:|^features:|(?![\s\S]))/m
-    )?.[1] ?? '';
+  const phases = text.match(/^phases:\s*\n/m);
+  if (!phases || phases.index == null) return null;
+  const tail = text.slice(phases.index + phases[0].length);
+  const phasesBlock = tail.split(/^(?:current_phase|current_feature|milestones|features):/m)[0];
   const phaseBlock =
     phasesBlock.match(
-      new RegExp(`^  ${phase}:\\s*\\n([\\s\\S]*?)(?=^  \\w+:|^\\w+:|(?![\\s\\S]))`, 'm')
+      new RegExp(`^  ${phase}:\\s*\\n([\\s\\S]*?)(?=^  \\S[^:\\n]*:\\s*$|(?![\\s\\S]))`, 'm')
     )?.[1] ?? '';
   const m = phaseBlock.match(new RegExp(`^    ${key}:\\s*["']?([^"'\n#]*)["']?`, 'm'));
   return m ? m[1].trim() : null;
@@ -451,18 +824,213 @@ const PLAYBOOK_SHARDS = {
   explore: '.cursor/skills/alfred/playbook-explore.md',
 };
 
+/** Engagement-mode intake shards (Axis C). See engagement-modes.md. */
+export const ENGAGEMENT_MODES = [
+  'greenfield',
+  'retrofit',
+  'hybrid',
+  'cr',
+  'dual-track',
+  'migrate',
+  'rewrite',
+  'bau',
+  'incident',
+  'prototype',
+  'hypercare',
+];
+
+const ENGAGEMENT_PLAYBOOKS = {
+  retrofit: '.cursor/skills/alfred/playbook-retrofit.md',
+  hybrid: '.cursor/skills/alfred/playbook-retrofit.md',
+  cr: '.cursor/skills/alfred/playbook-change-request.md',
+  migrate: '.cursor/skills/alfred/playbook-migration.md',
+  rewrite: '.cursor/skills/alfred/playbook-replatform.md',
+  bau: '.cursor/skills/alfred/playbook-bau.md',
+  incident: '.cursor/skills/alfred/playbook-incident.md',
+  prototype: '.cursor/skills/alfred/playbook-prototype.md',
+  hypercare: '.cursor/skills/alfred/playbook-hypercare.md',
+  'dual-track': '.cursor/skills/alfred/playbook-dual-track.md',
+};
+
+/** First match wins — incident/cr before rewrite; rewrite before hybrid (strangler overlap). */
+const ENGAGEMENT_SIGNAL_PATTERNS = [
+  { mode: 'incident', re: /\b(sev\s*[1-4]|outage|production\s+down|incident|pager)\b/i },
+  { mode: 'cr', re: /\b(change\s*request|change\s*order|cr-\d+|sow\s+delta)\b/i },
+  { mode: 'migrate', re: /\b(schema\s+migration|data\s+migration|migrate\s+data|backfill)\b/i },
+  { mode: 'rewrite', re: /\b(replatform|rewrite|replace\s+the\s+monolith|strangler\s+rewrite)\b/i },
+  { mode: 'hybrid', re: /\b(wrap\s+legacy|new\s+app\s+on\s+old|legacy\s+api|strangler\s+front)\b/i },
+  { mode: 'hypercare', re: /\b(hypercare|warranty\s+period|go-?live\s+support|first\s+30\s+days)\b/i },
+  { mode: 'prototype', re: /\b(prototype|poc\b|proof\s+of\s+concept|throwaway|spike\s+only)\b/i },
+  { mode: 'bau', re: /\b(maintenance|bau\b|lts\b|triage\s+queue|steady\s+state)\b/i },
+  {
+    mode: 'retrofit',
+    re: /\b(brownfield|brown\s*-?\s*field|existing\s+codebase|existing\s+(code|repo|project)|retrofit)\b/i,
+  },
+  {
+    mode: 'dual-track',
+    re: /\b(dual-?track|keep\s+discovering|requirements?\s+still\s+chang|build\s+while\s+discover|discover(?:y|ing)\s+while\s+build|goalposts?\s+(keep\s+)?mov|scope\s+(keeps|still)\s+chang|client\s+(keeps\s+)?chang|mvp\s+(isn'?t|not)\s+lock)/i,
+  },
+];
+
+/** Competing signal pairs — Alfred confirms once when both match and engagement_confirmed ≠ true. */
+const ENGAGEMENT_AMBIGUITY_PAIRS = [
+  ['rewrite', 'hybrid'],
+  ['migrate', 'rewrite'],
+  ['retrofit', 'rewrite'],
+  ['retrofit', 'hybrid'],
+  ['prototype', 'greenfield'],
+];
+
+function engagementSignalCorpus(statusText = '') {
+  const bits = [
+    statusText,
+    yamlNestedVal(statusText, 'project', 'description') ?? '',
+    readGothamDoc('PROJECT-CONTEXT.md') || '',
+    readGothamDoc('OPEN_QUESTIONS.md') || '',
+  ];
+  return bits.join('\n');
+}
+
+/** All engagement signal modes that match the corpus (order preserved). */
+export function matchingEngagementSignals(statusText = null) {
+  const text = statusText ?? readStatus()?.text ?? '';
+  const corpus = engagementSignalCorpus(text);
+  const hits = [];
+  for (const { mode, re } of ENGAGEMENT_SIGNAL_PATTERNS) {
+    if (re.test(corpus) && !hits.includes(mode)) hits.push(mode);
+  }
+  if (!hits.length && detectMode() === 'RETROFIT') hits.push('retrofit');
+  return hits;
+}
+
+/**
+ * Axis C — engagement mode. Explicit yaml wins; else infer from estate + signals.
+ * Orthogonal to detectMode() NEW/RETROFIT/RESUME and project.track.
+ */
+export function detectEngagementMode(statusText = null) {
+  const text = statusText ?? readStatus()?.text ?? '';
+  const explicit = yamlNestedVal(text, 'project', 'engagement_mode');
+  if (explicit && ENGAGEMENT_MODES.includes(explicit)) return explicit;
+
+  const corpus = engagementSignalCorpus(text);
+  for (const { mode, re } of ENGAGEMENT_SIGNAL_PATTERNS) {
+    if (re.test(corpus)) return mode;
+  }
+
+  const mode = detectMode();
+  if (mode === 'RETROFIT') return 'retrofit';
+  return 'greenfield';
+}
+
+/**
+ * Inference + ambiguity for orientation. When needs_confirm, Alfred states once and waits for proceed.
+ * Bruce *proceed* / *engagement is X* → set project.engagement_mode + engagement_confirmed: true.
+ */
+export function engagementInference(statusText = null) {
+  const text = statusText ?? readStatus()?.text ?? '';
+  const explicit = yamlNestedVal(text, 'project', 'engagement_mode');
+  const confirmed = yamlNestedVal(text, 'project', 'engagement_confirmed') === 'true';
+  const mode = detectEngagementMode(text);
+  const matches = matchingEngagementSignals(text);
+  const ambiguous = [];
+  for (const [a, b] of ENGAGEMENT_AMBIGUITY_PAIRS) {
+    if (matches.includes(a) && matches.includes(b)) ambiguous.push([a, b]);
+  }
+  // rewrite+hybrid both imply strangler ambiguity even if only one keyword cluster hit via "modernize"
+  const corpus = engagementSignalCorpus(text);
+  if (/\bmoderni[sz]e\b/i.test(corpus) && !explicit && !confirmed) {
+    if (!ambiguous.some((p) => p[0] === 'rewrite' && p[1] === 'hybrid')) {
+      ambiguous.push(['rewrite', 'hybrid']);
+    }
+  }
+  const needs_confirm = !confirmed && !explicit && ambiguous.length > 0;
+  return {
+    mode,
+    matches,
+    ambiguous,
+    needs_confirm,
+    confirmed: Boolean(explicit) || confirmed,
+  };
+}
+
+function engagementIntakePhase(phase) {
+  return (
+    !phase ||
+    phase === 'discovery' ||
+    phase === 'kickoff' ||
+    phase === 'retrofit' ||
+    phase === 'planning'
+  );
+}
+
 /** One playbook shard per phase — token-efficient; Bruce never selects this. */
-export function playbookShard(phase, track = 'gotham') {
+export function playbookShard(phase, track = 'gotham', opts = {}) {
+  const mode = opts.mode ?? detectMode();
+  const engagement = opts.engagement ?? detectEngagementMode(opts.statusText ?? null);
+
+  if (track === 'bat-signal' && engagement !== 'incident' && engagement !== 'bau') {
+    return PLAYBOOK_SHARDS['bat-signal'];
+  }
+  if (engagement === 'incident') return ENGAGEMENT_PLAYBOOKS.incident;
+  if (engagement === 'bau' && engagementIntakePhase(phase)) return ENGAGEMENT_PLAYBOOKS.bau;
+  if (engagement === 'hypercare' && (engagementIntakePhase(phase) || phase === 'post_ship' || phase === 'done')) {
+    return ENGAGEMENT_PLAYBOOKS.hypercare;
+  }
+  if (engagement === 'cr' && engagementIntakePhase(phase)) return ENGAGEMENT_PLAYBOOKS.cr;
+  if (engagement === 'migrate' && (engagementIntakePhase(phase) || phase === 'feature_loop')) {
+    return ENGAGEMENT_PLAYBOOKS.migrate;
+  }
+  if (engagement === 'rewrite' && engagementIntakePhase(phase)) return ENGAGEMENT_PLAYBOOKS.rewrite;
+  if (engagement === 'prototype' && engagementIntakePhase(phase)) return ENGAGEMENT_PLAYBOOKS.prototype;
+  if (engagement === 'dual-track' && engagementIntakePhase(phase)) {
+    return ENGAGEMENT_PLAYBOOKS['dual-track'];
+  }
+  if (
+    (mode === 'RETROFIT' || engagement === 'retrofit' || engagement === 'hybrid') &&
+    engagementIntakePhase(phase)
+  ) {
+    return ENGAGEMENT_PLAYBOOKS[engagement === 'hybrid' ? 'hybrid' : 'retrofit'];
+  }
+  if (phase === 'retrofit') return PLAYBOOK_SHARDS.retrofit;
   if (track === 'bat-signal') return PLAYBOOK_SHARDS['bat-signal'];
   return PLAYBOOK_SHARDS[phase] ?? '.cursor/skills/alfred/playbook-index.md';
 }
 
 const UI_SLOP_PATTERNS = [
-  /\b(bg|text|border)-(red|blue|gray|grey|indigo|purple|violet|slate|zinc)-\d{3}\b/,
-  /\b(p|m|gap|w|h|text|rounded)-\[/,
+  /\b(bg|text|border)-(red|blue|gray|grey|indigo|purple|violet|slate|zinc|sky|cyan|fuchsia|pink)-\d{3}\b/,
+  // ponytail: bracket values must be theme var() refs — not raw px/hex
+  /\b(p|m|gap|w|h|text|rounded|leading|tracking|top|left|right|bottom)-\[(?!var\(--)/,
   /#6366f1/i,
+  /#8b5cf6/i,
+  /#7c3aed/i,
   /\bfrom-(indigo|purple|violet)/,
+  /\b(to|via)-(indigo|purple|violet)-\d{3}\b/,
+  /font-\[['"]?(?:Inter|Roboto|Arial)['"]?\]/,
+  /(?:font-family\s*:\s*['"]?(?:Inter|Roboto|Arial)\b|(?:import|from)\s+['"][^'"]*(?:inter|roboto)[^'"]*['"])/i,
+  /#(?:[Ff]4[Ff]1[Ee][Aa]|[Ee]8[Ee]4[Dd][Aa]|[Cc]27[Aa]5[Aa]|[Bb]85[Cc]3[8Cc])/,
+  /style=\{\{[^}]*(?:color|background|fontSize|padding|margin)\s*:/i,
+  /style=["'][^"']*(?:color|background|font-size|padding|margin)\s*:/i,
 ];
+
+/** Scored critique dimensions — tone-tied, not generic aesthetics. */
+export const DESIGN_CRITIQUE_SCORE_KEYS = [
+  'hierarchy',
+  'brand_signal',
+  'anti_slop',
+  'responsive',
+  'a11y',
+  'token_conformance',
+];
+
+/** DESIGN.md sections Fox presence-checks before design_system / UI demo. */
+const DESIGN_MD_REQUIRED_HEADINGS = [
+  /^##\s+References\b/m,
+  /^##\s+Anti-slop rules\b/m,
+  /^##\s+Quality checks\b/m,
+];
+
+/** Secondary skill/playbook budget (bytes) — files[] stays on MAX_PREFLIGHT. */
+export const MAX_SECONDARY_BYTES = 24_000;
 
 export function runRequirementsCheck(fid, statusText) {
   const items = [];
@@ -490,7 +1058,6 @@ export function runRequirementsCheck(fid, statusText) {
   if (oa && existsSync(oa) && yamlBoolInFeature(statusText, fid, 'openapi')) {
     const tracePath = join(root, 'gothamFiles/docs/TRACEABILITY.md');
     const traceText = existsSync(tracePath) ? readFileSync(tracePath, 'utf8') : '';
-    const oaText = readFileSync(oa, 'utf8').toLowerCase();
     const acMap = parseOpenApiAcIds(oa);
     const config = readAlfredConfig();
     const track = statusText.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'gotham';
@@ -505,6 +1072,7 @@ export function runRequirementsCheck(fid, statusText) {
         );
       }
     }
+    // Explicit mapping only — OpenAPI x-ac-ids or TRACEABILITY row (no keyword heuristic).
     const uncovered = [];
     for (const ac of acs) {
       const inTrace = new RegExp(
@@ -513,14 +1081,7 @@ export function runRequirementsCheck(fid, statusText) {
       ).test(traceText);
       const acKey = ac.num;
       const inOaExplicit = acMap.has(acKey) || acMap.has(`AC-${acKey}`);
-      const words = ac.text
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length > 4)
-        .slice(0, 4);
-      const inOaHeuristic = words.length > 0 && words.some((w) => oaText.includes(w));
-      if (!inTrace && !inOaExplicit && !inOaHeuristic) uncovered.push(ac.id ?? ac.num);
+      if (!inTrace && !inOaExplicit) uncovered.push(ac.id ?? ac.num);
     }
     if (uncovered.length > 0) {
       push(
@@ -538,6 +1099,13 @@ export function impeccableRequired(config = readAlfredConfig(), statusText = '')
   const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
   if (['api', 'cli', 'library', 'mobile-backend'].includes(projectType)) return false;
   return true;
+}
+
+/** Rendered journeys/a11y/screenshots — default ON for web-app; opt out in custom.toml. */
+export function renderedQualityRequired(config = readAlfredConfig(), statusText = '') {
+  const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
+  if (projectType !== 'web-app') return false;
+  return configFlag(config, 'rendered_quality_required', true);
 }
 
 export function impeccableSkillPath() {
@@ -558,52 +1126,217 @@ export function isImpeccableUiStep(subStep, phase = null) {
   return ['0', '4', '4.5'].includes(String(subStep ?? ''));
 }
 
-export function runDesignGate(fid, statusText) {
-  const items = [];
-  const push = (level, message) => items.push({ level, message });
-  const config = readAlfredConfig();
-  const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
-  if (projectType !== 'web-app') return finalizeGateItems(items, 'design', fid);
-  if (!yamlBoolInFeature(statusText, fid, 'design')) return finalizeGateItems(items, 'design', fid);
+/** Fingerprint UI-ish sources for design stamp provenance. */
+export function computeUiSourceFingerprint() {
+  const hash = createHash('sha256');
+  const sources = collectSourceFiles()
+    .filter((f) => /\.(tsx|jsx|vue|css|scss)$/i.test(f))
+    .map((f) => relPath(f))
+    .filter(Boolean)
+    .sort();
+  for (const rel of sources.slice(0, 200)) {
+    const abs = join(root, rel);
+    try {
+      hash.update(rel);
+      hash.update(readFileSync(abs));
+    } catch {
+      /* skip */
+    }
+  }
+  const designDocs = ['gothamFiles/docs/DESIGN.md', 'gothamFiles/docs/DESIGN-TOKENS.md', 'gothamFiles/docs/DESIGN_SYSTEM.md'];
+  for (const rel of designDocs) {
+    const abs = join(root, rel);
+    if (!existsSync(abs)) continue;
+    try {
+      hash.update(rel);
+      hash.update(readFileSync(abs));
+    } catch {
+      /* skip */
+    }
+  }
+  return hash.digest('hex').slice(0, 20);
+}
 
-  if (!existsSync(join(root, 'gothamFiles/docs/DESIGN.md'))) {
-    push('fail', `${fid}: DESIGN.md missing — tone brief required for web-app`);
+export function hashReportFile(reportPath) {
+  if (!reportPath || typeof reportPath !== 'string') return null;
+  if (reportPath.includes('..') || /^[A-Za-z]:[\\/]/.test(reportPath) || reportPath.startsWith('/')) {
+    return null;
   }
-  const frontendDone = yamlBoolInFeature(statusText, fid, 'frontend');
-  const critique = join(root, `gothamFiles/.gate/${fid}-design-critique.json`);
-  if (frontendDone && !existsSync(critique)) {
-    push(
-      'fail',
-      `${fid}: design critique missing — Alfred runs /impeccable critique and Fox stamps gothamFiles/.gate/${fid}-design-critique.json`
-    );
+  const abs = join(root, reportPath);
+  if (!existsSync(abs)) return null;
+  return createHash('sha256').update(readFileSync(abs)).digest('hex');
+}
+
+export function validateDesignMdSections(designText = '') {
+  const missing = [];
+  if (!DESIGN_MD_REQUIRED_HEADINGS[0].test(designText)) missing.push('## References');
+  if (!DESIGN_MD_REQUIRED_HEADINGS[1].test(designText)) missing.push('## Anti-slop rules');
+  if (!DESIGN_MD_REQUIRED_HEADINGS[2].test(designText) && !/squint|word.?swap|competitor/i.test(designText)) {
+    missing.push('## Quality checks (squint / word-swap / competitor)');
   }
-  if (frontendDone && impeccableRequired(config, statusText)) {
-    const auditPath = join(root, `gothamFiles/.gate/${fid}-impeccable-audit.json`);
-    if (!existsSync(auditPath)) {
-      push(
-        'fail',
-        `${fid}: impeccable audit missing — Alfred runs /impeccable audit then Fox --impeccable-audit --feature ${fid} --verdict PASS`
+  return { ok: missing.length === 0, missing };
+}
+
+function normalizeCritiqueScores(scores) {
+  if (!scores || typeof scores !== 'object') return null;
+  const out = {};
+  for (const key of DESIGN_CRITIQUE_SCORE_KEYS) {
+    const entry = scores[key];
+    if (!entry || typeof entry !== 'object') return null;
+    const verdict = String(entry.verdict ?? entry.status ?? '').toUpperCase();
+    const evidence = String(entry.evidence ?? entry.note ?? '').trim();
+    if (!['PASS', 'FAIL'].includes(verdict) || !evidence) return null;
+    out[key] = { verdict, evidence: evidence.slice(0, 200) };
+  }
+  return out;
+}
+
+/** Validate provenance-bound design stamp (audit or critique). */
+export function validateDesignStamp(stampPath, fid, { requireScores = false } = {}) {
+  if (!existsSync(stampPath)) {
+    return { ok: false, issues: ['stamp missing'] };
+  }
+  let data;
+  try {
+    data = JSON.parse(readFileSync(stampPath, 'utf8'));
+  } catch {
+    return { ok: false, issues: ['stamp unreadable'] };
+  }
+  const issues = [];
+  if (data.feature && data.feature !== fid) issues.push(`feature mismatch (${data.feature})`);
+  if (String(data.verdict ?? '').toUpperCase() !== 'PASS') {
+    issues.push(`verdict ${data.verdict ?? 'missing'}`);
+  }
+  if (!data.report_hash || String(data.report_hash).length < 16) {
+    issues.push('report_hash missing — stamp Impeccable output with --report path or --report-hash');
+  }
+  if (!data.command || String(data.command).length < 3) {
+    issues.push('command missing — record the Impeccable/Fox command that produced the report');
+  }
+  const currentFp = computeUiSourceFingerprint();
+  if (!data.source_fingerprint) {
+    issues.push('source_fingerprint missing');
+  } else if (data.source_fingerprint !== currentFp) {
+    issues.push('stamp stale — UI/design sources changed since stamp');
+  }
+  if (requireScores) {
+    const scores = normalizeCritiqueScores(data.scores);
+    if (!scores) {
+      issues.push(
+        `scores missing — require ${DESIGN_CRITIQUE_SCORE_KEYS.join(', ')} each with PASS/FAIL + evidence`
       );
     } else {
-      try {
-        const audit = JSON.parse(readFileSync(auditPath, 'utf8'));
-        if (String(audit.verdict ?? '').toUpperCase() !== 'PASS') {
-          push('fail', `${fid}: impeccable audit verdict is ${audit.verdict ?? 'unknown'} — fix and re-stamp PASS`);
-        }
-      } catch {
-        push('fail', `${fid}: impeccable audit stamp unreadable — re-run Fox --impeccable-audit`);
-      }
-    }
-    if (!impeccableSkillPath()) {
-      push(
-        'fail',
-        `${fid}: Impeccable skill missing at ${IMPECCABLE_SKILL_REL} — redeploy Alfred bundle or npx impeccable install`
-      );
+      const failed = DESIGN_CRITIQUE_SCORE_KEYS.filter((k) => scores[k].verdict === 'FAIL');
+      if (failed.length) issues.push(`critique scores FAIL: ${failed.join(', ')}`);
     }
   }
-  const sources = collectSourceFiles().filter((f) => /\.(tsx|jsx|vue)$/i.test(f));
+  return { ok: issues.length === 0, issues, data, source_fingerprint: currentFp };
+}
+
+function resolveReportHash(options = {}) {
+  const { reportPath, reportHash } = options;
+  if (reportHash && String(reportHash).length >= 16) return String(reportHash).toLowerCase();
+  if (reportPath) return hashReportFile(reportPath);
+  return null;
+}
+
+/**
+ * Stamp after /impeccable critique — requires report provenance.
+ * options: { summary, reportPath, reportHash, command, scores }
+ */
+export function writeDesignCritique(fid, verdict, summaryOrOptions = '', maybeOptions = {}) {
+  const options =
+    typeof summaryOrOptions === 'object' && summaryOrOptions !== null
+      ? summaryOrOptions
+      : { summary: summaryOrOptions, ...maybeOptions };
+  const report_hash = resolveReportHash(options);
+  if (!report_hash) {
+    return {
+      ok: false,
+      error: 'report_hash required — pass --report path/to/impeccable-report.md or --report-hash <sha256>',
+    };
+  }
+  const scores = normalizeCritiqueScores(options.scores);
+  if (String(verdict ?? 'PASS').toUpperCase() === 'PASS' && !scores) {
+    return {
+      ok: false,
+      error: `scores required for PASS — JSON object with ${DESIGN_CRITIQUE_SCORE_KEYS.join(', ')}`,
+    };
+  }
+  const dir = join(root, 'gothamFiles/.gate');
+  mkdirSync(dir, { recursive: true });
+  const payload = {
+    feature: fid,
+    verdict: verdict ?? 'PASS',
+    summary: options.summary ?? '',
+    at: new Date().toISOString(),
+    tool: 'impeccable-critique',
+    report_hash,
+    report_path: options.reportPath ? String(options.reportPath).replace(/\\/g, '/') : null,
+    command: options.command ?? 'impeccable critique',
+    source_fingerprint: computeUiSourceFingerprint(),
+    scores: scores ?? options.scores ?? null,
+    schema: 2,
+  };
+  writeJsonAtomic(join(dir, `${fid}-design-critique.json`), payload);
+  return { ok: true, ...payload };
+}
+
+/** Stamp after Alfred runs /impeccable audit (required when impeccable_required). */
+export function writeImpeccableAudit(fid, verdict, summaryOrOptions = '', maybeOptions = {}) {
+  const options =
+    typeof summaryOrOptions === 'object' && summaryOrOptions !== null
+      ? summaryOrOptions
+      : { summary: summaryOrOptions, ...maybeOptions };
+  const report_hash = resolveReportHash(options);
+  if (!report_hash) {
+    return {
+      ok: false,
+      error: 'report_hash required — pass --report path/to/impeccable-report.md or --report-hash <sha256>',
+    };
+  }
+  const dir = join(root, 'gothamFiles/.gate');
+  mkdirSync(dir, { recursive: true });
+  const payload = {
+    feature: fid,
+    verdict: verdict ?? 'PASS',
+    summary: options.summary ?? '',
+    at: new Date().toISOString(),
+    tool: 'impeccable-audit',
+    report_hash,
+    report_path: options.reportPath ? String(options.reportPath).replace(/\\/g, '/') : null,
+    command: options.command ?? 'impeccable audit',
+    source_fingerprint: computeUiSourceFingerprint(),
+    schema: 2,
+  };
+  writeJsonAtomic(join(dir, `${fid}-impeccable-audit.json`), payload);
+  return { ok: true, ...payload };
+}
+
+/** Scan UI sources for raw Tailwind / AI-slop patterns. */
+export function scanUiSlop(featureTouchedOnly = false) {
+  const sources = collectSourceFiles().filter((f) => /\.(tsx|jsx|vue|css|scss|html)$/i.test(f));
+  let scoped = sources;
+  if (featureTouchedOnly) {
+    const lockPath = join(root, 'gothamFiles/.gate/fox-lock-last.json');
+    if (existsSync(lockPath)) {
+      try {
+        const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
+        const touched = new Set(
+          (lock.files ?? lock.touched ?? [])
+            .map((f) => String(f).replace(/\\/g, '/'))
+            .filter(Boolean)
+        );
+        if (touched.size) {
+          scoped = sources.filter((f) => touched.has(relPath(f)));
+        }
+      } catch {
+        /* use full scan */
+      }
+    }
+  }
   const slopHits = [];
-  for (const file of sources.slice(0, 80)) {
+  for (const file of scoped.slice(0, 200)) {
     let content;
     try {
       content = readFileSync(file, 'utf8');
@@ -617,15 +1350,77 @@ export function runDesignGate(fid, statusText) {
       }
     }
   }
-  if (slopHits.length > 0 && frontendDone) {
+  return slopHits;
+}
+
+export function runDesignGate(fid, statusText) {
+  const items = [];
+  const push = (level, message) => items.push({ level, message });
+  const config = readAlfredConfig();
+  const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
+  if (projectType !== 'web-app') return finalizeGateItems(items, 'design', fid);
+  if (!yamlBoolInFeature(statusText, fid, 'design')) return finalizeGateItems(items, 'design', fid);
+
+  const designPath = join(root, 'gothamFiles/docs/DESIGN.md');
+  if (!existsSync(designPath)) {
+    push('fail', `${fid}: DESIGN.md missing — tone brief required for web-app`);
+  } else {
+    const sections = validateDesignMdSections(readFileSync(designPath, 'utf8'));
+    if (!sections.ok) {
+      push(
+        'fail',
+        `${fid}: DESIGN.md missing required sections: ${sections.missing.join(', ')} — see design-tone.md`
+      );
+    }
+  }
+  const frontendDone = yamlBoolInFeature(statusText, fid, 'frontend');
+  const critique = join(root, `gothamFiles/.gate/${fid}-design-critique.json`);
+  if (frontendDone && !existsSync(critique)) {
     push(
-      'concern',
-      `${fid}: raw palette/arbitrary Tailwind in ${slopHits.slice(0, 3).join(', ')} — use @theme tokens`
+      'fail',
+      `${fid}: design critique missing — Alfred runs /impeccable critique and Fox stamps with --report + --scores`
+    );
+  } else if (frontendDone) {
+    const critiqueCheck = validateDesignStamp(critique, fid, { requireScores: true });
+    if (!critiqueCheck.ok) {
+      for (const issue of critiqueCheck.issues.slice(0, 4)) {
+        push('fail', `${fid}: design critique — ${issue}`);
+      }
+    }
+  }
+  if (frontendDone && impeccableRequired(config, statusText)) {
+    const auditPath = join(root, `gothamFiles/.gate/${fid}-impeccable-audit.json`);
+    if (!existsSync(auditPath)) {
+      push(
+        'fail',
+        `${fid}: impeccable audit missing — Alfred runs /impeccable audit then Fox --impeccable-audit --feature ${fid} --verdict PASS --report <path>`
+      );
+    } else {
+      const auditCheck = validateDesignStamp(auditPath, fid, { requireScores: false });
+      if (!auditCheck.ok) {
+        for (const issue of auditCheck.issues.slice(0, 4)) {
+          push('fail', `${fid}: impeccable audit — ${issue}`);
+        }
+      }
+    }
+    if (!impeccableSkillPath()) {
+      push(
+        'fail',
+        `${fid}: Impeccable skill missing at ${IMPECCABLE_SKILL_REL} — redeploy Alfred bundle or npx impeccable install`
+      );
+    }
+  }
+  const slopHits = scanUiSlop(true);
+  if (slopHits.length > 0 && frontendDone) {
+    const level = impeccableRequired(config, statusText) ? 'fail' : 'concern';
+    push(
+      level,
+      `${fid}: raw palette/arbitrary Tailwind or AI-slop in ${slopHits.slice(0, 3).join(', ')} — use @theme tokens`
     );
   }
   if (frontendDone) {
     const rendered = validateRenderedQualityEvidence(fid);
-    const required = configFlag(config, 'rendered_quality_required', false);
+    const required = renderedQualityRequired(config, statusText);
     if (!rendered.ok && (required || rendered.exists)) {
       for (const message of rendered.issues.slice(0, 5)) {
         push(required ? 'fail' : 'concern', `${fid}: rendered quality — ${message}`);
@@ -635,33 +1430,70 @@ export function runDesignGate(fid, statusText) {
   return finalizeGateItems(items, 'design', fid);
 }
 
-export function writeDesignCritique(fid, verdict, summary = '') {
-  const dir = join(root, 'gothamFiles/.gate');
-  mkdirSync(dir, { recursive: true });
-  const payload = {
+/**
+ * Re-validate design stamps + rendered evidence (not contrast re-measure).
+ * Used by --spot-verify / --design-spot-verify when design: true.
+ */
+export function spotVerifyDesignEvidence(feature = null) {
+  const status = readStatus();
+  const fid = feature ?? status?.feature;
+  if (!fid) {
+    return { ok: false, status: 'SKIP', message: 'No feature for design spot-verify' };
+  }
+  const statusText = status?.text ?? '';
+  if (!yamlBoolInFeature(statusText, fid, 'design')) {
+    return { ok: true, status: 'SKIP', message: `${fid}: no design flag — design spot-verify skipped` };
+  }
+  const issues = [];
+  const critiquePath = join(root, `gothamFiles/.gate/${fid}-design-critique.json`);
+  const critique = validateDesignStamp(critiquePath, fid, { requireScores: true });
+  if (!critique.ok) {
+    for (const i of critique.issues) issues.push(`critique: ${i}`);
+  }
+  const config = readAlfredConfig();
+  if (impeccableRequired(config, statusText)) {
+    const auditPath = join(root, `gothamFiles/.gate/${fid}-impeccable-audit.json`);
+    const audit = validateDesignStamp(auditPath, fid, { requireScores: false });
+    if (!audit.ok) {
+      for (const i of audit.issues) issues.push(`audit: ${i}`);
+    }
+  }
+  if (yamlBoolInFeature(statusText, fid, 'frontend') && renderedQualityRequired(config, statusText)) {
+    const rendered = validateRenderedQualityEvidence(fid);
+    if (!rendered.ok) {
+      for (const i of rendered.issues.slice(0, 4)) issues.push(`rendered: ${i}`);
+    }
+  }
+  if (issues.length === 0) {
+    const stampPaths = [
+      join(root, `gothamFiles/.gate/${fid}-design-critique.json`),
+      join(root, `gothamFiles/.gate/${fid}-impeccable-audit.json`),
+    ];
+    for (const p of stampPaths) {
+      if (!existsSync(p)) continue;
+      try {
+        const data = JSON.parse(readFileSync(p, 'utf8'));
+        data.source = 'fox_spot_verify';
+        data.spot_verified_at = new Date().toISOString();
+        writeJsonAtomic(p, data);
+      } catch {
+        /* leave stamp */
+      }
+    }
+    return {
+      ok: true,
+      status: 'PASS',
+      message: `Design spot-verify PASS — ${fid} stamps + rendered evidence bound`,
+      feature: fid,
+    };
+  }
+  return {
+    ok: false,
+    status: 'FAIL',
+    message: `Design spot-verify FAIL — ${issues.slice(0, 3).join('; ')}`,
+    issues,
     feature: fid,
-    verdict: verdict ?? 'PASS',
-    summary,
-    at: new Date().toISOString(),
-    tool: 'impeccable-critique',
   };
-  writeFileSync(join(dir, `${fid}-design-critique.json`), JSON.stringify(payload, null, 2));
-  return payload;
-}
-
-/** Stamp after Alfred runs /impeccable audit (required when impeccable_required). */
-export function writeImpeccableAudit(fid, verdict, summary = '') {
-  const dir = join(root, 'gothamFiles/.gate');
-  mkdirSync(dir, { recursive: true });
-  const payload = {
-    feature: fid,
-    verdict: verdict ?? 'PASS',
-    summary,
-    at: new Date().toISOString(),
-    tool: 'impeccable-audit',
-  };
-  writeFileSync(join(dir, `${fid}-impeccable-audit.json`), JSON.stringify(payload, null, 2));
-  return payload;
 }
 
 /** Rendered UI proof supplied by the project's own E2E/a11y/visual tooling. */
@@ -700,7 +1532,7 @@ export function writeRenderedQualityEvidence(fid, sourcePath) {
     source: source.source ?? relPath(sourcePath),
     raw_artifacts: rawArtifacts,
   };
-  writeFileSync(join(dir, `${fid}-rendered-quality.json`), `${JSON.stringify(payload, null, 2)}\n`);
+  writeJsonAtomic(join(dir, `${fid}-rendered-quality.json`), payload);
   return validateRenderedQualityEvidence(fid);
 }
 
@@ -826,8 +1658,13 @@ export function featureRisk(text, fid) {
 export function parseFeatures(statusText) {
   const features = [];
   const re = /- id:\s*(\S+)/g;
-  const featuresSection = statusText.match(/^features:\s*\n([\s\S]*?)(?=^parallel:|^roadmap:|^tech_debt:|^open_questions:|^notes:|^decisions:|^skill_manifest:|^interview:|$)/m)?.[1] ?? '';
-  if (!featuresSection.trim() || featuresSection.includes('[]')) return features;
+  const start = statusText.match(/^features:\s*\n/m);
+  if (!start || start.index == null) return features;
+  const tail = statusText.slice(start.index + start[0].length);
+  const featuresSection = tail.split(
+    /^(?:parallel|roadmap|tech_debt|open_questions|notes|decisions|skill_manifest|environment_manifest|team|interview):/m
+  )[0];
+  if (!featuresSection.trim() || featuresSection.trim() === '[]') return features;
   let m;
   while ((m = re.exec(featuresSection)) !== null) {
     const fid = m[1];
@@ -981,6 +1818,46 @@ export function demoApprovalPath(fid) {
   return join(root, 'gothamFiles/.approvals', `${fid}.demo`);
 }
 
+export function clientAcceptancePath(fid) {
+  return join(root, 'gothamFiles/.approvals', `${fid}.client`);
+}
+
+export function hasClientAcceptance(fid) {
+  return Boolean(fid) && existsSync(clientAcceptancePath(fid));
+}
+
+/** Opt-in stakeholder stamp — not commercial SOW control. */
+export function clientAcceptanceRequired(statusText, config = null) {
+  const cfg = config ?? readAlfredConfig();
+  if (configFlag(cfg, 'client_acceptance_required', false)) return true;
+  return yamlNestedVal(statusText, 'project', 'client_acceptance') === 'true';
+}
+
+/** Write .approvals/FN.client after Bruce says *client accepted*. */
+export function recordClientAcceptance(fid, opts = {}) {
+  const id = String(fid || '').toUpperCase();
+  if (!/^F\d+$/.test(id)) return { ok: false, error: 'pass feature F-id (e.g. F2)' };
+  mkdirSync(join(root, 'gothamFiles/.approvals'), { recursive: true });
+  const path = clientAcceptancePath(id);
+  writeFileSync(path, `${opts.at || new Date().toISOString()}\n`);
+  const gatePath = join(root, 'gothamFiles/.gate', `${id}-client.json`);
+  mkdirSync(dirname(gatePath), { recursive: true });
+  writeFileSync(
+    gatePath,
+    `${JSON.stringify({ feature: id, at: new Date().toISOString(), notes: opts.notes || '' }, null, 2)}\n`
+  );
+  return { ok: true, feature: id, approval: relPath(path), gate: relPath(gatePath) };
+}
+
+function demoApprovedCount(statusText) {
+  return parseFeatures(statusText).filter((f) => yamlBoolInFeature(statusText, f.id, 'demo_approved'))
+    .length;
+}
+
+function discoveryBacklogCount(statusText) {
+  return getAllOpenQuestions(statusText).filter((q) => isDiscoveryBacklogQuestion(q)).length;
+}
+
 export function hasDesignArtifacts(fid, prdPath) {
   const dir = designDir(fid);
   if (existsSync(dir)) {
@@ -1053,6 +1930,13 @@ export function skillsForSubStep(manifest, subStep, projectSkillPath, options = 
   return out;
 }
 
+/** E2E sub-step 2.5 — web-app only; opt out: alfred.toml → e2e_required = false */
+export function needsE2eStep(statusText, config = readAlfredConfig()) {
+  const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
+  if (projectType !== 'web-app') return false;
+  return configFlag(config, 'e2e_required', false);
+}
+
 /** Lite / bat-signal may skip 3.5 when skip_observability_lite (default true for those tracks). */
 export function needsObservabilityStep(statusText, config = readAlfredConfig()) {
   const track = statusText.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'gotham';
@@ -1067,8 +1951,7 @@ export function nextFeatureSubStep(statusText, fid) {
   if (!fid) return { step: null, label: 'Set current_feature in project-status.yml' };
   const risk = featureRisk(statusText, fid);
   // E2E is required only for web-app — all other types auto-skip (skipped counts as done via yamlBoolInFeature)
-  const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
-  const needsE2e = projectType === 'web-app';
+  const needsE2e = needsE2eStep(statusText);
   const needsObs = needsObservabilityStep(statusText);
   for (const s of SUB_STEPS) {
     if (s.needsHighRisk && risk !== 'high') continue;
@@ -1080,6 +1963,13 @@ export function nextFeatureSubStep(statusText, fid) {
   }
   if (!yamlBoolInFeature(statusText, fid, 'demo_approved')) {
     return { step: '5', label: 'Demo and patrol approval (sub-step 5)', field: 'demo_approved' };
+  }
+  if (isGitRepo() && !yamlBoolInFeature(statusText, fid, 'git_committed')) {
+    return {
+      step: '5.1',
+      label: 'Git commit — sync ROADMAP + CHANGELOG, then commit (Bruce approves)',
+      field: 'git_committed',
+    };
   }
   return { step: 'done', label: `Feature ${fid} complete — pick next pending feature`, field: null };
 }
@@ -1093,17 +1983,19 @@ export function productionReadinessReportDone(statusText) {
 export function phaseNext(phase, statusText) {
   const prodStatus = yamlNestedVal(statusText, 'production_readiness', 'status');
   const reportDone = productionReadinessReportDone(statusText);
+  const prodComplete = reportDone || prodStatus === 'done';
   const chain = {
     discovery: 'prd — write PRDs for all features',
     prd: 'architecture — eight docs + ADR-001 + skill procurement (see engineering-gates.md)',
     architecture: 'skill procurement → cave inspection → design_system or feature_loop',
     design_system: 'feature_loop — start lowest incomplete feature',
     feature_loop: 'continue current feature sub-steps',
-    done: 'production readiness audit — Alfred should suggest this to Bruce if not yet run',
-    production_readiness:
-      reportDone || prodStatus === 'done'
-        ? 'Alfred debrief → post_ship or fix critical gaps'
-        : 'Ask Bruce: "Shall I run a production readiness audit?" — then read production-readiness skill',
+    done: prodComplete
+      ? 'Ship complete — lean patrol / next milestone when Bruce asks'
+      : 'production readiness audit — Alfred should suggest this to Bruce if not yet run',
+    production_readiness: prodComplete
+      ? 'Alfred debrief → post_ship or fix critical gaps'
+      : 'Ask Bruce: "Shall I run a production readiness audit?" — then read production-readiness skill',
     post_ship: 'plan next milestone',
   };
   return chain[phase] ?? 'Say Alfred for guidance';
@@ -1117,6 +2009,8 @@ function relPath(abs) {
 export function activationMode(phase, track = 'gotham') {
   if (track === 'bat-signal') return 'lean';
   if (phase === 'feature_loop' || phase === 'design_system') return 'lean';
+  // Token: late phases need Receipt + orientation, not FULL shard reloads
+  if (phase === 'done' || phase === 'post_ship' || phase === 'production_readiness') return 'lean';
   return 'full';
 }
 
@@ -1152,18 +2046,27 @@ export function buildFileSlices(fid, subStep, track = 'gotham') {
 }
 
 /** Extract high-signal sections from a skill shard — keeps butler tone, drops essays. */
-export function distillSkillShard(name, text, maxChars = 2800) {
+export function distillSkillShard(name, text, maxChars = 1400) {
   const keepHeads = [
     /^#\s/m,
-    /Bruce|Master Bruce|Receipt|Anti-pattern|Hard stop|Bat-Loop|Identity|FAIL layer|failure_layer|Gate|proceed|I approve/i,
+    /Bruce|Master Bruce|Receipt|Anti-pattern|Hard stop|Bat-Loop|Graph|graph engineering|Identity|FAIL layer|failure_layer|Gate|proceed|I approve/i,
   ];
   const lines = text.split('\n');
   const out = [];
-  let keep = name === 'voice-economy.md' || name === 'loop-engineering.md';
+  // ponytail: lean budget — only loop-engineering starts open; voice-economy via Identity headers
+  let keep = name === 'loop-engineering.md';
   let budget = maxChars;
+  let tableRows = 0;
+  const maxTableRows = name === 'intents.md' ? 24 : 40;
   for (const line of lines) {
     if (/^#{1,3}\s/.test(line)) {
-      keep = keepHeads.some((re) => re.test(line)) || /Anti-pattern|Hard stop|Receipt|Bruce.?3|Identity|FAIL layer|Intents|Routing/i.test(line);
+      keep =
+        keepHeads.some((re) => re.test(line)) ||
+        /Anti-pattern|Hard stop|Receipt|Bruce.?3|Identity|FAIL layer|Graph|Intents|Routing|Approval gates/i.test(line);
+    }
+    if (/^\|/.test(line)) {
+      if (tableRows >= maxTableRows) continue;
+      tableRows += 1;
     }
     if (!keep && !/^\|/.test(line) && !/^[-*]\s/.test(line)) continue;
     if (budget <= 0) break;
@@ -1176,6 +2079,101 @@ export function distillSkillShard(name, text, maxChars = 2800) {
   return out.join('\n').trim();
 }
 
+/** Config keys Alfred/hooks need in the hot-path orient — not the full TOML dump. */
+const ORIENT_CONFIG_KEYS = [
+  'fox_lock',
+  'lean_compact',
+  'approval_policy',
+  'machine_approval',
+  'skip_observability_lite',
+  'wave_auto_dispatch',
+  'auto_robin',
+  'converge_required',
+  'impeccable_required',
+  'plan_check_required',
+  'context_warn_tokens',
+  'context_rotate_tokens',
+  'max_context_files',
+  'telemetry_required',
+  'smoke_required',
+  'headless_patrol',
+  'superpowers_strict',
+  'superpowers_bundle',
+  'loop_mode',
+  'graph_engineering',
+  'graph_model_tiering',
+  'graph_node_token_budget',
+  'graph_org_strict',
+];
+
+/**
+ * Split full orient payload into agent hot-path + detail file.
+ * Control surface stays; procurement plans / full config / checklist move to detail.
+ */
+export function partitionOrientation(full) {
+  if (!full || typeof full !== 'object') return { agent: full, detail: null };
+  // Idempotent: already-slim agent payloads keep existing detail file
+  if (full.detail_path && !full.workflow_checklist && full.config && !full.config.patrol_max_tokens) {
+    return { agent: full, detail: null };
+  }
+  const phase = full.phase;
+  const needProcurement = phase === 'architecture';
+  const needWave = Boolean(full.wave_required || full.wave_auto_dispatch);
+  const needRobin = Boolean(full.robin_auto_dispatch);
+  const needKickoffPayloads = phase === 'discovery' && Boolean(full.kickoff_research);
+
+  const detail = {
+    at: full.at,
+    config: full.config ?? null,
+    workflow_checklist: full.workflow_checklist ?? null,
+    skill_procurement_plan: full.skill_procurement_plan ?? null,
+    environment_procurement_plan: full.environment_procurement_plan ?? null,
+    kickoff_research_payloads: full.kickoff_research_payloads ?? null,
+    requirements_assessment: full.requirements_review?.assessment ?? null,
+    wave_payloads: needWave ? null : full.wave_payloads ?? null,
+    robin_payloads: needRobin ? null : full.robin_payloads ?? null,
+  };
+
+  const cfg = full.config && typeof full.config === 'object' ? full.config : {};
+  const configSlim = {};
+  for (const key of ORIENT_CONFIG_KEYS) {
+    if (cfg[key] !== undefined) configSlim[key] = cfg[key];
+  }
+
+  const agent = { ...full };
+  agent.config = configSlim;
+  delete agent.workflow_checklist;
+  agent.workflow_checklist_path = 'gothamFiles/.gate/workflow-checklist.md';
+  // Compact pending IDs for LEAN — full checklist lives in orientation-detail.json
+  const pending = Array.isArray(full.workflow_pending_required)
+    ? full.workflow_pending_required
+    : (Array.isArray(full.workflow_checklist) ? full.workflow_checklist : [])
+        .filter((i) => i && i.required !== false && !i.done)
+        .map((i) => i.id ?? i)
+        .filter(Boolean);
+  agent.workflow_checklist_summary = pending.slice(0, 10);
+  agent.detail_path = 'gothamFiles/.gate/orientation-detail.json';
+
+  if (!needProcurement) {
+    delete agent.skill_procurement_plan;
+    delete agent.environment_procurement_plan;
+  }
+  if (!needKickoffPayloads) {
+    delete agent.kickoff_research_payloads;
+  }
+  if (!needWave) agent.wave_payloads = null;
+  if (!needRobin) agent.robin_payloads = null;
+
+  if (agent.requirements_review && typeof agent.requirements_review === 'object') {
+    agent.requirements_review = {
+      sufficient: agent.requirements_review.sufficient,
+      supplied_doc: agent.requirements_review.supplied_doc ?? null,
+    };
+  }
+
+  return { agent, detail };
+}
+
 /** Fox-compiled single read for LEAN — compact by default (lean_compact). */
 export function buildLeanManifest() {
   const skillRoot = join(root, '.cursor/skills/alfred');
@@ -1183,6 +2181,12 @@ export function buildLeanManifest() {
   const compact = configFlag(config, 'lean_compact', true);
   const parts = ['loop-engineering.md', 'autonomy.md', 'voice-economy.md', 'intents.md'];
   if (!isBatLoop(config)) parts.shift();
+  const shardBudget = {
+    'loop-engineering.md': 1400,
+    'autonomy.md': 900,
+    'voice-economy.md': 800,
+    'intents.md': 1100,
+  };
   const chunks = [
     '# Alfred LEAN manifest',
     '',
@@ -1197,8 +2201,23 @@ export function buildLeanManifest() {
     const p = join(skillRoot, name);
     if (!existsSync(p)) continue;
     const body = readFileSync(p, 'utf8');
-    const distilled = compact ? distillSkillShard(name, body) : body;
+    const distilled = compact ? distillSkillShard(name, body, shardBudget[name] ?? 1400) : body;
     chunks.push(`---\n\n## ${name}\n\n${distilled}`);
+  }
+  // Quality floor: always keep control-surface lines even if distiller budget cuts essays
+  if (compact) {
+    chunks.push(`---
+
+## Control surface (required)
+
+- **Fox Lock:** never claim PASS without fresh Fox verify / spot-verify evidence
+- **Hard stops:** STUCK (same FAIL ×3), context POOR/ROTATE, discovery cap, demo → Bruce *I approve*
+- **Graph:** before sub-step 5, Fox \`--graph-check\` must PASS (\`graph_pre_demo.pre_demo_ready\`); Alfred owns loop+graph — never invite Bruce early
+- **FAIL layer:** repair \`intent\` | \`spec\` | \`code\` only — do not patch the wrong layer
+- **Ledger:** trust orientation \`workflow_*\`; load \`workflow-track.json\` only for status/stale
+- **Detail:** load \`orientation-detail.json\` only for architecture/procurement
+- **Tokens:** prefer \`file_slices[]\` + max 5 preflight files; never re-read full orientation inside preflight
+`);
   }
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
   const out = join(root, 'gothamFiles/.gate/alfred-lean.md');
@@ -1210,20 +2229,22 @@ const RECEIPTS_PATH = () => join(root, 'gothamFiles/.gate/receipts.json');
 
 export function appendPatrolReceipt(receipt) {
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  let data = { receipts: [] };
   const p = RECEIPTS_PATH();
-  if (existsSync(p)) {
-    try {
-      data = JSON.parse(readFileSync(p, 'utf8'));
-    } catch {
-      data = { receipts: [] };
+  return withFileLock(p, () => {
+    let data = { receipts: [] };
+    if (existsSync(p)) {
+      try {
+        data = JSON.parse(readFileSync(p, 'utf8'));
+      } catch {
+        data = { receipts: [] };
+      }
     }
-  }
-  data.receipts = data.receipts ?? [];
-  data.receipts.push({ ...receipt, at: new Date().toISOString() });
-  data.receipts = data.receipts.slice(-5);
-  writeFileSync(p, JSON.stringify(data, null, 2));
-  return data.receipts;
+    data.receipts = data.receipts ?? [];
+    data.receipts.push({ ...receipt, at: new Date().toISOString() });
+    data.receipts = data.receipts.slice(-5);
+    writeJsonAtomic(p, data);
+    return data.receipts;
+  });
 }
 
 function readPatrolReceipts() {
@@ -1250,6 +2271,13 @@ export function validateReceiptEvidence(orient = null) {
   }
   const last = data.last ?? data.entries?.[data.entries.length - 1];
   if (!last?.at) return { ok: false, message: 'Verify evidence has no timestamp' };
+  const expectedFeature = orient?.feature && orient.feature !== 'null' ? orient.feature : null;
+  if (expectedFeature && !last.feature) {
+    return { ok: false, message: `Verify evidence missing feature ${expectedFeature}` };
+  }
+  if (expectedFeature && last.feature !== expectedFeature) {
+    return { ok: false, message: `Verify evidence is for ${last.feature}, not ${expectedFeature}` };
+  }
   const ageMs = Date.now() - new Date(last.at).getTime();
   if (ageMs > 4 * 60 * 60 * 1000) {
     return { ok: false, message: 'Verify evidence older than 4h' };
@@ -1313,11 +2341,19 @@ export function applyAutoGothamLiteTrack(status) {
   if (!status?.path || !status.text) return { applied: false };
   const track = status.text.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'gotham';
   if (track !== 'gotham') return { applied: false };
-  if (!['discovery', 'prd'].includes(status.phase)) return { applied: false };
+  if (
+    !phaseIsDone(status.text, 'discovery') ||
+    !phaseIsDone(status.text, 'prd') ||
+    !phaseIsDone(status.text, 'architecture') ||
+    phaseField(status.text, 'architecture', 'cave_inspection') !== 'pass'
+  ) {
+    return { applied: false };
+  }
   const features = parseFeatures(status.text);
   const hint = suggestGothamLiteTrack(root, status.text, features.length);
   if (!hint.suggest || hint.track !== 'gotham-lite') return { applied: false };
-  let text = status.text;
+  // Normalize newlines first — CRLF mid-replace was collapsing YAML lines on Windows
+  let text = status.text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   if (/^\s+track:\s*\S+/m.test(text)) {
     text = text.replace(/^\s+track:\s*\S+/m, '  track: gotham-lite');
   } else {
@@ -1326,7 +2362,7 @@ export function applyAutoGothamLiteTrack(status) {
   if (/^\s+complexity:\s*\S+/m.test(text)) {
     text = text.replace(/^\s+complexity:\s*\S+/m, '  complexity: lite');
   } else {
-    text = text.replace(/(^\s+track:\s*gotham-lite)/m, '$1\n  complexity: lite');
+    text = text.replace(/(^\s+track:\s*gotham-lite\s*$)/m, '  track: gotham-lite\n  complexity: lite');
   }
   writeFileSync(status.path, text);
   return { applied: true, reasons: hint.reasons };
@@ -1341,16 +2377,18 @@ export function allFeaturesDemoApproved(statusText) {
 export function stampContext7Resolved(packages = []) {
   const p = join(root, 'gothamFiles/.gate/verify-last.json');
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  let data = { entries: [], context7: {} };
-  if (existsSync(p)) {
-    try {
-      data = JSON.parse(readFileSync(p, 'utf8'));
-    } catch {
-      data = { entries: [], context7: {} };
+  withFileLock(p, () => {
+    let data = { entries: [], context7: {} };
+    if (existsSync(p)) {
+      try {
+        data = JSON.parse(readFileSync(p, 'utf8'));
+      } catch {
+        data = { entries: [], context7: {} };
+      }
     }
-  }
-  data.context7 = { at: new Date().toISOString(), packages: packages.slice(0, 20) };
-  writeFileSync(p, JSON.stringify(data, null, 2));
+    data.context7 = { at: new Date().toISOString(), packages: packages.slice(0, 20) };
+    writeJsonAtomic(p, data);
+  });
 }
 
 export function checkContext7Stamp() {
@@ -1682,10 +2720,72 @@ export function verifyOpenApiRoutes(fid) {
   return { ok: missing.length === 0, missing, paths };
 }
 
+/**
+ * Bound secondary context (skills + playbook) — separate from files[] MAX_PREFLIGHT.
+ * Emits skill_slices when a skill exceeds remaining budget.
+ */
+export function buildSecondaryContextBudget(skills = [], playbook = null, budgetBytes = MAX_SECONDARY_BYTES) {
+  const entries = [];
+  if (playbook) entries.push({ kind: 'playbook', path: playbook });
+  for (const s of skills) {
+    if (s) entries.push({ kind: 'skill', path: s });
+  }
+  let used = 0;
+  const keptSkills = [];
+  const skill_slices = [];
+  const warnings = [];
+  for (const entry of entries) {
+    const abs = join(root, entry.path);
+    let size = 0;
+    let text = '';
+    if (existsSync(abs)) {
+      try {
+        text = readFileSync(abs, 'utf8');
+        size = Buffer.byteLength(text, 'utf8');
+      } catch {
+        size = 0;
+      }
+    }
+    if (entry.kind === 'playbook') {
+      used += Math.min(size, budgetBytes);
+      if (size > budgetBytes) {
+        warnings.push(`playbook ${entry.path} exceeds secondary budget — prefer shard sections`);
+      }
+      continue;
+    }
+    const remaining = Math.max(0, budgetBytes - used);
+    if (size <= remaining && size > 0) {
+      keptSkills.push(entry.path);
+      used += size;
+    } else if (size > 0) {
+      const maxChars = Math.min(2000, Math.max(400, remaining));
+      const name = basename(entry.path);
+      skill_slices.push({
+        path: entry.path,
+        sections: ['# ', '## Hard', '## Anti', '## Gate', '## Receipt'],
+        max_chars: maxChars,
+        distilled_hint: name,
+      });
+      used += maxChars;
+      warnings.push(`skill ${entry.path} sliced to ${maxChars} chars (secondary budget)`);
+    } else {
+      keptSkills.push(entry.path);
+    }
+  }
+  return {
+    secondary_budget_bytes: budgetBytes,
+    secondary_bytes: used,
+    secondary_over_budget: used > budgetBytes,
+    skills: keptSkills,
+    skill_slices,
+    warnings: warnings.slice(0, 6),
+  };
+}
+
 export function writePreflight(payload) {
   const dir = join(root, 'gothamFiles/.gate');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'preflight.json'), JSON.stringify(payload, null, 2));
+  writeJsonAtomic(join(dir, 'preflight.json'), payload);
 }
 
 export function parseInterview(statusText) {
@@ -1707,8 +2807,7 @@ function push(items, level, message) {
 
 function flagOrderViolations(statusText, fid, items) {
   const order = ['design', 'spike', 'openapi', 'tests', 'e2e', 'backend', 'observability', 'frontend', 'code_review'];
-  const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
-  const needsE2e = projectType === 'web-app';
+  const needsE2e = needsE2eStep(statusText);
   const needsObs = needsObservabilityStep(statusText);
   let seenFalse = false;
   for (const field of order) {
@@ -1779,12 +2878,68 @@ function flagArtifactSync(statusText, fid, items) {
       push(items, 'fail', `${fid}: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5`);
     }
   }
+  if (isGitRepo() && yamlBoolInFeature(statusText, fid, 'git_committed')) {
+    const stamp = join(root, `gothamFiles/.gate/${fid}-commit.json`);
+    if (!existsSync(stamp)) {
+      push(items, 'fail', `${fid}: git_committed without Fox --feature-commit stamp`);
+    }
+  }
+}
+
+/** Fingerprint cave inputs — status + planning docs cave inspects (not yaml alone). */
+export function computeCaveFingerprint(statusText = '') {
+  const hash = createHash('sha256');
+  hash.update(statusText ?? '');
+  const docs = [
+    'gothamFiles/docs/NFR.md',
+    'gothamFiles/docs/SECURITY.md',
+    'gothamFiles/docs/ARCHITECTURE.md',
+    'gothamFiles/docs/TEST_STRATEGY.md',
+    'gothamFiles/docs/FEATURE_LIST.md',
+    'gothamFiles/docs/CONSTITUTION.md',
+    'gothamFiles/docs/SKILL-MANIFEST.yml',
+    'gothamFiles/docs/ENVIRONMENT-MANIFEST.yml',
+  ];
+  for (const rel of docs) {
+    const abs = join(root, rel);
+    hash.update(rel);
+    if (existsSync(abs)) {
+      try {
+        hash.update(readFileSync(abs));
+      } catch {
+        hash.update('unreadable');
+      }
+    } else {
+      hash.update('missing');
+    }
+  }
+  const featuresDir = join(root, 'gothamFiles/docs/features');
+  if (existsSync(featuresDir)) {
+    let names = [];
+    try {
+      names = readdirSync(featuresDir)
+        .filter((f) => /\.md$/i.test(f) && !/\.execution\.md$/i.test(f))
+        .sort();
+    } catch {
+      names = [];
+    }
+    for (const name of names.slice(0, 40)) {
+      const abs = join(featuresDir, name);
+      hash.update(name);
+      try {
+        hash.update(readFileSync(abs));
+      } catch {
+        hash.update('unreadable');
+      }
+    }
+  }
+  return hash.digest('hex').slice(0, 16);
 }
 
 export function runCaveInspection(status, options = {}) {
   const { full = false } = options;
   const caveLastPath = join(root, 'gothamFiles/.gate/cave-last.json');
-  const fingerprint = hashText(status.text);
+  const fingerprint = computeCaveFingerprint(status.text);
 
   if (!full && existsSync(caveLastPath)) {
     try {
@@ -1800,6 +2955,7 @@ export function runCaveInspection(status, options = {}) {
           ],
           scope: 'cave',
           cached: true,
+          yaml_fingerprint: fingerprint,
         };
       }
     } catch {
@@ -1823,7 +2979,13 @@ export function runCaveInspection(status, options = {}) {
   } else if (!existsSync(join(root, 'gothamFiles/docs/SECURITY.md'))) {
     push(items, 'fail', 'SECURITY.md missing — see engineering-gates.md §3');
   } else {
-    const secQ = validateSecurityDocQuality(join(root, 'gothamFiles/docs/SECURITY.md'));
+    const nfrText = readGothamDoc('NFR.md') ?? '';
+    const piiOrOracle =
+      track === 'oracle' ||
+      /\b(gdpr|hipaa|soc\s*2|pii\s*collected:\s*y)\b/i.test(nfrText);
+    const secQ = validateSecurityDocQuality(join(root, 'gothamFiles/docs/SECURITY.md'), {
+      requireDataRetention: piiOrOracle,
+    });
     if (!secQ.ok) {
       for (const issue of secQ.issues.slice(0, 4)) {
         push(items, 'fail', `SECURITY.md quality — ${issue}`);
@@ -1898,6 +3060,14 @@ export function runCaveInspection(status, options = {}) {
           push(items, 'fail', `${f.id}: PRD quality — ${issue}`);
         }
       }
+      if (f.id !== 'F1') {
+        const edgeQ = validatePrdEdgeCaseHarvest(prd);
+        if (!edgeQ.ok) {
+          for (const issue of edgeQ.issues.slice(0, 2)) {
+            push(items, 'fail', `${f.id}: edge-case harvest — ${issue}`);
+          }
+        }
+      }
     }
     if (!prdHasSecurity(prd)) {
       push(items, 'fail', `${f.id}: PRD security section missing or blank`);
@@ -1954,11 +3124,19 @@ export function runGates(options = {}) {
 
   if (caveOnly) return runCaveInspection(status, { full: fullCave });
 
-  const config = readAlfredConfig();
   const { text, phase, feature, caveInspection } = status;
   const activeFeature = optFeature ?? feature;
+  const gateSubStep =
+    phase === 'feature_loop' && activeFeature ? nextFeatureSubStep(text, activeFeature).step : null;
+  const config = resolveAlfredConfig({
+    phase,
+    statusText: text,
+    feature: activeFeature,
+    subStep: gateSubStep,
+  });
 
   pushPreBuildPhaseGates(phase, text, items);
+  pushEngagementEvidenceGates(phase, text, items, activeFeature);
 
   if (analyzeOnly && activeFeature) {
     const result = runFeatureAnalyze(activeFeature, text);
@@ -2059,18 +3237,19 @@ export function runGates(options = {}) {
       writeGateArtifact('analyze', feature, analyze);
       for (const i of analyze.items) items.push(i);
       if (configFlag(config, 'plan_check_required', true)) {
-        const plan = tasksCoverAcceptanceCriteria(feature);
-        if (!plan.ok) {
+        const planCheck = runPlanCheck(feature);
+        writeGateArtifact('plan-check', feature, planCheck);
+        if (!planCheck.ok) {
           push(
             items,
             'fail',
-            `${feature}: plan-check before backend — cover ACs in tasks: ${plan.missing.slice(0, 5).join(', ')}`
+            `${feature}: plan-check before backend — cover ACs in tasks: ${planCheck.missing.slice(0, 5).join(', ')}`
           );
         }
       }
     }
-    if (next.step === '1' && yamlBoolInFeature(text, feature, 'design') && !requirementsClarityPass(text, feature)) {
-      push(items, 'concern', `${feature}: requirements_clarity not pass — 5-bullet reflect-back at sub-step 0`);
+    if (next.step != null && String(next.step) !== '0' && !requirementsClarityPass(text, feature)) {
+      push(items, 'fail', `${feature}: requirements_clarity not pass — Bruce must approve the sub-step 0 intent lock`);
     }
     if (
       !light &&
@@ -2107,7 +3286,7 @@ export function runGates(options = {}) {
         push(items, 'fail', `${feature}: ${stale.reason}`);
       }
       if (isFoxLockActive(config)) {
-        const receipt = validateReceiptEvidence();
+        const receipt = validateReceiptEvidence({ feature });
         if (!receipt.ok) {
           push(items, 'fail', `Fox Lock — ${receipt.message}`);
         }
@@ -2177,9 +3356,7 @@ export function runGates(options = {}) {
                   .map((f) => relPath(f))
                   .filter(Boolean)
               : [];
-          // ponytail: do not forward --silent — eslint/tsc/vitest reject it under pnpm/yarn
-          const extra =
-            testArgs.length > 0 ? (pm === 'npm' ? ['--', ...testArgs] : [...testArgs]) : [];
+          const extra = testArgs.length > 0 ? (pm === 'npm' ? ['--', '--silent', ...testArgs] : ['--silent', ...testArgs]) : ['--silent'];
           const r = runPackageScript(root, name, extra);
           if (r.status !== 0) {
             push(items, 'fail', `${r.cmd ?? `${pm} run ${name}`} failed — fix before proceeding`);
@@ -2229,10 +3406,15 @@ export function formatGateReport(result) {
   return lines.join('\n');
 }
 
-/** Minimal TOML scalar parser — team overrides only (ponytail: no dependency). */
+/** Project config — alfred.toml (primary) + optional legacy custom.toml + personal custom.user.toml. */
 export function readAlfredConfig() {
   const merged = {};
-  for (const rel of ['gothamFiles/.alfred/custom.toml', 'gothamFiles/.alfred/custom.user.toml']) {
+  // Legacy lowest priority; alfred.toml wins; custom.user.toml wins all.
+  for (const rel of [
+    'gothamFiles/.alfred/custom.toml',
+    'alfred.toml',
+    'gothamFiles/.alfred/custom.user.toml',
+  ]) {
     const p = join(root, rel);
     if (!existsSync(p)) continue;
     const text = readFileSync(p, 'utf8');
@@ -2243,6 +3425,51 @@ export function readAlfredConfig() {
     }
   }
   return merged;
+}
+
+const LAPTOP_MODE_PLANNING_PHASES = new Set(['discovery', 'prd', 'architecture', 'design_system']);
+
+/** Preset overrides while greenfield scaffold is in flight — demo gates use raw config. */
+const LAPTOP_MODE_PRESET = {
+  loop_same_chat: 'false',
+  coverage_required: 'false',
+  smoke_required: 'false',
+  kickoff_research: 'false',
+  superpowers_bundle: 'false',
+  context_warn_tokens: '50000',
+  context_rotate_tokens: '60000',
+};
+
+/** True when laptop_mode should relax gates (planning + feature_loop before demo sub-step). */
+export function laptopModeScaffoldPhase(phase, statusText = '', feature = null, subStep = null) {
+  if (!phase) return false;
+  if (LAPTOP_MODE_PLANNING_PHASES.has(phase)) return true;
+  if (phase !== 'feature_loop' || !feature) return false;
+  if (subStep != null && ['5', 'done'].includes(String(subStep))) return false;
+  const blockRe = new RegExp(`- id:\\s*${feature}[\\s\\S]*?(?=\\n  - id:|\\nfeatures:\\s*\\[\\]|$)`, 'm');
+  const block = statusText.match(blockRe)?.[0] ?? '';
+  if (/demo_approved:\s*true/m.test(block)) return false;
+  return true;
+}
+
+export function applyLaptopModePreset(config, phase, statusText = '', feature = null, subStep = null) {
+  if (!configFlag(config, 'laptop_mode', true)) return config;
+  if (!laptopModeScaffoldPhase(phase, statusText, feature, subStep)) return config;
+  return { ...config, ...LAPTOP_MODE_PRESET };
+}
+
+export function resolveAlfredConfig(options = {}) {
+  const raw = readAlfredConfig();
+  const { phase = null, statusText = '', feature = null, subStep = null } = options;
+  if (!phase) return raw;
+  return applyLaptopModePreset(raw, phase, statusText, feature, subStep);
+}
+
+/** Skip Fox Lock per-edit verify/orient in hooks — run full verify at demo instead. */
+export function laptopModeSkipsHookVerify(config, phase, subStep, statusText = '', feature = null) {
+  if (!configFlag(config, 'laptop_mode', true)) return false;
+  if (!laptopModeScaffoldPhase(phase, statusText, feature, subStep)) return false;
+  return phase === 'feature_loop' && subStep && ['3', '4'].includes(String(subStep));
 }
 
 export function configFlag(config, key, defaultTrue = false) {
@@ -2301,6 +3528,105 @@ export function runSecurityHeuristics() {
   };
 }
 
+export function runSastCheck(config = readAlfredConfig()) {
+  const required = configFlag(config, 'sast_required', false);
+  const result = spawnSync('semgrep', ['--config', 'auto', '--json', '.'], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 180000,
+  });
+  if (result.error?.code === 'ENOENT') {
+    const items = required ? [{ level: 'fail', message: 'Semgrep unavailable while sast_required=true' }] : [];
+    return { verdict: required ? 'FAIL' : 'SKIP', items, tool: 'semgrep' };
+  }
+  if (result.status !== 0) {
+    return { verdict: 'FAIL', items: [{ level: 'fail', message: 'Semgrep execution failed' }], tool: 'semgrep' };
+  }
+  try {
+    const findings = JSON.parse(result.stdout || '{}').results ?? [];
+    const items = findings.slice(0, 20).map((finding) => ({
+      level: 'fail',
+      message: `${finding.check_id ?? 'SAST finding'} in ${finding.path ?? 'unknown file'}:${finding.start?.line ?? '?'}`,
+    }));
+    return { verdict: items.length ? 'FAIL' : 'PASS', items, tool: 'semgrep', findings: findings.length };
+  } catch {
+    return { verdict: 'FAIL', items: [{ level: 'fail', message: 'Semgrep returned invalid JSON' }], tool: 'semgrep' };
+  }
+}
+
+export function runLicenseCheck() {
+  const packagePath = join(root, 'package.json');
+  if (!existsSync(packagePath)) return { verdict: 'SKIP', items: [], checked: 0 };
+  let pkg;
+  try {
+    pkg = JSON.parse(readFileSync(packagePath, 'utf8'));
+  } catch {
+    return { verdict: 'FAIL', items: [{ level: 'fail', message: 'package.json is invalid JSON' }], checked: 0 };
+  }
+  const names = [...new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.optionalDependencies ?? {})])];
+  const blocked = /\b(AGPL|GPL-3(?:\.0)?)(?:-only|-or-later)?\b/i;
+  const items = [];
+  let checked = 0;
+  for (const name of names) {
+    const manifest = join(root, 'node_modules', ...name.split('/'), 'package.json');
+    if (!existsSync(manifest)) continue;
+    try {
+      const dependency = JSON.parse(readFileSync(manifest, 'utf8'));
+      checked += 1;
+      const license = String(dependency.license ?? dependency.licenses?.[0]?.type ?? 'UNKNOWN');
+      if (blocked.test(license)) {
+        items.push({ level: 'fail', message: `${name} uses blocked production license ${license}` });
+      }
+    } catch {
+      items.push({ level: 'concern', message: `Could not read license metadata for ${name}` });
+    }
+  }
+  if (names.length && checked === 0) {
+    items.push({ level: 'concern', message: 'Production dependencies are not installed; license scan incomplete' });
+  }
+  return {
+    verdict: items.some((item) => item.level === 'fail') ? 'FAIL' : items.length ? 'CONCERNS' : 'PASS',
+    items,
+    checked,
+  };
+}
+
+export function runAccessibilityEvidenceCheck(fid) {
+  if (!isValidFeatureId(fid)) return { verdict: 'FAIL', items: [{ level: 'fail', message: 'valid feature id required' }] };
+  const path = join(root, `gothamFiles/.gate/a11y-${fid}.json`);
+  if (!existsSync(path)) {
+    return { verdict: 'FAIL', items: [{ level: 'fail', message: `Missing accessibility evidence: ${relPath(path)}` }] };
+  }
+  const evidence = readJsonFile(path, null);
+  if (!evidence) return { verdict: 'FAIL', items: [{ level: 'fail', message: 'Accessibility evidence is invalid JSON' }] };
+  const serious = Number(evidence.serious ?? evidence.violations?.serious ?? 0);
+  const critical = Number(evidence.critical ?? evidence.violations?.critical ?? 0);
+  const items = serious + critical > 0
+    ? [{ level: 'fail', message: `${serious} serious and ${critical} critical accessibility violations` }]
+    : [];
+  return { verdict: items.length ? 'FAIL' : 'PASS', items, path: relPath(path), serious, critical };
+}
+
+export function runPerformanceRegressionCheck(baselinePath, currentPath, maxRegression = 0.1) {
+  const baseline = resolveContainedRelativePath(root, baselinePath);
+  const current = resolveContainedRelativePath(root, currentPath);
+  if (!baseline || !current || !existsSync(baseline) || !existsSync(current)) {
+    return { verdict: 'FAIL', items: [{ level: 'fail', message: 'contained baseline and current performance JSON files are required' }] };
+  }
+  const before = readJsonFile(baseline, null);
+  const after = readJsonFile(current, null);
+  const beforeP95 = Number(before?.p95_ms ?? before?.p95);
+  const afterP95 = Number(after?.p95_ms ?? after?.p95);
+  if (!(beforeP95 > 0) || !(afterP95 > 0)) {
+    return { verdict: 'FAIL', items: [{ level: 'fail', message: 'performance evidence requires positive p95_ms values' }] };
+  }
+  const regression = (afterP95 - beforeP95) / beforeP95;
+  const items = regression > Number(maxRegression)
+    ? [{ level: 'fail', message: `p95 regressed ${(regression * 100).toFixed(1)}% (${beforeP95}ms → ${afterP95}ms)` }]
+    : [];
+  return { verdict: items.length ? 'FAIL' : 'PASS', items, baseline_p95_ms: beforeP95, current_p95_ms: afterP95, regression };
+}
+
 function findTestFilesForFeature(fid) {
   const lower = fid.toLowerCase();
   const n = featureNum(fid);
@@ -2331,6 +3657,33 @@ function findTestFilesForFeature(fid) {
   return hits;
 }
 
+function packageRootForRelPath(rel) {
+  const parts = String(rel).replace(/\\/g, '/').split('/');
+  if ((parts[0] === 'apps' || parts[0] === 'packages') && parts.length >= 2) {
+    return join(root, parts[0], parts[1]);
+  }
+  return root;
+}
+
+function testPathWithinPackage(rel) {
+  const parts = String(rel).replace(/\\/g, '/').split('/');
+  if ((parts[0] === 'apps' || parts[0] === 'packages') && parts.length > 2) {
+    return parts.slice(2).join('/');
+  }
+  return rel;
+}
+
+function parseAcFromTaskTitle(title = '') {
+  const m = String(title).match(/\bAC[-_\s]?(\d+)\b/i);
+  return m ? m[1] : null;
+}
+
+function taskMapsAcceptanceCriterion(task, acNum) {
+  if (String(task.ac) === String(acNum)) return true;
+  const title = task.title ?? '';
+  return new RegExp(`\\bAC[-_\\s]?${acNum}\\b`, 'i').test(title);
+}
+
 /** Plan-check — every PRD AC must map to a task before backend (sub-step 3). */
 export function tasksCoverAcceptanceCriteria(fid) {
   const prd = findPrdPath(fid);
@@ -2357,14 +3710,7 @@ export function tasksCoverAcceptanceCriteria(fid) {
   }
   const uncovered = [];
   for (const ac of acs) {
-    const needle = (ac.text ?? '').toLowerCase().slice(0, 48);
-    const hit = data.tasks.some((t) => {
-      if (String(t.ac) === String(ac.num)) return true;
-      const title = t.title ?? '';
-      if (new RegExp(`\\bAC[-_\\s]?${ac.num}\\b`, 'i').test(title)) return true;
-      if (needle && title.toLowerCase().includes(needle)) return true;
-      return false;
-    });
+    const hit = data.tasks.some((t) => taskMapsAcceptanceCriterion(t, ac.num));
     if (!hit) uncovered.push(ac.num);
   }
   return {
@@ -2373,6 +3719,79 @@ export function tasksCoverAcceptanceCriteria(fid) {
     missing: uncovered.map((n) => `AC-${n}`),
     total: acs.length,
     covered: acs.length - uncovered.length,
+  };
+}
+
+export function runPlanCheck(fid) {
+  const plan = tasksCoverAcceptanceCriteria(fid);
+  const items = plan.ok
+    ? [{ level: 'pass', message: `${fid}: plan-check — ${plan.covered}/${plan.total} ACs tasked` }]
+    : [
+        {
+          level: 'fail',
+          message: `${fid}: plan-check — missing ${plan.missing.join(', ') || 'ACs'} (${plan.covered}/${plan.total})`,
+        },
+      ];
+  return { ...finalizeGateItems(items, 'plan-check', fid), ...plan };
+}
+
+/** AC→test gate — every PRD AC must map to a real test file before demo. */
+export function runAcTestCheck(fid) {
+  const prd = findPrdPath(fid);
+  const acIds = prd ? parsePrdAcIds(prd) : [];
+  if (acIds.length === 0) {
+    const items = [{ level: 'fail', message: `${fid}: ac-test-check — PRD missing numbered acceptance criteria` }];
+    return {
+      ...finalizeGateItems(items, 'ac-test-check', fid),
+      ok: false,
+      missing: ['numbered ACs'],
+      total: 0,
+      covered: 0,
+    };
+  }
+  const verified = verifyTraceabilityRows(fid);
+  const uncovered = verified.missing.filter((msg) => /^AC \d+:/.test(msg)).length;
+  const covered = Math.max(0, acIds.length - uncovered);
+  const items = verified.ok
+    ? [{ level: 'pass', message: `${fid}: ac-test-check — ${covered}/${acIds.length} ACs mapped to tests` }]
+    : verified.missing.slice(0, 8).map((msg) => ({
+        level: 'fail',
+        message: `${fid}: ac-test-check — ${msg}`,
+      }));
+  return {
+    ...finalizeGateItems(items, 'ac-test-check', fid),
+    ok: verified.ok,
+    missing: verified.missing,
+    total: acIds.length,
+    covered,
+  };
+}
+
+/** OpenAPI contract gate — planned routes must exist in source before demo. */
+export function runContractCheck(fid) {
+  const oa = openapiPath(fid);
+  if (!oa) {
+    const items = [{ level: 'pass', message: `${fid}: contract-check skipped — no OpenAPI file` }];
+    return { ...finalizeGateItems(items, 'contract-check', fid), ok: true, skipped: true, missing: [], paths: [] };
+  }
+  const routes = verifyOpenApiRoutes(fid);
+  const items = routes.ok
+    ? [
+        {
+          level: 'pass',
+          message: `${fid}: contract-check — ${routes.paths.length} OpenAPI path(s) referenced in source`,
+        },
+      ]
+    : routes.missing.slice(0, 10).map((path) => ({
+        level: 'fail',
+        message: `${fid}: contract-check — route not in source: ${path}`,
+      }));
+  return {
+    ...finalizeGateItems(items, 'contract-check', fid),
+    ok: routes.ok,
+    skipped: false,
+    missing: routes.missing,
+    paths: routes.paths,
   };
 }
 
@@ -2451,6 +3870,21 @@ export function runFeatureConverge(fid, statusText) {
   if (!traceRows.ok) {
     push('fail', `${fid}: TRACEABILITY gaps — ${traceRows.missing.slice(0, 3).join('; ')}`);
   }
+  if (
+    configFlag(config, 'ac_test_check_required', configFlag(config, 'coverage_required', true)) &&
+    yamlBoolInFeature(statusText, fid, 'tests')
+  ) {
+    const acTest = runAcTestCheck(fid);
+    if (!acTest.ok) {
+      push('fail', `${fid}: ac-test-check — ${acTest.missing.slice(0, 3).join('; ')}`);
+    }
+  }
+  if (configFlag(config, 'contract_check_required', true) && openapiPath(fid)) {
+    const contract = runContractCheck(fid);
+    if (!contract.ok && !contract.skipped) {
+      push('fail', `${fid}: contract-check — ${contract.missing.slice(0, 3).join(', ')}`);
+    }
+  }
   const hasImpl =
     yamlBoolInFeature(statusText, fid, 'backend') || yamlBoolInFeature(statusText, fid, 'frontend');
   if (hasImpl && openapiPath(fid)) {
@@ -2481,7 +3915,7 @@ export function runFeatureConverge(fid, statusText) {
     push('fail', `${fid}: tasks incomplete — ${tasks.pending.join(', ')} (${tasks.done}/${tasks.total})`);
   }
   const constitution = runConstitutionLint();
-  for (const i of constitution.items.filter((x) => x.level === 'fail')) items.push(i);
+  for (const i of constitution.items) items.push(i);
   const gaps = items
     .filter((i) => i.level === 'fail')
     .map((i) => ({ reason: i.message, suggested_sub_step: '4.5' }));
@@ -2498,11 +3932,195 @@ function finalizeGateItems(items, scope, fid) {
   return { verdict, items, scope, feature: fid };
 }
 
+function readGateArtifact(name, fid) {
+  if (!fid || !isValidFeatureId(fid)) return null;
+  return readJsonFile(join(root, `gothamFiles/.gate/${fid}-${name}.json`));
+}
+
+function summarizeGraphLoops(items) {
+  const loops = { operational: 'ok', quality: 'ok', governance: 'ok', anchor: 'ok' };
+  for (const item of items) {
+    const loop = item.loop ?? 'quality';
+    if (!Object.prototype.hasOwnProperty.call(loops, loop)) loops[loop] = 'ok';
+    if (item.level === 'fail') loops[loop] = 'fail';
+    else if (item.level === 'concern' && loops[loop] === 'ok') loops[loop] = 'warn';
+  }
+  return loops;
+}
+
+function featureNeedsDesignGate(fid, statusText) {
+  const projectType = yamlNestedVal(statusText, 'project', 'type') ?? '';
+  if (projectType !== 'web-app') return false;
+  return (
+    yamlBoolInFeature(statusText, fid, 'frontend') || yamlBoolInFeature(statusText, fid, 'design')
+  );
+}
+
+/**
+ * Graph engineering — paired loops + anchors before Bruce demo (reduce rejections).
+ * Blocking checks run only when options.preDemo — mid-loop orient stays soft (health only).
+ */
+export function runGraphCheck(fid, statusText, options = {}) {
+  const config = readAlfredConfig();
+  const preDemo = !!options.preDemo;
+  if (!configFlag(config, 'graph_engineering', true)) {
+    return {
+      verdict: 'PASS',
+      items: [],
+      scope: 'graph',
+      feature: fid,
+      loops: { operational: 'ok', quality: 'ok', governance: 'ok', anchor: 'ok' },
+      pre_demo_ready: true,
+      disabled: true,
+      pre_demo: preDemo,
+    };
+  }
+  const items = [];
+  const push = (level, message, loop = 'quality') => items.push({ level, message, loop });
+  const track = statusText.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'gotham';
+  if (track === 'bat-signal') {
+    const result = finalizeGateItems(items, 'graph', fid);
+    result.loops = summarizeGraphLoops(items);
+    result.pre_demo_ready = true;
+    result.pre_demo = preDemo;
+    return result;
+  }
+
+  const rejection = readDemoRejectionState(fid);
+  const docs = readDocsReconciliationState(fid);
+  const rejectionCount = rejection?.count ?? 0;
+  const lastCats = rejection?.events?.at(-1)?.categories ?? [];
+  const sotPending = !!docs?.required && !docs?.reconciled;
+
+  // Intent debt clears after SoT reconcile — never permanent-block demos.
+  if (rejectionCount >= 2 && sotPending) {
+    push('fail', `${fid}: intent debt — reconcile PRD/traceability before re-demo`, 'governance');
+  } else if (rejectionCount >= 1 && sotPending) {
+    const layer = lastCats.some((c) => ['requirement', 'design', 'architecture'].includes(c))
+      ? lastCats.filter((c) => ['requirement', 'design', 'architecture'].includes(c)).join('/')
+      : 'durable';
+    push(
+      'fail',
+      `${fid}: graph anchor — prior ${layer} rejection; update SoT before demo`,
+      'anchor'
+    );
+  } else if (rejectionCount >= 2 && docs?.reconciled) {
+    // Advisory only — must not flip verdict to CONCERNS / block pre_demo_ready.
+    items.push({
+      level: 'info',
+      message: `${fid}: prior demo rejections reconciled — re-demo carefully`,
+      loop: 'governance',
+    });
+  }
+
+  // Mid-loop: soft health only — never block auto_proceed (SoT still gated via reconcile_docs).
+  if (!preDemo) {
+    const soft = items.map((i) =>
+      i.level === 'fail' ? { ...i, level: 'concern' } : i
+    );
+    if (yamlBoolInFeature(statusText, fid, 'tests') && !traceabilityCoversFeature(fid)) {
+      soft.push({
+        level: 'concern',
+        message: `${fid}: TRACEABILITY incomplete (expected before demo)`,
+        loop: 'quality',
+      });
+    }
+    const result = finalizeGateItems(soft, 'graph', fid);
+    result.loops = summarizeGraphLoops(soft);
+    result.pre_demo_ready = true;
+    result.pre_demo = false;
+    return result;
+  }
+
+  if (configFlag(config, 'plan_check_required', true) && yamlBoolInFeature(statusText, fid, 'tests')) {
+    const plan = tasksCoverAcceptanceCriteria(fid);
+    if (!plan.ok) {
+      push(
+        'fail',
+        `${fid}: graph counter — ${plan.covered}/${plan.total} ACs task-mapped (${plan.missing.slice(0, 4).join(', ') || 'gaps'})`,
+        'quality'
+      );
+    }
+  }
+
+  if (yamlBoolInFeature(statusText, fid, 'tests') && !traceabilityCoversFeature(fid)) {
+    push('fail', `${fid}: graph anchor — TRACEABILITY missing PRD AC rows`, 'quality');
+  }
+
+  const spot = spotVerifyEvidence(fid);
+  if (yamlBoolInFeature(statusText, fid, 'tests')) {
+    if (!spot.ok && spot.status === 'FAIL') {
+      push('fail', `${fid}: graph counter — ${spot.message}`, 'operational');
+    } else if (!spot.ok && spot.status === 'SKIP') {
+      push('concern', `${fid}: verify evidence not spot-checked before demo`, 'operational');
+    }
+  }
+
+  const needsDesign = featureNeedsDesignGate(fid, statusText);
+  const gateNames = ['requirements', 'analyze', 'design-gate', 'converge'];
+  if (configFlag(config, 'plan_check_required', true) && yamlBoolInFeature(statusText, fid, 'tests')) {
+    gateNames.push('plan-check');
+  }
+  if (
+    configFlag(config, 'ac_test_check_required', configFlag(config, 'coverage_required', true)) &&
+    yamlBoolInFeature(statusText, fid, 'tests')
+  ) {
+    gateNames.push('ac-test-check');
+  }
+  if (configFlag(config, 'contract_check_required', true) && openapiPath(fid)) {
+    gateNames.push('contract-check');
+  }
+  for (const gateName of gateNames) {
+    if (gateName === 'design-gate' && !needsDesign) continue;
+    const artifact = readGateArtifact(gateName, fid);
+    if (!artifact) {
+      if (gateName === 'converge' || (gateName === 'design-gate' && needsDesign)) {
+        push('fail', `${fid}: graph — run Fox --${gateName} before demo`, 'quality');
+      }
+      continue;
+    }
+    if (artifact.verdict === 'FAIL') {
+      push('fail', `${fid}: graph — ${gateName} FAIL on disk blocks demo`, 'quality');
+    } else if (artifact.verdict === 'CONCERNS' && gateName === 'converge') {
+      push('concern', `${fid}: graph — converge CONCERNS — resolve before inviting Bruce`, 'quality');
+    }
+  }
+
+  if (configFlag(config, 'converge_required', true)) {
+    const convergeArtifact = readGateArtifact('converge', fid);
+    if (!convergeArtifact) {
+      const live = runFeatureConverge(fid, statusText);
+      writeGateArtifact('converge', fid, live);
+      if (live.verdict === 'FAIL') {
+        push('fail', `${fid}: graph — converge FAIL (${live.items[0]?.message ?? 'gaps'})`, 'quality');
+      } else if (live.verdict === 'CONCERNS') {
+        push('concern', `${fid}: graph — converge CONCERNS before demo`, 'quality');
+      }
+    }
+  }
+
+  const result = finalizeGateItems(items, 'graph', fid);
+  result.loops = summarizeGraphLoops(items);
+  result.pre_demo_ready = result.verdict === 'PASS';
+  result.pre_demo = true;
+  return result;
+}
+
 export function writeGateArtifact(name, fid, result) {
+  if (fid && !isValidFeatureId(fid)) throw new Error(`Invalid feature id for gate artifact: ${fid}`);
   const dir = join(root, 'gothamFiles/.gate');
   mkdirSync(dir, { recursive: true });
   const file = fid ? `${fid}-${name}.json` : `${name}.json`;
-  writeFileSync(join(dir, file), JSON.stringify({ ...result, at: new Date().toISOString() }, null, 2));
+  const identity = buildGraphIdentity({
+    feature: fid,
+    nodeId: fid ? `${fid}:${name}` : name,
+    nodeKind: nodeKindForGate(name),
+    nodeType: name,
+  });
+  writeTextAtomic(
+    join(dir, file),
+    `${JSON.stringify({ ...result, ...identity, at: new Date().toISOString() }, null, 2)}\n`
+  );
 }
 
 const SESSION_STATE_PATH = () => join(root, 'gothamFiles/.gate/session-state.json');
@@ -2515,6 +4133,8 @@ export function readSessionState() {
     sub_step_count: 0,
     context_bytes: 0,
     rotate_pending: false,
+    graph_run_id: null,
+    graph_run_feature: null,
   };
   if (!existsSync(p)) return empty;
   try {
@@ -2525,28 +4145,44 @@ export function readSessionState() {
 }
 
 export function writeSessionState(patch) {
-  const prev = readSessionState();
-  const payload = { ...prev, ...patch, at: new Date().toISOString() };
-  writeFileSync(SESSION_STATE_PATH(), JSON.stringify(payload, null, 2));
-  return payload;
+  const p = SESSION_STATE_PATH();
+  return withFileLock(p, () => {
+    const prev = readSessionState();
+    const payload = { ...prev, ...patch, at: new Date().toISOString() };
+    writeJsonAtomic(p, payload);
+    return payload;
+  });
 }
 
 export function updateSessionState(phase, feature, subStep) {
-  const prev = readSessionState();
-  const samePatrol = phase === prev.last_phase && feature === prev.last_feature;
-  const payload = {
-    last_phase: phase ?? prev.last_phase,
-    last_feature: feature ?? prev.last_feature,
-    last_sub_step: subStep ?? prev.last_sub_step,
-    sub_step_count: samePatrol
-      ? (prev.sub_step_count ?? 0) + (subStep !== prev.last_sub_step ? 1 : 0)
-      : 0,
-    context_bytes: samePatrol ? (prev.context_bytes ?? 0) : 0,
-    rotate_pending: samePatrol ? (prev.rotate_pending ?? false) : false,
-    at: new Date().toISOString(),
-  };
-  writeFileSync(SESSION_STATE_PATH(), JSON.stringify(payload, null, 2));
-  return payload;
+  const p = SESSION_STATE_PATH();
+  return withFileLock(p, () => {
+    const prev = readSessionState();
+    const samePatrol = phase === prev.last_phase && feature === prev.last_feature;
+    const previousSubStep = prev.last_sub_step ?? null;
+    const nextSubStep = subStep ?? previousSubStep;
+    const nextFeature = feature ?? prev.last_feature;
+    const payload = {
+      last_phase: phase ?? prev.last_phase,
+      last_feature: nextFeature,
+      last_sub_step: nextSubStep,
+      sub_step_count: samePatrol
+        ? (prev.sub_step_count ?? 0) + (nextSubStep !== previousSubStep ? 1 : 0)
+        : 0,
+      discovery_turn_count:
+        phase === 'discovery'
+          ? (prev.last_phase === 'discovery' ? (prev.discovery_turn_count ?? 0) : 0) + 1
+          : 0,
+      context_bytes: samePatrol ? (prev.context_bytes ?? 0) : 0,
+      rotate_pending: samePatrol ? (prev.rotate_pending ?? false) : false,
+      graph_run_id:
+        samePatrol && prev.graph_run_id ? prev.graph_run_id : mintGraphRunId(),
+      graph_run_feature: nextFeature ?? prev.graph_run_feature ?? null,
+      at: new Date().toISOString(),
+    };
+    writeJsonAtomic(p, payload);
+    return payload;
+  });
 }
 
 export function shouldRecommendFreshChat(phase, feature, subStep) {
@@ -2589,15 +4225,86 @@ export function getAllOpenQuestions(statusText) {
   return [...new Set([...parseOpenQuestions(statusText), ...readOpenQuestionsDoc()])];
 }
 
+const DISCOVERY_BACKLOG_RE = /\[discovery-backlog\]/i;
+
+export function isDiscoveryBacklogQuestion(text) {
+  return DISCOVERY_BACKLOG_RE.test(String(text ?? ''));
+}
+
+/**
+ * Questions that must block planning/build.
+ * Dual-track feature_loop: only non-[discovery-backlog] items block (engagement-modes.md).
+ */
+export function getBlockingOpenQuestions(statusText, opts = {}) {
+  const engagement = opts.engagement ?? detectEngagementMode(statusText);
+  const phase = opts.phase ?? '';
+  const all = getAllOpenQuestions(statusText);
+  if (engagement === 'dual-track' && phase === 'feature_loop') {
+    return all.filter((q) => !isDiscoveryBacklogQuestion(q));
+  }
+  return all;
+}
+
 function phaseIsDone(statusText, phase) {
   return phaseField(statusText, phase, 'status') === 'done';
 }
 
 export { phaseIsDone };
 
+export function featureListApprovalDone(statusText) {
+  return ['done', 'approved', 'true'].includes(phaseField(statusText, 'discovery', 'approval') ?? '');
+}
+
 /** Enforce discovery → prd → architecture → feature_loop (Fox Gatekeeper). */
 export function pushPreBuildPhaseGates(phase, statusText, items) {
-  const openQs = getAllOpenQuestions(statusText);
+  const engagement = detectEngagementMode(statusText);
+  const openQs = getBlockingOpenQuestions(statusText, { engagement, phase });
+  const featureListExists = existsSync(join(root, 'gothamFiles/docs/FEATURE_LIST.md'));
+  if (
+    ['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase) &&
+    !isGreenfieldTeamConfirmed(statusText)
+  ) {
+    push(
+      items,
+      'fail',
+      'team.confirmed must be true — ask Bruce for delivery-team size and collaboration before kickoff or build'
+    );
+  }
+  const team = readTeamState(statusText);
+  if (
+    ['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase) &&
+    team.size > 1 &&
+    !TEAM_COLLABORATION.has(team.collaboration)
+  ) {
+    push(
+      items,
+      'fail',
+      'team.collaboration required when size > 1 — solo / sequential / paired / parallel_owners'
+    );
+  }
+  if (
+    ['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase) &&
+    !isDesignSourcesResolved(statusText)
+  ) {
+    push(
+      items,
+      'fail',
+      'design_sources.resolved must be true — ask Bruce for Figma/web refs or explicit none (web-app/mobile only)'
+    );
+  }
+  if (
+    ['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase) &&
+    !isScheduleResolved(statusText)
+  ) {
+    push(
+      items,
+      'fail',
+      'schedule.resolved must be true — ask Bruce for a production/go-live date or explicit none before kickoff'
+    );
+  }
+  if (['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase) && !phaseIsDone(statusText, 'kickoff')) {
+    push(items, 'fail', 'phases.kickoff.status must be done — Bruce must proceed after the kickoff debrief');
+  }
   if (openQs.length > 0) {
     push(
       items,
@@ -2605,35 +4312,54 @@ export function pushPreBuildPhaseGates(phase, statusText, items) {
       `${openQs.length} open question(s) unresolved — resolve gothamFiles/docs/OPEN_QUESTIONS.md before PRD or build`
     );
   }
-  if (!existsSync(join(root, 'gothamFiles/docs/FEATURE_LIST.md'))) {
+  if (!featureListExists && phase !== 'discovery') {
     push(items, 'fail', 'FEATURE_LIST.md missing — complete discovery first (normalize Bruce input into F1 foundation + F2… product features)');
+  }
+  if (
+    ((phase === 'discovery' && featureListExists) ||
+      ['prd', 'architecture', 'feature_loop', 'design_system'].includes(phase)) &&
+    !featureListApprovalDone(statusText)
+  ) {
+    push(items, 'fail', 'phases.discovery.approval must be done — Bruce must approve FEATURE_LIST before PRD or architecture');
   }
 
   if (['prd', 'architecture', 'feature_loop', 'design_system'].includes(phase)) {
     if (!phaseIsDone(statusText, 'discovery')) {
       push(items, 'fail', 'phases.discovery.status must be done before PRD or build');
     }
+    for (const doc of ['FEATURE_LIST.md', 'OUT_OF_SCOPE.md', 'CONSTRAINTS.md', 'NFR.md']) {
+      const text = readGothamDoc(doc) ?? '';
+      if (text.trim().length < 10 || /\b(?:TBD|TODO)\b|\[fill/i.test(text)) {
+        push(items, 'fail', `${doc} incomplete — finish discovery artifacts before PRD or build`);
+      }
+    }
+    for (const g of scanPlatformBaselineGaps(statusText).gaps) {
+      push(items, 'fail', g);
+    }
+    for (const g of scanDomainCompletenessGaps(statusText).gaps) {
+      push(items, 'fail', g);
+    }
+    for (const g of scanClarifyCoverageGaps(statusText).gaps) {
+      push(items, 'fail', g);
+    }
   }
   if (['architecture', 'feature_loop', 'design_system'].includes(phase)) {
     if (!phaseIsDone(statusText, 'prd')) {
       push(items, 'fail', 'phases.prd.status must be done — write PRDs for all features before architecture/build');
+    }
+    for (const g of scanPrdEdgeCaseGaps(statusText).gaps) {
+      push(items, 'fail', g);
     }
   }
   if (phase === 'feature_loop' || phase === 'design_system') {
     if (!phaseIsDone(statusText, 'architecture')) {
       push(items, 'fail', 'phases.architecture.status must be done before feature_loop');
     }
-    for (const doc of [
-      'ARCHITECTURE.md',
-      'DATABASE.md',
-      'DX_SETUP.md',
-      'CICD.md',
-      'OBSERVABILITY.md',
-      'SECURITY.md',
-      'TEST_STRATEGY.md',
-    ]) {
-      if (!existsSync(join(root, 'gothamFiles/docs', doc))) {
-        push(items, 'fail', `${doc} missing — complete architecture before scaffold (F1 is first build feature)`);
+    for (const doc of requiredArchitectureDocNames(statusText)) {
+      const path = join(root, 'gothamFiles/docs', doc);
+      const text = existsSync(path) ? readFileSync(path, 'utf8').trim() : '';
+      if (text.length < 40) {
+        push(items, 'fail', `${doc} missing or thin — complete architecture before scaffold (F1 is first build feature)`);
       }
     }
     const cave = phaseField(statusText, 'architecture', 'cave_inspection');
@@ -2667,13 +4393,18 @@ export function flagCrossFeatureOrder(statusText, fid, items) {
   if (track === 'bat-signal') return;
   const prior = priorFeatureId(fid);
   if (!prior) return;
-  if (yamlBoolInFeature(statusText, prior, 'demo_approved')) return;
-  const mode = statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode();
-  if (mode === 'RETROFIT') {
-    push(items, 'concern', `${fid}: ${prior} not demo_approved — confirm RETROFIT status before building ${fid}`);
+  if (!yamlBoolInFeature(statusText, prior, 'demo_approved')) {
+    const mode = statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode();
+    if (mode === 'RETROFIT') {
+      push(items, 'concern', `${fid}: ${prior} not demo_approved — confirm RETROFIT status before building ${fid}`);
+      return;
+    }
+    push(items, 'fail', `${fid}: ${prior} must be demo_approved before starting ${fid}`);
     return;
   }
-  push(items, 'fail', `${fid}: ${prior} must be demo_approved before starting ${fid}`);
+  if (isGitRepo() && !yamlBoolInFeature(statusText, prior, 'git_committed')) {
+    push(items, 'fail', `${fid}: ${prior} must be git_committed before starting ${fid} — commit gate`);
+  }
 }
 
 /** When F1 foundation scaffold may be skipped (RETROFIT or F1 already shipped). */
@@ -2740,8 +4471,8 @@ export function sumFileBytes(relPaths = []) {
 /** Smart Ralph thresholds — configurable via custom.toml (default 70k warn / 80k rotate). */
 export function computeContextSignal(contextBytes = 0, config = {}) {
   const tokens = bytesToContextTokens(contextBytes);
-  const warnAt = configInt(config, 'context_warn_tokens', 70_000);
-  const rotateAt = configInt(config, 'context_rotate_tokens', 80_000);
+  const warnAt = configInt(config, 'context_warn_tokens', 50_000);
+  const rotateAt = configInt(config, 'context_rotate_tokens', 60_000);
   let signal = 'OK';
   if (tokens >= rotateAt) signal = 'ROTATE';
   else if (tokens >= warnAt) signal = 'WARN';
@@ -2750,11 +4481,18 @@ export function computeContextSignal(contextBytes = 0, config = {}) {
 
 export function recordContextBytes(deltaBytes = 0, options = {}) {
   const reset = options.reset === true;
-  const prev = readSessionState();
-  const nextBytes = reset ? 0 : Math.max(0, (prev.context_bytes ?? 0) + Math.max(0, deltaBytes));
-  return writeSessionState({
-    context_bytes: nextBytes,
-    rotate_pending: reset ? false : prev.rotate_pending,
+  const p = SESSION_STATE_PATH();
+  return withFileLock(p, () => {
+    const prev = readSessionState();
+    const nextBytes = reset ? 0 : Math.max(0, (prev.context_bytes ?? 0) + Math.max(0, deltaBytes));
+    const payload = {
+      ...prev,
+      context_bytes: nextBytes,
+      rotate_pending: reset ? false : prev.rotate_pending,
+      at: new Date().toISOString(),
+    };
+    writeJsonAtomic(p, payload);
+    return payload;
   });
 }
 
@@ -2876,7 +4614,7 @@ export function writeStuckState(stuckResult, layer = null) {
     count: stuckResult.count,
     failure_layer: failureLayer,
   };
-  writeFileSync(STUCK_PATH(), JSON.stringify(payload, null, 2));
+  writeJsonAtomic(STUCK_PATH(), payload);
   return payload;
 }
 
@@ -2889,6 +4627,10 @@ export function loopMaxDiscoveryTurns(config) {
   const raw = config?.loop_max_discovery_turns;
   const n = parseInt(raw, 10);
   return Number.isFinite(n) && n > 0 ? n : 12;
+}
+
+export function discoveryTurnCapReached(session, config) {
+  return (session?.discovery_turn_count ?? 0) > loopMaxDiscoveryTurns(config);
 }
 
 export function inferComplexity(statusText, featureCount = 0) {
@@ -2933,7 +4675,12 @@ export function inferWorkflowProfile(opts = {}) {
       baseline_features: [],
     });
   }
-  if (projectType === 'cli' || /\b(cli tool|command.?line|terminal app)\b/.test(corpus)) {
+  if (
+    projectType === 'cli' ||
+    /\b(cli tool|cli\/tooling|command.?line|terminal app|tooling suite|maker workspace|skill suite|bat-computer|portable bundle)\b/.test(
+      corpus
+    )
+  ) {
     return base('cli', {
       phase_chain: ['discovery', 'prd', 'architecture', 'feature_loop'],
       requires_design_system: false,
@@ -2954,6 +4701,52 @@ export function inferWorkflowProfile(opts = {}) {
     return base('mobile', {
       requires_auth_feature: true,
       baseline_features: ['F2-auth — login, logout, forgot password, session'],
+    });
+  }
+  if (
+    /\b(desktop app|electron|tauri|wails|native desktop|\.dmg|\.msi)\b/.test(corpus) ||
+    projectType === 'desktop'
+  ) {
+    return base('desktop', {
+      requires_auth_feature: /\b(auth|login|user account|sso)\b/.test(corpus),
+      baseline_features: /\b(auth|login|user account|sso)\b/.test(corpus)
+        ? ['F2-auth — login/session if accounts exist']
+        : [],
+    });
+  }
+  if (
+    /\b(data platform|data pipeline|etl|elt|warehouse|lakehouse|dbt\b|airflow|spark job|analytics platform)\b/.test(
+      corpus
+    ) ||
+    projectType === 'data-platform'
+  ) {
+    return base('data-platform', {
+      phase_chain: ['discovery', 'prd', 'architecture', 'feature_loop'],
+      requires_design_system: false,
+      requires_auth_feature: /\b(auth|rbac|pii|row.?level)\b/.test(corpus),
+      baseline_features: [
+        'F2-pipeline — idempotent ingest + schema contract tests',
+        'F2-quality — row counts / checksums / freshness checks',
+        ...( /\b(auth|rbac|pii)\b/.test(corpus)
+          ? ['F2-auth — access control for PII / warehouse roles']
+          : []),
+      ],
+    });
+  }
+  if (
+    /\b(webhook|webhooks|vendor api|ipaas|event bus|connector|integration service|inbound events)\b/.test(
+      corpus
+    )
+  ) {
+    return base('integration', {
+      phase_chain: ['discovery', 'prd', 'architecture', 'feature_loop'],
+      requires_design_system: false,
+      requires_auth_feature: true,
+      baseline_features: [
+        'F2-auth — API key / OAuth client credentials as vendor requires',
+        'F2-webhook — inbound receiver + signature verify when events inbound',
+        'F2-resilience — outbound retry + idempotency keys + contract tests vs sandbox',
+      ],
     });
   }
   if (/\b(internal tool|employees only|intranet|for our team)\b/.test(corpus)) {
@@ -2997,13 +4790,436 @@ function featureListHasRbac(featureList) {
   return /\b(role|rbac|permission|admin|access control)\b/i.test(featureList);
 }
 
-/** Platform baseline gaps — auth, RBAC, design_system for profile */
+const ASSOC_CAPABILITY_RE =
+  /\b(map|mapping|mapped|assign|assignment|enroll|enrollment|link|linking|relat(?:e|ion|ionship)|associat|membership|attach|join|roster|allocat|bind|connect|subscribe|invite|grant|pair|belong|register\s+for|add\s+\w+\s+to|remove\s+\w+\s+from)\b/i;
+const PLATFORM_FEATURE_RE =
+  /\b(auth|login|logout|sign.?in|sign.?up|password|forgot|session|oauth|rbac|permission|access control|design.?system|scaffold|foundation|observability|monitoring|ci\/?cd|deploy|hosting)\b/i;
+const ENTITY_CRUD_RE = /\b(manage|management|master\s*data|crud|directory|registry|catalog|administer)\b/i;
+const WORKFLOW_CAPABILITY_RE =
+  /\b(approv|reject|publish|unpublish|submit|fulfill|cancel|withdraw|transfer|status|lifecycle|workflow|state\s*machine|draft|pending|complete[ds]?|check.?out|check.?in|book|schedule|invoice|refund|promote|demote)\b/i;
+const SURFACE_CAPABILITY_RE =
+  /\b(list|search|filter|sort|browse|directory|index|pagination|empty\s*state|find)\b/i;
+const REPORTING_SIGNAL_RE = /\b(dashboard|report|reports|analytics|metrics|kpi|insight)\b/i;
+const PROFILE_BASELINE_CHECKS = {
+  'data-platform': [
+    { re: /\b(ingest|pipeline|etl|elt)\b/i, label: 'idempotent ingest / pipeline' },
+    { re: /\b(quality|checksum|freshness|row.?count|schema.?contract)\b/i, label: 'data quality / freshness checks' },
+  ],
+  integration: [
+    { re: /\b(webhook|inbound|signature\s*verif)/i, label: 'webhook receiver + signature verify' },
+    { re: /\b(retry|idempoten|resilience|dead.?letter|contract\s*test)/i, label: 'outbound retry / idempotency / contract tests' },
+  ],
+};
+
+/** Parse F-id titles from FEATURE_LIST.md (tables, bullets, bold). */
+export function parseFeatureListEntries(featureList) {
+  const entries = [];
+  if (!featureList) return entries;
+  const seen = new Set();
+  const patterns = [
+    /^\s*\|\s*F(\d+)\s*\|\s*([^|]+)\|/gim,
+    /^\s*[-*]\s*\*?\*?F(\d+)\*?\*?\s*[—–\-:|]\s*\*?\*?(.+?)(?:\*?\*?)\s*$/gim,
+    /^\s*\*?\*?F(\d+)\*?\*?\s*[—–\-:]\s*\*?\*?(.+?)(?:\*?\*?)\s*$/gim,
+  ];
+  for (const re of patterns) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(featureList)) !== null) {
+      const id = `F${m[1]}`;
+      const title = String(m[2] || '')
+        .replace(/\*\*/g, '')
+        .replace(/`/g, '')
+        .trim();
+      if (!title || seen.has(id)) continue;
+      seen.add(id);
+      entries.push({ id, title, n: Number(m[1]) });
+    }
+  }
+  return entries.sort((a, b) => a.n - b.n);
+}
+
+function isFoundationFeature(entry) {
+  return entry.n === 1 || /\b(foundation|scaffold|project scaffold)\b/i.test(entry.title);
+}
+
+function isAssociationCapability(title) {
+  return ASSOC_CAPABILITY_RE.test(title);
+}
+
+function isWorkflowCapability(title) {
+  return WORKFLOW_CAPABILITY_RE.test(title);
+}
+
+function isSurfaceCapability(title) {
+  return SURFACE_CAPABILITY_RE.test(title);
+}
+
+function isEntityLikeFeature(title) {
+  if (
+    PLATFORM_FEATURE_RE.test(title) ||
+    isAssociationCapability(title) ||
+    isWorkflowCapability(title) ||
+    REPORTING_SIGNAL_RE.test(title)
+  ) {
+    return false;
+  }
+  if (ENTITY_CRUD_RE.test(title)) return true;
+  const words = title
+    .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  return words.length >= 1 && words.length <= 4;
+}
+
+/** Extract a ## Heading body from FEATURE_LIST. */
+export function extractFeatureListSection(featureList, heading) {
+  if (!featureList) return null;
+  const esc = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const start = featureList.search(new RegExp(`^##\\s*${esc}\\s*$`, 'im'));
+  if (start < 0) return null;
+  const afterHeading = featureList.indexOf('\n', start);
+  if (afterHeading < 0) return '';
+  const rest = featureList.slice(afterHeading + 1);
+  const next = rest.search(/^##\s/m);
+  return (next < 0 ? rest : rest.slice(0, next)).trim();
+}
+
+export function extractDomainAssociationsSection(featureList) {
+  return extractFeatureListSection(featureList, 'Domain associations');
+}
+
+function featureListSectionValid(body, { headerSkipRe } = {}) {
+  if (!body) return { ok: false, reason: 'empty' };
+  if (/^(none|deferred)\b/i.test(body) && body.length >= 20) {
+    return { ok: true, kind: body.slice(0, 6).toLowerCase().startsWith('none') ? 'none' : 'deferred' };
+  }
+  const rows = body
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => /^\|/.test(l) && !/^\|\s*-+/.test(l) && !(headerSkipRe && headerSkipRe.test(l)));
+  if (!rows.length) return { ok: false, reason: 'no table rows' };
+  const resolved = rows.filter((r) =>
+    /\|\s*(?:F\d+|OUT_OF_SCOPE|OPEN_QUESTION|Deferred|PRD\s*ACs?)\b/i.test(r)
+  );
+  if (!resolved.length) {
+    return {
+      ok: false,
+      reason: 'rows lack Resolution (F-id / OUT_OF_SCOPE / OPEN_QUESTION / Deferred / PRD ACs)',
+    };
+  }
+  return { ok: true, kind: 'table', rowCount: resolved.length };
+}
+
+function discoveryPassDone(statusText, ...keys) {
+  for (const key of keys) {
+    const v = phaseField(statusText, 'discovery', key) ?? '';
+    if (['done', 'true', 'approved'].includes(v)) return true;
+  }
+  return false;
+}
+
+function pushSectionGap(gaps, {
+  label,
+  sectionBody,
+  missingMsg,
+  invalidPrefix,
+  headerSkipRe,
+  noneForbiddenMsg,
+}) {
+  if (sectionBody == null) {
+    gaps.push(missingMsg);
+    return;
+  }
+  const valid = featureListSectionValid(sectionBody, { headerSkipRe });
+  if (!valid.ok) {
+    gaps.push(`${invalidPrefix} — ${valid.reason}`);
+  } else if (valid.kind === 'none' && noneForbiddenMsg) {
+    gaps.push(noneForbiddenMsg);
+  }
+}
+
+/**
+ * Domain association gaps — entity joins must be F-ids or explicit deferral.
+ */
+export function scanDomainAssociationGaps(statusText) {
+  const featureList = readGothamDoc('FEATURE_LIST.md') ?? '';
+  const gaps = [];
+  const entries = parseFeatureListEntries(featureList).filter((e) => !isFoundationFeature(e));
+  if (entries.length < 2) {
+    return { gaps: [], product_count: entries.length, entity_like: [], association_features: [] };
+  }
+
+  const entityLike = entries.filter((e) => isEntityLikeFeature(e.title));
+  const assocFeatures = entries.filter((e) => isAssociationCapability(e.title));
+  const sectionBody = extractFeatureListSection(featureList, 'Domain associations');
+  const noneForbidden =
+    entityLike.length >= 2 && assocFeatures.length === 0
+      ? `Domain association pass: entity-like features (${entityLike
+          .slice(0, 5)
+          .map((e) => e.title)
+          .join(', ')}) claim None with no map/assign/enroll/link F-id — propose association features or park ASSOC-* in OPEN_QUESTIONS`
+      : null;
+
+  pushSectionGap(gaps, {
+    label: 'Domain associations',
+    sectionBody,
+    missingMsg:
+      'Domain association pass: FEATURE_LIST needs ## Domain associations (table of entity joins → F-id, or None/Deferred with rationale) when ≥2 product features',
+    invalidPrefix: 'Domain association pass: ## Domain associations invalid',
+    headerSkipRe: /\bentity\s*a\b/i,
+    noneForbiddenMsg: noneForbidden,
+  });
+
+  if (!discoveryPassDone(statusText, 'association_pass', 'domain_completeness_pass') && phaseIsDone(statusText, 'discovery')) {
+    gaps.push(
+      'phases.discovery.association_pass (or domain_completeness_pass) must be done — complete domain association pass before PRD'
+    );
+  }
+
+  return {
+    gaps: gaps.slice(0, 5),
+    product_count: entries.length,
+    entity_like: entityLike.map((e) => e.title),
+    association_features: assocFeatures.map((e) => e.title),
+  };
+}
+
+/** Lifecycle / multi-step workflow gaps. */
+export function scanDomainWorkflowGaps(statusText) {
+  const featureList = readGothamDoc('FEATURE_LIST.md') ?? '';
+  const desc = statusText.match(/^\s+description:\s*"?([^"\n]+)/m)?.[1] ?? '';
+  const gaps = [];
+  const entries = parseFeatureListEntries(featureList).filter((e) => !isFoundationFeature(e));
+  const entityLike = entries.filter((e) => isEntityLikeFeature(e.title));
+  const workflowFeatures = entries.filter((e) => isWorkflowCapability(e.title));
+  // Titles + project description only — do not scan section rationales ("None — no approve…")
+  const signalCorpus = `${desc}\n${entries.map((e) => e.title).join('\n')}`;
+  const lifecycleSignal = WORKFLOW_CAPABILITY_RE.test(signalCorpus);
+  if (entries.length < 2 && !lifecycleSignal) return { gaps: [] };
+
+  const sectionBody = extractFeatureListSection(featureList, 'Domain workflows');
+  const noneForbidden =
+    lifecycleSignal && workflowFeatures.length === 0
+      ? 'Domain workflow pass: lifecycle/status signals in brief/FEATURE_LIST claim None with no approve/submit/publish/cancel (etc.) F-id — propose workflow features or park FLOW-* in OPEN_QUESTIONS'
+      : null;
+
+  pushSectionGap(gaps, {
+    sectionBody,
+    missingMsg:
+      'Domain workflow pass: FEATURE_LIST needs ## Domain workflows (states/steps → F-id, or None/Deferred with rationale) when ≥2 product features or lifecycle signals',
+    invalidPrefix: 'Domain workflow pass: ## Domain workflows invalid',
+    headerSkipRe: /\bentity\b.*\bstates?\b|\bconcept\b/i,
+    noneForbiddenMsg: noneForbidden,
+  });
+
+  if (
+    !discoveryPassDone(statusText, 'workflow_pass', 'domain_completeness_pass') &&
+    phaseIsDone(statusText, 'discovery') &&
+    (entries.length >= 2 || lifecycleSignal)
+  ) {
+    gaps.push('phases.discovery.workflow_pass (or domain_completeness_pass) must be done before PRD');
+  }
+  return { gaps: gaps.slice(0, 5) };
+}
+
+/** List / search / filter surfaces for entity-like features. */
+export function scanEntitySurfaceGaps(statusText) {
+  const featureList = readGothamDoc('FEATURE_LIST.md') ?? '';
+  const gaps = [];
+  const entries = parseFeatureListEntries(featureList).filter((e) => !isFoundationFeature(e));
+  const entityLike = entries.filter((e) => isEntityLikeFeature(e.title));
+  if (!entityLike.length) return { gaps: [] };
+
+  const surfaceFeatures = entries.filter((e) => isSurfaceCapability(e.title));
+  const sectionBody = extractFeatureListSection(featureList, 'Entity surfaces');
+  const titlesCoverList = entityLike.some((e) => SURFACE_CAPABILITY_RE.test(e.title));
+  const noneForbidden =
+    !titlesCoverList &&
+    surfaceFeatures.length === 0 &&
+    entityLike.length >= 1
+      ? `Entity surface pass: entity-like features (${entityLike
+          .slice(0, 5)
+          .map((e) => e.title)
+          .join(', ')}) claim None with no list/search/filter capability — add surfaces (or PRD ACs resolution) or park SURF-* in OPEN_QUESTIONS`
+      : null;
+
+  pushSectionGap(gaps, {
+    sectionBody,
+    missingMsg:
+      'Entity surface pass: FEATURE_LIST needs ## Entity surfaces (list/search/filter/empty → F-id or PRD ACs, or None/Deferred) when entity-like features exist',
+    invalidPrefix: 'Entity surface pass: ## Entity surfaces invalid',
+    headerSkipRe: /^\|\s*entity\s*\|/i,
+    noneForbiddenMsg: noneForbidden,
+  });
+
+  if (
+    !discoveryPassDone(statusText, 'surface_pass', 'domain_completeness_pass') &&
+    phaseIsDone(statusText, 'discovery')
+  ) {
+    gaps.push('phases.discovery.surface_pass (or domain_completeness_pass) must be done before PRD');
+  }
+  return { gaps: gaps.slice(0, 5) };
+}
+
+/** Role → action matrix when roles are implied. */
+export function scanRoleActionGaps(statusText) {
+  const featureList = readGothamDoc('FEATURE_LIST.md') ?? '';
+  const constraints = readGothamDoc('CONSTRAINTS.md') ?? '';
+  const desc = statusText.match(/^\s+description:\s*"?([^"\n]+)/m)?.[1] ?? '';
+  const corpus = `${desc}\n${constraints}\n${featureList}`;
+  if (!briefImpliesRoles(corpus)) return { gaps: [] };
+
+  const gaps = [];
+  const sectionBody = extractFeatureListSection(featureList, 'Role actions');
+  pushSectionGap(gaps, {
+    sectionBody,
+    missingMsg:
+      'Role-action pass: roles/permissions in brief — FEATURE_LIST needs ## Role actions (role → can/cannot → F-id, or None/Deferred with rationale)',
+    invalidPrefix: 'Role-action pass: ## Role actions invalid',
+    headerSkipRe: /^\|\s*role\s*\|/i,
+    noneForbiddenMsg: null,
+  });
+
+  if (
+    !discoveryPassDone(statusText, 'role_action_pass', 'domain_completeness_pass') &&
+    phaseIsDone(statusText, 'discovery')
+  ) {
+    gaps.push('phases.discovery.role_action_pass (or domain_completeness_pass) must be done before PRD');
+  }
+  return { gaps: gaps.slice(0, 5) };
+}
+
+/** Dashboard / reports need a data source resolution. */
+export function scanReportingGaps(statusText) {
+  const featureList = readGothamDoc('FEATURE_LIST.md') ?? '';
+  const desc = statusText.match(/^\s+description:\s*"?([^"\n]+)/m)?.[1] ?? '';
+  const corpus = `${desc}\n${featureList}`;
+  if (!REPORTING_SIGNAL_RE.test(corpus)) return { gaps: [] };
+
+  const gaps = [];
+  const sectionBody = extractFeatureListSection(featureList, 'Reporting & analytics');
+  const hasReportFeature = parseFeatureListEntries(featureList).some((e) =>
+    REPORTING_SIGNAL_RE.test(e.title)
+  );
+  const noneForbidden =
+    hasReportFeature
+      ? 'Reporting pass: dashboard/report feature exists but ## Reporting & analytics claims None — name data source / events F-id or defer with OPEN_QUESTION'
+      : null;
+
+  pushSectionGap(gaps, {
+    sectionBody,
+    missingMsg:
+      'Reporting pass: dashboard/report/analytics signal — FEATURE_LIST needs ## Reporting & analytics (surface → data source → F-id, or None/Deferred)',
+    invalidPrefix: 'Reporting pass: ## Reporting & analytics invalid',
+    headerSkipRe: /^\|\s*surface\s*\|/i,
+    noneForbiddenMsg: noneForbidden,
+  });
+  return { gaps: gaps.slice(0, 5) };
+}
+
+/** Aggregate domain completeness scans (associations + workflows + surfaces + roles + reporting). */
+export function scanDomainCompletenessGaps(statusText) {
+  const gaps = [];
+  for (const scan of [
+    scanDomainAssociationGaps,
+    scanDomainWorkflowGaps,
+    scanEntitySurfaceGaps,
+    scanRoleActionGaps,
+    scanReportingGaps,
+  ]) {
+    for (const g of scan(statusText).gaps) gaps.push(g);
+  }
+  return { gaps: gaps.slice(0, 10) };
+}
+
+/** PRD edge-case harvest gaps for non-F1 features. */
+export function scanPrdEdgeCaseGaps(statusText) {
+  const gaps = [];
+  const features = parseFeatures(statusText);
+  for (const f of features) {
+    if (f.id === 'F1') continue;
+    const prd = findPrdPath(f.id);
+    if (!prd) continue;
+    const edgeQ = validatePrdEdgeCaseHarvest(prd);
+    if (!edgeQ.ok) {
+      gaps.push(`${f.id}: edge-case harvest — ${edgeQ.issues[0]}`);
+    }
+  }
+  return { gaps: gaps.slice(0, 8) };
+}
+
+/**
+ * Clarify coverage: high-risk spike flags, external integrations vs CONSTRAINTS.
+ */
+export function scanClarifyCoverageGaps(statusText) {
+  const gaps = [];
+  const featureList = readGothamDoc('FEATURE_LIST.md') ?? '';
+  const constraints = readGothamDoc('CONSTRAINTS.md') ?? '';
+  const nfr = readGothamDoc('NFR.md') ?? '';
+  const outOfScope = readGothamDoc('OUT_OF_SCOPE.md') ?? '';
+  const features = parseFeatures(statusText);
+
+  for (const f of features) {
+    if (f.risk !== 'high') continue;
+    const hasSpike =
+      f.flags.spike ||
+      !!spikePath(f.id) ||
+      new RegExp(`${f.id}[^\\n]{0,80}\\bspike\\b`, 'i').test(featureList) ||
+      new RegExp(`\\bspike\\b[^\\n]{0,40}${f.id}`, 'i').test(featureList);
+    if (!hasSpike) {
+      gaps.push(`${f.id}: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk`);
+    }
+  }
+
+  const integrationHints = [
+    { re: /\b(oauth|sso|openid|auth0|okta|cognito)\b/i, need: /\b(oauth|sso|openid|auth0|okta|cognito|identity\s*provider)\b/i, label: 'OAuth/SSO provider' },
+    { re: /\b(stripe|paypal|braintree|payment\s*gateway)\b/i, need: /\b(stripe|paypal|braintree|payment)\b/i, label: 'payment provider' },
+    { re: /\b(s3|gcs|azure\s*blob|object\s*storage|file\s*upload|bucket)\b/i, need: /\b(s3|gcs|blob|bucket|object\s*storage|upload|storage)\b/i, label: 'file/object storage' },
+    { re: /\b(sendgrid|ses|mailgun|postmark|smtp|email\s*provider)\b/i, need: /\b(sendgrid|ses|mailgun|postmark|smtp|email)\b/i, label: 'email provider' },
+  ];
+  const flCorpus = `${featureList}\n${statusText}`;
+  const declared = `${constraints}\n${nfr}\n${outOfScope}`;
+  for (const hint of integrationHints) {
+    if (hint.re.test(flCorpus) && !hint.need.test(declared)) {
+      gaps.push(
+        `External integration: ${hint.label} implied in FEATURE_LIST but not declared in CONSTRAINTS/NFR/OUT_OF_SCOPE`
+      );
+    }
+  }
+
+  if (/\bpii\s*collected:\s*y\b/i.test(nfr) || /\b(gdpr|hipaa|soc\s*2)\b/i.test(nfr)) {
+    const auditOk =
+      /\b(audit\s*log|audit\s*trail|soft.?delete|deleted_at|data\s*retention)\b/i.test(featureList) ||
+      /\b(audit|soft.?delete|retention)\b/i.test(outOfScope) ||
+      extractFeatureListSection(featureList, 'Compliance & audit') != null;
+    if (!auditOk) {
+      gaps.push(
+        'Compliance signal in NFR — FEATURE_LIST needs audit/soft-delete/retention F-id, ## Compliance & audit section, or OUT_OF_SCOPE deferral'
+      );
+    }
+  }
+
+  return { gaps: gaps.slice(0, 6) };
+}
+
+function domainAssociationPassDone(statusText, featureList) {
+  return scanDomainAssociationGaps(statusText).gaps.length === 0;
+}
+
+function domainCompletenessChecklistDone(statusText) {
+  return scanDomainCompletenessGaps(statusText).gaps.length === 0;
+}
+
+/** Platform baseline gaps — auth, RBAC, profile baselines, design_system */
 export function scanPlatformBaselineGaps(statusText) {
   const nfr = readGothamDoc('NFR.md');
   const constraints = readGothamDoc('CONSTRAINTS.md');
   const featureList = readGothamDoc('FEATURE_LIST.md');
+  const outOfScope = readGothamDoc('OUT_OF_SCOPE.md') ?? '';
   const desc = statusText.match(/^\s+description:\s*"?([^"\n]+)/m)?.[1] ?? '';
   const corpus = `${desc}\n${constraints}\n${featureList}`;
+  const coverCorpus = `${featureList}\n${outOfScope}`;
   const profile = inferWorkflowProfile({ statusText, description: desc, constraints, nfr, featureList });
   const gaps = [];
 
@@ -3015,6 +5231,16 @@ export function scanPlatformBaselineGaps(statusText) {
   if (briefImpliesRoles(corpus) && featureList && !featureListHasRbac(featureList)) {
     gaps.push('Roles/permissions in brief but no RBAC/admin feature in FEATURE_LIST');
   }
+
+  const profileChecks = PROFILE_BASELINE_CHECKS[profile.profile] ?? [];
+  for (const check of profileChecks) {
+    if (!check.re.test(coverCorpus)) {
+      gaps.push(
+        `Platform baseline (${profile.profile}): FEATURE_LIST/OUT_OF_SCOPE missing ${check.label}`
+      );
+    }
+  }
+
   const designStatus = phaseField(statusText, 'design_system', 'status') ?? 'pending';
   const phase = statusText.match(/^current_phase:\s*(\S+)/m)?.[1] ?? 'discovery';
   if (
@@ -3028,7 +5254,7 @@ export function scanPlatformBaselineGaps(statusText) {
     );
   }
 
-  return { gaps: gaps.slice(0, 5), profile };
+  return { gaps: gaps.slice(0, 6), profile };
 }
 
 function checklistItem(id, label, done, required = true) {
@@ -3056,11 +5282,24 @@ export function buildWorkflowChecklist(statusText) {
     checklistItem('discovery.constraints', 'CONSTRAINTS.md', docOk('CONSTRAINTS.md')),
     checklistItem('discovery.nfr', 'NFR.md', docOk('NFR.md')),
     checklistItem('discovery.out_of_scope', 'OUT_OF_SCOPE.md', docOk('OUT_OF_SCOPE.md', 10)),
-    checklistItem('discovery.baseline_pass', 'Platform baseline pass (auth/RBAC if profile requires)', yamlProfile || profile.requires_auth_feature === false || featureListHasAuth(featureList)),
+    checklistItem(
+      'discovery.baseline_pass',
+      'Platform baseline pass (auth/RBAC/profile baselines)',
+      scanPlatformBaselineGaps(statusText).gaps.length === 0
+    ),
+    checklistItem(
+      'discovery.domain_completeness',
+      'Domain completeness (associations, workflows, surfaces, roles, reporting)',
+      domainCompletenessChecklistDone(statusText)
+    ),
     checklistItem('discovery.done', 'Discovery phase complete', phaseIsDone(statusText, 'discovery'))
   );
   items.push(
-    checklistItem('prd.done', 'PRDs for all features', phaseIsDone(statusText, 'prd')),
+    checklistItem(
+      'prd.done',
+      'PRDs for all features',
+      phaseIsDone(statusText, 'prd') && allFeaturesHavePrd(statusText)
+    ),
     checklistItem(
       'architecture.skill_plan',
       'Skill procurement plan (find commands per layer)',
@@ -3084,7 +5323,13 @@ export function buildWorkflowChecklist(statusText) {
         );
       })()
     ),
-    checklistItem('architecture.done', 'Architecture docs + cave PASS', phaseIsDone(statusText, 'architecture'))
+    checklistItem(
+      'architecture.done',
+      'Architecture docs + cave PASS',
+      phaseIsDone(statusText, 'architecture') &&
+        architectureDocsComplete(statusText) &&
+        phaseField(statusText, 'architecture', 'cave_inspection') === 'pass'
+    )
   );
 
   if (profile.requires_design_system === true) {
@@ -3146,8 +5391,930 @@ export function writeWorkflowChecklistArtifact(statusText) {
   return { path: 'gothamFiles/.gate/workflow-checklist.md', ...checklist };
 }
 
+function grillWithDocsInstalled() {
+  const paths = [
+    join(root, '.agents/skills/grill-with-docs/SKILL.md'),
+    join(root, '.cursor/skills/grill-with-docs/SKILL.md'),
+    join(homedir(), '.agents/skills/grill-with-docs/SKILL.md'),
+    join(homedir(), '.cursor/skills/grill-with-docs/SKILL.md'),
+  ];
+  return paths.some((p) => existsSync(p));
+}
+
+const WORKFLOW_OVERRIDE_VALUES = new Set(['pending', 'done', 'skip']);
+const WORKFLOW_OVERRIDE_KEYS = new Set(['vicki_research', 'harper_prfaq', 'grill', 'tower_review']);
+
+function workflowStepState(statusText, key) {
+  const value = phaseField(statusText, 'discovery', key);
+  if (value === 'true') return 'done';
+  if (value === 'skipped') return 'skip';
+  return value;
+}
+
+function readWorkflowTrackOverrides(statusText) {
+  const overrides = {};
+  for (const key of WORKFLOW_OVERRIDE_KEYS) {
+    const value = workflowStepState(statusText, key);
+    if (WORKFLOW_OVERRIDE_VALUES.has(value)) overrides[key] = value;
+  }
+  return overrides;
+}
+
+function updatePhaseFieldText(text, phase, key, value) {
+  const phasesMatch = text.match(/^phases:\s*$/m);
+  if (!phasesMatch || phasesMatch.index == null) {
+    return `${text.trimEnd()}\n\nphases:\n  ${phase}:\n    ${key}: ${value}\n`;
+  }
+  const phasesStart = phasesMatch.index + phasesMatch[0].length;
+  const tail = text.slice(phasesStart);
+  const endOffset = tail.search(/^(?:current_phase|current_feature|milestones|features):/m);
+  const phasesEnd = endOffset < 0 ? text.length : phasesStart + endOffset;
+  const phasesBlock = text.slice(phasesStart, phasesEnd);
+  const phaseMatch = phasesBlock.match(new RegExp(`^  ${phase}:\\s*$`, 'm'));
+  if (!phaseMatch || phaseMatch.index == null) {
+    return `${text.slice(0, phasesEnd).trimEnd()}\n  ${phase}:\n    ${key}: ${value}\n${text.slice(phasesEnd)}`;
+  }
+  const phaseStart = phasesStart + phaseMatch.index + phaseMatch[0].length;
+  const afterPhase = text.slice(phaseStart, phasesEnd);
+  const nextPhaseOffset = afterPhase.search(/^  \S[^:\n]*:\s*$/m);
+  const phaseEnd = nextPhaseOffset < 0 ? phasesEnd : phaseStart + nextPhaseOffset;
+  const phaseBody = text.slice(phaseStart, phaseEnd);
+  const field = new RegExp(`^(\\s{4}${key}:\\s*).*$`, 'm');
+  if (field.test(phaseBody)) {
+    return `${text.slice(0, phaseStart)}${phaseBody.replace(field, `$1${value}`)}${text.slice(phaseEnd)}`;
+  }
+  return `${text.slice(0, phaseEnd).trimEnd()}\n    ${key}: ${value}\n${text.slice(phaseEnd)}`;
+}
+
+function updateTopLevelSectionFields(text, section, fields) {
+  const sectionMatch = text.match(new RegExp(`^${section}:\\s*$`, 'm'));
+  if (!sectionMatch || sectionMatch.index == null) {
+    const body = Object.entries(fields).map(([key, value]) => `  ${key}: ${value}`).join('\n');
+    return `${text.trimEnd()}\n\n${section}:\n${body}\n`;
+  }
+  const start = sectionMatch.index + sectionMatch[0].length;
+  const tail = text.slice(start);
+  const nextOffset = tail.search(/^[a-z_][a-z0-9_]*:\s*(?:$|[^\s])/m);
+  const end = nextOffset < 0 ? text.length : start + nextOffset;
+  let body = text.slice(start, end);
+  for (const [key, value] of Object.entries(fields)) {
+    const field = new RegExp(`^(\\s{2}${key}:\\s*).*$`, 'm');
+    body = field.test(body)
+      ? body.replace(field, `$1${value}`)
+      : `${body.trimEnd()}\n  ${key}: ${value}\n`;
+  }
+  return `${text.slice(0, start)}${body}${text.slice(end)}`;
+}
+
+export function confirmDeliveryTeam(sizeInput, collaboration) {
+  const size = Number(sizeInput);
+  if (!Number.isInteger(size) || size < 1) {
+    return { ok: false, error: 'team size must be a positive integer' };
+  }
+  if (!TEAM_COLLABORATION.has(collaboration)) {
+    return { ok: false, error: `collaboration must be one of: ${[...TEAM_COLLABORATION].join(', ')}` };
+  }
+  if ((size === 1 && collaboration !== 'solo') || (size > 1 && collaboration === 'solo')) {
+    return { ok: false, error: 'solo collaboration requires size 1; multi-human teams require a shared collaboration model' };
+  }
+  const path = join(root, 'project-status.yml');
+  if (!existsSync(path)) return { ok: false, error: 'project-status.yml missing' };
+  let ceremonyTier = size > 1 ? 'standard' : 'lite';
+  withFileLock(path, () => {
+    let updated = updateTopLevelSectionFields(readFileSync(path, 'utf8'), 'team', {
+      mode: size > 1 ? 'team' : 'solo',
+      size,
+      confirmed: true,
+      collaboration,
+      parallel_work_enabled: collaboration === 'parallel_owners',
+    });
+    const featureCount = parseFeatures(updated).length;
+    const track = yamlNestedVal(updated, 'project', 'track') ?? 'gotham';
+    ceremonyTier = track === 'oracle' || featureCount > 20 ? 'enterprise' : size > 1 || featureCount > 5 ? 'standard' : 'lite';
+    updated = updateTopLevelSectionFields(updated, 'project', { ceremony_tier: ceremonyTier });
+    writeTextAtomic(path, updated);
+  });
+  return {
+    ok: true,
+    team: {
+      mode: size > 1 ? 'team' : 'solo',
+      size,
+      confirmed: true,
+      collaboration,
+      parallel_work_enabled: collaboration === 'parallel_owners',
+    },
+    ceremony_tier: ceremonyTier,
+  };
+}
+
+const TEAM_STATE_PATH = 'gothamFiles/.gate/team-state.json';
+const TEAM_RESERVATIONS_PATH = 'gothamFiles/.gate/reservations.json';
+
+export function detectDeveloperIdentity(name = '', email = '') {
+  let gitName = '';
+  let gitEmail = '';
+  if (isGitRepo()) {
+    const readGit = (key) => spawnSync('git', ['config', key], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    const nameResult = readGit('user.name');
+    const emailResult = readGit('user.email');
+    if (nameResult.status === 0) gitName = nameResult.stdout?.trim() ?? '';
+    if (emailResult.status === 0) gitEmail = emailResult.stdout?.trim() ?? '';
+  }
+  const resolvedName = String(name || gitName || process.env.USERNAME || process.env.USER || 'local-developer').trim();
+  const resolvedEmail = String(email || gitEmail || '').trim();
+  return {
+    id: createHash('sha256').update(`${resolvedName}\0${resolvedEmail}`).digest('hex').slice(0, 12),
+    name: resolvedName,
+    email: resolvedEmail || null,
+    source: name ? 'explicit' : gitName ? 'git' : 'local',
+    git_available: isGitRepo(),
+  };
+}
+
+export function registerTeamDeveloper(name = '', email = '') {
+  const identity = detectDeveloperIdentity(name, email);
+  const path = join(root, TEAM_STATE_PATH);
+  let state;
+  withFileLock(path, () => {
+    state = readJsonFile(path, { schema: 1, developers: [] });
+    const existing = state.developers.find((item) => item.id === identity.id);
+    if (existing) Object.assign(existing, identity, { last_seen_at: new Date().toISOString() });
+    else state.developers.push({ ...identity, registered_at: new Date().toISOString(), last_seen_at: new Date().toISOString() });
+    state.current_developer = identity.id;
+    writeJsonAtomic(path, state);
+  });
+  return { ok: true, developer: identity, state_path: TEAM_STATE_PATH, state };
+}
+
+function activeReservations() {
+  const path = join(root, TEAM_RESERVATIONS_PATH);
+  const config = readAlfredConfig();
+  const staleMs = configInt(config, 'reservation_stale_hours', 4) * 60 * 60 * 1000;
+  const now = Date.now();
+  const state = readJsonFile(path, { schema: 1, reservations: [] });
+  state.reservations = state.reservations.filter((item) => {
+    const at = Date.parse(item.since ?? '');
+    return Number.isFinite(at) && now - at < staleMs;
+  });
+  return { path, state };
+}
+
+function normalizeReservationFiles(files) {
+  return [...new Set((files ?? []).map((item) => String(item).trim().replace(/\\/g, '/')).filter(Boolean))]
+    .filter((item) => resolveContainedRelativePath(root, item));
+}
+
+export function reserveTeamFiles({ feature, subStep, files, developer = '' }) {
+  if (!isValidFeatureId(feature)) return { ok: false, error: 'valid --feature F-id required' };
+  const owned = normalizeReservationFiles(files);
+  if (!owned.length) return { ok: false, error: 'at least one contained --files path required' };
+  const identity = registerTeamDeveloper(developer).developer;
+  const { path } = activeReservations();
+  let result;
+  withFileLock(path, () => {
+    const { state } = activeReservations();
+    const conflicts = state.reservations.filter(
+      (item) => item.developer_id !== identity.id && owned.includes(item.file)
+    );
+    if (conflicts.length) {
+      result = { ok: false, conflicts };
+      return;
+    }
+    state.reservations = state.reservations.filter(
+      (item) => !(item.developer_id === identity.id && owned.includes(item.file))
+    );
+    const since = new Date().toISOString();
+    for (const file of owned) {
+      state.reservations.push({
+        file,
+        developer_id: identity.id,
+        developer: identity.name,
+        feature,
+        sub_step: String(subStep ?? ''),
+        since,
+      });
+    }
+    writeJsonAtomic(path, state);
+    result = { ok: true, developer: identity, reserved: owned, path: TEAM_RESERVATIONS_PATH };
+  });
+  return result;
+}
+
+export function releaseTeamFiles({ feature, files, developer = '' }) {
+  const identity = registerTeamDeveloper(developer).developer;
+  const owned = normalizeReservationFiles(files);
+  const { path } = activeReservations();
+  let released = [];
+  withFileLock(path, () => {
+    const { state } = activeReservations();
+    const keep = [];
+    for (const item of state.reservations) {
+      const matchesOwner = item.developer_id === identity.id;
+      const matchesFeature = !feature || item.feature === feature;
+      const matchesFile = !owned.length || owned.includes(item.file);
+      if (matchesOwner && matchesFeature && matchesFile) released.push(item.file);
+      else keep.push(item);
+    }
+    state.reservations = keep;
+    writeJsonAtomic(path, state);
+  });
+  return { ok: true, developer: identity, released: [...new Set(released)], path: TEAM_RESERVATIONS_PATH };
+}
+
+export function teamStatus({ developer = '' } = {}) {
+  const registration = registerTeamDeveloper(developer);
+  const status = readStatus();
+  const team = readTeamState(status?.text ?? '');
+  const registry = readJsonFile(join(root, TEAM_STATE_PATH), { schema: 1, developers: [] });
+  const reservations = activeReservations().state.reservations;
+  const assignments = parseFeatures(status?.text ?? '').map((feature) => ({
+    feature: feature.id,
+    title: yamlFeatureScalar(status?.text ?? '', feature.id, 'title') || feature.id,
+    assigned_to: yamlFeatureScalar(status?.text ?? '', feature.id, 'assigned_to') || null,
+    paired_with: yamlFeatureScalar(status?.text ?? '', feature.id, 'paired_with') || null,
+  }));
+  return {
+    ok: true,
+    git_available: isGitRepo(),
+    current_developer: registration.developer,
+    team,
+    developers: registry.developers,
+    assignments,
+    reservations,
+  };
+}
+
+export function checkTeamFileConflicts({ files, developer = '' } = {}) {
+  const identity = registerTeamDeveloper(developer).developer;
+  const targets = normalizeReservationFiles(files);
+  const reservations = activeReservations().state.reservations;
+  const conflicts = reservations.filter(
+    (item) => item.developer_id !== identity.id && (!targets.length || targets.includes(item.file))
+  );
+  return { ok: conflicts.length === 0, developer: identity, conflicts };
+}
+
+export function writeWorkflowOverride(key, value) {
+  if (!WORKFLOW_OVERRIDE_KEYS.has(key)) {
+    return { ok: false, error: `unsupported workflow step "${key}"`, allowed_keys: [...WORKFLOW_OVERRIDE_KEYS] };
+  }
+  if (!WORKFLOW_OVERRIDE_VALUES.has(value)) {
+    return { ok: false, error: `unsupported workflow value "${value}"`, allowed_values: [...WORKFLOW_OVERRIDE_VALUES] };
+  }
+  const path = join(root, 'project-status.yml');
+  if (!existsSync(path)) return { ok: false, error: 'project-status.yml missing' };
+  withFileLock(path, () => {
+    const updated = updatePhaseFieldText(readFileSync(path, 'utf8'), 'discovery', key, value);
+    writeTextAtomic(path, updated);
+  });
+  const status = readStatus();
+  const ledger = status ? writeWorkflowTrackArtifact(status.text) : null;
+  return { ok: true, key, value, source: 'project-status.yml', ledger: ledger?.path ?? null };
+}
+
+function projectDescription(statusText) {
+  const m = statusText.match(/^\s+description:\s*"?([^"\n]+)/m);
+  return (m?.[1] ?? '').trim();
+}
+
+function readSuppliedRequirementsDoc() {
+  for (const name of ['SUPPLIED-REQUIREMENTS.md', 'BRUCE-REQUIREMENTS.md']) {
+    const doc = readGothamDoc(name);
+    if (doc && doc.trim().length >= 120) return { name, text: doc };
+  }
+  return null;
+}
+
+/** Gap-scan Bruce-supplied PRD / feature requirements — sufficient → optional discovery not recommended. */
+export function assessRequirementsCoverage(text = '') {
+  const corpus = String(text ?? '').trim();
+  if (corpus.length < 200) {
+    return { sufficient: false, score: 0, gaps: ['document too short for a full requirements pass'] };
+  }
+  const checks = {
+    features: /\b(feature|F\d|user stor(?:y|ies)|must have|shall|requirement|capability)\b/i.test(corpus),
+    users: /\b(user|customer|persona|role|admin|tenant|buyer|audience)\b/i.test(corpus),
+    scope: /\b(out of scope|non-goal|won't|will not|v1|phase 1|milestone)\b/i.test(corpus) || corpus.length > 900,
+    acceptance: /\b(acceptance|AC[\s-]?\d|given.*when|criteria|testable|shall)\b/i.test(corpus),
+    constraints: /\b(stack|constraint|NFR|performance|security|scale|compliance|GDPR|HIPAA)\b/i.test(corpus),
+  };
+  const score = Object.values(checks).filter(Boolean).length;
+  const gaps = Object.entries(checks)
+    .filter(([, ok]) => !ok)
+    .map(([key]) => {
+      const labels = {
+        features: 'named features or requirements',
+        users: 'users, personas, or roles',
+        scope: 'scope boundaries or v1 limits',
+        acceptance: 'acceptance criteria or testable requirements',
+        constraints: 'stack, NFR, or security constraints',
+      };
+      return labels[key] ?? key;
+    });
+  return {
+    sufficient: score >= 4 && checks.features,
+    score,
+    gaps,
+    checks,
+  };
+}
+
+function bruceRequirementsSufficient(statusText) {
+  const review = phaseField(statusText, 'discovery', 'requirements_review');
+  if (review === 'sufficient') return true;
+  if (review === 'gaps') return false;
+  const supplied = readSuppliedRequirementsDoc();
+  if (supplied) return assessRequirementsCoverage(supplied.text).sufficient;
+  return false;
+}
+
+function shouldRecommendHarperPrfaq(statusText, overrides) {
+  if (bruceRequirementsSufficient(statusText)) return { recommend: false, reason: null, opinion_skip: true };
+  if (overrides.harper_prfaq === 'skip') return { recommend: false, reason: null };
+  if (existsSync(join(root, 'gothamFiles/docs/PRFAQ.md'))) return { recommend: false, reason: null };
+  const featureList = readGothamDoc('FEATURE_LIST.md');
+  if (featureList && featureList.trim().length >= 20) return { recommend: false, reason: null };
+  const desc = projectDescription(statusText);
+  const narrative = desc.length >= 60;
+  const structured =
+    /\b(F\d|feature \d|must have|requirements:|user stories|acceptance criteria)\b/i.test(desc);
+  if (narrative && !structured) {
+    return {
+      recommend: true,
+      reason: 'Vision is clear but not yet forged into a product brief — Harper can draft PRFAQ',
+    };
+  }
+  return { recommend: false, reason: null };
+}
+
+function shouldRecommendVickiResearch(statusText, overrides) {
+  if (bruceRequirementsSufficient(statusText)) return { recommend: false, reason: null, opinion_skip: true };
+  if (overrides.vicki_research === 'skip') return { recommend: false, reason: null };
+  if (existsSync(join(root, 'gothamFiles/docs/RESEARCH.md'))) return { recommend: false, reason: null };
+  const desc = projectDescription(statusText);
+  const constraints = readGothamDoc('CONSTRAINTS.md') ?? '';
+  const corpus = `${desc} ${constraints}`;
+  const hasUsers = /\b(user|customer|tenant|audience|market|buyer|persona)\b/i.test(corpus);
+  const thin = desc.length < 80 || !hasUsers;
+  const newDomain =
+    /\b(new domain|first time|never built|exploring|unfamiliar|don't know the market)\b/i.test(corpus);
+  if (thin || newDomain) {
+    const reason = thin
+      ? 'Brief lacks users or market context — Vicki can investigate'
+      : 'New domain — research reduces planning risk before FEATURE_LIST';
+    return { recommend: true, reason };
+  }
+  return { recommend: false, reason: null };
+}
+
+function shouldRecommendGrill(statusText, overrides) {
+  if (bruceRequirementsSufficient(statusText)) return { recommend: false, reason: null, opinion_skip: true };
+  if (overrides.grill === 'skip') return { recommend: false, reason: null };
+  const desc = projectDescription(statusText);
+  const mode = statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode();
+  const vague = desc.length < 40;
+  const retrofit = mode === 'RETROFIT';
+  const complex =
+    /\b(health|hipaa|finance|bank|multi-tenant|saas|enterprise|compliance)\b/i.test(desc) ||
+    /\b(health|hipaa|finance|bank|multi-tenant|saas|enterprise|compliance)\b/i.test(
+      readGothamDoc('CONSTRAINTS.md') ?? ''
+    );
+  if (vague || retrofit || complex) {
+    const reason = vague
+      ? 'Brief is still thin — domain grill sharpens terms before FEATURE_LIST'
+      : retrofit
+        ? 'Brownfield — grill maps existing domain language to artifacts'
+        : 'Complex domain — grill reduces terminology risk before FEATURE_LIST';
+    return { recommend: true, reason };
+  }
+  return { recommend: false, reason: null };
+}
+
+function percentDone(items) {
+  const applicable = items.filter((item) => item.status !== 'skip');
+  if (applicable.length === 0) return 100;
+  return Math.round((applicable.filter((item) => item.status === 'done').length / applicable.length) * 100);
+}
+
+function markActive(raw) {
+  let activeFound = false;
+  return raw.map(({ done, skipped, blocked, ...item }) => {
+    if (done) return { ...item, status: 'done' };
+    if (skipped) return { ...item, status: 'skip' };
+    if (blocked && !activeFound) {
+      activeFound = true;
+      return { ...item, status: 'blocked' };
+    }
+    if (!activeFound) {
+      activeFound = true;
+      return { ...item, status: 'in_progress' };
+    }
+    return { ...item, status: 'pending' };
+  });
+}
+
+function planningWorkflow(statusText, overrides, projectDone = false) {
+  const desc = projectDescription(statusText);
+  const mode = statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode();
+  const featureList = readGothamDoc('FEATURE_LIST.md');
+  const hasFeatureList = !!featureList && featureList.trim().length >= 20;
+  const kickoffDone = phaseIsDone(statusText, 'kickoff');
+  const teamState = readTeamState(statusText);
+  const teamConfirmed = isGreenfieldTeamConfirmed(statusText);
+  const designSourcesResolved = isDesignSourcesResolved(statusText);
+  const scheduleResolved = isScheduleResolved(statusText);
+  const requiresDesignSources = projectRequiresDesignSources(statusText);
+  const grillState = workflowStepState(statusText, 'grill');
+  const grillDone = grillState === 'done';
+  const grillSkipped = grillState === 'skip' || overrides.grill === 'skip';
+  const vickiState = workflowStepState(statusText, 'vicki_research');
+  const vickiDone = vickiState === 'done';
+  const vickiSkipped = vickiState === 'skip' || overrides.vicki_research === 'skip';
+  const harperState = workflowStepState(statusText, 'harper_prfaq');
+  const harperDone = harperState === 'done';
+  const harperSkipped = harperState === 'skip' || overrides.harper_prfaq === 'skip';
+  const towerState = workflowStepState(statusText, 'tower_review');
+  const towerDone = towerState === 'done';
+  const towerSkipped = towerState === 'skip' || overrides.tower_review === 'skip';
+  const featureListApproved = ['done', 'approved', 'true'].includes(
+    phaseField(statusText, 'discovery', 'approval') ?? ''
+  );
+  const discoveryDone = phaseIsDone(statusText, 'discovery');
+  const installed =
+    existsSync(join(root, '.gitignore')) &&
+    (existsSync(join(root, '.cursor/skills/alfred/SKILL.md')) ||
+      existsSync(join(root, 'scripts/alfred-fox.mjs')));
+  const grillRec = shouldRecommendGrill(statusText, overrides);
+  const grillRecommended = grillRec.recommend;
+  const grillInstalled = grillWithDocsInstalled();
+  const grillBlocked = grillRecommended && !grillInstalled && !grillDone && !grillSkipped;
+  const vickiRec = shouldRecommendVickiResearch(statusText, overrides);
+  const vickiRecommended = vickiRec.recommend;
+  const harperRec = shouldRecommendHarperPrfaq(statusText, overrides);
+  const harperRecommended = harperRec.recommend;
+  const requirementsSufficient = bruceRequirementsSufficient(statusText);
+  const preFeatureListReady =
+    (vickiDone || vickiSkipped || !vickiRecommended) &&
+    (harperDone || harperSkipped || !harperRecommended) &&
+    (grillDone || grillSkipped || !grillRecommended);
+
+  const steps = markActive([
+    {
+      id: 'setup',
+      label: 'Install Alfred + repo hygiene (.gitignore, .cursorignore)',
+      required: true,
+      done: installed || projectDone,
+      skipped: false,
+    },
+    ...(mode === 'RETROFIT'
+      ? [{
+          id: 'retrofit_survey',
+          label: 'Map existing product and domain before planning changes',
+          required: true,
+          done: projectDone || workflowStepState(statusText, 'retrofit_survey') === 'done',
+          skipped: false,
+        }]
+      : []),
+    {
+      id: 'idea',
+      label: 'Describe the app (problem, users, stack)',
+      required: true,
+      done: projectDone || desc.length >= 10 || hasFeatureList,
+      skipped: false,
+    },
+    ...(mode === 'RETROFIT'
+      ? []
+      : [{
+          id: 'delivery_team',
+          label: 'Confirm delivery-team size and collaboration model',
+          required: true,
+          done: projectDone || teamConfirmed,
+          skipped: false,
+          ...(!teamConfirmed && {
+            blocked_reason: 'Bruce must confirm human count and solo, sequential, paired, or parallel ownership',
+          }),
+        }]),
+    ...(mode === 'RETROFIT' || !requiresDesignSources
+      ? []
+      : [{
+          id: 'design_sources',
+          label: 'Design references — Figma, web URL, or explicit none',
+          required: true,
+          done: projectDone || designSourcesResolved,
+          skipped: false,
+          ...(!designSourcesResolved && {
+            blocked_reason:
+              'UI project — Bruce must supply Figma/web/XD URLs or say none before kickoff',
+          }),
+        }]),
+    ...(mode === 'RETROFIT'
+      ? []
+      : [{
+          id: 'schedule',
+          label: 'Production target date — ISO date or explicit none',
+          required: true,
+          done: projectDone || scheduleResolved,
+          skipped: false,
+          ...(!scheduleResolved && {
+            blocked_reason:
+              'Bruce must give a go-live/production date or say none (Alfred will date milestones)',
+          }),
+        }]),
+    {
+      id: 'kickoff',
+      label: `Kickoff debrief (${teamState.ceremony_tier} ceremony) — Bruce proceeds`,
+      required: true,
+      done: projectDone || kickoffDone,
+      skipped: false,
+      ...(!kickoffDone &&
+        (!teamConfirmed ||
+          (requiresDesignSources && !designSourcesResolved) ||
+          !scheduleResolved) && {
+          blocked_reason:
+            'Complete foundation gaps (team, design sources on UI, production schedule) before kickoff',
+        }),
+    },
+    {
+      id: 'vicki_research',
+      label: 'Vicki Vale — landscape research (optional)',
+      required: false,
+      done: vickiDone,
+      skipped: projectDone || vickiSkipped || !vickiRecommended,
+      recommend: vickiRecommended,
+      ...(vickiRec.reason && { recommend_reason: vickiRec.reason }),
+    },
+    {
+      id: 'harper_prfaq',
+      label: 'Harper Row — product brief + PRFAQ (optional)',
+      required: false,
+      done: harperDone,
+      skipped: projectDone || harperSkipped || !harperRecommended,
+      recommend: harperRecommended,
+      ...(harperRec.reason && { recommend_reason: harperRec.reason }),
+    },
+    {
+      id: 'grill',
+      label: 'Domain grill (grill-with-docs)',
+      required: false,
+      done: grillDone,
+      skipped: projectDone || grillSkipped || (!grillRecommended && !grillDone),
+      blocked: grillBlocked,
+      recommend: grillRecommended,
+      available: grillInstalled,
+      ...(grillBlocked && { blocked_reason: 'grill-with-docs is recommended but not installed — install it or record an explicit skip' }),
+      ...(grillRec.reason && { recommend_reason: grillRec.reason }),
+    },
+    {
+      id: 'feature_list',
+      label: 'Draft FEATURE_LIST (F1 foundation + product features) — mandatory',
+      required: true,
+      done: projectDone || hasFeatureList,
+      skipped: false,
+      blocked: kickoffDone && !preFeatureListReady && !hasFeatureList && !requirementsSufficient,
+      ...(!preFeatureListReady &&
+        kickoffDone &&
+        !hasFeatureList &&
+        !requirementsSufficient && {
+          blocked_reason:
+            'Complete or skip optional research / PRFAQ / grill before FEATURE_LIST — or supply a sufficient requirements doc',
+        }),
+    },
+    {
+      id: 'tower_review',
+      label: 'Tower review — Barbara stress-tests the idea',
+      required: false,
+      done: towerDone,
+      skipped: projectDone || towerSkipped || discoveryDone,
+    },
+    {
+      id: 'approval',
+      label: 'Approve FEATURE_LIST or request changes',
+      required: true,
+      done: projectDone || featureListApproved,
+      skipped: false,
+    },
+  ]);
+
+  return {
+    id: 'planning',
+    label: 'Idea-to-feature-list planning',
+    status:
+      projectDone || (discoveryDone && featureListApproved)
+        ? 'done'
+        : grillBlocked
+          ? 'blocked'
+          : 'in_progress',
+    progress_percent: percentDone(steps),
+    current: steps.find((step) => step.status === 'in_progress' || step.status === 'blocked') ?? null,
+    next: (() => {
+      const active = steps.findIndex((step) => step.status === 'in_progress');
+      return steps.slice(active + 1).find((step) => step.status === 'pending') ?? null;
+    })(),
+    steps,
+  };
+}
+
+function featureWorkflow(statusText, feature, activeFeatures, projectDone = false) {
+  const next = nextFeatureSubStep(statusText, feature.id);
+  const risk = featureRisk(statusText, feature.id);
+  const needsE2e = needsE2eStep(statusText);
+  const needsObs = needsObservabilityStep(statusText);
+  const definitions = [
+    ...SUB_STEPS.map((step) => ({
+      ...step,
+      applicable:
+        (!step.needsHighRisk || risk === 'high') &&
+        (!step.needsE2e || needsE2e) &&
+        (!step.needsObservability || needsObs),
+    })),
+    { field: 'demo_approved', step: '5', label: 'Demo and Bruce approval (sub-step 5)', applicable: true },
+    { field: 'git_committed', step: '5.1', label: 'Git commit — ROADMAP + CHANGELOG + conventional commit', applicable: isGitRepo() },
+  ];
+  const isActive = activeFeatures.has(feature.id);
+  const steps = definitions.map((step) => ({
+    id: `${feature.id}.${step.step}`,
+    sub_step: step.step,
+    field: step.field,
+    label: step.label,
+    status: !step.applicable
+      ? 'skip'
+      : projectDone || yamlBoolInFeature(statusText, feature.id, step.field)
+        ? 'done'
+        : isActive && next.step === step.step
+          ? 'in_progress'
+          : 'pending',
+  }));
+  const done =
+    projectDone ||
+    (yamlBoolInFeature(statusText, feature.id, 'demo_approved') &&
+      (!isGitRepo() || yamlBoolInFeature(statusText, feature.id, 'git_committed')));
+  return {
+    id: feature.id,
+    title: yamlFeatureScalar(statusText, feature.id, 'title') || feature.id,
+    risk,
+    status: done ? 'done' : isActive ? 'in_progress' : 'pending',
+    progress_percent: percentDone(steps),
+    current_sub_step: isActive && !done ? next.step : null,
+    next_action: isActive && !done ? next.label : done ? null : `Select ${feature.id} as current_feature`,
+    steps,
+  };
+}
+
+function parseParallelWork(statusText) {
+  const parsed = parseProjectStatusDocument(statusText);
+  const entries = parsed.ok && Array.isArray(parsed.doc?.parallel) ? parsed.doc.parallel : [];
+  const work = [];
+  for (const entry of entries) {
+    const parentId = entry?.id ?? `parallel.${work.length + 1}`;
+    if (Array.isArray(entry?.assignments)) {
+      for (const [index, assignment] of entry.assignments.entries()) {
+        if (assignment?.status !== 'in_progress') continue;
+        const label = assignment.mission ?? assignment.task ?? assignment.deliverable ?? `${parentId} assignment ${index + 1}`;
+        work.push({
+          type: 'parallel_task',
+          id: `${parentId}.${index + 1}`,
+          label,
+          status: 'in_progress',
+          phase: entry.phase ?? null,
+          owner: assignment.robin ?? assignment.assigned_to ?? null,
+          deliverable: assignment.deliverable ?? null,
+          feature: assignment.feature ?? String(label).match(/\bF\d+\b/i)?.[0]?.toUpperCase() ?? null,
+        });
+      }
+      continue;
+    }
+    if (entry?.status !== 'in_progress') continue;
+    const label = entry.task ?? entry.mission ?? entry.deliverable ?? parentId;
+    work.push({
+      type: 'parallel_task',
+      id: parentId,
+      label,
+      status: 'in_progress',
+      phase: entry.phase ?? null,
+      owner: entry.robin ?? entry.assigned_to ?? null,
+      deliverable: entry.deliverable ?? null,
+      feature: entry.feature ?? String(label).match(/\bF\d+\b/i)?.[0]?.toUpperCase() ?? null,
+    });
+  }
+  return work;
+}
+
+function projectPhases(statusText, checklist, features) {
+  const currentPhase = yamlVal(statusText, 'current_phase') ?? 'discovery';
+  const phaseOrder = ['kickoff', ...checklist.phase_chain, 'production_readiness'];
+  const unique = [...new Set(phaseOrder)];
+  return unique.map((id) => {
+    const explicit = phaseField(statusText, id, 'status');
+    const featureLoopDone = id === 'feature_loop' && features.length > 0 && features.every((f) => f.status === 'done');
+    const projectDone = currentPhase === 'done' || currentPhase === 'post_ship';
+    const phaseItems = checklist.items.filter((item) => item.id.startsWith(`${id}.`));
+    const requiredClear =
+      phaseItems.length === 0 || phaseItems.filter((item) => item.required).every((item) => item.done);
+    // Never mark a phase done over incomplete required checklist items — ledger honesty
+    const claimedDone =
+      explicit === 'done' ||
+      featureLoopDone ||
+      (projectDone && id !== 'production_readiness');
+    const status =
+      claimedDone && requiredClear
+        ? 'done'
+        : explicit === 'skipped'
+          ? 'skip'
+          : claimedDone && !requiredClear
+            ? 'in_progress'
+            : id === currentPhase
+              ? 'in_progress'
+              : 'pending';
+    let activeStepFound = false;
+    const steps = phaseItems.map((item) => {
+        const stepStatus = item.done
+          ? 'done'
+          : status === 'in_progress' && !activeStepFound
+            ? 'in_progress'
+            : 'pending';
+        if (stepStatus === 'in_progress') activeStepFound = true;
+        return {
+          id: item.id,
+          label: item.label,
+          required: item.required,
+          status: stepStatus,
+        };
+      });
+    return {
+      id,
+      label: id.replaceAll('_', ' '),
+      status,
+      progress_percent:
+        id === 'feature_loop'
+          ? features.length === 0
+            ? 0
+            : Math.round(features.reduce((sum, f) => sum + f.progress_percent, 0) / features.length)
+          : steps.length > 0
+            ? percentDone(steps)
+            : status === 'done'
+              ? 100
+              : 0,
+      ...(steps.length > 0 && { steps }),
+    };
+  });
+}
+
+/** Complete project workflow ledger — planning, phases, features, current work, next work, and gaps. */
+export function buildSessionFlowTrack(statusText) {
+  const overrides = readWorkflowTrackOverrides(statusText);
+  const checklist = buildWorkflowChecklist(statusText);
+  const currentPhase = yamlVal(statusText, 'current_phase') ?? 'discovery';
+  const projectDone = currentPhase === 'done' || currentPhase === 'post_ship';
+  const currentFeatureRaw = yamlVal(statusText, 'current_feature');
+  const currentFeature =
+    currentFeatureRaw && !['null', 'none', '~', '-'].includes(String(currentFeatureRaw).toLowerCase())
+      ? currentFeatureRaw
+      : null;
+  const parallelWork = parseParallelWork(statusText);
+  const activeFeatures = new Set(
+    [
+      currentFeature,
+      ...parseFeatures(statusText)
+        .filter((feature) => yamlFeatureScalar(statusText, feature.id, 'status') === 'in_progress')
+        .map((feature) => feature.id),
+      ...parallelWork.map((work) => work.feature),
+    ].filter(Boolean)
+  );
+  const planning = planningWorkflow(statusText, overrides, projectDone);
+  const features = parseFeatures(statusText).map((feature) =>
+    featureWorkflow(statusText, feature, activeFeatures, projectDone)
+  );
+  const phases = projectPhases(statusText, checklist, features);
+  const activeFeatureWorkflows = features.filter((feature) => feature.status === 'in_progress');
+  const activePhase = phases.find((phase) => phase.status === 'in_progress');
+  const featureWork = activeFeatureWorkflows.map((activeFeatureWorkflow) => ({
+            type: 'feature_sub_step',
+            id: `${activeFeatureWorkflow.id}.${activeFeatureWorkflow.current_sub_step}`,
+            label: activeFeatureWorkflow.next_action,
+            feature: activeFeatureWorkflow.id,
+            sub_step: activeFeatureWorkflow.current_sub_step,
+            status: 'in_progress',
+          }));
+  const active =
+    !projectDone && !phaseIsDone(statusText, 'discovery') && planning.current
+      ? [{ type: 'planning_step', ...planning.current }, ...parallelWork]
+      : featureWork.length > 0 || parallelWork.length > 0
+        ? [...featureWork, ...parallelWork]
+        : activePhase
+          ? [{ type: 'phase', id: activePhase.id, label: activePhase.label, status: 'in_progress' }]
+          : [{
+              type: 'project',
+              id: currentPhase,
+              label: projectDone ? 'Project development complete' : `Resume ${currentPhase}`,
+              status: projectDone ? 'done' : 'in_progress',
+            }];
+  const current = active[0] ?? null;
+  const upNext =
+    !projectDone && !phaseIsDone(statusText, 'discovery') && planning.next
+      ? [{ type: 'planning_step', ...planning.next }]
+      : activeFeatureWorkflows.length > 0
+        ? activeFeatureWorkflows
+            .map((feature) => feature.steps.find((step) => step.status === 'pending'))
+            .filter(Boolean)
+        : [phases.slice(Math.max(0, phases.findIndex((phase) => phase.status === 'in_progress') + 1))
+            .find((phase) => phase.status === 'pending')].filter(Boolean);
+  const next = upNext[0] ?? null;
+  const openQuestions = getAllOpenQuestions(statusText);
+  const invalidActiveFeatures = [...activeFeatures].filter(
+    (featureId) => !features.some((feature) => feature.id === featureId)
+  );
+  const checklistClear = checklist.pending_required.length === 0;
+  const gaps = [
+    ...(projectDone
+      ? []
+      : planning.steps
+          .filter((step) => step.status === 'blocked')
+          .map((step) => ({
+            type: 'blocked_planning_step',
+            id: `planning.${step.id}`,
+            message: step.blocked_reason ?? `${step.label} is blocked`,
+          }))),
+    // Always surface incomplete required checklist items (even if current_phase says done)
+    ...checklist.items
+      .filter((item) => item.required && !item.done)
+      .map((item) => ({ type: 'required_workflow_item', id: item.id, message: item.label })),
+    ...openQuestions.map((question, index) => ({
+      type: 'open_question',
+      id: `open_question.${index + 1}`,
+      message: question,
+    })),
+    ...(currentPhase === 'feature_loop' && activeFeatures.size === 0
+      ? [{ type: 'missing_current_feature', id: 'feature_loop.current_feature', message: 'Select current_feature' }]
+      : []),
+    ...invalidActiveFeatures.map((featureId) => ({
+          type: 'invalid_current_feature',
+          id: 'feature_loop.current_feature',
+          message: `${featureId} is not present in project-status.yml features[]`,
+        })),
+  ];
+  const requiredPhases = phases.filter((phase) => phase.status !== 'skip' && phase.id !== 'production_readiness');
+  const trulyDone = projectDone && checklistClear;
+
+  return {
+    version: 3,
+    updated_at: new Date().toISOString(),
+    project: {
+      name: yamlNestedVal(statusText, 'project', 'name') || yamlVal(statusText, 'project_name') || '',
+      mode: statusText.match(/^mode:\s*(\S+)/m)?.[1] ?? detectMode(),
+      engagement_mode: detectEngagementMode(statusText),
+      track: yamlNestedVal(statusText, 'project', 'track') ?? 'gotham',
+      workflow_profile: checklist.profile,
+      status:
+        trulyDone && gaps.length === 0
+          ? 'done'
+          : openQuestions.length > 0 || planning.status === 'blocked' || gaps.length > 0
+            ? 'blocked'
+            : 'in_progress',
+      progress_percent:
+        trulyDone && gaps.length === 0
+          ? 100
+          : requiredPhases.length === 0
+            ? 0
+            : Math.round(requiredPhases.reduce((sum, phase) => sum + phase.progress_percent, 0) / requiredPhases.length),
+    },
+    current,
+    active,
+    next,
+    up_next: upNext,
+    recommended_action:
+      current.status === 'in_progress' || current.status === 'blocked'
+        ? current.blocked_reason ?? current.label
+        : phaseNext(currentPhase, statusText),
+    planning,
+    phases,
+    features,
+    parallel_work: parallelWork,
+    gaps,
+    blockers: [
+      ...openQuestions,
+      ...gaps.filter((gap) => gap.type === 'blocked_planning_step').map((gap) => gap.message),
+    ],
+    overrides,
+  };
+}
+
+export function writeWorkflowTrackArtifact(statusText) {
+  const track = buildSessionFlowTrack(statusText);
+  const dir = join(root, 'gothamFiles/.gate');
+  mkdirSync(dir, { recursive: true });
+  const out = join(dir, 'workflow-track.json');
+  writeTextAtomic(out, `${JSON.stringify(track, null, 2)}\n`);
+  return { path: 'gothamFiles/.gate/workflow-track.json', ...track };
+}
+
 export function detectParallelOpportunity(statusText, phase) {
   if (phase !== 'architecture' && phase !== 'feature_loop' && phase !== 'prd') return null;
+  const teamState = readTeamState(statusText);
+  if (!teamState.parallel_work_enabled) return null;
   const features = parseFeatures(statusText);
   const inProgress = features.filter((f) => {
     const block = featureBlock(statusText, f.id);
@@ -3208,10 +6375,513 @@ export function requiresFreshPatrol(phase, subStep, contextQuality = 'GOOD', con
   if (contextSignal === 'ROTATE') return true;
   if (phase !== 'feature_loop' || subStep == null) return false;
   if (!FRESH_PATROL_SUB_STEPS.has(String(subStep))) return false;
-  if (configFlag(config, 'loop_same_chat', true) && (contextQuality === 'PEAK' || contextQuality === 'GOOD')) {
+  if (configFlag(config, 'loop_same_chat', false) && (contextQuality === 'PEAK' || contextQuality === 'GOOD')) {
     return false;
   }
   return contextQuality === 'DEGRADING' || contextQuality === 'POOR';
+}
+
+/** Copy-paste prompt for Bruce's next Agent chat — STATE.md + preflight carry memory. */
+export function buildFreshChatPrompt(orient) {
+  if (!orient) return null;
+  const files = '@gothamFiles/.gate/preflight.json @gothamFiles/.gate/STATE.md';
+  const phase = orient.phase ?? 'discovery';
+  const feature = orient.feature;
+  const subStep = orient.sub_step;
+  const next = orient.next ?? 'continue workflow';
+  const action = orient.bruce_action;
+
+  if (action === 'approve' && feature) {
+    return `Alfred: read ${files} — review ${feature} demo; say *I approve* or describe changes.`;
+  }
+  if (action === 'commit' && feature) {
+    return `Alfred: read ${files} — say *commit* to checkpoint ${feature}.`;
+  }
+  if (action === 'block') {
+    return `Alfred: read ${files} — fix blockers in orientation.json, then continue.`;
+  }
+  if (phase === 'done') {
+    return `Alfred: read ${files} — status or next milestone when ready.`;
+  }
+  const loc =
+    phase === 'feature_loop' && feature
+      ? `${feature}${subStep != null ? ` sub ${subStep}` : ''}`
+      : phase;
+  return `Alfred: read ${files} — continue ${loc} (${next}). Fox orient first; Receipt only; stop at demo or STUCK.`;
+}
+
+export function graphModelTieringEnabled(config = readAlfredConfig()) {
+  return configFlag(config, 'graph_model_tiering', true);
+}
+
+/** Graph node model tiers — cheap explore, code impl, reasoning review. */
+export const GRAPH_MODEL_TIERS = new Set(['fast', 'code', 'reasoning']);
+
+/** Heterogeneous node kinds (TrueFoundry enterprise checklist — portable). */
+export const GRAPH_NODE_KINDS = new Set(['agent', 'deterministic', 'router', 'join', 'human']);
+
+/** Default per-node soft token budget (0 = disabled). Override: graph_node_token_budget. */
+export function graphNodeTokenBudget(config = readAlfredConfig()) {
+  const raw = config?.graph_node_token_budget;
+  if (raw === undefined || raw === null || raw === '') return 80000;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : 80000;
+}
+
+export function mintGraphRunId() {
+  return `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** Stable run_id for correlating Fox + Wave + Robin nodes in one feature patrol. */
+export function ensureGraphRunId(feature = null) {
+  const session = readSessionState();
+  const featureKey = feature && feature !== 'null' ? feature : session.last_feature ?? 'project';
+  if (session.graph_run_id && session.graph_run_feature === featureKey) {
+    return session.graph_run_id;
+  }
+  const runId = mintGraphRunId();
+  writeSessionState({ graph_run_id: runId, graph_run_feature: featureKey });
+  return runId;
+}
+
+export function nodeKindForGate(name) {
+  if (name === 'wave-barrier' || name === 'robin-barrier') return 'join';
+  if (name === 'demo-pack' || name === 'demo') return 'human';
+  return 'deterministic';
+}
+
+export function nodeKindForTelemetry(nodeType, explicit = null) {
+  if (explicit && GRAPH_NODE_KINDS.has(explicit)) return explicit;
+  if (nodeType === 'wave_task' || nodeType === 'robin' || nodeType === 'reviewer') return 'agent';
+  if (nodeType === 'wave_barrier' || nodeType === 'robin_barrier') return 'join';
+  if (nodeType === 'router' || nodeType === 'wave_router') return 'router';
+  if (nodeType === 'bruce' || nodeType === 'human' || nodeType === 'demo') return 'human';
+  return 'deterministic';
+}
+
+/**
+ * Correlation spine for every graph node / gate artifact.
+ * graph_id = feature (or project); run_id = patrol session; node_id = local node.
+ */
+export function buildGraphIdentity({
+  feature = null,
+  nodeId,
+  nodeKind = null,
+  nodeType = null,
+  runId = null,
+} = {}) {
+  const graphId = feature && feature !== 'null' ? feature : 'project';
+  const kind = nodeKindForTelemetry(nodeType, nodeKind);
+  return {
+    graph_id: graphId,
+    run_id: runId ?? ensureGraphRunId(graphId === 'project' ? null : graphId),
+    node_id: nodeId ?? 'unknown',
+    node_kind: kind,
+  };
+}
+
+export function checkNodeTokenBudget(totalTokens, config = readAlfredConfig()) {
+  const budget = graphNodeTokenBudget(config);
+  const used = Number(totalTokens ?? 0);
+  if (!budget || budget <= 0) {
+    return { ok: true, budget: 0, used, over: false, disabled: true };
+  }
+  const over = used > budget;
+  return { ok: !over, budget, used, over, disabled: false };
+}
+
+/** Default org-graph mandates — Robins + Fox + Bruce. Override via org-graph.yml. */
+export const DEFAULT_ORG_GRAPH = {
+  version: 1,
+  nodes: [
+    {
+      id: 'dick',
+      kind: 'agent',
+      mandate: 'backend / OpenAPI / DB',
+      owns: ['apps/api/', 'gothamFiles/openapi/', 'gothamFiles/docs/DATABASE.md'],
+    },
+    {
+      id: 'jason',
+      kind: 'agent',
+      mandate: 'security / DevOps / runbooks',
+      owns: ['.github/', 'gothamFiles/docs/SECURITY.md', 'gothamFiles/docs/CICD.md', 'gothamFiles/docs/RUNBOOK.md'],
+    },
+    {
+      id: 'tim',
+      kind: 'agent',
+      mandate: 'spikes / ADRs / perf',
+      owns: ['gothamFiles/docs/spikes/', 'gothamFiles/docs/adr/', 'gothamFiles/docs/ARCHITECTURE.md'],
+    },
+    {
+      id: 'damian',
+      kind: 'agent',
+      mandate: 'frontend / UI',
+      owns: ['apps/web/', 'packages/ui/', 'packages/shared/'],
+    },
+    {
+      id: 'stephanie',
+      kind: 'agent',
+      mandate: 'design / UX / tokens',
+      owns: [
+        'gothamFiles/docs/DESIGN.md',
+        'gothamFiles/docs/DESIGN_SYSTEM.md',
+        'gothamFiles/docs/DESIGN-TOKENS.md',
+      ],
+    },
+    {
+      id: 'fox',
+      kind: 'deterministic',
+      mandate: 'gates / verify / graph-check',
+      owns: ['gothamFiles/.gate/'],
+    },
+    {
+      id: 'bruce',
+      kind: 'human',
+      mandate: 'demo approve / reject',
+      owns: [],
+    },
+  ],
+};
+
+export function orgGraphPath() {
+  return join(root, 'gothamFiles/.gate/org-graph.yml');
+}
+
+export function readOrgGraph() {
+  const p = orgGraphPath();
+  if (!existsSync(p)) return { ...DEFAULT_ORG_GRAPH, source: 'default' };
+  const parsed = parseProjectStatusDocument(readFileSync(p, 'utf8'));
+  if (!parsed.ok || !Array.isArray(parsed.doc?.nodes)) {
+    return { ...DEFAULT_ORG_GRAPH, source: 'default', error: parsed.error ?? 'org-graph.yml invalid' };
+  }
+  return {
+    version: parsed.doc.version ?? 1,
+    nodes: parsed.doc.nodes,
+    source: 'file',
+  };
+}
+
+export function orgNodeForRobin(robin, org = readOrgGraph()) {
+  const id = String(robin ?? '').toLowerCase();
+  return org.nodes.find((n) => String(n.id).toLowerCase() === id) ?? null;
+}
+
+/** Soft ownership check — path must match a prefix in node.owns (or owns empty = unrestricted). */
+export function pathOwnedByOrgNode(relPath, node) {
+  if (!node) return false;
+  const owns = Array.isArray(node.owns) ? node.owns : [];
+  if (!owns.length) return true;
+  const norm = String(relPath ?? '').replace(/\\/g, '/');
+  return owns.some((prefix) => {
+    const p = String(prefix).replace(/\\/g, '/');
+    return norm === p || norm.startsWith(p.endsWith('/') ? p : `${p}/`) || norm.startsWith(p);
+  });
+}
+
+/**
+ * Validate Robin file_locks against org-graph mandates.
+ * Soft by default; graph_org_strict = true elevates to blocking.
+ */
+export function validateOrgFileLocks(robin, fileLocks = [], config = readAlfredConfig()) {
+  const org = readOrgGraph();
+  const node = orgNodeForRobin(robin, org);
+  const locks = (fileLocks ?? []).filter(Boolean);
+  if (!node || !locks.length) {
+    return { ok: true, warnings: [], blocking: false, org_source: org.source, node };
+  }
+  const outsiders = locks.filter((f) => !pathOwnedByOrgNode(f, node));
+  const strict = configFlag(config, 'graph_org_strict', false);
+  const warnings = outsiders.map(
+    (f) => `${robin}: ${f} outside org mandate (${node.mandate}) — owns ${ (node.owns ?? []).join(', ') || '∅' }`
+  );
+  return {
+    ok: !strict || outsiders.length === 0,
+    warnings,
+    blocking: strict && outsiders.length > 0,
+    org_source: org.source,
+    node,
+    outsiders,
+  };
+}
+
+/**
+ * Spawn policy under stable org graph — Robins cannot nest agents;
+ * inherit locks/SoT/correlation IDs; timeout → sequential fallback.
+ */
+export function graphSpawnPolicy(nodeKind = 'agent') {
+  const kind = GRAPH_NODE_KINDS.has(nodeKind) ? nodeKind : 'agent';
+  const isAgent = kind === 'agent';
+  return {
+    may_spawn_agents: !isAgent,
+    nest_depth_max: isAgent ? 0 : 1,
+    inherit: ['file_locks', 'sot', 'graph_id', 'run_id', 'org_owns'],
+    on_timeout: 'sequential_fallback',
+    on_cancel: 'abandon_deliverable_no_yaml_flags',
+  };
+}
+
+export function assertSpawnPolicy(options = {}) {
+  const parentKind = options.parent_kind ?? 'deterministic';
+  const childKind = options.child_kind ?? 'agent';
+  const policy = graphSpawnPolicy(parentKind);
+  const issues = [];
+  if (childKind === 'agent' && !policy.may_spawn_agents) {
+    issues.push('spawn denied — agent nodes cannot nest further agents (Robins do not dispatch Robins)');
+  }
+  return { ok: issues.length === 0, issues, policy };
+}
+
+export function modelTierForWave(subStep) {
+  return String(subStep) === '2' ? 'code' : 'code';
+}
+
+export function modelTierForRobin(robin) {
+  if (robin === 'tim') return 'fast';
+  if (robin === 'stephanie') return 'reasoning';
+  return 'code';
+}
+
+export function modelTierPromptLine(tier) {
+  const safe = GRAPH_MODEL_TIERS.has(tier) ? tier : 'code';
+  return `MODEL TIER: ${safe} — fast=explore/spike, code=impl, reasoning=review/judgment`;
+}
+
+/** Node I/O contract — inputs/outputs/done_when required on wave tasks. */
+export function enrichTaskContract(task, fid, subStep, layerPath, extraInputs = []) {
+  const inputs = [
+    ...new Set(
+      [...(Array.isArray(task.inputs) ? task.inputs : []), ...extraInputs].filter(Boolean)
+    ),
+  ];
+  const outputs = [
+    ...new Set(
+      [...(Array.isArray(task.outputs) ? task.outputs : []), layerPath].filter(Boolean)
+    ),
+  ];
+  const done_when = task.done_when ?? task.title ?? `${task.id} complete`;
+  return { ...task, inputs, outputs, done_when };
+}
+
+export function graphNodeTelemetryPath() {
+  return join(root, 'gothamFiles/.gate/graph-nodes.jsonl');
+}
+
+export function recordGraphNodeTelemetry(event) {
+  const p = graphNodeTelemetryPath();
+  mkdirSync(dirname(p), { recursive: true });
+  const config = readAlfredConfig();
+  const feature = event.feature ?? null;
+  const nodeType = event.node_type ?? null;
+  const identity = buildGraphIdentity({
+    feature,
+    nodeId: event.node_id,
+    nodeKind: event.node_kind,
+    nodeType,
+    runId: event.run_id,
+  });
+  const tokens = Number(event.total_tokens ?? 0);
+  const budget = checkNodeTokenBudget(tokens, config);
+  const payload = {
+    at: new Date().toISOString(),
+    schema: 2,
+    ...event,
+    ...identity,
+    budget_tokens: budget.budget,
+    budget_ok: budget.ok,
+    budget_warning: budget.over,
+  };
+  writeFileSync(p, `${JSON.stringify(payload)}\n`, { flag: 'a' });
+  return payload;
+}
+
+export function readGraphNodeTelemetry(feature = null) {
+  const p = graphNodeTelemetryPath();
+  if (!existsSync(p)) return [];
+  return readFileSync(p, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .flatMap((line) => {
+      try {
+        const row = JSON.parse(line);
+        if (feature && row.feature && row.feature !== feature) return [];
+        return [row];
+      } catch {
+        return [];
+      }
+    });
+}
+
+export function summarizeGraphNodeTelemetry(feature = null) {
+  const rows = readGraphNodeTelemetry(feature);
+  const byNode = {};
+  const byTier = {};
+  const byKind = {};
+  const overBudget = [];
+  for (const row of rows) {
+    const key = row.node_id ?? row.node_type ?? 'unknown';
+    byNode[key] ??= { runs: 0, total_tokens: 0, duration_ms: 0, node_kind: row.node_kind ?? null };
+    byNode[key].runs += 1;
+    byNode[key].total_tokens += Number(row.total_tokens ?? 0);
+    byNode[key].duration_ms += Number(row.duration_ms ?? 0);
+    const tier = row.model_tier ?? 'code';
+    byTier[tier] ??= { runs: 0, total_tokens: 0 };
+    byTier[tier].runs += 1;
+    byTier[tier].total_tokens += Number(row.total_tokens ?? 0);
+    const kind = row.node_kind ?? 'deterministic';
+    byKind[kind] ??= { runs: 0, total_tokens: 0 };
+    byKind[kind].runs += 1;
+    byKind[kind].total_tokens += Number(row.total_tokens ?? 0);
+    if (row.budget_warning) {
+      overBudget.push({
+        node_id: row.node_id,
+        total_tokens: row.total_tokens,
+        budget_tokens: row.budget_tokens,
+        run_id: row.run_id,
+      });
+    }
+  }
+  return {
+    runs: rows.length,
+    by_node: byNode,
+    by_tier: byTier,
+    by_kind: byKind,
+    over_budget: overBudget,
+    graph_id: feature ?? rows[0]?.graph_id ?? null,
+    run_id: rows[0]?.run_id ?? null,
+  };
+}
+
+/** Fan-in barrier after wave/Robin fan-out — dedupe outputs, surface errors, early-exit. */
+export function runWaveBarrier(fid, subStep, options = {}) {
+  syncFeatureTasksFromExecution(fid);
+  const data = readFeatureTasks(fid);
+  const tasks = data?.tasks ?? [];
+  const passed = tasks.filter((t) => t.passes);
+  const pending = tasks.filter((t) => !t.passes);
+  const externalResults = Array.isArray(options.results) ? options.results : [];
+  const errors = externalResults.flatMap((r) => r.errors ?? []).filter(Boolean);
+  const files = [
+    ...new Set([
+      ...passed.flatMap((t) => t.outputs ?? []),
+      ...externalResults.flatMap((r) => r.files ?? []),
+    ]),
+  ];
+  const summaries = [
+    ...passed.map((t) => ({ task_id: t.id, summary: t.done_when ?? t.title, status: 'pass' })),
+    ...externalResults.map((r) => ({
+      task_id: r.task_id ?? 'external',
+      summary: r.summary ?? '',
+      status: r.errors?.length ? 'fail' : 'pass',
+    })),
+  ];
+  const earlyExit = tasks.length === 0 || (passed.length === 0 && externalResults.length === 0);
+  let verdict = 'PASS';
+  if (errors.length) verdict = 'CONCERNS';
+  if (pending.length && options.require_all_pass !== false) verdict = 'FAIL';
+
+  const identity = buildGraphIdentity({
+    feature: fid,
+    nodeId: `${fid}:wave-barrier:${subStep ?? 'x'}`,
+    nodeKind: 'join',
+    nodeType: 'wave_barrier',
+  });
+  const payload = {
+    at: new Date().toISOString(),
+    feature: fid,
+    sub_step: subStep,
+    scope: 'wave_barrier',
+    ...identity,
+    task_total: tasks.length,
+    task_passed: passed.length,
+    task_pending: pending.map((t) => t.id),
+    files,
+    summaries,
+    errors,
+    early_exit: earlyExit,
+    verdict,
+  };
+  mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
+  writeJsonAtomic(join(root, `gothamFiles/.gate/${fid}-wave-barrier.json`), payload);
+  writeGateArtifact('wave-barrier', fid, payload);
+  recordGraphNodeTelemetry({
+    node_id: identity.node_id,
+    node_type: 'wave_barrier',
+    node_kind: 'join',
+    feature: fid,
+    sub_step: subStep,
+    run_id: identity.run_id,
+    total_tokens: 0,
+    duration_ms: 0,
+    measured: false,
+    verdict,
+  });
+  return payload;
+}
+
+/** Fan-in barrier after Robin diamond — merge + reviewer verdicts. */
+export function runRobinBarrier(fid, robin, options = {}) {
+  const identity = buildGraphIdentity({
+    feature: fid,
+    nodeId: `${fid}:robin-barrier:${robin ?? 'unknown'}`,
+    nodeKind: 'join',
+    nodeType: 'robin_barrier',
+  });
+  const payload = {
+    at: new Date().toISOString(),
+    feature: fid,
+    robin: robin ?? 'unknown',
+    scope: 'robin_barrier',
+    pattern: 'diamond',
+    ...identity,
+    task: options.task ?? null,
+    deliverables: [...new Set((options.deliverables ?? []).filter(Boolean))],
+    reviewers: options.reviewers ?? { spec: 'pending', quality: 'pending' },
+    merged: options.merged ?? false,
+    errors: (options.errors ?? []).filter(Boolean),
+    early_exit: !options.merged && !(options.deliverables ?? []).length,
+    verdict:
+      options.verdict ??
+      ((options.errors ?? []).length ? 'CONCERNS' : options.merged ? 'PASS' : 'FAIL'),
+  };
+  mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
+  writeJsonAtomic(join(root, `gothamFiles/.gate/${fid}-robin-barrier.json`), payload);
+  writeGateArtifact('robin-barrier', fid, payload);
+  recordGraphNodeTelemetry({
+    node_id: identity.node_id,
+    node_type: 'robin_barrier',
+    node_kind: 'join',
+    feature: fid,
+    run_id: identity.run_id,
+    total_tokens: 0,
+    duration_ms: 0,
+    measured: false,
+    verdict: payload.verdict,
+  });
+  return payload;
+}
+
+/** Append missing keys from alfred.toml.stub — never overwrite existing values. */
+export function mergeCustomTomlFromStub(stubPath, destPath) {
+  if (!existsSync(stubPath)) return { merged: false, added: [] };
+  const stubText = readFileSync(stubPath, 'utf8');
+  const stubEntries = new Map();
+  for (const line of stubText.split('\n')) {
+    const m = line.match(/^\s*([a-z_][a-z0-9_]*)\s*=/i);
+    if (m) stubEntries.set(m[1], line.trimEnd());
+  }
+  const destText = existsSync(destPath) ? readFileSync(destPath, 'utf8') : '';
+  const destKeys = new Set();
+  for (const line of destText.split('\n')) {
+    const m = line.match(/^\s*([a-z_][a-z0-9_]*)\s*=/i);
+    if (m) destKeys.add(m[1]);
+  }
+  const added = [...stubEntries.entries()].filter(([key]) => !destKeys.has(key)).map(([, line]) => line);
+  if (!added.length) return { merged: false, added: [] };
+  const prefix = destText.trimEnd();
+  const block = `${prefix}${prefix ? '\n\n' : ''}# Merged from alfred.toml.stub on install\n${added.join('\n')}\n`;
+  mkdirSync(dirname(destPath), { recursive: true });
+  writeFileSync(destPath, block);
+  return { merged: true, added: added.map((line) => line.split('=')[0].trim()) };
 }
 
 export function writeSessionDigest(status, orient) {
@@ -3289,6 +6959,30 @@ export function writePatrolState(status, orient) {
   if (orient.gate_issues?.length) {
     lines.push('', '## Blockers', ...orient.gate_issues.slice(0, 3).map((i) => `- ${i.message}`));
   }
+  if (orient.graph_engineering) {
+    const loops = orient.graph_health
+      ? Object.entries(orient.graph_health)
+          .map(([k, v]) => `${k}:${v}`)
+          .join(' · ')
+      : '—';
+    const demo = orient.graph_pre_demo
+      ? `pre-demo ${orient.graph_pre_demo.verdict}${orient.graph_pre_demo.pre_demo_ready ? ' · ready' : ' · Alfred fixing'}`
+      : 'mid-loop health';
+    const telem = orient.graph_node_telemetry;
+    const budgetNote =
+      telem?.over_budget?.length > 0
+        ? ` · budget warn ${telem.over_budget.length} node(s)`
+        : '';
+    lines.push(
+      '',
+      '## Graph',
+      `- **Work edge:** ${orient.phase ?? '—'} / ${orient.feature ?? '—'} / sub ${orient.sub_step ?? '—'} → gate ${orient.gate_verdict ?? '—'}`,
+      `- **IDs:** graph_id=${orient.graph_id ?? orient.feature ?? 'project'} · run_id=${orient.graph_run_id ?? telem?.run_id ?? '—'}`,
+      `- **Loops:** ${loops}`,
+      `- **Demo:** ${demo}${budgetNote}`,
+      `- **Org graph:** ${orient.org_graph_source ?? 'default'}`
+    );
+  }
   const verify = readLastVerifyLine();
   if (verify) {
     lines.push('', '## Last verify', `- ${verify}`);
@@ -3310,7 +7004,11 @@ export function writePatrolState(status, orient) {
   } else if (orient.robin_auto_dispatch) {
     alfred.push(`Robin: ${orient.robin_payloads?.opportunity?.robin} dispatched`);
   }
-  if (orient.new_chat_required) alfred.push('Fresh patrol — new chat; @preflight.json + STATE.md only');
+  if (orient.new_chat_required || orient.recommend_fresh_chat) {
+    alfred.push('Fresh patrol — open new Agent chat; paste prompt from orientation.json → fresh_chat_prompt');
+    const prompt = orient.fresh_chat_prompt ?? buildFreshChatPrompt(orient);
+    if (prompt) alfred.push(`Next chat: ${prompt}`);
+  }
   if (orient.context_signal === 'WARN') {
     alfred.push(`Context WARN — ${orient.context_tokens ?? '?'} tokens loaded; wrap up current sub-step`);
   }
@@ -3441,6 +7139,403 @@ export function archiveChangeFolderIfShipped(fid, statusText) {
   return { archived: changeFolderRel(fid), spec: relPath(specOut), domain };
 }
 
+/** Next free CR-NNN under gothamFiles/changes/ (+ archive/). */
+export function nextCrId() {
+  let max = 0;
+  const dirs = [
+    join(root, 'gothamFiles/changes'),
+    join(root, 'gothamFiles/changes/archive'),
+  ];
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      const m = name.match(/^CR-(\d+)/i);
+      if (m) max = Math.max(max, Number(m[1]));
+    }
+  }
+  return `CR-${String(max + 1).padStart(3, '0')}`;
+}
+
+export function findCrFolder(crId) {
+  if (!crId) return null;
+  const prefix = `${String(crId).toUpperCase()}-`;
+  const dirs = [
+    join(root, 'gothamFiles/changes'),
+    join(root, 'gothamFiles/changes/archive'),
+  ];
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue;
+    const hit = readdirSync(dir).find((n) => n.toUpperCase().startsWith(prefix));
+    if (hit) return join(dir, hit);
+  }
+  return null;
+}
+
+export function crApprovalPath(crId) {
+  return join(root, 'gothamFiles/.approvals', `${String(crId).toUpperCase()}.cr`);
+}
+
+export function hasCrApproval(crId) {
+  return Boolean(crId) && existsSync(crApprovalPath(crId));
+}
+
+function sanitizeCrSlug(slug) {
+  return (
+    String(slug || 'change')
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'change'
+  );
+}
+
+/** Create CR-NNN-slug packet (proposal/impact/estimate/delta/tasks). */
+export function ensureCrFolder(opts = {}) {
+  const crId = String(opts.crId || nextCrId()).toUpperCase();
+  let folder = findCrFolder(crId);
+  if (folder && folder.includes(`${sep}archive${sep}`)) {
+    return { ok: false, error: 'CR already archived', crId, folder: relPath(folder) };
+  }
+  if (!folder) {
+    folder = join(root, 'gothamFiles/changes', `${crId}-${sanitizeCrSlug(opts.slug)}`);
+    mkdirSync(folder, { recursive: true });
+  }
+  const summary = opts.summary || '(Alfred fills from Bruce brief)';
+  const stubs = {
+    'proposal.md': `# Proposal — ${crId}\n\n## Why\n${summary}\n\n## Requester\n- Bruce\n`,
+    'impact.md': `# Impact — ${crId}\n\n- Features:\n- Contracts:\n- Data:\n- Risk:\n`,
+    'estimate.md': `# Estimate — ${crId}\n\n- Size: S|M|L\n- Ceremony hint:\n`,
+    'delta.md': `# Delta — ${crId}\n\n## ADDED\n- \n\n## MODIFIED\n- \n\n## DROPPED\n- \n`,
+    'tasks.md': `# Tasks — ${crId}\n\n- [ ] (after Bruce *proceed* on CR)\n`,
+  };
+  for (const [name, body] of Object.entries(stubs)) {
+    const p = join(folder, name);
+    if (!existsSync(p)) writeFileSync(p, body);
+  }
+  return { ok: true, crId, folder: relPath(folder) };
+}
+
+export function approveCr(crId) {
+  const id = String(crId || '').toUpperCase();
+  if (!/^CR-\d+$/.test(id)) return { ok: false, error: 'pass CR-NNN' };
+  const folder = findCrFolder(id);
+  if (!folder || folder.includes(`${sep}archive${sep}`)) {
+    return { ok: false, error: 'CR folder missing — Fox --cr-init first' };
+  }
+  mkdirSync(join(root, 'gothamFiles/.approvals'), { recursive: true });
+  const path = crApprovalPath(id);
+  writeFileSync(path, `${new Date().toISOString()}\n`);
+  return { ok: true, crId: id, approval: relPath(path), folder: relPath(folder) };
+}
+
+/** Merge CR delta into living specs; move folder to changes/archive/. */
+export function archiveCrFolder(crId) {
+  const id = String(crId || '').toUpperCase();
+  if (!hasCrApproval(id)) return { ok: false, error: 'CR not approved — need .approvals/CR-NNN.cr' };
+  const folder = findCrFolder(id);
+  if (!folder) return { ok: false, error: 'CR folder missing' };
+  if (folder.includes(`${sep}archive${sep}`)) return { ok: false, error: 'already archived' };
+
+  const deltaPath = join(folder, 'delta.md');
+  const delta = existsSync(deltaPath) ? readFileSync(deltaPath, 'utf8') : '';
+  const domainDir = join(root, 'gothamFiles/specs', 'changes');
+  mkdirSync(domainDir, { recursive: true });
+  const specOut = join(domainDir, 'spec.md');
+  const header = `# changes — living spec\n\n> Merged from approved CR packets.\n\n`;
+  const stamp = `\n\n---\n\n## ${id} (${new Date().toISOString().slice(0, 10)})\n\n`;
+  if (delta.trim()) {
+    const body = existsSync(specOut) ? readFileSync(specOut, 'utf8') : header;
+    writeFileSync(specOut, `${body.trimEnd()}${stamp}${delta}\n`);
+  }
+  const archDir = join(root, 'gothamFiles/changes/archive');
+  mkdirSync(archDir, { recursive: true });
+  const dest = join(archDir, basename(folder));
+  if (existsSync(dest)) return { ok: false, error: 'archive destination exists' };
+  renameSync(folder, dest);
+  writeFileSync(join(dest, 'ARCHIVED'), `${new Date().toISOString()}\n`);
+  return { ok: true, crId: id, archived: relPath(dest), spec: relPath(specOut) };
+}
+
+/**
+ * Under milestone freeze, new F-ids (not on frozen MS, not on unfrozen MS) need CR approval.
+ * In-flight features listed on a frozen milestone may finish without a new CR.
+ * Dual-track after first ship: F-ids in features[] but on no milestone = silent expand → CR.
+ */
+export function featureRequiresCrApproval(fid, statusText) {
+  if (!fid) return false;
+  const engagement = detectEngagementMode(statusText);
+  if (engagement === 'incident') return false;
+  const freeze = milestoneFreezeState(statusText);
+  if (freeze.active) {
+    if (freeze.allowed_features.includes(fid)) return false;
+    const onUnfrozen = parseMilestones(statusText).some(
+      (m) => !m.frozen && m.features.includes(fid)
+    );
+    if (onUnfrozen) return false;
+    if (engagement === 'cr') {
+      const current = yamlNestedVal(statusText, 'project', 'current_cr');
+      return !hasCrApproval(current);
+    }
+    return true;
+  }
+
+  if (engagement === 'dual-track' && anyDemoApproved(statusText)) {
+    const milestones = parseMilestones(statusText);
+    if (!milestones.length) return false;
+    const listed = milestones.some((m) => m.features.includes(fid));
+    const known = parseFeatures(statusText).some((f) => f.id === fid);
+    if (known && !listed) return true;
+  }
+  return false;
+}
+
+export function ensureBauQueue() {
+  const p = join(root, 'gothamFiles/docs/BAU-QUEUE.md');
+  if (!existsSync(p)) {
+    mkdirSync(dirname(p), { recursive: true });
+    writeFileSync(
+      p,
+      `# BAU queue\n\n| ID | Opened | Summary | Priority | Track | Status |\n|----|--------|---------|----------|-------|--------|\n`
+    );
+  }
+  return relPath(p);
+}
+
+export function bauQueueDepth() {
+  const p = join(root, 'gothamFiles/docs/BAU-QUEUE.md');
+  if (!existsSync(p)) return 0;
+  return readFileSync(p, 'utf8')
+    .split('\n')
+    .filter((l) => /^\|\s*BAU-\d+/i.test(l) && !/\b(done|closed|resolved)\b/i.test(l)).length;
+}
+
+function hoursSinceIso(iso) {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  return (Date.now() - t) / (60 * 60 * 1000);
+}
+
+function legacyBoundaryPresent() {
+  const dedicated = join(root, 'gothamFiles/docs/LEGACY-BOUNDARY.md');
+  if (existsSync(dedicated) && readFileSync(dedicated, 'utf8').trim().length >= 40) return true;
+  const ctx = readGothamDoc('PROJECT-CONTEXT.md') || '';
+  return /^#{1,3}\s+Legacy boundary\b/im.test(ctx) && ctx.length >= 80;
+}
+
+function migratePlanDocsPresent() {
+  const migDir = join(root, 'gothamFiles/docs/migrations');
+  if (!existsSync(migDir)) return false;
+  try {
+    const names = readdirSync(migDir);
+    const hasInventory = names.some((n) => /inventory/i.test(n));
+    const hasPlan = names.some((n) => /plan/i.test(n));
+    return hasInventory && hasPlan;
+  } catch {
+    return false;
+  }
+}
+
+function featureHasParityEvidence(fid, statusText) {
+  const gate = join(root, `gothamFiles/.gate/${fid}-parity.json`);
+  if (existsSync(gate)) {
+    try {
+      const j = JSON.parse(readFileSync(gate, 'utf8'));
+      if (j?.fixture || j?.compare || j?.pass === true) return true;
+    } catch {
+      /* fall through */
+    }
+  }
+  const prd = readFeaturePrdText(fid, statusText);
+  if (!prd) return false;
+  return /\b(fixture\s+corpus|compare\s+command|parity\s+ac)\b/i.test(prd);
+}
+
+function readFeaturePrdText(fid, statusText) {
+  const fromYaml = statusText.match(
+    new RegExp(`^\\s+-\\s+id:\\s*${fid}\\b[\\s\\S]*?^\\s+prd_doc:\\s*["']?([^"'\\n]+)`, 'm')
+  );
+  const rel = fromYaml?.[1]?.trim();
+  const candidates = [
+    rel,
+    `gothamFiles/docs/features/${fid}.md`,
+    `docs/features/${fid}.md`,
+  ].filter(Boolean);
+  for (const c of candidates) {
+    const p = c.startsWith('gothamFiles/') || c.startsWith('docs/') ? join(root, c) : join(root, c);
+    if (existsSync(p)) return readFileSync(p, 'utf8');
+  }
+  const featDir = join(root, 'gothamFiles/docs/features');
+  if (!existsSync(featDir)) return '';
+  try {
+    const hit = readdirSync(featDir).find((n) => n.startsWith(`${fid}-`) || n === `${fid}.md`);
+    if (hit) return readFileSync(join(featDir, hit), 'utf8');
+  } catch {
+    /* empty */
+  }
+  return '';
+}
+
+function anyDemoApproved(statusText) {
+  return parseFeatures(statusText).some((f) => yamlBoolInFeature(statusText, f.id, 'demo_approved'));
+}
+
+function incidentPostmortemPresent() {
+  const dir = join(root, 'gothamFiles/docs/incidents');
+  if (!existsSync(dir)) return false;
+  try {
+    return readdirSync(dir).some((n) => /postmortem/i.test(n) && n.endsWith('.md'));
+  } catch {
+    return false;
+  }
+}
+
+/** Evidence gates for high-risk engagements (migrate / rewrite / hybrid / dual-track / incident / freeze→CR). */
+export function pushEngagementEvidenceGates(phase, statusText, items, feature) {
+  const engagement = detectEngagementMode(statusText);
+
+  if (engagement === 'migrate') {
+    if (['architecture', 'feature_loop'].includes(phase) && !migratePlanDocsPresent()) {
+      push(
+        items,
+        phase === 'architecture' ? 'fail' : 'concern',
+        'migrate: need gothamFiles/docs/migrations/*-inventory.md and *-plan.md'
+      );
+    }
+    if (phase === 'feature_loop' && feature && yamlBoolInFeature(statusText, feature, 'code_review')) {
+      const dry = join(root, 'gothamFiles/.gate/MN-dry-run.json');
+      const rollback = join(root, 'gothamFiles/.gate/MN-rollback-drill.json');
+      if (!existsSync(dry)) {
+        push(items, 'fail', 'migrate: missing gothamFiles/.gate/MN-dry-run.json (staging dry-run) before demo');
+      }
+      if (!existsSync(rollback)) {
+        push(
+          items,
+          'fail',
+          'migrate: missing gothamFiles/.gate/MN-rollback-drill.json (rollback drill PASS) before demo'
+        );
+      }
+      const cutover = join(root, 'gothamFiles/.gate/MN-cutover.json');
+      if (yamlBoolInFeature(statusText, feature, 'demo_approved') && !existsSync(cutover)) {
+        push(
+          items,
+          'concern',
+          'migrate: demo approved without MN-cutover.json — record freeze window + cutover checklist before prod'
+        );
+      }
+    }
+  }
+
+  if (engagement === 'rewrite' && ['architecture', 'feature_loop'].includes(phase)) {
+    const path = join(root, 'gothamFiles/docs/REPLATFORM.md');
+    if (!existsSync(path) || readFileSync(path, 'utf8').trim().length < 40) {
+      push(items, phase === 'architecture' ? 'fail' : 'concern', 'rewrite: REPLATFORM.md seam map missing or thin');
+    } else {
+      const body = readFileSync(path, 'utf8');
+      if (!/\b(fixture|parity|compare)\b/i.test(body)) {
+        push(items, 'concern', 'rewrite: REPLATFORM.md should name fixture corpus / parity compare approach');
+      }
+    }
+    if (
+      phase === 'feature_loop' &&
+      feature &&
+      yamlBoolInFeature(statusText, feature, 'code_review') &&
+      !featureHasParityEvidence(feature, statusText)
+    ) {
+      push(
+        items,
+        'fail',
+        `rewrite: ${feature} needs parity evidence (.gate/${feature}-parity.json or PRD Fixture corpus + Compare command)`
+      );
+    }
+  }
+
+  if (engagement === 'hybrid' && ['architecture', 'feature_loop', 'discovery'].includes(phase)) {
+    if (!legacyBoundaryPresent()) {
+      push(
+        items,
+        phase === 'discovery' ? 'concern' : 'fail',
+        'hybrid: LEGACY-BOUNDARY.md or PROJECT-CONTEXT.md § Legacy boundary required before build'
+      );
+    }
+  }
+
+  if (engagement === 'dual-track' && phase === 'feature_loop') {
+    const freeze = milestoneFreezeState(statusText);
+    const ships = demoApprovedCount(statusText);
+    if (ships >= 1 && !freeze.active) {
+      push(
+        items,
+        ships >= 2 ? 'fail' : 'concern',
+        ships >= 2
+          ? 'dual-track: 2+ features demo_approved without milestone freeze — set milestones[].frozen: true (*Freeze M[n] scope?*) before more ships'
+          : 'dual-track: first shippable feature approved — offer *Freeze M[n] scope?* (new unlisted F-ids need CR; 2nd ship without freeze FAILS)'
+      );
+    }
+    const backlog = discoveryBacklogCount(statusText);
+    if (backlog > 8) {
+      push(
+        items,
+        'concern',
+        `dual-track: ${backlog} [discovery-backlog] items — freeze M[n] or resolve backlog (budget 8)`
+      );
+    }
+  }
+
+  if (
+    phase === 'feature_loop' &&
+    feature &&
+    yamlBoolInFeature(statusText, feature, 'demo_approved') &&
+    clientAcceptanceRequired(statusText)
+  ) {
+    if (!hasClientAcceptance(feature)) {
+      push(
+        items,
+        'concern',
+        `${feature}: client acceptance pending — Bruce *client accepted* (Fox --client-accept) → .approvals/${feature}.client`
+      );
+    }
+  }
+
+  if (engagement === 'incident') {
+    const sev = (yamlNestedVal(statusText, 'incident', 'sev') || '').toUpperCase();
+    const resolved = yamlNestedVal(statusText, 'incident', 'resolved_at');
+    const prior = yamlNestedVal(statusText, 'incident', 'prior_engagement');
+    if (!prior) {
+      push(
+        items,
+        'concern',
+        'incident: set incident.prior_engagement so Alfred can restore engagement_mode after resolve'
+      );
+    }
+    const sevHard = /^SEV?\s*[12]$/.test(sev) || sev === '1' || sev === '2';
+    if (resolved && sevHard && !incidentPostmortemPresent()) {
+      const hrs = hoursSinceIso(resolved);
+      if (hrs != null && hrs >= 48) {
+        push(
+          items,
+          'fail',
+          'incident: SEV1–2 postmortem overdue (>48h since resolved_at) — write gothamFiles/docs/incidents/INC-*-postmortem.md'
+        );
+      } else {
+        push(
+          items,
+          'concern',
+          'incident: SEV1–2 resolved — postmortem due within 48h of resolved_at'
+        );
+      }
+    }
+  }
+
+  if (phase === 'feature_loop' && feature && featureRequiresCrApproval(feature, statusText)) {
+    push(
+      items,
+      'fail',
+      `${feature}: milestone freeze — say *change request* (Fox CR packet + Bruce *proceed*) before new scope`
+    );
+  }
+}
+
 export function gitAvailable() {
   return spawnSync('git', ['rev-parse', '--git-dir'], { cwd: root, encoding: 'utf8' }).status === 0;
 }
@@ -3449,8 +7544,12 @@ export function gitAvailable() {
 export function prepareRobinWorktree(robin, fid, config) {
   if (!configFlag(config, 'robin_worktrees', true)) return null;
   if (!gitAvailable() || !robin || !fid) return null;
+  if (!/^[a-z][a-z0-9_-]*$/i.test(String(robin))) {
+    return { ok: false, reason: 'invalid Robin id — use letters, digits, "_" or "-"' };
+  }
+  if (!isValidFeatureId(fid)) return { ok: false, reason: 'invalid feature id — expected F followed by a positive integer' };
 
-  const branch = `alfred/${String(robin).toLowerCase()}-${fid}`.replace(/[^a-z0-9/_-]/gi, '-');
+  const branch = `alfred/${String(robin).toLowerCase()}-${fid}`;
   const wtPath = join(WORKTREE_ROOT(), `${robin}-${fid}`);
   mkdirSync(WORKTREE_ROOT(), { recursive: true });
 
@@ -3458,24 +7557,36 @@ export function prepareRobinWorktree(robin, fid, config) {
     return { path: relPath(wtPath), branch, existing: true };
   }
 
-  let r = spawnSync('git', ['worktree', 'add', '-b', branch, wtPath, 'HEAD'], {
+  const collision = spawnSync('git', ['show-ref', '--verify', '--quiet', `refs/heads/${branch}`], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if (collision.status === 0) {
+    return { ok: false, branch, reason: `branch ${branch} already exists — choose another Robin/feature or remove it explicitly` };
+  }
+  const r = spawnSync('git', ['worktree', 'add', '-b', branch, wtPath, 'HEAD'], {
     cwd: root,
     encoding: 'utf8',
   });
   if (r.status !== 0) {
-    spawnSync('git', ['branch', '-D', branch], { cwd: root, encoding: 'utf8' });
-    r = spawnSync('git', ['worktree', 'add', '-b', branch, wtPath, 'HEAD'], { cwd: root, encoding: 'utf8' });
+    return {
+      ok: false,
+      branch,
+      reason: `git worktree add failed; no branch was deleted: ${(r.stderr || r.stdout || 'unknown git error').trim()}`,
+    };
   }
-  if (r.status !== 0) return null;
-  return { path: relPath(wtPath), branch, existing: false };
+  return { ok: true, path: relPath(wtPath), branch, existing: false };
 }
 
 export function mergeRobinWorktree(robin, fid, deliverableRel) {
+  if (!/^[a-z][a-z0-9_-]*$/i.test(String(robin ?? ''))) return { ok: false, reason: 'invalid Robin id' };
+  if (!isValidFeatureId(fid)) return { ok: false, reason: 'invalid feature id — expected F followed by a positive integer' };
   const wtPath = join(WORKTREE_ROOT(), `${robin}-${fid}`);
   if (!existsSync(wtPath) || !deliverableRel) return { ok: false, reason: 'no worktree or deliverable' };
 
-  const from = join(wtPath, deliverableRel);
-  const to = join(root, deliverableRel);
+  const from = resolveContainedRelativePath(wtPath, deliverableRel);
+  const to = resolveContainedRelativePath(root, deliverableRel);
+  if (!from || !to) return { ok: false, reason: 'deliverable must be a contained relative path without symlink escape' };
   if (!existsSync(from)) return { ok: false, reason: 'deliverable missing in worktree' };
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, readFileSync(from, 'utf8'));
@@ -3487,17 +7598,27 @@ export function mergeRobinWorktree(robin, fid, deliverableRel) {
 export function prepareFeatureWorktree(fid, config) {
   if (!configFlag(config, 'feature_worktrees', true)) return null;
   if (!gitAvailable() || !fid) return null;
-  const branch = `alfred/feature-${fid}`.replace(/[^a-z0-9/_-]/gi, '-');
+  if (!isValidFeatureId(fid)) return { ok: false, reason: 'invalid feature id — expected F followed by a positive integer' };
+  const branch = `alfred/feature-${fid}`;
   const wtPath = join(WORKTREE_ROOT(), `feature-${fid}`);
   mkdirSync(WORKTREE_ROOT(), { recursive: true });
   if (existsSync(wtPath)) return { path: relPath(wtPath), branch, existing: true };
-  let r = spawnSync('git', ['worktree', 'add', '-b', branch, wtPath, 'HEAD'], { cwd: root, encoding: 'utf8' });
-  if (r.status !== 0) {
-    spawnSync('git', ['branch', '-D', branch], { cwd: root, encoding: 'utf8' });
-    r = spawnSync('git', ['worktree', 'add', '-b', branch, wtPath, 'HEAD'], { cwd: root, encoding: 'utf8' });
+  const collision = spawnSync('git', ['show-ref', '--verify', '--quiet', `refs/heads/${branch}`], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if (collision.status === 0) {
+    return { ok: false, branch, reason: `branch ${branch} already exists — remove it explicitly or choose another feature` };
   }
-  if (r.status !== 0) return null;
-  return { path: relPath(wtPath), branch, existing: false };
+  const r = spawnSync('git', ['worktree', 'add', '-b', branch, wtPath, 'HEAD'], { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) {
+    return {
+      ok: false,
+      branch,
+      reason: `git worktree add failed; no branch was deleted: ${(r.stderr || r.stdout || 'unknown git error').trim()}`,
+    };
+  }
+  return { ok: true, path: relPath(wtPath), branch, existing: false };
 }
 
 export function storyShardPath(fid, taskId) {
@@ -3545,7 +7666,7 @@ export function compileStoryShard(fid, taskId) {
 }
 
 export function superpowersSkillsForOrient(phase, subStep, config) {
-  const bundle = configFlag(config, 'superpowers_bundle', true);
+  const bundle = configFlag(config, 'superpowers_bundle', false);
   const strict = configFlag(config, 'superpowers_strict', true);
   if (!bundle && !strict) return [];
   if (phase !== 'feature_loop') return [];
@@ -3585,11 +7706,34 @@ export function mapCodebase(force = false) {
     : '';
   const sources = collectSourceFiles();
   const domains = {};
-  for (const f of sources.slice(0, 80)) {
+  const languages = {};
+  const tests = [];
+  const routeFiles = [];
+  const debt = [];
+  const largeFiles = [];
+  for (const f of sources.slice(0, 500)) {
     const rel = relPath(f);
     const top = rel.split('/')[0];
     domains[top] = (domains[top] ?? 0) + 1;
+    const ext = rel.match(/(\.[a-z0-9]+)$/i)?.[1]?.toLowerCase() ?? '(none)';
+    languages[ext] = (languages[ext] ?? 0) + 1;
+    let body = '';
+    try {
+      body = readFileSync(f, 'utf8');
+    } catch {
+      continue;
+    }
+    const lineCount = body.split('\n').length;
+    if (lineCount > 300) largeFiles.push({ file: rel, lines: lineCount });
+    if (/(^|[/\\])(__tests__|tests?|spec)([/\\]|$)|\.(test|spec)\./i.test(rel)) tests.push(rel);
+    if (/\b(app|router)\.(get|post|put|patch|delete)\s*\(|@(Get|Post|Put|Patch|Delete)\b|route\s*:\s*['"`]/.test(body)) {
+      routeFiles.push(rel);
+    }
+    const todoCount = (body.match(/\b(TODO|FIXME|HACK)\b/g) ?? []).length;
+    if (todoCount) debt.push({ file: rel, markers: todoCount });
   }
+  const topLarge = largeFiles.sort((a, b) => b.lines - a.lines).slice(0, 10);
+  const topDebt = debt.sort((a, b) => b.markers - a.markers).slice(0, 10);
   const lines = [
     '# Codebase map',
     '',
@@ -3597,6 +7741,21 @@ export function mapCodebase(force = false) {
     '',
     '## Layout density',
     ...Object.entries(domains).map(([k, v]) => `- \`${k}/\` — ${v} source files sampled`),
+    '',
+    '## Languages',
+    ...Object.entries(languages).sort((a, b) => b[1] - a[1]).map(([ext, count]) => `- \`${ext}\` — ${count}`),
+    '',
+    '## Tests',
+    `- ${tests.length} test/spec files detected`,
+    ...tests.slice(0, 20).map((file) => `- \`${file}\``),
+    '',
+    '## Route and endpoint signals',
+    `- ${routeFiles.length} files contain route declarations`,
+    ...routeFiles.slice(0, 20).map((file) => `- \`${file}\``),
+    '',
+    '## Maintainability signals',
+    ...(topLarge.length ? topLarge.map((item) => `- Large: \`${item.file}\` — ${item.lines} lines`) : ['- No files over 300 lines in sample']),
+    ...(topDebt.length ? topDebt.map((item) => `- Debt markers: \`${item.file}\` — ${item.markers}`) : ['- No TODO/FIXME/HACK markers in sample']),
     '',
     '## Project context',
     ctx.trim() || '(run Fox --context)',
@@ -3606,7 +7765,16 @@ export function mapCodebase(force = false) {
   ];
   mkdirSync(join(root, 'gothamFiles/docs'), { recursive: true });
   writeFileSync(out, `${lines.join('\n')}\n`);
-  return { action: 'written', path: relPath(out), domains };
+  return {
+    action: 'written',
+    path: relPath(out),
+    sampled_files: Math.min(sources.length, 500),
+    domains,
+    languages,
+    tests: tests.length,
+    route_files: routeFiles.length,
+    debt_files: debt.length,
+  };
 }
 
 /** Spec Kit converge + OpenSpec drift — auto-patch TRACEABILITY hints. */
@@ -3635,7 +7803,7 @@ export function runSpecReconcile(fid, statusText) {
   };
   const p = join(root, `gothamFiles/.gate/${fid}-reconcile.json`);
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  writeFileSync(p, JSON.stringify({ ...result, at: new Date().toISOString() }, null, 2));
+  writeJsonAtomic(p, { ...result, at: new Date().toISOString() });
   return result;
 }
 
@@ -3710,7 +7878,7 @@ export function exportTasksToIssues(fid, provider = 'auto') {
   }
 
   const manifest = { feature: fid, provider: resolvedProvider, at: new Date().toISOString(), issues };
-  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  writeJsonAtomic(join(dir, 'manifest.json'), manifest);
   return { ok: true, count: issues.length, dir: relPath(dir), manifest };
 }
 
@@ -3790,7 +7958,7 @@ export function runHeadlessPatrolOnce(fid, config) {
   const sub = nextFeatureSubStep(status.text, fid);
   if (sub.step === '5' || sub.step === 'done') {
     state.status = 'awaiting_demo';
-    writeFileSync(HEADLESS_PATH(), JSON.stringify(state, null, 2));
+    writeJsonAtomic(HEADLESS_PATH(), state);
     return { ok: false, reason: 'demo gate — Bruce must say I approve', state };
   }
   syncFeatureTasksFromExecution(fid);
@@ -3802,7 +7970,7 @@ export function runHeadlessPatrolOnce(fid, config) {
   state.next_task = nextTask?.id ?? null;
   state.at = new Date().toISOString();
   if (nextTask) compileStoryShard(fid, nextTask.id);
-  writeFileSync(HEADLESS_PATH(), JSON.stringify(state, null, 2));
+  writeJsonAtomic(HEADLESS_PATH(), state);
   const wave = buildWavePayloads({ text: status.text, phase: status.phase, feature: fid }, sub.step, {
     auto_dispatch: true,
   });
@@ -3878,6 +8046,8 @@ const SKILL_DEFAULT_PACKAGES = {
 
 const HINT_TO_SKILL_LAYER = {
   react: 'frontend',
+  'react-native': 'frontend',
+  expo: 'frontend',
   nextjs: 'frontend',
   vue: 'frontend',
   svelte: 'frontend',
@@ -3901,6 +8071,8 @@ const HINT_TO_SKILL_LAYER = {
   impeccable: 'design_craft',
   wcag: 'accessibility',
   tdd: 'process',
+  'react-native-performance': 'performance',
+  'react-native-accessibility': 'accessibility',
 };
 
 /** Stack + profile → layers Alfred must `npx skills find` before feature_loop */
@@ -3909,10 +8081,13 @@ export function inferSkillProcurementPlan(statusText = '') {
   const nfr = readGothamDoc('NFR.md');
   const featureList = readGothamDoc('FEATURE_LIST.md');
   const desc = statusText.match(/^\s+description:\s*"?([^"\n]+)/m)?.[1] ?? '';
-  const corpus = `${constraints}\n${statusText}`.toLowerCase();
-  const preset = applyStackPreset(constraints);
+  const packageJsonPath = join(root, 'package.json');
+  const packageJson = existsSync(packageJsonPath) ? readFileSync(packageJsonPath, 'utf8') : '';
+  const corpus = `${constraints}\n${statusText}\n${packageJson}`.toLowerCase();
+  const preset = applyStackPreset(corpus);
   const profile = inferWorkflowProfile({ statusText, description: desc, constraints, nfr, featureList });
   const layerMap = new Map();
+  let stackDetected = !!preset;
 
   const addLayer = (layer, query, defaultPackage, source) => {
     if (!layer || layerMap.has(layer)) return;
@@ -3931,18 +8106,43 @@ export function inferSkillProcurementPlan(statusText = '') {
   }
 
   const constraintRules = [
+    [/\b(react native|react-native|expo|expo-router)\b/i, 'frontend', 'react native'],
     [/\b(next\.?js|app router)\b/i, 'frontend', 'nextjs'],
     [/\breact\b/i, 'frontend', 'react'],
-    [/\b(express|fastify|hono|nestjs)\b/i, 'backend', 'express'],
+    [/\bhono\b/i, 'backend', 'hono'],
+    [/\b(express|fastify|nestjs)\b/i, 'backend', 'express'],
     [/\b(fastapi|django|flask|rails)\b/i, 'backend', 'fastapi'],
-    [/\b(drizzle|prisma|typeorm)\b/i, 'database', 'drizzle'],
+    [/\bdrizzle(?:-orm)?\b/i, 'database', 'drizzle'],
+    [/\bprisma\b/i, 'database', 'prisma'],
+    [/\btypeorm\b/i, 'database', 'typeorm'],
+    [/\b(postgres|postgresql|pg|neon|supabase)\b/i, 'database', 'postgres'],
+    [/\b(sqlite|expo-sqlite|turso|libsql)\b/i, 'database', 'sqlite'],
+    [/\b(mongodb|mongoose)\b/i, 'database', 'mongodb'],
+    [/\b(mysql|mariadb|planetscale)\b/i, 'database', 'mysql'],
+    [/\b(firebase|firestore)\b/i, 'database', 'firebase'],
+    [/\b(watermelondb|realm)\b/i, 'database', 'react native database'],
     [/\b(vitest)\b/i, 'testing', 'vitest'],
     [/\b(jest)\b/i, 'testing', 'jest'],
+    [/\b(detox|maestro)\b/i, 'testing', 'react native testing'],
     [/\b(playwright|cypress)\b/i, 'testing', 'playwright'],
     [/\b(pytest)\b/i, 'testing', 'pytest'],
   ];
   for (const [re, layer, query] of constraintRules) {
-    if (re.test(corpus)) addLayer(layer, query, SKILL_DEFAULT_PACKAGES[query], 'constraints');
+    if (re.test(corpus)) {
+      stackDetected = true;
+      addLayer(layer, query, SKILL_DEFAULT_PACKAGES[query], packageJson && re.test(packageJson) ? 'package.json' : 'constraints');
+    }
+  }
+
+  const declaredDatabase = statusText.match(/^\s+database:\s*"?([^"\n#]*)/m)?.[1]?.trim();
+  if (declaredDatabase && declaredDatabase !== '""') {
+    stackDetected = true;
+    addLayer('database', declaredDatabase, null, 'project.stack.database');
+  }
+
+  if (profile.profile === 'mobile' && !layerMap.has('frontend')) {
+    stackDetected = true;
+    addLayer('frontend', 'react native mobile development', null, 'mobile profile');
   }
 
   const uiProfile =
@@ -3950,14 +8150,19 @@ export function inferSkillProcurementPlan(statusText = '') {
   if (uiProfile) {
     addLayer('design', 'ui-ux-pro-max', SKILL_DEFAULT_PACKAGES.design, 'profile');
     addLayer('design_craft', 'impeccable', SKILL_DEFAULT_PACKAGES.design_craft, 'profile');
-    addLayer('accessibility', 'wcag', SKILL_DEFAULT_PACKAGES.accessibility, 'profile');
-    addLayer('performance', 'web vitals', null, 'profile');
+    addLayer(
+      'accessibility',
+      profile.profile === 'mobile' ? 'react native accessibility' : 'wcag',
+      profile.profile === 'mobile' ? null : SKILL_DEFAULT_PACKAGES.accessibility,
+      'profile'
+    );
+    addLayer('performance', profile.profile === 'mobile' ? 'react native performance' : 'web vitals', null, 'profile');
   }
   addLayer('process', 'tdd', null, 'default');
 
   return {
     preset: preset?.preset ?? null,
-    stack_known: constraints.trim().length >= 40,
+    stack_known: stackDetected || constraints.trim().length >= 40,
     layers: [...layerMap.values()],
   };
 }
@@ -4004,6 +8209,18 @@ export function scanSkillProcurementGaps(statusText) {
         const entry = manifest.layers[layer];
         if (!entry?.package) {
           gaps.push(`Skill layer "${layer}" empty — run \`npx skills find ${query}\` and fill SKILL-MANIFEST.yml`);
+          continue;
+        }
+        const skillPath = entry.path ? join(root, entry.path) : null;
+        const skillText = skillPath && existsSync(skillPath) ? readFileSync(skillPath, 'utf8') : '';
+        const selected = `${entry.package}\n${entry.path ?? ''}\n${skillText}`.toLowerCase();
+        if (layer === 'frontend' && query.includes('react native') && !/\b(react native|react-native|expo)\b/.test(selected)) {
+          gaps.push(
+            'Frontend skill is web React, but this is React Native/Expo — run `npx skills find react native` and replace the frontend primary'
+          );
+        }
+        if (layer === 'backend' && query === 'hono' && !/\bhono\b/.test(selected)) {
+          gaps.push('Backend skill does not cover Hono — run `npx skills find hono` and replace the backend primary');
         }
       }
     }
@@ -4129,9 +8346,11 @@ export function inferEnvironmentProcurementPlan(statusText = '') {
     environmentItem('mcp.context7', {
       category: 'mcp',
       name: 'Context7 — current library docs',
+      // CLI/library makers often ship offline gates — required only when UI/stack install work needs docs
+      required: profile.requires_design_system === true || profile.requires_design_system === 'optional',
       install: 'bruce_manual',
       bruce_steps: 'Cursor Settings → MCP → enable Context7 plugin/server',
-      notes: 'See context7.md — mandatory for stack work',
+      notes: 'Mandatory for stack install/config on UI profiles — see context7.md',
     })
   );
 
@@ -4428,9 +8647,11 @@ export function writeKickoffResearchBundle(statusText = '') {
   writeFileSync(out, `${lines.join('\n')}\n`);
   const payloads = ['stack', 'product', 'architecture', 'pitfalls'].map((lane) => ({
     lane,
+    ...(graphModelTieringEnabled(readAlfredConfig()) ? { model_tier: 'fast' } : {}),
     description: `Kickoff research — ${lane}`,
     prompt: [
       'Alfred research Robin — Batman ops. Fresh context.',
+      ...(graphModelTieringEnabled(readAlfredConfig()) ? [modelTierPromptLine('fast')] : []),
       `@gothamFiles/.gate/kickoff-research.md`,
       constraints ? '@gothamFiles/docs/CONSTRAINTS.md' : '',
       existsSync(mapPath) ? '@gothamFiles/docs/MAP-REPORT.md' : '',
@@ -4460,7 +8681,9 @@ export function syncFeatureTasksFromExecution(fid) {
   let n = 0;
   for (const m of section.matchAll(/^\s*[-*]\s+(.+)/gm)) {
     n += 1;
-    tasks.push({ id: `T${n}`, title: m[1].trim(), passes: false });
+    const title = m[1].trim();
+    const ac = parseAcFromTaskTitle(title);
+    tasks.push({ id: `T${n}`, title, passes: false, ...(ac ? { ac } : {}) });
   }
   if (tasks.length === 0) {
     const prd = findPrdPath(fid);
@@ -4471,16 +8694,26 @@ export function syncFeatureTasksFromExecution(fid) {
       }
     }
   }
-  const existing = readFeatureTasks(fid);
-  if (existing?.tasks?.length) {
-    for (const t of tasks) {
-      const prev = existing.tasks.find((x) => x.id === t.id || x.title === t.title);
-      if (prev?.passes) t.passes = true;
-    }
+  const deliverables = parseExecutionDeliverables(fid);
+  const defaultOutput = Object.values(deliverables).find(Boolean) ?? null;
+  const execRel = executionPath(fid) ? relPath(executionPath(fid)) : null;
+  const oaRel = openapiPath(fid) ? relPath(openapiPath(fid)) : null;
+  const extraInputs = [execRel, oaRel, 'gothamFiles/docs/TRACEABILITY.md'].filter(Boolean);
+  for (let i = 0; i < tasks.length; i += 1) {
+    tasks[i] = enrichTaskContract(tasks[i], fid, null, defaultOutput, extraInputs);
   }
-  const payload = { feature: fid, at: new Date().toISOString(), tasks };
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  writeFileSync(featureTasksPath(fid), JSON.stringify(payload, null, 2));
+  const p = featureTasksPath(fid);
+  withFileLock(p, () => {
+    const existing = readFeatureTasks(fid);
+    if (existing?.tasks?.length) {
+      for (const t of tasks) {
+        const prev = existing.tasks.find((x) => x.id === t.id || x.title === t.title);
+        if (prev?.passes) t.passes = true;
+      }
+    }
+    writeJsonAtomic(p, { feature: fid, at: new Date().toISOString(), tasks });
+  });
   return { ok: true, count: tasks.length, path: relPath(featureTasksPath(fid)) };
 }
 
@@ -4509,14 +8742,17 @@ export function runFeatureTasksGate(fid) {
 }
 
 export function markFeatureTaskPass(fid, taskId) {
-  const data = readFeatureTasks(fid);
-  if (!data) return false;
-  const t = data.tasks.find((x) => x.id === taskId);
-  if (!t) return false;
-  t.passes = true;
-  data.at = new Date().toISOString();
-  writeFileSync(featureTasksPath(fid), JSON.stringify(data, null, 2));
-  return true;
+  const p = featureTasksPath(fid);
+  return withFileLock(p, () => {
+    const data = readFeatureTasks(fid);
+    if (!data) return false;
+    const t = data.tasks.find((x) => x.id === taskId);
+    if (!t) return false;
+    t.passes = true;
+    data.at = new Date().toISOString();
+    writeJsonAtomic(p, data);
+    return true;
+  });
 }
 
 /** Conventional Commits 1.0.0 — https://www.conventionalcommits.org/en/v1.0.0/ */
@@ -4558,17 +8794,76 @@ export function sanitizeCommitDescription(text, maxLen = 72) {
   return `${cleaned.slice(0, maxLen - 3)}...`;
 }
 
+/** Alfred commit convention — imperative mood, all lowercase (Conventional Commits 1.0.0). */
+export function imperativeDescription(text, maxLen = 72) {
+  const base = sanitizeCommitDescription(text, maxLen);
+  if (!base) return 'complete feature work';
+  const words = base.split(' ');
+  const first = words[0];
+  const pastToImperative = {
+    added: 'add',
+    fixed: 'fix',
+    built: 'build',
+    scaffolded: 'scaffold',
+    implemented: 'implement',
+    updated: 'update',
+    created: 'create',
+    wired: 'wire',
+    shipped: 'ship',
+    removed: 'remove',
+    refactored: 'refactor',
+    completed: 'complete',
+    introduced: 'introduce',
+    enabled: 'enable',
+  };
+  if (pastToImperative[first]) {
+    words[0] = pastToImperative[first];
+    const joined = words.join(' ');
+    return joined.length <= maxLen ? joined : `${joined.slice(0, maxLen - 3)}...`;
+  }
+  return base;
+}
+
+/** @deprecated use imperativeDescription — Conventional Commits use imperative, not past tense */
+export const pastTenseDescription = imperativeDescription;
+
 export function buildConventionalCommitMessage({ type, scope, description, body, footers = [], breaking = false }) {
   const safeType = CONVENTIONAL_COMMIT_TYPES.has(type) ? type : 'chore';
   const scopePart = scope ? `(${scope})` : '';
   const bang = breaking ? '!' : '';
-  const header = `${safeType}${scopePart}${bang}: ${sanitizeCommitDescription(description)}`;
+  const header = `${safeType}${scopePart}${bang}: ${imperativeDescription(description)}`;
   const parts = [header];
   if (body?.trim()) parts.push('', body.trim());
   for (const footer of footers) {
     if (footer?.trim()) parts.push('', footer.trim());
   }
   return parts.join('\n');
+}
+
+/** Lint Conventional Commit messages before Fox commits. */
+export function validateConventionalCommitMessage(message) {
+  const issues = [];
+  const lines = String(message ?? '').split('\n');
+  const header = lines[0]?.trim() ?? '';
+  const match = header.match(/^([a-z]+)(?:\(([a-z0-9_-]+)\))?(!)?:\s+(.+)$/);
+  if (!match) {
+    issues.push('header must match type(scope): description');
+    return { ok: false, issues, header };
+  }
+  const [, type, , bang, description] = match;
+  if (!CONVENTIONAL_COMMIT_TYPES.has(type)) issues.push(`invalid type: ${type}`);
+  if (!description) issues.push('description missing');
+  else {
+    if (description !== description.toLowerCase()) issues.push('description must be all lowercase');
+    if (description.length > 72) issues.push('description exceeds 72 characters');
+    const first = description.split(/\s+/)[0];
+    const pastTense = new Set(['added', 'fixed', 'updated', 'removed', 'changed', 'created', 'deleted']);
+    if (pastTense.has(first)) issues.push(`description must be imperative mood, not past tense (${first})`);
+  }
+  if (bang && !lines.some((line) => /^BREAKING CHANGE:/i.test(line.trim()))) {
+    issues.push('breaking header requires BREAKING CHANGE footer');
+  }
+  return { ok: issues.length === 0, issues, header };
 }
 
 export function inferCommitType(subStep, track = 'gotham') {
@@ -4606,8 +8901,6 @@ function autoCommitPathAllowed(relPath) {
   const base = basename(norm);
   if (AUTO_COMMIT_SKIP_BASENAMES.has(base)) return false;
   if (norm.includes('.env')) return false;
-  // build/output dirs — never auto-commit (pnpm build leaves these dirty)
-  if (/(^|\/)(dist|build|\.next|coverage|node_modules)(\/|$)/.test(norm)) return false;
   for (const prefix of AUTO_COMMIT_SKIP_PREFIXES) {
     if (norm.startsWith(prefix)) return false;
   }
@@ -4660,10 +8953,15 @@ export function runAutoCommitForTask({
 
   const scope = String(feature ?? 'task').toLowerCase();
   const type = inferCommitType(subStep, track);
-  const description = taskTitle ? taskTitle.replace(/^AC \d+:\s*/i, '').trim() : `${taskId} complete`;
+  const rawDesc = taskTitle ? taskTitle.replace(/^AC \d+:\s*/i, '').trim() : `${taskId} complete`;
+  const description = imperativeDescription(rawDesc);
   const body = [`Task: ${taskId}`, `Feature: ${feature}`, 'Alfred: auto-commit per task'].join('\n');
   const footers = [`Refs: ${feature}/${taskId}`];
   const message = buildConventionalCommitMessage({ type, scope, description, body, footers });
+  const lint = validateConventionalCommitMessage(message);
+  if (!lint.ok) {
+    return { ok: false, reason: `commit message invalid: ${lint.issues.join('; ')}` };
+  }
 
   const commit = spawnSync('git', ['commit', '-m', message], { cwd: root, encoding: 'utf8', timeout: 30000 });
   if (commit.status !== 0) {
@@ -4684,7 +8982,118 @@ export function runAutoCommitForTask({
     files,
   };
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  writeFileSync(join(root, 'gothamFiles/.gate/last-commit.json'), JSON.stringify(payload, null, 2));
+  writeJsonAtomic(join(root, 'gothamFiles/.gate/last-commit.json'), payload);
+  return { ok: true, ...payload };
+}
+
+export function inferFeatureCommitType(fid, statusText = '') {
+  const featureType = yamlFeatureScalar(statusText, fid, 'type');
+  if (featureType === 'foundation') return 'build';
+  return 'feat';
+}
+
+export function buildFeatureCommitDescription(fid, statusText = '') {
+  const title = yamlFeatureScalar(statusText, fid, 'title') || fid;
+  const featureType = yamlFeatureScalar(statusText, fid, 'type');
+  if (featureType === 'foundation') return imperativeDescription(`scaffold ${title}`);
+  return imperativeDescription(`add ${title}`);
+}
+
+export function validateFeatureCommitDocs(fid, statusText = '') {
+  const issues = [];
+  const title = yamlFeatureScalar(statusText, fid, 'title') || fid;
+  const roadmapPath = join(root, 'ROADMAP.md');
+  if (existsSync(roadmapPath)) {
+    const roadmap = readFileSync(roadmapPath, 'utf8');
+    const completed =
+      (roadmap.includes('✅') && (roadmap.includes(fid) || roadmap.toLowerCase().includes(title.toLowerCase()))) ||
+      new RegExp(`${fid}[^\\n]*completed`, 'i').test(roadmap);
+    if (!completed) {
+      issues.push(`ROADMAP.md — move ${fid} to ✅ Completed before commit`);
+    }
+  } else {
+    issues.push('ROADMAP.md missing — regenerate from project-status.yml before commit');
+  }
+  const changelogPath = join(root, 'CHANGELOG.md');
+  if (existsSync(changelogPath)) {
+    const changelog = readFileSync(changelogPath, 'utf8');
+    if (!changelog.includes('## [Unreleased]')) {
+      issues.push('CHANGELOG.md missing ## [Unreleased] section');
+    } else if (!changelog.includes(fid) && !changelog.toLowerCase().includes(title.toLowerCase())) {
+      issues.push(`CHANGELOG.md — add ${fid} entry under ## [Unreleased] before commit`);
+    }
+  } else {
+    issues.push('CHANGELOG.md missing — create Keep a Changelog entry before commit');
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+/** Feature-ship commit after Bruce approves demo — Conventional Commits 1.0.0, imperative mood. */
+export function runFeatureCommit({ feature, statusText = '', config = {}, descriptionOverride = '' }) {
+  const fid = feature;
+  if (!fid) return { ok: false, reason: 'feature id required' };
+  if (!yamlBoolInFeature(statusText, fid, 'demo_approved')) {
+    return { ok: false, reason: `${fid} not demo_approved — Bruce must approve demo first` };
+  }
+  if (yamlBoolInFeature(statusText, fid, 'git_committed')) {
+    return { ok: false, reason: `${fid} already git_committed` };
+  }
+  if (!isGitRepo()) return { ok: false, reason: 'not a git repository' };
+
+  const docs = validateFeatureCommitDocs(fid, statusText);
+  if (!docs.ok) {
+    return { ok: false, reason: docs.issues.join('; ') };
+  }
+
+  const porcelain = gitStatusPorcelain().filter((e) => autoCommitPathAllowed(e.file));
+  if (!porcelain.length) return { ok: false, reason: 'nothing to commit' };
+
+  const files = porcelain.map((e) => e.file);
+  if (stagedContentHasSecrets(files)) {
+    return { ok: false, reason: 'secret pattern detected — commit blocked' };
+  }
+
+  const add = spawnSync('git', ['add', '--', ...files], { cwd: root, encoding: 'utf8', timeout: 30000 });
+  if (add.status !== 0) {
+    return { ok: false, reason: add.stderr?.trim() || 'git add failed' };
+  }
+
+  const scope = String(fid).toLowerCase();
+  const type = inferFeatureCommitType(fid, statusText);
+  const description = descriptionOverride
+    ? imperativeDescription(descriptionOverride)
+    : buildFeatureCommitDescription(fid, statusText);
+  const title = yamlFeatureScalar(statusText, fid, 'title') || fid;
+  const body = [`Feature: ${fid}`, `Title: ${title}`, 'Alfred: feature commit gate'].join('\n');
+  const footers = [`Refs: ${fid}`];
+  const message = buildConventionalCommitMessage({ type, scope, description, body, footers });
+  const lint = validateConventionalCommitMessage(message);
+  if (!lint.ok) {
+    return { ok: false, reason: `commit message invalid: ${lint.issues.join('; ')}` };
+  }
+
+  const commit = spawnSync('git', ['commit', '-m', message], { cwd: root, encoding: 'utf8', timeout: 30000 });
+  if (commit.status !== 0) {
+    const err = commit.stderr?.trim() || commit.stdout?.trim() || 'git commit failed';
+    if (/nothing to commit/i.test(err)) return { ok: false, reason: 'nothing to commit' };
+    return { ok: false, reason: err };
+  }
+
+  const sha = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8', timeout: 5000 });
+  const shortSha = sha.status === 0 ? sha.stdout?.trim() : null;
+  const header = message.split('\n')[0];
+  const payload = {
+    at: new Date().toISOString(),
+    feature: fid,
+    sha: shortSha,
+    header,
+    message,
+    files,
+    docs_validated: true,
+  };
+  mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
+  writeJsonAtomic(join(root, 'gothamFiles/.gate/last-commit.json'), payload);
+  writeJsonAtomic(join(root, `gothamFiles/.gate/${fid}-commit.json`), payload);
   return { ok: true, ...payload };
 }
 
@@ -4701,9 +9110,9 @@ export function waveExecutorEnabled(config) {
   return configFlag(config, 'wave_executor', true);
 }
 
-export function shouldAutoWave(config, waveOpportunity, complexity = 'standard') {
+export function shouldAutoWave(config, waveOpportunity, complexity = 'standard', teamState) {
   if (!waveOpportunity) return false;
-  return parallelDispatchEnabled(config, complexity).wave;
+  return parallelDispatchEnabled(config, complexity, teamState).wave;
 }
 
 export function wavePath(fid) {
@@ -4763,20 +9172,67 @@ export function buildWavePayloads(status, subStep, options = {}) {
   const oaRel = oa ? relPath(oa) : null;
   const mission = WAVE_MISSION[step] ?? 'Complete this task only';
   const autoDispatch = options.auto_dispatch === true;
+  const config = readAlfredConfig();
+  const tiering = graphModelTieringEnabled(config);
+  const modelTier = tiering ? modelTierForWave(step) : null;
+  const contractInputs = [execRel, oaRel, ...pf].filter(Boolean);
 
-  const waves = pending.map((task, idx) => {
+  const ownershipFor = (task) => {
+    const explicit = [...String(task.title ?? '').matchAll(/`([^`]+)`/g)]
+      .map((match) => match[1].trim().replace(/\\/g, '/'))
+      .filter((file) => resolveContainedRelativePath(root, file));
+    return [...new Set(explicit.length ? explicit : [layerPath])];
+  };
+  const enrichedPending = pending.map((task) => {
+    const ownership = ownershipFor(task);
+    return enrichTaskContract(task, fid, step, ownership[0] ?? layerPath, contractInputs);
+  });
+
+  const grouped = [];
+  for (const task of enrichedPending) {
+    const ownership = ownershipFor(task);
+    let target = grouped.find((wave) =>
+      ownership.every((file) => !wave.claimed.has(file))
+    );
+    if (!target) {
+      target = { tasks: [], claimed: new Set() };
+      grouped.push(target);
+    }
+    target.tasks.push({ task, ownership });
+    for (const file of ownership) target.claimed.add(file);
+  }
+
+  const runId = ensureGraphRunId(fid);
+  const tokenBudget = graphNodeTokenBudget(config);
+  const spawn = graphSpawnPolicy('agent');
+  const dispatchFor = (task, ownership) => {
     const storyRel = compileStoryShard(fid, task.id);
+    const identity = buildGraphIdentity({
+      feature: fid,
+      nodeId: task.id,
+      nodeKind: 'agent',
+      nodeType: 'wave_task',
+      runId,
+    });
     return {
-    id: `W${idx + 1}`,
-    task_id: task.id,
-    sequential: true,
-    story_shard: storyRel,
-    dispatch: {
       subagent_type: 'generalPurpose',
       readonly: false,
+      ...(modelTier ? { model_tier: modelTier } : {}),
+      ...identity,
+      spawn_policy: spawn,
+      token_budget: tokenBudget,
       description: `${fid} ${task.id} wave sub-${step}`,
+      contract: {
+        inputs: task.inputs ?? [],
+        outputs: task.outputs ?? ownership,
+        done_when: task.done_when ?? task.title,
+      },
       prompt: [
         'Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.',
+        `GRAPH: graph_id=${identity.graph_id} run_id=${identity.run_id} node_id=${identity.node_id} node_kind=agent`,
+        `SPAWN POLICY: may_spawn_agents=${spawn.may_spawn_agents} nest_depth_max=${spawn.nest_depth_max} on_timeout=${spawn.on_timeout}`,
+        tokenBudget > 0 ? `TOKEN BUDGET: soft cap ${tokenBudget} tokens for this node` : '',
+        ...(modelTier ? [modelTierPromptLine(modelTier)] : []),
         `@${patrol}`,
         storyRel ? `@${storyRel}` : '',
         `FILES: ${pf.map((f) => `@${f}`).join(' ')}`,
@@ -4784,15 +9240,36 @@ export function buildWavePayloads(status, subStep, options = {}) {
         oaRel ? `@${oaRel}` : '',
         `MISSION: ${mission}`,
         `TASK: ${task.id} — ${task.title}`,
+        `INPUTS: ${(task.inputs ?? []).join(', ') || 'see FILES'}`,
+        `OUTPUTS: ${(task.outputs ?? ownership).join(', ')}`,
+        `DONE WHEN: ${task.done_when ?? task.title}`,
         `DELIVERABLE: ${layerPath}`,
+        `FILE OWNERSHIP: ${ownership.join(', ')}`,
         'STOP WHEN: task scope done + lint-clean',
-        'DO NOT: edit project-status.yml; no yaml flags; ponytail diff only',
+        'DO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks',
         'RETURN: Done: [one line] · Files: [comma paths]',
       ]
         .filter(Boolean)
         .join('\n'),
-    },
+    };
   };
+
+  const waves = grouped.map((group, idx) => {
+    const dispatches = group.tasks.map(({ task, ownership }) => dispatchFor(task, ownership));
+    const fileOwnership = Object.fromEntries(
+      group.tasks.map(({ task, ownership }) => [task.id, ownership])
+    );
+    return {
+      id: `W${idx + 1}`,
+      depends_on: idx === 0 ? [] : [`W${idx}`],
+      tasks: group.tasks.map(({ task }) => task.id),
+      task_id: group.tasks.length === 1 ? group.tasks[0].task.id : null,
+      sequential: group.tasks.length === 1,
+      story_shard: group.tasks.length === 1 ? compileStoryShard(fid, group.tasks[0].task.id) : null,
+      file_ownership: fileOwnership,
+      dispatches,
+      dispatch: dispatches[0],
+    };
   });
 
   const payload = {
@@ -4801,8 +9278,20 @@ export function buildWavePayloads(status, subStep, options = {}) {
     sub_step: step,
     pending_count: pending.length,
     auto_dispatch: autoDispatch,
+    graph_id: fid,
+    run_id: runId,
+    node_kind: 'router',
+    spawn_policy: graphSpawnPolicy('deterministic'),
+    token_budget: tokenBudget,
+    ...(modelTier ? { model_tier: modelTier } : {}),
+    barrier: {
+      required: true,
+      command: `node scripts/alfred-fox.mjs --wave-barrier --feature ${fid} --sub-step ${step}`,
+      early_exit_when: 'all tasks pass — dedupe outputs before next sub-step',
+      node_kind: 'join',
+    },
     alfred_role:
-      'Dispatch one Task per wave entry in order; after each completes run Fox --tasks --pass TASK_ID (auto-commit when enabled); main thread Receipt ≤4 lines only.',
+      'Dispatch every dispatches[] entry within a wave in parallel; await the wave before its dependent wave; after each task run Fox --tasks --pass TASK_ID [--tokens N]; when wave complete run Fox --wave-barrier; main thread Receipt ≤4 lines only. Propagate graph_id/run_id/node_id.',
     alfred_line: autoDispatch
       ? `Wave patrol — ${pending.length} fresh Task(s) for sub-step ${step} (${pending.map((t) => t.id).join(', ')})`
       : `Wave ready — ${pending.length} task(s) in fresh Task context. Proceed with wave patrol?`,
@@ -4811,7 +9300,17 @@ export function buildWavePayloads(status, subStep, options = {}) {
   };
 
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  writeFileSync(wavePath(fid), JSON.stringify(payload, null, 2));
+  writeJsonAtomic(wavePath(fid), payload);
+  withFileLock(featureTasksPath(fid), () => {
+    const current = readFeatureTasks(fid);
+    if (current?.tasks?.length) {
+      const byId = Object.fromEntries(enrichedPending.map((t) => [t.id, t]));
+      for (const t of current.tasks) {
+        if (byId[t.id]) Object.assign(t, byId[t.id]);
+      }
+      writeJsonAtomic(featureTasksPath(fid), { ...current, at: new Date().toISOString() });
+    }
+  });
   return payload;
 }
 
@@ -4851,6 +9350,28 @@ export function detectSpecDrift(fid) {
 }
 
 /** Agent OS-style standards discovery for RETROFIT. */
+function standardsNeedsDiscovery() {
+  const out = join(root, 'gothamFiles/docs/STANDARDS.md');
+  if (!existsSync(out)) return true;
+  const text = readFileSync(out, 'utf8');
+  if (text.includes('(run Fox --discover-standards)')) return true;
+  if (/## Detected patterns\s*\n(?:\s*\n)?(?:##|$)/m.test(text)) return true;
+  return text.trim().length < 120;
+}
+
+function inferCommitStyleFromGit() {
+  if (!isGitRepo()) return null;
+  const log = spawnSync('git', ['log', '-20', '--pretty=format:%s'], { cwd: root, encoding: 'utf8', timeout: 10000 });
+  if (log.status !== 0 || !log.stdout?.trim()) return null;
+  const lines = log.stdout.split('\n').filter(Boolean);
+  const conventional = lines.filter((line) => /^[a-z]+(\([a-z0-9_-]+\))?!?:\s/.test(line)).length;
+  return {
+    sample: lines.length,
+    conventional,
+    style: conventional >= Math.max(3, Math.ceil(lines.length / 2)) ? 'conventional' : 'mixed',
+  };
+}
+
 export function discoverStandards(force = false) {
   const out = join(root, 'gothamFiles/docs/STANDARDS.md');
   if (existsSync(out) && !force) return { action: 'skip', path: relPath(out) };
@@ -4892,6 +9413,12 @@ export function discoverStandards(force = false) {
   if (patterns.express) lines.push('- HTTP framework detected — match route/handler layout');
   const testDirs = roots.filter((d) => d.includes('test'));
   if (testDirs.length) lines.push(`- Tests under: ${testDirs.join(', ')}`);
+  const commitStyle = inferCommitStyleFromGit();
+  if (commitStyle) {
+    lines.push('', '## Version control');
+    lines.push(`- Recent commits (${commitStyle.sample} sampled): ${commitStyle.style}`);
+    if (commitStyle.style === 'conventional') lines.push('- Match Conventional Commits — see commit-convention.md');
+  }
   lines.push('', '## Alfred rules', '- Ponytail — minimal diff', '- Fox gates before demo', '- Bruce approves demos only');
   mkdirSync(join(root, 'gothamFiles/docs'), { recursive: true });
   writeFileSync(out, `${lines.join('\n')}\n`);
@@ -4912,6 +9439,16 @@ export function runConstitutionLint() {
   if (!/must|never|always/i.test(text)) {
     items.push({ level: 'concern', message: 'CONSTITUTION.md needs explicit MUST/NEVER rules' });
   }
+  const approvalGates = [
+    ['intent freeze', /kickoff[\s\S]{0,160}\b(proceed|go)\b|\b(proceed|go)\b[\s\S]{0,160}kickoff/i],
+    ['spec freeze', /(sub-step\s*0|intent lock|spec freeze)[\s\S]{0,160}\bproceed\b|\bproceed\b[\s\S]{0,160}(sub-step\s*0|intent lock|spec freeze)/i],
+    ['verification', /(demo|verification)[\s\S]{0,160}\bI approve\b|\bI approve\b[\s\S]{0,160}(demo|verification)/i],
+  ];
+  for (const [gate, pattern] of approvalGates) {
+    if (!pattern.test(text)) {
+      items.push({ level: 'concern', message: `CONSTITUTION.md missing ${gate} approval gate` });
+    }
+  }
   const fails = items.filter((i) => i.level === 'fail').length;
   return { items, verdict: fails ? 'FAIL' : items.length ? 'CONCERNS' : 'PASS' };
 }
@@ -4921,27 +9458,28 @@ const GUARDRAILS_PATH = () => join(root, 'gothamFiles/.gate/guardrails.md');
 
 export function recordGateFailure(message) {
   const key = hashText(message);
-  let data = { failures: {} };
   const p = GUTTER_PATH();
-  if (existsSync(p)) {
-    try {
-      data = JSON.parse(readFileSync(p, 'utf8'));
-    } catch {
-      data = { failures: {} };
+  const result = withFileLock(p, () => {
+    let data = { failures: {} };
+    if (existsSync(p)) {
+      try {
+        data = JSON.parse(readFileSync(p, 'utf8'));
+      } catch {
+        data = { failures: {} };
+      }
     }
+    data.failures = data.failures ?? {};
+    const prev = data.failures[key] ?? { count: 0, message };
+    prev.count += 1;
+    prev.last = new Date().toISOString();
+    data.failures[key] = prev;
+    writeJsonAtomic(p, data);
+    return { gutter: prev.count >= 3, count: prev.count };
+  });
+  if (result.gutter) {
+    appendGuardrail(`Repeated gate FAIL (×${result.count}): ${message} — Fox switched to sequential patrol`);
   }
-  data.failures = data.failures ?? {};
-  const prev = data.failures[key] ?? { count: 0, message };
-  prev.count += 1;
-  prev.last = new Date().toISOString();
-  data.failures[key] = prev;
-  mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  writeFileSync(p, JSON.stringify(data, null, 2));
-  if (prev.count >= 3) {
-    appendGuardrail(`Repeated gate FAIL (×${prev.count}): ${message} — Fox switched to sequential patrol`);
-    return { gutter: true, count: prev.count };
-  }
-  return { gutter: false, count: prev.count };
+  return result;
 }
 
 function appendGuardrail(line) {
@@ -4952,15 +9490,15 @@ function appendGuardrail(line) {
   writeFileSync(p, `${body.trimEnd()}\n\n- ${line}\n`);
 }
 
-export function shouldAutoRobin(config, parallel, complexity = 'standard') {
+export function shouldAutoRobin(config, parallel, complexity = 'standard', teamState) {
   if (!parallel) return false;
-  return parallelDispatchEnabled(config, complexity).robin;
+  return parallelDispatchEnabled(config, complexity, teamState).robin;
 }
 
 export function shouldAutoProceed(orient, config = {}, statusText = '') {
   if (!orient) return false;
   if (orient.stuck) return false;
-  if (orient.bruce_action === 'approve' || orient.bruce_action === 'block') return false;
+  if (orient.bruce_action && orient.bruce_action !== 'none') return false;
   if (orient.gate_verdict === 'FAIL') return false;
   const heavySub = ['3', '4', '4.5'].includes(String(orient.sub_step ?? ''));
   if (orient.gate_verdict === 'CONCERNS' && isBatLoop(config)) {
@@ -4968,22 +9506,29 @@ export function shouldAutoProceed(orient, config = {}, statusText = '') {
     if (['discovery', 'prd', 'architecture'].includes(orient.phase)) return false;
   }
   if (orient.context_quality === 'POOR') return false;
+  if (orient.graph_pre_demo?.pre_demo_ready === false) return false;
   const batLoop = isBatLoop(config);
   const openQs = statusText ? getAllOpenQuestions(statusText) : [];
+  if (statusText && !isGreenfieldTeamConfirmed(statusText)) return false;
+  if (statusText && !isDesignSourcesResolved(statusText)) return false;
+  if (statusText && !isScheduleResolved(statusText)) return false;
   const preBuild =
     orient.phase === 'discovery' || orient.phase === 'prd' || orient.phase === 'architecture';
   if (preBuild) {
     if (!batLoop || !configFlag(config, 'loop_auto_discovery', true)) return false;
+    if (!statusText || !phaseIsDone(statusText, 'kickoff')) return false;
     if (openQs.length > 0) return false;
     if (orient.phase === 'feature_loop') return false;
     if (orient.phase === 'discovery' && statusText && !phaseIsDone(statusText, 'discovery')) {
+      const featureListExists = existsSync(join(root, 'gothamFiles/docs/FEATURE_LIST.md'));
+      if (featureListExists && !featureListApprovalDone(statusText)) return false;
       return true;
     }
     if (orient.phase === 'prd' && statusText && !phaseIsDone(statusText, 'prd')) {
-      return phaseIsDone(statusText, 'discovery');
+      return phaseIsDone(statusText, 'discovery') && featureListApprovalDone(statusText);
     }
     if (orient.phase === 'architecture' && statusText) {
-      return phaseIsDone(statusText, 'discovery') && phaseIsDone(statusText, 'prd');
+      return featureListApprovalDone(statusText) && phaseIsDone(statusText, 'discovery') && phaseIsDone(statusText, 'prd');
     }
     return true;
   }
@@ -4991,20 +9536,36 @@ export function shouldAutoProceed(orient, config = {}, statusText = '') {
     if (openQs.length > 0) return false;
     if (!phaseIsDone(statusText, 'architecture')) return false;
     if (phaseField(statusText, 'architecture', 'cave_inspection') !== 'pass') return false;
+    if (
+      orient.feature &&
+      orient.sub_step != null &&
+      String(orient.sub_step) !== '0' &&
+      !requirementsClarityPass(statusText, orient.feature)
+    ) {
+      return false;
+    }
   }
   return orient.phase === 'feature_loop' || orient.phase === 'design_system' || orient.track === 'bat-signal';
 }
 
 export function buildDemoPack(fid, statusText) {
-  const lines = [
-    `# Demo pack — ${fid}`,
-    '',
-    `> Fox patrol summary for Master Bruce — ${new Date().toISOString()}`,
-    '',
-    '## Gate',
-  ];
   const converge = runFeatureConverge(fid, statusText);
+  const graph = runGraphCheck(fid, statusText, { preDemo: true });
+  writeGateArtifact('graph-check', fid, graph);
+  const title = graph.pre_demo_ready
+    ? `# Demo pack — ${fid}`
+    : `# Demo pack — ${fid} — BLOCKED`;
+  const blurb = graph.pre_demo_ready
+    ? `> Fox patrol summary for Master Bruce — ${new Date().toISOString()}`
+    : `> Graph pre-demo not ready — do not invite Master Bruce until Fox \`--graph-check\` PASS. ${new Date().toISOString()}`;
+  const lines = [title, '', blurb, '', '## Gate'];
   lines.push(`- **Converge:** ${converge.verdict}`);
+  lines.push(
+    `- **Graph:** ${graph.verdict}${graph.pre_demo_ready ? ' · ready for Bruce' : ' · NOT ready — Alfred must fix first'}`
+  );
+  for (const i of graph.items.filter((x) => x.level === 'fail' || x.level === 'concern').slice(0, 5)) {
+    lines.push(`  - ${i.message}`);
+  }
   for (const i of converge.items.filter((x) => x.level === 'fail').slice(0, 5)) {
     lines.push(`  - ${i.message}`);
   }
@@ -5020,13 +9581,183 @@ export function buildDemoPack(fid, statusText) {
   lines.push('', '## Tasks', `- ${tasks.done}/${tasks.total} complete`);
   const out = join(root, `gothamFiles/.gate/demo-pack-${fid}.md`);
   writeFileSync(out, `${lines.join('\n')}\n`);
-  return { path: relPath(out), converge: converge.verdict };
+  return { path: relPath(out), converge: converge.verdict, graph: graph.verdict, pre_demo_ready: graph.pre_demo_ready };
+}
+
+/** MR/PR body from gate artifacts — paste-ready for GitLab/GitHub. */
+export function generateMrBody(fid, statusText = '', provider = 'gitlab') {
+  if (!fid) return { ok: false, reason: 'feature id required' };
+  const title = yamlFeatureScalar(statusText, fid, 'title') || fid;
+  const prd = findPrdPath(fid);
+  const acIds = prd ? parsePrdAcIds(prd) : [];
+  const converge = readGateArtifact('converge', fid);
+  const plan = readGateArtifact('plan-check', fid);
+  const acTest = readGateArtifact('ac-test-check', fid);
+  const contract = readGateArtifact('contract-check', fid);
+  const review = readJsonFile(join(root, `gothamFiles/.gate/${fid}-review.json`), null);
+  const verify = readJsonFile(join(root, 'gothamFiles/.gate/verify-last.json'), null);
+  const lines = [
+    provider === 'github' ? `# ${fid}: ${title}` : `## ${fid}: ${title}`,
+    '',
+    '### Summary',
+    `Ships **${title}** (${fid}).`,
+    '',
+    '### Acceptance criteria',
+    ...(acIds.length
+      ? acIds.map((ac) => `- [ ] ${ac.num}. ${ac.text}`)
+      : ['- [ ] PRD acceptance criteria missing']),
+    '',
+    '### Gates',
+    `- Plan-check: ${plan?.verdict ?? 'pending'}`,
+    `- AC→test: ${acTest?.verdict ?? 'pending'}`,
+    `- Contract: ${contract?.verdict ?? (openapiPath(fid) ? 'pending' : 'n/a')}`,
+    `- Converge: ${converge?.verdict ?? 'pending'}`,
+  ];
+  if (review) {
+    lines.push(
+      `- Review: bugbot ${review.bugbot_verdict ?? '?'} / security ${review.security_verdict ?? '?'} (${review.findings_count ?? 0} findings)`
+    );
+  }
+  if (verify?.summary) lines.push(`- Verify: ${verify.summary}`);
+  lines.push('', '### Traceability', '');
+  const trace = join(root, 'gothamFiles/docs/TRACEABILITY.md');
+  if (existsSync(trace)) {
+    const rows = readFileSync(trace, 'utf8')
+      .split('\n')
+      .filter((line) => line.includes(`| ${fid} `) || line.includes(`|${fid}|`));
+    lines.push(...(rows.length ? rows.slice(0, 15) : ['- No TRACEABILITY rows for this feature']));
+  } else {
+    lines.push('- TRACEABILITY.md missing');
+  }
+  lines.push('', '### Test plan', '- [ ] Run feature smoke / CI', '- [ ] Walk AC checklist above');
+  const out = join(root, `gothamFiles/.gate/${fid}-mr-body.md`);
+  mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
+  writeFileSync(out, `${lines.join('\n')}\n`);
+  return { ok: true, path: relPath(out), provider, feature: fid };
+}
+
+function parseSemverTag(tag) {
+  const m = String(tag ?? '')
+    .replace(/^v/i, '')
+    .match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!m) return null;
+  return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]), tag: String(tag) };
+}
+
+function listVersionTags() {
+  if (!isGitRepo()) return [];
+  const result = spawnSync('git', ['tag', '--list', 'v*', '--sort=-v:refname'], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 10000,
+  });
+  if (result.status !== 0) return [];
+  return result.stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function commitsSinceRef(ref) {
+  if (!isGitRepo()) return [];
+  const args = ref ? ['log', `${ref}..HEAD`, '--pretty=format:%s'] : ['log', '--pretty=format:%s'];
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 15000 });
+  if (result.status !== 0) return [];
+  return result.stdout.split('\n').map((line) => line.trim()).filter(Boolean);
+}
+
+function inferSemverBump(commits) {
+  if (!commits.length) return null;
+  let major = false;
+  let minor = false;
+  let patch = false;
+  for (const line of commits) {
+    if (/^[^!]*!:|BREAKING CHANGE:/i.test(line)) {
+      major = true;
+      break;
+    }
+    if (/^feat(\(|:|!)/.test(line)) minor = true;
+    if (/^fix(\(|:|!)/.test(line)) patch = true;
+  }
+  if (major) return 'major';
+  if (minor) return 'minor';
+  if (patch) return 'patch';
+  return 'patch';
+}
+
+function bumpSemver(current, bump) {
+  if (!current) return bump === 'major' ? '1.0.0' : bump === 'minor' ? '0.1.0' : '0.0.1';
+  const next = { ...current };
+  if (bump === 'major') return `${next.major + 1}.0.0`;
+  if (bump === 'minor') return `${next.major}.${next.minor + 1}.0`;
+  return `${next.major}.${next.minor}.${next.patch + 1}`;
+}
+
+function promoteChangelogUnreleased(version) {
+  const path = join(root, 'CHANGELOG.md');
+  if (!existsSync(path)) return { ok: false, reason: 'CHANGELOG.md missing' };
+  const text = readFileSync(path, 'utf8');
+  if (!text.includes('## [Unreleased]')) return { ok: false, reason: 'CHANGELOG.md missing ## [Unreleased]' };
+  const date = new Date().toISOString().slice(0, 10);
+  const next = text.replace(
+    '## [Unreleased]',
+    `## [Unreleased]\n\n## [${version}] - ${date}`
+  );
+  writeFileSync(path, next);
+  return { ok: true, path: relPath(path), version, date };
+}
+
+/** Milestone release tag — semver from conventional commits since last v* tag. */
+export function runReleaseTag({ milestone = null, dryRun = true, tagOverride = null } = {}) {
+  if (!isGitRepo()) return { ok: false, reason: 'not a git repository' };
+  const tags = listVersionTags();
+  const latestTag = tags[0] ?? null;
+  const latestSemver = latestTag ? parseSemverTag(latestTag) : null;
+  const commits = commitsSinceRef(latestTag);
+  if (!commits.length) return { ok: false, reason: 'no commits since last tag' };
+  const bump = inferSemverBump(commits);
+  const version = tagOverride?.replace(/^v/i, '') ?? bumpSemver(latestSemver, bump);
+  const tag = tagOverride ?? `v${version}`;
+  const lintTag = validateConventionalCommitMessage(`chore(release): ${version}`);
+  const header = `chore(release): tag ${tag}`;
+  const payload = {
+    ok: true,
+    dry_run: dryRun,
+    milestone,
+    previous_tag: latestTag,
+    proposed_tag: tag,
+    version,
+    bump,
+    commits: commits.length,
+    header,
+    lint_ok: lintTag.ok,
+  };
+  if (dryRun) return payload;
+  const annotated = spawnSync('git', ['tag', '-a', tag, '-m', header], { cwd: root, encoding: 'utf8', timeout: 15000 });
+  if (annotated.status !== 0) {
+    return { ok: false, reason: annotated.stderr?.trim() || 'git tag failed', ...payload, dry_run: true };
+  }
+  const changelog = promoteChangelogUnreleased(version);
+  mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
+  writeJsonAtomic(join(root, 'gothamFiles/.gate/last-release-tag.json'), {
+    at: new Date().toISOString(),
+    tag,
+    version,
+    bump,
+    milestone,
+    changelog: changelog.ok ? changelog : { ok: false, reason: changelog.reason },
+  });
+  return { ...payload, dry_run: false, tagged: true, changelog };
 }
 
 export function writeOrientation(payload) {
   const dir = join(root, 'gothamFiles/.gate');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'orientation.json'), JSON.stringify(payload, null, 2));
+  const { agent, detail } = partitionOrientation(payload);
+  writeTextAtomic(join(dir, 'orientation.json'), `${JSON.stringify(agent, null, 2)}\n`);
+  if (detail) {
+    writeTextAtomic(join(dir, 'orientation-detail.json'), `${JSON.stringify(detail, null, 2)}\n`);
+  }
 }
 
 export function readAnalyzeCache(fid, text) {
@@ -5044,10 +9775,11 @@ export function readAnalyzeCache(fid, text) {
 export function writeAnalyzeCache(fid, text, result) {
   const dir = join(root, 'gothamFiles/.gate');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(
-    join(dir, `${fid}-analyze-cache.json`),
-    JSON.stringify({ fingerprint: featureStateFingerprint(text, fid), result, at: new Date().toISOString() }, null, 2)
-  );
+  writeJsonAtomic(join(dir, `${fid}-analyze-cache.json`), {
+    fingerprint: featureStateFingerprint(text, fid),
+    result,
+    at: new Date().toISOString(),
+  });
 }
 
 export function runNpmAuditCheck() {
@@ -5056,30 +9788,77 @@ export function runNpmAuditCheck() {
 
 export function runDependencyAuditCheck() {
   const items = [];
-  const pm = detectPackageManager(root);
-  if (!pm || !existsSync(join(root, 'package.json'))) return { items, verdict: 'PASS' };
-  const r =
-    pm === 'yarn'
-      ? spawnSync('yarn', ['audit', '--level', 'high', '--json'], { cwd: root, shell: true, encoding: 'utf8' })
-      : pm === 'pnpm'
-        ? spawnSync('pnpm', ['audit', '--audit-level', 'high'], { cwd: root, shell: true, encoding: 'utf8' })
-        : spawnSync('npm', ['audit', '--audit-level=high', '--json'], { cwd: root, shell: true, encoding: 'utf8' });
-  if (r.status === 0) return { items, verdict: 'PASS' };
-  if (pm === 'pnpm') {
-    items.push({ level: 'concern', message: 'Fox dependency patrol — pnpm audit reported issues' });
-    return { items, verdict: items.length ? 'CONCERNS' : 'PASS' };
-  }
-  try {
-    const data = JSON.parse(r.stdout || '{}');
-    const vuln = data.metadata?.vulnerabilities ?? {};
-    const high = (vuln.high ?? 0) + (vuln.critical ?? 0);
-    if (high > 0) {
-      items.push({ level: 'concern', message: `Fox dependency patrol — ${high} HIGH/CRITICAL CVE(s) — ${pm} audit` });
+  let tool = null;
+  let result = null;
+  if (existsSync(join(root, 'package.json'))) {
+    const pm = detectPackageManager(root);
+    if (pm) {
+      tool = `${pm} audit`;
+      const args =
+        pm === 'yarn'
+          ? ['audit', '--level', 'high', '--json']
+          : pm === 'pnpm'
+            ? ['audit', '--audit-level', 'high']
+            : ['audit', '--audit-level=high', '--json'];
+      result = runPackageManagerCommand(root, args);
     }
-  } catch {
-    items.push({ level: 'concern', message: `Fox dependency patrol — ${pm} audit reported issues` });
+  } else if (existsSync(join(root, 'pyproject.toml')) || existsSync(join(root, 'requirements.txt'))) {
+    tool = 'pip-audit';
+    result = spawnSync('pip-audit', ['--format', 'json'], { cwd: root, encoding: 'utf8', timeout: 120000 });
+  } else if (existsSync(join(root, 'go.mod'))) {
+    tool = 'govulncheck';
+    result = spawnSync('govulncheck', ['./...'], { cwd: root, encoding: 'utf8', timeout: 120000 });
+  } else if (existsSync(join(root, 'Gemfile'))) {
+    tool = 'bundle audit';
+    result = spawnSync('bundle', ['audit', 'check'], { cwd: root, encoding: 'utf8', timeout: 120000 });
+  } else if (existsSync(join(root, 'Cargo.toml'))) {
+    tool = 'cargo audit';
+    result = spawnSync('cargo', ['audit', '--json'], { cwd: root, encoding: 'utf8', timeout: 120000 });
   }
-  return { items, verdict: items.length ? 'CONCERNS' : 'PASS' };
+  if (!tool) return { items, verdict: 'PASS', tool: null, summary: 'no supported dependency manifest detected' };
+  if (result?.error?.code === 'ENOENT') {
+    items.push({ level: 'concern', message: `Fox dependency patrol — ${tool} unavailable; install it to audit this stack` });
+  } else if (result?.status !== 0) {
+    const output = `${result?.stdout ?? ''}\n${result?.stderr ?? ''}`;
+    let critical = 0;
+    let high = 0;
+    try {
+      const data = JSON.parse(result?.stdout || '{}');
+      const vuln = data.metadata?.vulnerabilities ?? {};
+      critical = Number(vuln.critical ?? 0);
+      high = Number(vuln.high ?? 0);
+    } catch {
+      critical = (output.match(/\bcritical\b/gi) ?? []).length;
+      high = (output.match(/\bhigh\b/gi) ?? []).length;
+    }
+    items.push({
+      level: critical > 0 ? 'fail' : 'concern',
+      message: `Fox dependency patrol — ${tool} reported ${critical ? `${critical} critical` : high ? `${high} high` : 'vulnerabilities or audit errors'}`,
+    });
+  }
+  const verdict = items.some((item) => item.level === 'fail') ? 'FAIL' : items.length ? 'CONCERNS' : 'PASS';
+  return { items, verdict, tool, summary: result?.status === 0 ? 'no vulnerabilities reported' : items[0]?.message };
+}
+
+export function writeDependencyAuditReport() {
+  const result = runDependencyAuditCheck();
+  const out = join(root, 'gothamFiles/docs/DEPENDENCY_AUDIT.md');
+  const lines = [
+    '# Dependency audit',
+    '',
+    `> Fox-generated ${new Date().toISOString()}`,
+    '',
+    `- **Tool:** ${result.tool ?? 'none'}`,
+    `- **Verdict:** ${result.verdict}`,
+    `- **Summary:** ${result.summary ?? 'No findings'}`,
+    '',
+    '## Findings',
+    ...(result.items.length ? result.items.map((item) => `- **${item.level.toUpperCase()}** — ${item.message}`) : ['- None reported']),
+    '',
+  ];
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, lines.join('\n'));
+  return { ...result, path: relPath(out) };
 }
 
 export function runCoverageCheck(config, track = 'gotham') {
@@ -5111,72 +9890,94 @@ export function runCoverageCheck(config, track = 'gotham') {
 }
 
 /** Re-run last verify claim — iron law enforcement (fox.md). */
-export function spotVerifyEvidence() {
+export function spotVerifyEvidence(feature = null) {
   const p = join(root, 'gothamFiles/.gate/verify-last.json');
-  if (!existsSync(p)) return { ok: false, message: 'No verify evidence on file' };
+  if (!existsSync(p)) return { ok: false, status: 'SKIP', message: 'No verify evidence on file — spot-check did not run' };
   let data;
   try {
     data = JSON.parse(readFileSync(p, 'utf8'));
   } catch {
-    return { ok: false, message: 'verify-last.json unreadable' };
+    return { ok: false, status: 'FAIL', message: 'verify-last.json unreadable' };
   }
   const last = data.last ?? data.entries?.[data.entries.length - 1];
-  if (!last?.claim) return { ok: false, message: 'No claim to spot-check' };
-  if (!existsSync(join(root, 'package.json'))) return { ok: true, message: 'Non-Node project — skip spot-check' };
-
-  let actual = 1;
-  let cmdLabel = null;
-
-  // ponytail: claim "verify" (and DX_SETUP) — re-run DX cmds; do not pass feature paths into pnpm -r
-  if (last.claim === 'verify') {
-    const dxCommands = parseDxSetupVerifyCommands(root);
-    if (dxCommands) {
-      actual = 0;
-      const ran = [];
-      for (const cmd of Object.values(dxCommands)) {
-        const r = runVerifyCommand(root, cmd);
-        ran.push(cmd);
-        if (r.status !== 0) {
-          actual = r.status ?? 1;
-          break;
-        }
-      }
-      cmdLabel = ran.join(' && ');
-    } else {
-      const r = runPackageScript(root, 'test', []);
-      actual = r.status ?? 1;
-      cmdLabel = r.cmd;
-    }
-  } else {
-    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    const scriptMap = { tests: 'test', test: 'test', lint: 'lint', typecheck: 'typecheck' };
-    const script = scriptMap[last.claim] ?? last.claim;
-    if (!pkg.scripts?.[script]) return { ok: true, message: `No script "${script}" — skip` };
-    // feature-scoped args only for non-recursive-safe single-package scripts — skip under pnpm -r
-    const r = runPackageScript(root, script, []);
-    actual = r.status ?? 1;
-    cmdLabel = r.cmd;
+  if (!last?.claim) return { ok: false, status: 'SKIP', message: 'No claim to spot-check — spot-check did not run' };
+  if (feature && !last.feature) {
+    return { ok: false, status: 'FAIL', message: `Verify evidence missing feature ${feature}` };
   }
-
+  if (feature && last.feature !== feature) {
+    return { ok: false, status: 'FAIL', message: `Verify evidence is for ${last.feature}, not ${feature}` };
+  }
+  if (!existsSync(join(root, 'package.json'))) {
+    return { ok: false, status: 'SKIP', claim: last.claim, message: 'Non-Node project — spot-check skipped' };
+  }
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const scriptMap = { tests: 'test', test: 'test', lint: 'lint', typecheck: 'typecheck', verify: 'test' };
+  const script = scriptMap[last.claim] ?? last.claim;
+  if (!pkg.scripts?.[script]) {
+    return { ok: false, status: 'SKIP', claim: last.claim, message: `No script "${script}" — spot-check skipped` };
+  }
+  const featureArgs = last.feature
+    ? findTestFilesForFeature(last.feature)
+        .slice(0, 12)
+        .map((file) => relPath(file))
+        .filter(Boolean)
+    : [];
+  const spotCwd =
+    featureArgs.length > 0 ? packageRootForRelPath(featureArgs[0]) : root;
+  const spotTestArgs =
+    featureArgs.length > 0
+      ? featureArgs.map((file) => testPathWithinPackage(file))
+      : [];
+  const r = runPackageScript(spotCwd, script, spotTestArgs);
+  const actual = r.status ?? 1;
   const claimed = Number(last.exit ?? 0);
   const ok = actual === 0 && claimed === 0;
-  if (ok) {
-    last.source = 'fox_spot_verify';
-    last.spot_verified_at = new Date().toISOString();
-    last.spot_command = cmdLabel;
-    last.code_fingerprint = computeCodeFingerprint(root);
-    data.last = last;
-    if (Array.isArray(data.entries) && data.entries.length) {
-      data.entries[data.entries.length - 1] = last;
-    }
-    writeFileSync(p, JSON.stringify(data, null, 2));
+  if (!ok) {
+    return {
+      ok: false,
+      status: 'FAIL',
+      claimed,
+      actual,
+      claim: last.claim,
+      message: `Fox spot-check FAIL — claimed exit ${claimed}, actual ${actual}`,
+    };
   }
+  // Design first — do not upgrade code evidence if design stamps fail.
+  const designSpot = spotVerifyDesignEvidence(feature ?? last.feature ?? null);
+  if (designSpot.status === 'FAIL') {
+    return {
+      ok: false,
+      status: 'FAIL',
+      claim: last.claim,
+      message: designSpot.message,
+      design: designSpot,
+    };
+  }
+  withFileLock(p, () => {
+    const current = JSON.parse(readFileSync(p, 'utf8'));
+    const entries = Array.isArray(current.entries) ? current.entries : [];
+    const index = entries.findIndex((entry) => entry.at === last.at && entry.claim === last.claim);
+    if (index < 0) return;
+    const verified = {
+      ...entries[index],
+      source: 'fox_spot_verify',
+      spot_verified_at: new Date().toISOString(),
+      spot_command: r.cmd,
+      code_fingerprint: computeCodeFingerprint(root),
+    };
+    entries[index] = verified;
+    current.entries = entries;
+    if (current.last?.at === last.at && current.last?.claim === last.claim) current.last = verified;
+    writeTextAtomic(p, `${JSON.stringify(current, null, 2)}\n`);
+  });
   return {
-    ok,
+    ok: true,
+    status: 'PASS',
     claimed,
     actual,
     claim: last.claim,
-    message: ok ? 'Fox spot-check — claim verified' : `Fox spot-check FAIL — claimed exit ${claimed}, actual ${actual}`,
+    message: 'Fox spot-check — claim verified',
+    design: designSpot.status === 'SKIP' ? undefined : designSpot,
   };
 }
 
@@ -5198,39 +9999,101 @@ export function buildRobinPayloads(status, options = {}) {
   const subStep = fid ? nextFeatureSubStep(status.text, fid).step : null;
   const pf = buildPreflight(status.phase, fid, findProjectSkill(status.text), subStep, track);
   const patrol = patrolStateRel();
-  const worktree =
+  const worktreeResult =
     autoDispatch && fid ? prepareRobinWorktree(parallel.robin, fid, config) : null;
-  const featureLane =
+  const featureLaneResult =
     autoDispatch && parallel.feature_lane
       ? prepareFeatureWorktree(parallel.feature_lane, config)
       : null;
+  const worktree = worktreeResult?.ok === false ? null : worktreeResult;
+  const featureLane = featureLaneResult?.ok === false ? null : featureLaneResult;
   const worktreeLine = worktree
     ? `WORKTREE: ${worktree.path} — write deliverables here only; Alfred merges on review PASS`
     : null;
+  const tiering = graphModelTieringEnabled(config);
+  const modelTier = tiering ? modelTierForRobin(parallel.robin) : null;
+  const runId = ensureGraphRunId(fid);
+  const tokenBudget = graphNodeTokenBudget(config);
+  const spawn = graphSpawnPolicy('agent');
+  const fileLocks = [
+    ...(Array.isArray(parallel.file_locks) ? parallel.file_locks : []),
+    parallel.deliverable,
+  ].filter(Boolean);
+  const orgCheck = validateOrgFileLocks(parallel.robin, fileLocks, config);
+  const orgNode = orgCheck.node;
+  const identity = buildGraphIdentity({
+    feature: fid,
+    nodeId: parallel.robin,
+    nodeKind: 'agent',
+    nodeType: 'robin',
+    runId,
+  });
+  const spawnAssert = assertSpawnPolicy({ parent_kind: 'deterministic', child_kind: 'agent' });
   return {
     at: new Date().toISOString(),
     opportunity: parallel,
-    auto_dispatch: autoDispatch,
+    auto_dispatch: autoDispatch && !orgCheck.blocking,
+    ...identity,
+    spawn_policy: spawn,
+    spawn_ok: spawnAssert.ok,
+    token_budget: tokenBudget,
+    org_graph: {
+      source: orgCheck.org_source,
+      mandate: orgNode?.mandate ?? null,
+      owns: orgNode?.owns ?? [],
+      file_lock_warnings: orgCheck.warnings,
+      blocking: orgCheck.blocking,
+    },
+    ...(modelTier ? { model_tier: modelTier } : {}),
+    barrier: {
+      required: true,
+      pattern: 'diamond',
+      merge: 'Alfred main thread + dual reviewer PASS before worktree merge',
+      command: `node scripts/alfred-fox.mjs --robin-barrier --feature ${fid ?? 'FN'} --robin ${parallel.robin}`,
+      node_kind: 'join',
+    },
     worktree,
+    worktree_error: worktreeResult?.ok === false ? worktreeResult.reason : null,
     feature_lane_worktree: featureLane,
-    alfred_line: autoDispatch
-      ? worktree
-        ? `Robin ${parallel.robin} in worktree — ${parallel.task}`
-        : `Robin ${parallel.robin} dispatched — ${parallel.task}`
-      : `Master Bruce — ${parallel.robin} can ${parallel.task} while we continue the main loop. Proceed in parallel?`,
+    feature_lane_worktree_error: featureLaneResult?.ok === false ? featureLaneResult.reason : null,
+    alfred_line: orgCheck.blocking
+      ? `Robin ${parallel.robin} blocked — file_locks outside org mandate; fix locks or set graph_org_strict=false`
+      : autoDispatch
+        ? worktree
+          ? `Robin ${parallel.robin} in worktree — ${parallel.task}`
+          : `Robin ${parallel.robin} dispatched — ${parallel.task}`
+        : `Master Bruce — ${parallel.robin} can ${parallel.task} while we continue the main loop. Proceed in parallel?`,
     robin_task: {
       subagent_type: robinAgents[parallel.robin] ?? 'generalPurpose',
       readonly: parallel.robin === 'tim',
+      ...(modelTier ? { model_tier: modelTier } : {}),
+      ...identity,
+      spawn_policy: spawn,
+      token_budget: tokenBudget,
+      contract: {
+        inputs: pf,
+        outputs: [parallel.deliverable ?? 'see MISSION'],
+        done_when: parallel.task,
+      },
       description: `${parallel.robin} — ${parallel.task}`,
       prompt: [
         'Robin dispatch — Batman ops. Fresh context — do not rely on chat history.',
+        `GRAPH: graph_id=${identity.graph_id} run_id=${identity.run_id} node_id=${identity.node_id} node_kind=agent`,
+        `ORG MANDATE: ${orgNode?.mandate ?? 'unscoped'} · owns ${(orgNode?.owns ?? []).join(', ') || '∅'}`,
+        `SPAWN POLICY: may_spawn_agents=false — do not nest Robins/Tasks; on_timeout=sequential_fallback`,
+        tokenBudget > 0 ? `TOKEN BUDGET: soft cap ${tokenBudget} tokens for this node` : '',
+        ...(modelTier ? [modelTierPromptLine(modelTier)] : []),
         `@${patrol}`,
         `FILES: ${pf.map((f) => `@${f}`).join(' ')}`,
         worktreeLine,
         `MISSION: ${parallel.task}`,
+        `INPUTS: ${pf.join(', ')}`,
+        `OUTPUTS: ${parallel.deliverable ?? 'deliverable path in MISSION'}`,
+        `DONE WHEN: ${parallel.task}`,
         'DELIVERABLE: [path Alfred sets in mission]',
         'STOP WHEN: deliverable exists and lint-clean',
-        'DO NOT: edit project-status.yml; no yaml flags; ponytail diff only',
+        'DO NOT: edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks; inherit file_locks + SoT only',
+        'ON TIMEOUT: stop; Alfred continues sequentially (sequential_fallback)',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -5240,15 +10103,42 @@ export function buildRobinPayloads(status, options = {}) {
       quality: 'Check ponytail, secrets, tests — VERDICT PASS|FAIL',
       merge_worktree: worktree ? `On dual PASS run Fox --worktree-merge --robin ${parallel.robin} --feature ${fid}` : null,
     },
+    blocked: orgCheck.blocking,
   };
 }
 
-export function writeReworkCheckpoint(fid, subStep, reason = '') {
+export function writeReworkCheckpoint(fid, subStep, reason = '', options = {}) {
+  if (!isValidFeatureId(fid)) throw new Error(`Invalid feature id: ${fid}`);
   const p = join(root, 'gothamFiles/.gate/rework.json');
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  const payload = { feature: fid, sub_step: subStep, reason, at: new Date().toISOString() };
-  writeFileSync(p, JSON.stringify(payload, null, 2));
-  return payload;
+  const requestedCategories = Array.isArray(options.categories)
+    ? options.categories.filter((category) => ['requirement', 'design', 'architecture', 'quality', 'implementation'].includes(category))
+    : [];
+  const categories = requestedCategories.length ? [...new Set(requestedCategories)] : classifyDemoFeedback(reason);
+  const payload = { feature: fid, sub_step: subStep, reason, categories, at: new Date().toISOString() };
+  writeJsonAtomic(p, payload);
+  const rejectionPath = demoRejectionsPath(fid);
+  const rejection = withFileLock(rejectionPath, () => {
+    const current = readJsonFile(rejectionPath, { feature: fid, count: 0, events: [] });
+    const next = {
+      feature: fid,
+      count: Number(current.count ?? 0) + 1,
+      events: [...(Array.isArray(current.events) ? current.events : []), payload],
+    };
+    writeJsonAtomic(rejectionPath, next);
+    return next;
+  });
+  const durable = categories.some((category) => category !== 'implementation');
+  writeJsonAtomic(docsReconciliationPath(fid), {
+    feature: fid,
+    required: durable,
+    reconciled: !durable,
+    categories,
+    artifacts_touched: [],
+    rejection_count: rejection.count,
+    at: payload.at,
+  });
+  return { ...payload, rejection_count: rejection.count, docs_reconciliation_required: durable };
 }
 
 export function readReworkCheckpoint() {
@@ -5259,6 +10149,87 @@ export function readReworkCheckpoint() {
   } catch {
     return null;
   }
+}
+
+function readJsonFile(path, fallback = null) {
+  if (!existsSync(path)) return fallback;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function demoRejectionsPath(fid) {
+  return join(root, `gothamFiles/.gate/${fid}-rejections.json`);
+}
+
+function docsReconciliationPath(fid) {
+  return join(root, `gothamFiles/.gate/${fid}-docs-reconciled.json`);
+}
+
+export function classifyDemoFeedback(reason = '') {
+  const text = String(reason).toLowerCase();
+  const categories = [];
+  if (/\b(requirement|scope|acceptance|ac\b|behavior|behaviour|feature|prd)\b/.test(text)) categories.push('requirement');
+  if (/\b(design|token|theme|color|colour|font|spacing|visual|component contract)\b/.test(text)) categories.push('design');
+  if (/\b(architecture|api|schema|database|data model|contract|migration)\b/.test(text)) categories.push('architecture');
+  if (/\b(security|nfr|performance|accessibility|constraint|compliance|availability)\b/.test(text)) categories.push('quality');
+  if (categories.length === 0 && /\b(implementation[- ]only|bug|defect|regression|broken)\b/.test(text)) {
+    categories.push('implementation');
+  }
+  return categories.length ? [...new Set(categories)] : ['requirement'];
+}
+
+export function readDemoRejectionState(fid) {
+  if (!isValidFeatureId(fid)) return null;
+  const persisted = readJsonFile(demoRejectionsPath(fid));
+  if (persisted) return persisted;
+  const legacy = readReworkCheckpoint();
+  if (legacy?.feature === fid) {
+    return { feature: fid, count: 1, events: [legacy], legacy: true };
+  }
+  return { feature: fid, count: 0, events: [] };
+}
+
+export function readDocsReconciliationState(fid) {
+  if (!isValidFeatureId(fid)) return null;
+  const persisted = readJsonFile(docsReconciliationPath(fid));
+  if (persisted) return persisted;
+  const rejection = readDemoRejectionState(fid);
+  if ((rejection?.count ?? 0) === 0) return null;
+  return {
+    feature: fid,
+    required: true,
+    reconciled: false,
+    categories: rejection.events?.at(-1)?.categories ?? ['requirement'],
+    artifacts_touched: [],
+    rejection_count: rejection.count,
+    legacy: true,
+  };
+}
+
+export function markDocsReconciled(fid, artifacts = []) {
+  if (!isValidFeatureId(fid)) throw new Error(`Invalid feature id: ${fid}`);
+  const current = readDocsReconciliationState(fid) ?? {
+    feature: fid,
+    required: true,
+    categories: ['requirement'],
+    rejection_count: readDemoRejectionState(fid)?.count ?? 0,
+  };
+  const touched = [...new Set(artifacts.filter(Boolean))];
+  if (current.required && touched.length === 0) {
+    return { ok: false, error: 'at least one reconciled source-of-truth artifact is required' };
+  }
+  const payload = {
+    ...current,
+    ok: true,
+    reconciled: true,
+    artifacts_touched: touched,
+    reconciled_at: new Date().toISOString(),
+  };
+  writeJsonAtomic(docsReconciliationPath(fid), payload);
+  return payload;
 }
 
 export function orientationCacheValid(maxAgeMs = 120000) {
@@ -5279,24 +10250,26 @@ export function orientationCacheValid(maxAgeMs = 120000) {
 export function writeVerifyEvidence(entry) {
   const p = join(root, 'gothamFiles/.gate/verify-last.json');
   mkdirSync(join(root, 'gothamFiles/.gate'), { recursive: true });
-  let data = { entries: [] };
-  if (existsSync(p)) {
-    try {
-      data = JSON.parse(readFileSync(p, 'utf8'));
-    } catch {
-      data = { entries: [] };
+  withFileLock(p, () => {
+    let data = { entries: [] };
+    if (existsSync(p)) {
+      try {
+        data = JSON.parse(readFileSync(p, 'utf8'));
+      } catch {
+        data = { entries: [] };
+      }
     }
-  }
-  data.entries = data.entries ?? [];
-  const enriched = {
-    ...entry,
-    at: new Date().toISOString(),
-    code_fingerprint: computeCodeFingerprint(root),
-    context_fingerprint: entry.context_fingerprint ?? readContextFingerprintFromState(),
-  };
-  data.entries.push(enriched);
-  data.last = data.entries[data.entries.length - 1];
-  writeFileSync(p, JSON.stringify(data, null, 2));
+    data.entries = data.entries ?? [];
+    const enriched = {
+      ...entry,
+      at: new Date().toISOString(),
+      code_fingerprint: computeCodeFingerprint(root),
+      context_fingerprint: entry.context_fingerprint ?? readContextFingerprintFromState(),
+    };
+    data.entries.push(enriched);
+    data.last = data.entries[data.entries.length - 1];
+    writeTextAtomic(p, `${JSON.stringify(data, null, 2)}\n`);
+  });
 }
 
 function readContextFingerprintFromState() {
@@ -5306,10 +10279,61 @@ function readContextFingerprintFromState() {
   return m ? m[1] : null;
 }
 
+export function deriveBruceNextAction(bruceAction, context = {}) {
+  switch (bruceAction) {
+    case 'confirm_team':
+      return 'Tell Alfred how many humans will build this and whether work is solo, sequential, paired, or parallel ownership.';
+    case 'confirm_design_sources':
+      return 'Share Figma, Adobe XD, or web reference URLs for the UI — or say none if we should define look and feel later.';
+    case 'confirm_schedule':
+      return 'Give a target production/go-live date (YYYY-MM-DD or clear month), or say none and Alfred will propose dated milestones.';
+    case 'proceed':
+      return 'Review the kickoff debrief, then say “proceed” or describe what must change.';
+    case 'approve_feature_list':
+      return 'Review the feature list, then approve it or describe the required changes.';
+    case 'approve':
+      return 'Review the demo, then say “I approve” or describe the changes you found.';
+    case 'commit':
+      return 'Say “commit” or “I approve” when ready — Alfred will sync ROADMAP + CHANGELOG and commit to git.';
+    case 'feature_list_from_requirements':
+      return 'Say proceed to draft FEATURE_LIST from your supplied requirements, or request research, PRFAQ, or grill if you still want them.';
+    case 'reconcile_docs':
+      return 'Review the proposed source-of-truth document updates; code remains blocked until they are reconciled.';
+    case 'escalate_demo':
+      return 'Restate the feature acceptance criteria or approve a focused Tower review; three demo rejections have stopped automatic rework.';
+    case 'production_readiness_suggested':
+      return 'Say yes when you want Solstice to run the production-readiness audit.';
+    case 'block': {
+      const issue = context.gate_issue?.message ?? context.gate_issue ?? '';
+      if (/graph|intent debt|SoT|TRACEABILITY|spot-check|converge/i.test(String(issue))) {
+        return `Alfred is closing graph gaps before demo${issue ? ` — ${issue}` : ''}. Nothing needed from Bruce until ready.`;
+      }
+      const layer = context.failure_layer ? ` (${context.failure_layer} layer)` : '';
+      return `Resolve the current blocker${layer}${issue ? `: ${issue}` : ''}.`;
+    }
+    default:
+      return 'Nothing is required from Bruce now; Alfred owns the next workflow step.';
+  }
+}
+
+export function formatBruceActionHuman(orient = {}) {
+  return deriveBruceNextAction(orient.bruce_action ?? 'none', {
+    failure_layer: orient.failure_layer,
+    gate_issue: orient.gate_issues?.[0],
+  });
+}
+
 export function buildOrientation(status) {
   const mode = detectMode();
-  const config = readAlfredConfig();
-  if (status && ['discovery', 'prd'].includes(status.phase)) {
+  const rawConfig = readAlfredConfig();
+  if (mode === 'RETROFIT' && standardsNeedsDiscovery()) {
+    try {
+      discoverStandards(false);
+    } catch {
+      /* optional */
+    }
+  }
+  if (status) {
     applyAutoGothamLiteTrack(status);
     status = readStatus() ?? status;
   }
@@ -5321,9 +10345,11 @@ export function buildOrientation(status) {
     }
   }
   if (!status) {
+    const engagement = detectEngagementMode('');
     return {
       at: new Date().toISOString(),
       mode,
+      engagement_mode: mode === 'RETROFIT' ? 'retrofit' : engagement,
       phase: null,
       feature: null,
       sub_step: null,
@@ -5332,8 +10358,9 @@ export function buildOrientation(status) {
       next: mode === 'RETROFIT' ? 'retrofit survey' : 'discovery',
       gate_verdict: 'PASS',
       bruce_action: 'none',
+      bruce_next_action: deriveBruceNextAction('none'),
       fox_tasks: ['orient'],
-      config,
+      config: rawConfig,
     };
   }
   const { text, phase, feature: rawFeature } = status;
@@ -5341,6 +10368,7 @@ export function buildOrientation(status) {
   const track = text.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'gotham';
   const features = parseFeatures(text);
   const complexity = inferComplexity(text, features.length);
+  const teamState = readTeamState(text);
   let subStep = null;
   let next = phaseNext(phase, text);
   if (phase === 'feature_loop' && feature) {
@@ -5348,24 +10376,29 @@ export function buildOrientation(status) {
     subStep = n.step;
     next = n.label;
   }
+  const config = applyLaptopModePreset(rawConfig, phase, text, feature, subStep);
   const gate = runGates({ verify: false, light: !featureLoopGateMandatory(config, phase) });
   const parallel = detectParallelOpportunity(text, phase);
   const liteHint = suggestGothamLiteTrack(root, text, features.length);
-  const autoRobin = shouldAutoRobin(config, parallel, complexity);
+  const autoRobin = shouldAutoRobin(config, parallel, complexity, teamState);
   const robinPayloads = parallel ? buildRobinPayloads(status, { auto_dispatch: autoRobin }) : null;
   const waveOpportunity =
     feature && subStep != null && shouldUseWave(phase, subStep, feature, config, track);
   const pendingWave = feature ? (readFeatureTasks(feature)?.tasks?.filter((t) => !t.passes) ?? []) : [];
   const waveRequired =
-    waveOpportunity && pendingWave.length >= 2 && configFlag(config, 'wave_auto_dispatch', true);
+    waveOpportunity &&
+    pendingWave.length >= 2 &&
+    parallelDispatchEnabled(config, complexity, teamState).wave;
   const wavePayloads = waveOpportunity
     ? buildWavePayloads({ text, phase, feature }, subStep, {
-        auto_dispatch: shouldAutoWave(config, true, complexity) || waveRequired,
+        auto_dispatch: shouldAutoWave(config, true, complexity, teamState) || waveRequired,
       })
     : null;
-  const waveAutoDispatch = (shouldAutoWave(config, waveOpportunity, complexity) || waveRequired) && !!wavePayloads;
+  const waveAutoDispatch =
+    (shouldAutoWave(config, waveOpportunity, complexity, teamState) || waveRequired) && !!wavePayloads;
   let bruceAction = 'none';
   if (phase === 'feature_loop' && feature && subStep === '5') bruceAction = 'approve';
+  if (phase === 'feature_loop' && feature && subStep === '5.1') bruceAction = 'commit';
   if (gate.verdict === 'FAIL' && ['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase)) {
     bruceAction = 'block';
   }
@@ -5380,6 +10413,41 @@ export function buildOrientation(status) {
     bruceAction = 'production_readiness_suggested';
   }
   const openQuestions = getAllOpenQuestions(text);
+  const planningState = planningWorkflow(text, readWorkflowTrackOverrides(text));
+  if (
+    ['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase) &&
+    !phaseIsDone(text, 'kickoff')
+  ) {
+    bruceAction = 'block';
+  }
+  if (
+    ((phase === 'discovery' && existsSync(join(root, 'gothamFiles/docs/FEATURE_LIST.md'))) ||
+      ['prd', 'architecture', 'feature_loop', 'design_system'].includes(phase)) &&
+    !featureListApprovalDone(text)
+  ) {
+    bruceAction = 'block';
+  }
+  if (
+    phase === 'feature_loop' &&
+    feature &&
+    subStep != null &&
+    String(subStep) !== '0' &&
+    !requirementsClarityPass(text, feature)
+  ) {
+    bruceAction = 'block';
+  }
+  if (planningState.current?.status === 'blocked') bruceAction = 'block';
+  const featureListDoc = readGothamDoc('FEATURE_LIST.md');
+  const hasFeatureListDoc = !!featureListDoc && featureListDoc.trim().length >= 20;
+  const reqSufficient = bruceRequirementsSufficient(text);
+  if (
+    phaseIsDone(text, 'kickoff') &&
+    !hasFeatureListDoc &&
+    reqSufficient &&
+    bruceAction === 'none'
+  ) {
+    bruceAction = 'feature_list_from_requirements';
+  }
   const session = updateSessionState(phase, feature, subStep);
   const pfFiles = buildPreflight(phase, feature, findProjectSkill(text), subStep, track);
   const byteRecord = recordContextBytesFromPaths(pfFiles, config);
@@ -5395,9 +10463,11 @@ export function buildOrientation(status) {
   );
   const stuckResult = checkStuckState();
   const rework = readReworkCheckpoint();
-  const intentDebtActive = /intent debt|demo rejected|wrong (feature|product|brief)/i.test(
-    rework?.reason ?? ''
-  );
+  const rejectionState = feature ? readDemoRejectionState(feature) : null;
+  const docsReconciliation = feature ? readDocsReconciliationState(feature) : null;
+  const intentDebtActive =
+    (rejectionState?.count ?? 0) >= 2 ||
+    /intent debt|demo rejected|wrong (feature|product|brief)/i.test(rework?.reason ?? '');
   const failureLayer = diagnoseFailureLayer({
     causes: stuckResult.causes ?? [],
     gateIssues: gate.items ?? [],
@@ -5408,15 +10478,22 @@ export function buildOrientation(status) {
   });
   writeStuckState(stuckResult, failureLayer);
   if (stuckResult.stuck) bruceAction = 'block';
-  const discoveryCap = loopMaxDiscoveryTurns(config);
   if (
     phase === 'discovery' &&
-    (session.sub_step_count ?? 0) > discoveryCap &&
+    discoveryTurnCapReached(session, config) &&
     isBatLoop(config)
   ) {
     bruceAction = 'block';
   }
-  if (openQuestions.length > 0 && ['prd', 'architecture', 'feature_loop', 'design_system'].includes(phase)) {
+  const engagementForGates = detectEngagementMode(text);
+  const blockingOpenQuestions = getBlockingOpenQuestions(text, {
+    engagement: engagementForGates,
+    phase,
+  });
+  if (
+    blockingOpenQuestions.length > 0 &&
+    ['prd', 'architecture', 'design_system', 'feature_loop'].includes(phase)
+  ) {
     bruceAction = 'block';
   }
   if (
@@ -5425,23 +10502,91 @@ export function buildOrientation(status) {
   ) {
     bruceAction = 'block';
   }
-  if (phase === 'prd' && openQuestions.length > 0 && isBatLoop(config)) {
+  if (phase === 'prd' && blockingOpenQuestions.length > 0 && isBatLoop(config)) {
     bruceAction = 'block';
   }
+  if (phase === 'feature_loop' && feature && featureRequiresCrApproval(feature, text)) {
+    bruceAction = 'block';
+  }
+  if (engagementForGates === 'bau') ensureBauQueue();
   const heavySub =
     ['3', '4', '4.5'].includes(String(subStep)) || phase === 'architecture';
   if (contextQuality === 'POOR' && heavySub && isBatLoop(config)) {
     bruceAction = 'block';
   }
+  const teamConfirmed = isGreenfieldTeamConfirmed(text);
+  const designSourcesResolved = isDesignSourcesResolved(text);
+  const scheduleResolved = isScheduleResolved(text);
+  const scheduleState = readScheduleState(text);
+  const scheduleWarnings = computeMilestoneScheduleWarnings(text);
+  const humanGatePhase = ['discovery', 'prd', 'architecture', 'feature_loop', 'design_system'].includes(phase);
+  if (humanGatePhase && !teamConfirmed) {
+    bruceAction = 'confirm_team';
+  } else if (humanGatePhase && !designSourcesResolved) {
+    bruceAction = 'confirm_design_sources';
+  } else if (humanGatePhase && !scheduleResolved) {
+    bruceAction = 'confirm_schedule';
+  } else if (humanGatePhase && !phaseIsDone(text, 'kickoff')) {
+    bruceAction = 'proceed';
+  } else if (
+    ((phase === 'discovery' && existsSync(join(root, 'gothamFiles/docs/FEATURE_LIST.md'))) ||
+      ['prd', 'architecture', 'feature_loop', 'design_system'].includes(phase)) &&
+    !featureListApprovalDone(text)
+  ) {
+    bruceAction = 'approve_feature_list';
+  }
+  if (docsReconciliation?.required && !docsReconciliation.reconciled) {
+    bruceAction = (rejectionState?.count ?? 0) >= 3 ? 'escalate_demo' : 'reconcile_docs';
+  }
+  const graphEnabled = configFlag(config, 'graph_engineering', true);
+  let graphCheck = null;
+  const graphPreDemo = phase === 'feature_loop' && ['4.5', '5'].includes(String(subStep ?? ''));
+  if (graphEnabled && phase === 'feature_loop' && feature) {
+    graphCheck = runGraphCheck(feature, text, { subStep, preDemo: graphPreDemo });
+    if (graphPreDemo) {
+      writeGateArtifact('graph-check', feature, graphCheck);
+      if (
+        !graphCheck.pre_demo_ready &&
+        !['reconcile_docs', 'escalate_demo'].includes(bruceAction)
+      ) {
+        bruceAction = 'block';
+        const graphIssue =
+          graphCheck.items.find((i) => i.level === 'fail') ??
+          graphCheck.items.find((i) => i.level === 'concern');
+        if (graphCheck.verdict === 'FAIL') {
+          gate.verdict = 'FAIL';
+        } else if (gate.verdict === 'PASS') {
+          gate.verdict = 'CONCERNS';
+        }
+        if (graphIssue) {
+          gate.items = [
+            { level: graphIssue.level, message: graphIssue.message },
+            ...gate.items,
+          ].slice(0, 5);
+        }
+      }
+    }
+  }
   const foundationDetect = feature === 'F1' ? detectExistingFoundation(root) : { ready: false, reasons: [] };
   const foundationSkip = foundationSkipEligible(text, feature, foundationDetect);
   const foxLock = isFoxLockActive(config);
-  const receiptValid = validateReceiptEvidence({ context_fingerprint: computeContextFingerprint({ phase, feature, sub_step: subStep, next, gate_verdict: gate.verdict }) });
+  const receiptValid = validateReceiptEvidence({
+    feature,
+    context_fingerprint: computeContextFingerprint({
+      phase,
+      feature,
+      sub_step: subStep,
+      next,
+      gate_verdict: gate.verdict,
+    }),
+  });
   const recommendFreshChat = shouldRecommendFreshChat(phase, feature, subStep);
   const freshPatrol = requiresFreshPatrol(phase, subStep, contextQuality, config, contextSignal.signal);
+  const newChatRequired = freshPatrol || recommendFreshChat || contextSignal.signal === 'ROTATE';
   const autoProceed = shouldAutoProceed(
     {
       phase,
+      feature,
       track,
       gate_verdict: gate.verdict,
       bruce_action: bruceAction,
@@ -5474,31 +10619,54 @@ export function buildOrientation(status) {
     {
       wave_payloads: wavePayloads,
       recommend_fresh_chat: recommendFreshChat,
-      new_chat_required: freshPatrol || recommendFreshChat || contextSignal.signal === 'ROTATE',
+      new_chat_required: newChatRequired,
       session_sub_step_count: session.sub_step_count,
     },
     config
   );
   const statusPath = join(root, 'project-status.yml');
   const workflowChecklist = writeWorkflowChecklistArtifact(text);
+  const sessionFlow = writeWorkflowTrackArtifact(text);
   const skillPlan = writeSkillProcurementPlanArtifact(text);
   const environmentPlan = writeEnvironmentProcurementPlanArtifact(text);
   const kickoffResearch =
-    phase === 'discovery' && configFlag(config, 'kickoff_research', true)
+    phase === 'discovery' && configFlag(config, 'kickoff_research', false)
       ? writeKickoffResearchBundle(text)
       : null;
   const planCheck =
     phase === 'feature_loop' && feature && yamlBoolInFeature(text, feature, 'tests')
       ? tasksCoverAcceptanceCriteria(feature)
       : null;
+  const engagementMode = detectEngagementMode(text);
+  const engagementMeta = engagementInference(text);
+  const freezeState = milestoneFreezeState(text);
+  const currentCr = yamlNestedVal(text, 'project', 'current_cr') || null;
+  const incidentPrior = yamlNestedVal(text, 'incident', 'prior_engagement') || null;
+  const dualTrackFreezeOffer =
+    engagementMode === 'dual-track' && anyDemoApproved(text) && !freezeState.active;
   const orientPayload = {
     at: new Date().toISOString(),
     mode,
+    engagement_mode: engagementMode,
+    engagement_inference: {
+      matches: engagementMeta.matches,
+      ambiguous: engagementMeta.ambiguous,
+      needs_confirm: engagementMeta.needs_confirm,
+      confirmed: engagementMeta.confirmed,
+    },
+    dual_track_freeze_offer: dualTrackFreezeOffer,
+    incident_prior_engagement: incidentPrior,
+    milestone_freeze: freezeState,
+    current_cr: currentCr,
+    cr_approved: currentCr ? hasCrApproval(currentCr) : false,
+    bau_queue_depth: engagementMode === 'bau' || engagementMode === 'hypercare' ? bauQueueDepth() : 0,
     phase,
     feature,
     sub_step: subStep,
     track,
     complexity,
+    team_state: teamState,
+    ceremony_tier: teamState.ceremony_tier,
     inferred_track: track === 'bat-signal' ? 'bat-signal' : complexity === 'lite' ? 'gotham-lite' : track,
     suggested_track: liteHint.suggest ? liteHint.track : null,
     suggested_track_reasons: liteHint.reasons,
@@ -5514,18 +10682,36 @@ export function buildOrientation(status) {
     wave_required: !!waveRequired,
     wave_payloads: wavePayloads,
     wave_auto_dispatch: waveAutoDispatch,
-    rework: readReworkCheckpoint(),
+    rework,
+    demo_rejections: rejectionState,
+    docs_reconciliation: docsReconciliation,
     bruce_action: bruceAction,
+    bruce_next_action: deriveBruceNextAction(bruceAction, {
+      failure_layer: failureLayer,
+      gate_issue: gate.items[0],
+    }),
+    requirements_review: {
+      sufficient: reqSufficient,
+      supplied_doc: readSuppliedRequirementsDoc()?.name ?? null,
+      assessment: readSuppliedRequirementsDoc()
+        ? assessRequirementsCoverage(readSuppliedRequirementsDoc().text)
+        : null,
+    },
+    feature_list_mandatory: true,
     auto_proceed: autoProceed,
     fresh_patrol: freshPatrol,
-    new_chat_required: freshPatrol || recommendFreshChat || contextSignal.signal === 'ROTATE',
+    new_chat_required: newChatRequired,
+    fresh_chat_prompt:
+      newChatRequired || recommendFreshChat ? buildFreshChatPrompt({ phase, feature, sub_step: subStep, next: gate.verdict === 'FAIL' ? 'fix gate' : next, bruce_action: bruceAction }) : null,
     fox_tasks: ['orient'],
     config,
+    laptop_mode: configFlag(rawConfig, 'laptop_mode', true),
+    laptop_mode_active: configFlag(rawConfig, 'laptop_mode', true) && laptopModeScaffoldPhase(phase, text, feature, subStep),
     status_mtime: existsSync(statusPath) ? statSync(statusPath).mtimeMs : null,
     session_sub_step_count: session.sub_step_count ?? 0,
     recommend_fresh_chat: recommendFreshChat,
     superpowers_strict: superpowersStrict,
-    superpowers_bundle: configFlag(config, 'superpowers_bundle', true),
+    superpowers_bundle: configFlag(config, 'superpowers_bundle', false),
     superpowers_skills: superSkills,
     context_budget: contextBudget,
     stack_preset: stackPreset?.preset ?? null,
@@ -5549,10 +10735,21 @@ export function buildOrientation(status) {
     failure_layer:
       stuckResult.stuck || gate.verdict === 'FAIL' || bruceAction === 'block' ? failureLayer : null,
     open_questions_count: openQuestions.length,
+    blocking_open_questions_count: blockingOpenQuestions.length,
     workflow_profile: workflowChecklist.profile,
     workflow_phase_chain: workflowChecklist.phase_chain,
     workflow_checklist: workflowChecklist.items,
     workflow_pending_required: workflowChecklist.pending_required,
+    workflow_track_version: sessionFlow.version,
+    project_workflow_status: sessionFlow.project.status,
+    project_workflow_progress: sessionFlow.project.progress_percent,
+    workflow_current: sessionFlow.current,
+    workflow_active: sessionFlow.active,
+    workflow_next: sessionFlow.next,
+    workflow_up_next: sessionFlow.up_next,
+    workflow_gaps: sessionFlow.gaps,
+    workflow_blockers: sessionFlow.blockers,
+    session_flow_path: sessionFlow.path,
     skill_procurement_plan: skillPlan.layers,
     skill_procurement_preset: skillPlan.preset,
     skill_procurement_plan_path: skillPlan.path,
@@ -5571,6 +10768,24 @@ export function buildOrientation(status) {
       : null,
     kickoff_research_payloads: kickoffResearch?.payloads ?? null,
     skip_observability: !needsObservabilityStep(text, config),
+    schedule: scheduleState,
+    milestones: parseMilestones(text),
+    schedule_warnings: scheduleWarnings,
+    graph_engineering: graphEnabled,
+    graph_id: feature && feature !== 'null' ? feature : 'project',
+    graph_run_id: graphEnabled ? ensureGraphRunId(feature) : null,
+    org_graph_source: graphEnabled ? readOrgGraph().source : null,
+    graph_health: graphCheck?.loops ?? null,
+    graph_node_telemetry: summarizeGraphNodeTelemetry(feature),
+    // Only expose pre_demo gate near demo — mid-loop health must not freeze auto_proceed.
+    graph_pre_demo:
+      graphPreDemo && graphCheck
+        ? {
+            verdict: graphCheck.verdict,
+            pre_demo_ready: graphCheck.pre_demo_ready,
+            feature: graphCheck.feature ?? feature,
+          }
+        : null,
   };
   orientPayload.context_fingerprint = computeContextFingerprint(orientPayload);
   orientPayload.patrol_state = patrolStateRel();
@@ -5597,14 +10812,44 @@ const FOX_SCAFFOLD_SHELL_PATTERNS = [
 ];
 
 export function isGothamArtifactPath(filePath) {
-  const norm = String(filePath ?? '').replace(/\\/g, '/');
-  return (
-    norm.startsWith('gothamFiles/') ||
-    norm === 'project-status.yml' ||
-    norm.startsWith('.cursor/') ||
-    norm.startsWith('.agents/') ||
-    norm.startsWith('scripts/alfred-')
-  );
+  const norm = String(filePath ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
+  return norm.startsWith('gothamFiles/') || norm === 'project-status.yml' || norm === 'alfred.toml';
+}
+
+/** Alfred product repo — edits skills/, hooks/, rules/, scripts/ source; not deployed .cursor/ copies. */
+export function isAlfredMakerRepo(projectRoot = root) {
+  return existsSync(join(projectRoot, 'scripts/alfred-build-bundle.mjs'));
+}
+
+const ALFRED_DEPLOY_PREFIXES = [
+  '.cursor/skills/alfred/',
+  '.cursor/skills/impeccable/',
+  '.cursor/skills/production-readiness/',
+  '.cursor/hooks/',
+  '.cursor/rules/',
+  '.agents/skills/caveman/',
+  'alfred/',
+];
+
+/** Deployed Alfred paths — deny agent edits in consumer projects (default protect_alfred_infra = true). */
+export function isAlfredInfrastructurePath(filePath, config = readAlfredConfig()) {
+  if (!configFlag(config, 'protect_alfred_infra', true)) return false;
+  const norm = String(filePath ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
+  if (!norm) return false;
+
+  if (isAlfredMakerRepo()) {
+    if (/^(skills|hooks|rules)\//.test(norm)) return false;
+    if (/^scripts\/alfred-/.test(norm) || norm === 'scripts/package.json') return false;
+  } else if (/^scripts\/alfred-/.test(norm)) {
+    return true;
+  }
+
+  if (norm === 'scripts/package.json' && existsSync(join(root, 'scripts/alfred-fox.mjs'))) return true;
+  if (norm === '.cursor/hooks.json') return true;
+  for (const prefix of ALFRED_DEPLOY_PREFIXES) {
+    if (norm.startsWith(prefix) || norm === prefix.slice(0, -1)) return true;
+  }
+  return false;
 }
 
 export function isTestArtifactPath(filePath) {
@@ -5641,6 +10886,77 @@ export function listFeatureIds(statusText) {
   return [...new Set(ids)].sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
 }
 
+/** Profile/tier-aware architecture doc set (lite merges; standard requires full set). */
+export function requiredArchitectureDocNames(statusText) {
+  const { ceremony_tier: tier } = readTeamState(statusText);
+  const constraints = readGothamDoc('CONSTRAINTS.md') ?? '';
+  const nfr = readGothamDoc('NFR.md') ?? '';
+  const hasDb = !/\*\*N\/A for this repo\*\*|no database|Data Storage:\s*\n-\s*\*\*N\/A/i.test(constraints);
+  const hasNumericNfr = /\bp95\b|\bLCP\b|uptime\s*[%>\d]/i.test(nfr);
+  const hasCi =
+    existsSync(join(root, '.github/workflows')) || /\bCI\b|\.github\/workflows/i.test(constraints);
+
+  if (tier === 'lite') {
+    const docs = ['ARCHITECTURE.md', 'DX_SETUP.md', 'SECURITY.md', 'TEST_STRATEGY.md'];
+    if (hasDb) docs.push('DATABASE.md');
+    if (hasCi) docs.push('CICD.md');
+    if (hasNumericNfr) docs.push('OBSERVABILITY.md');
+    return docs;
+  }
+
+  const docs = [
+    'ARCHITECTURE.md',
+    'DATABASE.md',
+    'DX_SETUP.md',
+    'CICD.md',
+    'OBSERVABILITY.md',
+    'SECURITY.md',
+    'TEST_STRATEGY.md',
+  ];
+  return docs;
+}
+
+export function architectureDocsComplete(statusText) {
+  for (const doc of requiredArchitectureDocNames(statusText)) {
+    const path = join(root, 'gothamFiles/docs', doc);
+    if (!existsSync(path) || readFileSync(path, 'utf8').trim().length < 40) return false;
+  }
+  return true;
+}
+
+/** Disk evidence gaps for PRD + architecture — used by clarify, doctor, and done-phase audit. */
+export function scanSdlcEvidenceGaps(statusText) {
+  const gaps = [];
+  const features = parseFeatures(statusText);
+  const phase = yamlVal(statusText, 'current_phase') ?? 'discovery';
+  const archClaimed =
+    phaseIsDone(statusText, 'architecture') ||
+    phaseIsDone(statusText, 'feature_loop') ||
+    phase === 'done' ||
+    phase === 'post_ship';
+
+  if (features.length > 0 && !allFeaturesHavePrd(statusText)) {
+    const missing = features.filter((f) => !findPrdPath(f.id)).map((f) => f.id);
+    gaps.push(
+      `PRD file missing for ${missing.join(', ')} — write gothamFiles/docs/features/F*.md before claiming prd done`
+    );
+  }
+
+  if (archClaimed) {
+    for (const doc of requiredArchitectureDocNames(statusText)) {
+      const path = join(root, 'gothamFiles/docs', doc);
+      const text = existsSync(path) ? readFileSync(path, 'utf8').trim() : '';
+      if (text.length < 40) gaps.push(`${doc} missing or thin — architecture evidence required on disk`);
+    }
+    const cave = phaseField(statusText, 'architecture', 'cave_inspection');
+    if (phaseIsDone(statusText, 'architecture') && cave !== 'pass') {
+      gaps.push(`architecture.cave_inspection must be pass (current: ${cave ?? 'pending'})`);
+    }
+  }
+
+  return gaps;
+}
+
 export function allFeaturesHavePrd(statusText) {
   const ids = listFeatureIds(statusText);
   if (!ids.length) return false;
@@ -5665,7 +10981,105 @@ export function preBuildPlanningComplete(statusText) {
   return { ok: fails.length === 0, errors: fails.map((i) => i.message) };
 }
 
+function parseHookToolArgs(rawArgs) {
+  if (rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)) return rawArgs;
+  if (typeof rawArgs === 'string' && rawArgs.trim()) {
+    try {
+      const parsed = JSON.parse(rawArgs);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+const APPLY_PATCH_MARKER = /\*\*\* (?:Begin Patch|Add File:|Update File:|Delete File:)/;
+
+function parseApplyPatchPaths(command) {
+  if (typeof command !== 'string' || !APPLY_PATCH_MARKER.test(command)) return [];
+  const paths = [];
+  for (const line of command.split(/\r?\n/)) {
+    const match = line.match(/^\*\*\* (?:Update|Add) File: (.+)$/);
+    if (match?.[1]) paths.push(match[1].trim());
+  }
+  return paths;
+}
+
+/** Normalize Cursor / Copilot preToolUse payloads to a stable Fox Lock shape. */
+export function normalizeCursorPreToolEvent(raw, cwd = root) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+
+  const projectCwd =
+    raw.cwd ||
+    (Array.isArray(raw.workspace_roots) && raw.workspace_roots[0]) ||
+    process.env.CURSOR_PROJECT_DIR ||
+    cwd;
+
+  const toolName = String(raw.tool_name ?? raw.toolName ?? raw.tool ?? raw.name ?? '').trim();
+
+  let toolInput = {};
+  const rawInput = raw.tool_input ?? raw.input ?? raw.arguments ?? raw.toolArgs;
+  if (rawInput && typeof rawInput === 'object' && !Array.isArray(rawInput)) {
+    toolInput = { ...rawInput };
+  } else if (typeof rawInput === 'string') {
+    toolInput = parseHookToolArgs(rawInput);
+  }
+
+  if (typeof raw.toolArgs === 'string') {
+    const args = parseHookToolArgs(raw.toolArgs);
+    if (args.path || args.file_path) Object.assign(toolInput, args);
+    else if (APPLY_PATCH_MARKER.test(raw.toolArgs) && !toolInput.command) {
+      toolInput.command = raw.toolArgs;
+    }
+  }
+
+  const filePath =
+    toolInput.file_path ||
+    toolInput.path ||
+    toolInput.target_notebook ||
+    toolInput.target_file ||
+    raw.file_path;
+
+  if (filePath) {
+    const norm = String(filePath).replace(/\\/g, '/');
+    toolInput.path = norm;
+    if (!toolInput.file_path) toolInput.file_path = norm;
+  }
+
+  const patchCommand =
+    toolInput.command ||
+    (typeof raw.toolArgs === 'string' && APPLY_PATCH_MARKER.test(raw.toolArgs) ? raw.toolArgs : '');
+
+  if (/apply_patch/i.test(toolName) || APPLY_PATCH_MARKER.test(patchCommand)) {
+    const paths = parseApplyPatchPaths(patchCommand);
+    if (paths[0]) {
+      const norm = paths[0].replace(/\\/g, '/');
+      toolInput.path = norm;
+      toolInput.file_path = norm;
+    }
+  }
+
+  const command = String(toolInput.command ?? toolInput.cmd ?? toolInput.script ?? raw.command ?? '');
+
+  return {
+    tool_name: toolName,
+    tool_input: toolInput,
+    cwd: projectCwd,
+    session_id: raw.session_id ?? raw.sessionId ?? raw.conversation_id ?? 'unknown',
+    path: toolInput.path ?? toolInput.file_path ?? '',
+    command,
+  };
+}
+
+export function isBenchmarkSmokeProject(projectRoot = root) {
+  return (
+    existsSync(join(projectRoot, 'PROMPT-RUN.md')) && existsSync(join(projectRoot, 'BRIEF.md'))
+  );
+}
+
 function foxFastPathBypass(status) {
+  if (isBenchmarkSmokeProject()) return true;
   if (!status) return false;
   if (status.track === 'bat-signal' || status.track === 'nano') return true;
   const pf = join(root, 'gothamFiles/.gate/preflight.json');
@@ -5754,16 +11168,29 @@ export function evaluateFoxShellLock(command, status) {
 export function evaluateFoxPreToolLock({ tool, path: filePath, command }) {
   const toolName = String(tool ?? '');
   const isShell = /shell|terminal|run_terminal|bash|powershell/i.test(toolName);
-  const isEdit = /Write|StrReplace|EditNotebook/i.test(toolName);
+  const isEdit = /write|strreplace|editnotebook|apply_patch|applypatch/i.test(toolName);
   if (!isShell && !isEdit) return { permission: 'allow' };
 
   const status = readStatus();
-  if (status && foxFastPathBypass(status)) return { permission: 'allow' };
+  const engagementEarly = status ? detectEngagementMode(status.text) : null;
+  // Prototype never fast-path bypasses — disposable path lock must hold.
+  if (status && engagementEarly !== 'prototype' && foxFastPathBypass(status)) {
+    return { permission: 'allow' };
+  }
 
   if (isShell) return evaluateFoxShellLock(command, status);
 
   const path = String(filePath ?? '').replace(/\\/g, '/');
   if (!path) return { permission: 'allow' };
+
+  if (isAlfredInfrastructurePath(path)) {
+    return {
+      permission: 'deny',
+      reason:
+        'Fox Lock — Alfred infrastructure is read-only. Edit alfred.toml, project-status.yml, or gothamFiles/ instead.',
+    };
+  }
+
   if (isGothamArtifactPath(path)) return { permission: 'allow' };
 
   const product = isProductSourcePath(path) || isFoundationScaffoldPath(path);
@@ -5778,6 +11205,29 @@ export function evaluateFoxPreToolLock({ tool, path: filePath, command }) {
   }
 
   const { phase, feature, text } = status;
+  const engagement = engagementEarly ?? detectEngagementMode(text);
+
+  // Prototype: product/main paths locked until promote — disposable path only.
+  if (engagement === 'prototype' && (product || test)) {
+    const promoted =
+      yamlNestedVal(text, 'project', 'prototype_promoted') === 'true' ||
+      yamlNestedVal(text, 'project', 'engagement_mode') === 'greenfield';
+    if (!promoted) {
+      const disposableRaw =
+        yamlNestedVal(text, 'project', 'prototype_path') || 'prototypes/';
+      const disposable = disposableRaw.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/?$/, '/');
+      const underDisposable = path === disposable.slice(0, -1) || path.startsWith(disposable);
+      if (!underDisposable) {
+        return {
+          permission: 'deny',
+          reason:
+            `Fox Lock — prototype engagement: edit only under ${disposable} (or set project.prototype_path). ` +
+            'Say *promote* before product paths.',
+        };
+      }
+      return { permission: 'allow' };
+    }
+  }
 
   if (FOX_PLANNING_PHASES.has(phase)) {
     return {
@@ -5796,6 +11246,16 @@ export function evaluateFoxPreToolLock({ tool, path: filePath, command }) {
     return {
       permission: 'deny',
       reason: 'Fox Lock — set current_feature in project-status.yml before code edits.',
+    };
+  }
+
+  const docsReconciliation = readDocsReconciliationState(feature);
+  if (docsReconciliation?.required && !docsReconciliation.reconciled) {
+    return {
+      permission: 'deny',
+      reason:
+        `Fox Lock — ${feature} durable demo feedback must be reconciled in PRD/design tokens/ADR/NFR before code. ` +
+        'Documentation edits under gothamFiles/ remain allowed.',
     };
   }
 

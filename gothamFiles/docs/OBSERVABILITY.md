@@ -40,6 +40,7 @@ Required fields: `timestamp`, `level`, `service`, `trace_id`, `message`.
 - DPDP: consent accept/revoke, freeze/unfreeze, mode switch
 - Fee: payment initiated, webhook processed, idempotent skip
 - Marks: publish action
+- ClassTeacher announce: create (`announce.create` audit + delivered/skipped counts); list teacher/parent INFO; auth deny WARN
 - AI: invoke (prompt_hash only — no child name), scrub failure abort
 
 ## 4. Error capture

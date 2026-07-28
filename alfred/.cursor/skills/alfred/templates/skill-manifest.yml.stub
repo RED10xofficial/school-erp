@@ -1,0 +1,84 @@
+# Skill manifest — curated stack skills for this project
+# Created during architecture skill procurement. Bruce approves before feature_loop.
+# Alfred + find-skills: one primary skill per layer; conflicts logged in conflicts_resolved.
+# Alfred MUST run `npx skills find` per layer — do not skip procurement.
+#
+# VERSION PINNING: record installed_version and installed_at for every layer.
+# On resume after >30 days: Fox checks if newer versions exist (npx skills find [query])
+# and flags CONCERNS if a major update is available. Never auto-upgrade without Bruce approval.
+
+curated_at: ""
+approved_by_bruce: false
+
+layers:
+  frontend:
+    package: ""   # e.g. vercel-labs/agent-skills@vercel-react-best-practices
+    path: ""
+    installs: 0
+    installed_version: ""   # commit SHA or semver from npx skills info
+    installed_at: ""        # ISO date
+  backend:
+    package: ""   # e.g. hono skill from find-skills search
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+  database:
+    package: ""   # e.g. drizzle
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+  testing:
+    package: ""
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+  performance:
+    package: ""
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+  process:
+    package: ""
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+  design:
+    package: nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+  design_craft:
+    package: pbakaus/impeccable@impeccable
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+  accessibility:
+    package: wshobson/agents@wcag-audit-patterns
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
+
+sub_step_load:
+  design_system: [design, design_craft, accessibility]
+  "0": [design, design_craft, frontend]
+  "1": [backend]
+  "2": [testing, process]
+  "3": [backend, database]
+  "3.5": [backend]
+  "4": [frontend, design_craft, performance]
+  "4.5": [accessibility, design_craft]
+
+conflicts_resolved: []
+# - dropped: owner/repo@skill-b
+#   kept: vercel-labs/agent-skills@vercel-react-best-practices
+#   reason: higher installs, official source, matches ARCHITECTURE stack
+
+project_skill_path: .agents/skills/[project-name]/SKILL.md

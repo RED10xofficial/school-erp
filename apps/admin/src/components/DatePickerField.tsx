@@ -67,7 +67,7 @@ export function DatePickerField({
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
             className={cn(
-              'h-auto min-h-[var(--spacing-touch)] w-full justify-start gap-2 border border-border bg-surface-elevated px-3 text-base font-normal hover:bg-surface-elevated',
+              'h-auto min-h-touch w-full justify-start gap-2 border border-border bg-surface-elevated px-3 text-base font-normal hover:bg-surface-elevated',
               !value && 'text-muted-foreground',
               invalid && 'border-error',
             )}

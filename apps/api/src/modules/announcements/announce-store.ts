@@ -1,0 +1,237 @@
+import {
+  findClassTeacherForTeacher,
+  findTeacherByUserId,
+  getStudent,
+  getTeacher,
+  linkedContactStudentView,
+  listStudentsInDivision,
+  type StudentLinkRecord,
+  type StudentRecord,
+} from '../roster/roster-store';
+
+export type AnnouncementRecord = {
+  id: string;
+  author_user_id: string;
+  author_display_name: string;
+  scope: 'class_division';
+  class_id: string;
+  division_id: string;
+  title: string;
+  body: string;
+  published_at: string;
+};
+
+const P = {
+  item: 'announce:item:',
+  classList: 'announce:list:',
+};
+
+const TITLE_MAX = 200;
+const BODY_MAX = 8000;
+
+async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
+  const raw = await kv.get(key);
+  return raw ? (JSON.parse(raw) as T) : null;
+}
+
+async function putJson(kv: KVNamespace, key: string, value: unknown): Promise<void> {
+  await kv.put(key, JSON.stringify(value));
+}
+
+function classListKey(classId: string, divisionId: string) {
+  return `${P.classList}${classId}:${divisionId}`;
+}
+
+async function appendClassAnnouncement(
+  kv: KVNamespace,
+  classId: string,
+  divisionId: string,
+  announcementId: string,
+): Promise<void> {
+  const key = classListKey(classId, divisionId);
+  const ids = (await getJson<string[]>(kv, key)) ?? [];
+  ids.unshift(announcementId);
+  await putJson(kv, key, ids);
+}
+
+function studentInClassDivision(student: StudentRecord, classId: string, divisionId: string) {
+  return student.class_id === classId && student.division_id === divisionId;
+}
+
+const ROSTER_LINK = 'roster:link:';
+const ROSTER_STUDENT_LINKS = 'roster:student_links:';
+
+async function linksForStudent(kv: KVNamespace, studentId: string): Promise<StudentLinkRecord[]> {
+  const ids = (await getJson<string[]>(kv, `${ROSTER_STUDENT_LINKS}${studentId}`)) ?? [];
+  const out: StudentLinkRecord[] = [];
+  for (const lid of ids) {
+    const link = await getJson<StudentLinkRecord>(kv, `${ROSTER_LINK}${lid}`);
+    if (link) out.push(link);
+  }
+  return out;
+}
+
+/** Count unique LinkedContacts deliverable vs skipped (frozen/revoked). */
+async function deliveryCounts(
+  kv: KVNamespace,
+  classId: string,
+  divisionId: string,
+): Promise<{ delivered: number; skipped: number }> {
+  const students = await listStudentsInDivision(kv, divisionId);
+  const inClass = students.filter((s) => studentInClassDivision(s, classId, divisionId));
+  let delivered = 0;
+  let skipped = 0;
+  const seenContacts = new Set<string>();
+
+  for (const student of inClass) {
+    const links = await linksForStudent(kv, student.id);
+    for (const link of links) {
+      if (link.status === 'revoked') continue;
+      if (seenContacts.has(link.linked_contact_id)) continue;
+      seenContacts.add(link.linked_contact_id);
+      if (student.frozen || link.status === 'frozen') skipped += 1;
+      else delivered += 1;
+    }
+  }
+  return { delivered, skipped };
+}
+
+export function toAnnouncementSummary(row: AnnouncementRecord) {
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    published_at: row.published_at,
+    scope: row.scope,
+    class_id: row.class_id,
+    division_id: row.division_id,
+    author_display_name: row.author_display_name,
+  };
+}
+
+export async function createTeacherAnnouncement(
+  kv: KVNamespace,
+  input: { userId: string; title: string; body: string },
+): Promise<
+  | {
+      ok: true;
+      announcement: AnnouncementRecord;
+      delivered_count: number;
+      skipped_count: number;
+    }
+  | { ok: false; code: 'NOT_TEACHER' | 'NOT_CLASS_TEACHER' | 'UNPROCESSABLE' | 'WRONG_MODE' }
+> {
+  const teacher = await findTeacherByUserId(kv, input.userId);
+  if (!teacher) return { ok: false, code: 'NOT_TEACHER' };
+
+  const assignment = await findClassTeacherForTeacher(kv, teacher.id);
+  if (!assignment) return { ok: false, code: 'NOT_CLASS_TEACHER' };
+
+  const title = input.title.trim();
+  const body = input.body.trim();
+  if (!title || !body) return { ok: false, code: 'UNPROCESSABLE' };
+  if (title.length > TITLE_MAX || body.length > BODY_MAX) {
+    return { ok: false, code: 'UNPROCESSABLE' };
+  }
+
+  const teacherRow = await getTeacher(kv, teacher.id);
+  const published_at = new Date().toISOString();
+  const row: AnnouncementRecord = {
+    id: `ann_${crypto.randomUUID().slice(0, 12)}`,
+    author_user_id: input.userId,
+    author_display_name: teacherRow?.display_name ?? teacher.display_name,
+    scope: 'class_division',
+    class_id: assignment.class_id,
+    division_id: assignment.division_id,
+    title,
+    body,
+    published_at,
+  };
+
+  await putJson(kv, `${P.item}${row.id}`, row);
+  await appendClassAnnouncement(kv, row.class_id, row.division_id, row.id);
+
+  const counts = await deliveryCounts(kv, row.class_id, row.division_id);
+
+  return {
+    ok: true,
+    announcement: row,
+    delivered_count: counts.delivered,
+    skipped_count: counts.skipped,
+  };
+}
+
+export async function listTeacherAnnouncements(
+  kv: KVNamespace,
+  userId: string,
+): Promise<
+  | { ok: true; class_id: string; division_id: string; data: AnnouncementRecord[] }
+  | { ok: false; code: 'NOT_CLASS_TEACHER' | 'NOT_TEACHER' }
+> {
+  const teacher = await findTeacherByUserId(kv, userId);
+  if (!teacher) return { ok: false, code: 'NOT_TEACHER' };
+  const assignment = await findClassTeacherForTeacher(kv, teacher.id);
+  if (!assignment) return { ok: false, code: 'NOT_CLASS_TEACHER' };
+
+  const ids = (await getJson<string[]>(kv, classListKey(assignment.class_id, assignment.division_id))) ?? [];
+  const data: AnnouncementRecord[] = [];
+  for (const id of ids) {
+    const row = await getJson<AnnouncementRecord>(kv, `${P.item}${id}`);
+    if (row) data.push(row);
+  }
+  return {
+    ok: true,
+    class_id: assignment.class_id,
+    division_id: assignment.division_id,
+    data,
+  };
+}
+
+export async function listLinkedContactAnnouncements(
+  kv: KVNamespace,
+  userId: string,
+  activeStudentId: string | null | undefined,
+): Promise<
+  | {
+      ok: true;
+      student: {
+        student_id: string;
+        display_name: string;
+        class_name: string;
+        division_name: string;
+      };
+      data: AnnouncementRecord[];
+    }
+  | { ok: false; code: 'NOT_SET' | 'FROZEN' | 'NOT_LINKED' | 'NOT_FOUND' }
+> {
+  if (!activeStudentId) return { ok: false, code: 'NOT_SET' };
+
+  const view = await linkedContactStudentView(kv, userId, activeStudentId);
+  if (!view.ok) {
+    if (view.code === 'FROZEN') return { ok: false, code: 'FROZEN' };
+    if (view.code === 'NOT_FOUND') return { ok: false, code: 'NOT_FOUND' };
+    return { ok: false, code: 'NOT_LINKED' };
+  }
+
+  const student = await getStudent(kv, activeStudentId);
+  if (!student) return { ok: false, code: 'NOT_FOUND' };
+
+  const ids =
+    (await getJson<string[]>(kv, classListKey(student.class_id, student.division_id))) ?? [];
+  const data: AnnouncementRecord[] = [];
+  for (const id of ids) {
+    const row = await getJson<AnnouncementRecord>(kv, `${P.item}${id}`);
+    if (row) data.push(row);
+  }
+
+  return {
+    ok: true,
+    student: {
+      student_id: view.view.id,
+      display_name: view.view.name,
+      class_name: view.view.class_name,
+      division_name: view.view.division_name,
+    },
+    data,
+  };
+}

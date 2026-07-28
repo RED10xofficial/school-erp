@@ -60,3 +60,12 @@
 | F7 | 7. Mother and father share same thread id | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads |
 | F7 | 8. Teacher without TeachingAssignment → 403 on send | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads/{threadId}/messages |
 | F7 | 9. Mid-freeze in-flight send fails closed | apps/api/src/modules/chat/f7-chat.test.ts | POST /v1/chat/threads/{threadId}/messages |
+| F8 | 1. ClassTeacher create for main class/division only | apps/api/src/modules/announcements/f8-announce.test.ts | POST /v1/teacher/announcements |
+| F8 | 2. LinkedContacts (non-frozen) see announcement | apps/api/src/modules/announcements/f8-announce.test.ts | GET /v1/linked-contact/announcements |
+| F8 | 3. Non–ClassTeacher → 403 on create | apps/api/src/modules/announcements/f8-announce.test.ts | POST /v1/teacher/announcements |
+| F8 | 4. No other-class create via this feature | apps/api/src/modules/announcements/f8-announce.test.ts | POST /v1/teacher/announcements |
+| F8 | 5. Historical list after publish; reassignment uses new CT for create | apps/api/src/modules/announcements/f8-announce.test.ts | GET /v1/teacher/announcements |
+| F8 | 6. Frozen skipped count; parent feed 403 when frozen | apps/api/src/modules/announcements/f8-announce.test.ts | POST /v1/teacher/announcements, GET /v1/linked-contact/announcements |
+| F8 | 7. Empty title/body → 422 | apps/api/src/modules/announcements/f8-announce.test.ts | POST /v1/teacher/announcements |
+| F8 | E2E journey (live API) | e2e/F8-classteacher-announce.e2e.ts | admin roster → teacher publish → parent feed |
+| F8 | E2E mobile smoke (Maestro) | e2e/mobile/F8-classteacher-announce.yaml | teacher More → Announcements |

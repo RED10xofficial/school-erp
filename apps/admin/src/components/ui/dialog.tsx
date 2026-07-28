@@ -13,7 +13,7 @@ function DialogPortal(props: React.ComponentProps<typeof DialogPrimitive.Portal>
 function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      className={cn('fixed inset-0 z-50 bg-black/35 motion-overlay', className)}
+      className={cn('fixed inset-0 z-50 bg-scrim motion-overlay', className)}
       {...props}
     />
   );
@@ -33,7 +33,7 @@ function DialogContent({
         className={cn(
           isPanel
             ? 'bg-surface-elevated'
-            : 'fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg max-h-[90vh] motion-dialog gap-4 overflow-y-auto rounded-[var(--radius-card)] border border-border bg-surface-elevated p-6',
+            : 'fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg max-h-dialog motion-dialog gap-4 overflow-y-auto rounded-card border border-border bg-surface-elevated p-6',
           className,
         )}
         {...props}
@@ -61,7 +61,7 @@ function DialogClose({
   return (
     <DialogPrimitive.Close
       className={cn(
-        'inline-flex min-h-[var(--spacing-touch)] items-center justify-center rounded-md px-3 text-sm text-muted-foreground motion-press hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'inline-flex min-h-touch items-center justify-center rounded-md px-3 text-sm text-muted-foreground motion-press hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         className,
       )}
       aria-label={ariaLabel}

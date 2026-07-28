@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { GlassShellFrame } from '../components/GlassShellFrame';
@@ -8,7 +8,10 @@ import { TeacherTabBar, type TeacherTabId } from '../components/TeacherTabBar';
 import type { ChatThread, MeUser } from '../lib/api';
 import { ChatListScreen } from './ChatListScreen';
 import { ChatThreadScreen } from './ChatThreadScreen';
+import { TeacherAnnounceComposeScreen } from './TeacherAnnounceComposeScreen';
+import { TeacherAnnounceListScreen } from './TeacherAnnounceListScreen';
 import { TeacherAttendanceScreen } from './TeacherAttendanceScreen';
+import { TeacherMoreScreen } from './TeacherMoreScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
@@ -17,21 +20,22 @@ type TeacherShellProps = {
   onLogout: () => void;
 };
 
+type TeacherMoreView = null | 'announce-list' | 'announce-compose';
+
 export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<TeacherTabId>('attendance');
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
+  const [moreView, setMoreView] = useState<TeacherMoreView>(null);
 
   function handleTabChange(next: TeacherTabId) {
-    if (next === 'more') {
-      Alert.alert(t('shell.page.comingSoon'));
-      return;
-    }
     setActiveThread(null);
+    setMoreView(null);
     setTab(next);
   }
 
   const inThread = tab === 'chat' && activeThread !== null;
+  const hideTabs = inThread || moreView !== null;
 
   let body = null;
   if (tab === 'attendance') {
@@ -51,6 +55,22 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
         onOpenThread={setActiveThread}
       />
     );
+  } else if (moreView === 'announce-compose') {
+    body = (
+      <TeacherAnnounceComposeScreen
+        onBack={() => setMoreView('announce-list')}
+        onSent={() => setMoreView('announce-list')}
+      />
+    );
+  } else if (moreView === 'announce-list') {
+    body = (
+      <TeacherAnnounceListScreen
+        onBack={() => setMoreView(null)}
+        onCompose={() => setMoreView('announce-compose')}
+      />
+    );
+  } else if (tab === 'more') {
+    body = <TeacherMoreScreen onOpenAnnouncements={() => setMoreView('announce-list')} />;
   }
 
   return (
@@ -62,7 +82,7 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
             <Text style={styles.teacherName}>{user.display_name}</Text>
           </View>
         }
-        footer={inThread ? undefined : <TeacherTabBar active={tab} onChange={handleTabChange} />}
+        footer={hideTabs ? undefined : <TeacherTabBar active={tab} onChange={handleTabChange} />}
         footerAccessory={
           <Text
             style={styles.logout}

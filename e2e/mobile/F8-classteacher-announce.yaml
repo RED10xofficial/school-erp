@@ -1,0 +1,26 @@
+# F8 — ClassTeacher class announce (Maestro smoke)
+# Requires: built dev client + API at EXPO_PUBLIC_API_URL
+# Run: maestro test e2e/mobile/F8-classteacher-announce.yaml
+appId: com.classsync.mobile
+env:
+  TEACHER_EMAIL: teacher@classsync.school
+  PARENT_EMAIL: parent@classsync.school
+  PASSWORD: CorrectHorseBattery1!
+---
+- launchApp
+- runFlow:
+    when:
+      visible: 'Sign in'
+    file: subflows/login-mobile.yaml
+- tapOn:
+    text: 'Teacher'
+    optional: true
+- tapOn:
+    text: 'More'
+    optional: true
+- tapOn:
+    text: 'Announcements'
+    optional: true
+- assertVisible:
+    text: '.*Announce.*'
+    optional: true

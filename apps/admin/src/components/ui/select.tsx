@@ -62,7 +62,7 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        'flex min-h-[var(--spacing-touch)] w-full items-center justify-between rounded-md border border-border bg-surface-elevated px-3 text-base text-text focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+        'flex min-h-touch w-full items-center justify-between rounded-md border border-border bg-surface-elevated px-3 text-base text-text focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
         className,
       )}
       {...props}
@@ -115,7 +115,7 @@ function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         className={cn(
-          'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border border-border bg-surface-elevated text-text motion-select',
+          'relative z-50 max-h-96 min-w-select-min overflow-hidden rounded-md border border-border bg-surface-elevated text-text motion-select',
           className,
         )}
         position={position}
@@ -126,10 +126,8 @@ function SelectContent({
         <SelectPrimitive.Viewport
           className={cn(
             empty ? 'p-0' : 'p-1',
-            position === 'popper' &&
-              !empty &&
-              'h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]',
-            position === 'popper' && empty && 'w-full min-w-[var(--radix-select-trigger-width)]',
+            position === 'popper' && !empty && 'select-viewport-popper',
+            position === 'popper' && empty && 'select-viewport-popper-empty',
           )}
         >
           {children}

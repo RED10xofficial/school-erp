@@ -167,7 +167,7 @@ export const db = drizzle(client);
     );
     actions.push(
       write(
-        'packages/db/src/schema.ts',
+        'packages/db/src/schema/user.ts',
         `import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const users = sqliteTable('users', {
@@ -178,13 +178,14 @@ export const users = sqliteTable('users', {
 `
       )
     );
+    actions.push(write('packages/db/src/schema/index.ts', "export * from './user';\n"));
     actions.push(
       write(
         'packages/db/drizzle.config.ts',
         `import type { Config } from 'drizzle-kit';
 
 export default {
-  schema: './src/schema.ts',
+  schema: './src/schema/*.ts',
   out: './migrations',
   dialect: 'sqlite',
   dbCredentials: { url: process.env.DATABASE_URL ?? 'file:local.db' },
@@ -196,7 +197,7 @@ export default {
       write(
         'apps/api/src/db.ts',
         `export { db } from '@gotham/db/src/client';
-export * from '@gotham/db/src/schema';
+export * from '@gotham/db/src/schema/index';
 `
       )
     );

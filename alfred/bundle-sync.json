@@ -1,0 +1,14 @@
+{
+  "synced": true,
+  "built_at": "2026-07-28T10:38:58.863Z",
+  "source_fingerprint": "524134ab383777ed003b6586c9262c27738e610a4a4b4e9d66622d5d1b786c4a",
+  "bundle_fingerprint": "d328c23c267731c71c059a7a8b5ad28f7e051f725d2b5b8038439f03777b32d2",
+  "skills": [
+    ".cursor/skills/alfred",
+    ".cursor/skills/impeccable",
+    ".cursor/skills/production-readiness",
+    ".agents/skills/caveman"
+  ],
+  "file_count": 204,
+  "check": "node scripts/alfred-build-bundle.mjs --check"
+}

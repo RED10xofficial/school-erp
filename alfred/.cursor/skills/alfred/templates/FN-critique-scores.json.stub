@@ -1,0 +1,8 @@
+{
+  "hierarchy": { "verdict": "PASS", "evidence": "one primary action; clear visual hierarchy" },
+  "brand_signal": { "verdict": "PASS", "evidence": "product/brand name is hero-level on first viewport" },
+  "anti_slop": { "verdict": "PASS", "evidence": "no purple-indigo default, Inter/Roboto-as-display, or cream+terracotta cliché" },
+  "responsive": { "verdict": "PASS", "evidence": "journeys pass at mobile and desktop viewports" },
+  "a11y": { "verdict": "PASS", "evidence": "axe serious=0 critical=0 on critical paths" },
+  "token_conformance": { "verdict": "PASS", "evidence": "semantic @theme utilities only — no raw palette/arbitrary values" }
+}

@@ -16,6 +16,7 @@ import { ChatListScreen } from './ChatListScreen';
 import { ChatThreadScreen } from './ChatThreadScreen';
 import { ParentHomeScreen } from './ParentHomeScreen';
 import { ParentAttendanceScreen } from './ParentAttendanceScreen';
+import { ParentAnnouncementsScreen } from './ParentAnnouncementsScreen';
 import { ParentMoreScreen } from './ParentMoreScreen';
 import { ChildPickerSheet, ParentSwitchScreen } from './ParentSwitchScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
@@ -28,7 +29,7 @@ type ParentShellProps = {
 };
 
 type Gate = 'loading' | 'switch' | 'tabs';
-type ParentScreen = 'home' | 'attendance' | 'chat' | 'chat-thread' | 'more';
+type ParentScreen = 'home' | 'attendance' | 'announcements' | 'chat' | 'chat-thread' | 'more';
 
 export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellProps) {
   const { t } = useTranslation();
@@ -49,7 +50,9 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
       setGate('tabs');
       setHomeKey((k) => k + 1);
       setActiveThread(null);
-      setScreen((prev) => (prev === 'chat' || prev === 'chat-thread' ? 'chat' : 'home'));
+      setScreen((prev) =>
+        prev === 'chat' || prev === 'chat-thread' ? 'chat' : 'home',
+      );
       onSessionRefresh();
     },
     [onSessionRefresh],
@@ -130,6 +133,10 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         },
       },
       {
+        text: t('parent.dashboard.quick.announcements'),
+        onPress: () => setScreen('announcements'),
+      },
+      {
         text: t('parent.attendance.title'),
         onPress: () => setScreen('attendance'),
       },
@@ -146,6 +153,8 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     body = <View style={styles.fill} />;
   } else if (gate === 'switch') {
     body = <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />;
+  } else if (screen === 'announcements') {
+    body = <ParentAnnouncementsScreen onBack={() => setScreen('home')} />;
   } else if (screen === 'attendance' && activeChild) {
     body = <ParentAttendanceScreen child={activeChild} onBack={() => setScreen('home')} />;
   } else if (screen === 'chat-thread' && activeThread) {
@@ -177,6 +186,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         key={homeKey}
         multiChild={multiChild}
         onOpenAttendance={() => setScreen('attendance')}
+        onOpenAnnouncements={() => setScreen('announcements')}
         onSwitchChild={() => setPickerOpen(true)}
       />
     );
@@ -189,8 +199,13 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   }
 
   const showTabs =
-    gate === 'tabs' && (screen === 'home' || screen === 'chat' || screen === 'more');
-  const showHeader = gate === 'tabs' && screen !== 'home' && screen !== 'attendance';
+    gate === 'tabs' &&
+    (screen === 'home' || screen === 'chat' || screen === 'more');
+  const showHeader =
+    gate === 'tabs' &&
+    screen !== 'home' &&
+    screen !== 'attendance' &&
+    screen !== 'announcements';
 
   if (gate === 'switch') {
     return (

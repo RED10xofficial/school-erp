@@ -44,14 +44,14 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
       </section>
 
       {/* Right — form panel overlapping hero on desktop */}
-      <section className="relative z-10 -mt-6 flex w-full min-w-0 shrink-0 flex-col justify-center rounded-t-[var(--radius-auth-panel)] border border-border bg-surface-elevated px-6 py-8 sm:-mt-8 sm:px-8 lg:mt-0 lg:min-h-screen lg:w-[28rem] lg:max-w-none lg:flex-none lg:-ml-10 lg:rounded-tl-[var(--radius-auth-panel)] lg:rounded-tr-none lg:rounded-bl-[var(--radius-auth-panel)] lg:rounded-br-none lg:border-y-0 lg:border-r-0 lg:px-12 lg:py-12">
+      <section className="relative z-10 -mt-6 flex w-full min-w-0 shrink-0 flex-col justify-center rounded-t-auth-panel border border-border bg-surface-elevated px-6 py-8 sm:-mt-8 sm:px-8 lg:mt-0 lg:min-h-screen lg:w-auth-panel lg:max-w-none lg:flex-none lg:-ml-10 lg:rounded-tl-auth-panel lg:rounded-tr-none lg:rounded-bl-auth-panel lg:rounded-br-none lg:border-y-0 lg:border-r-0 lg:px-12 lg:py-12">
         <div className="mx-auto flex w-full max-w-sm min-w-0 flex-col">
           <div className="flex justify-end">
             <div className="flex shrink-0 gap-1 rounded-md bg-surface p-1" role="group" aria-label={t('locale.group')}>
               <Button
                 type="button"
                 variant={i18n.language === 'en' ? 'primary' : 'ghost'}
-                className="min-h-[var(--spacing-touch)] min-w-[var(--spacing-touch)] px-3 text-xs font-medium"
+                className="min-h-touch min-w-touch px-3 text-xs font-medium"
                 onClick={() => setLocale('en')}
                 aria-label={t('locale.en')}
               >
@@ -60,7 +60,7 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
               <Button
                 type="button"
                 variant={i18n.language === 'ml' ? 'primary' : 'ghost'}
-                className="min-h-[var(--spacing-touch)] min-w-[var(--spacing-touch)] px-3 text-xs font-medium"
+                className="min-h-touch min-w-touch px-3 text-xs font-medium"
                 onClick={() => setLocale('ml')}
                 aria-label={t('locale.ml')}
               >

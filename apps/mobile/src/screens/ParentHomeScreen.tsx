@@ -24,6 +24,7 @@ import { fonts } from '../theme/typography';
 type ParentHomeScreenProps = {
   multiChild?: boolean;
   onOpenAttendance?: () => void;
+  onOpenAnnouncements?: () => void;
   onSwitchChild?: () => void;
 };
 
@@ -54,6 +55,7 @@ function statusTone(status: AttendanceStatus | undefined) {
 export function ParentHomeScreen({
   multiChild = false,
   onOpenAttendance,
+  onOpenAnnouncements,
   onSwitchChild,
 }: ParentHomeScreenProps) {
   const { t } = useTranslation();
@@ -218,6 +220,20 @@ export function ParentHomeScreen({
           </View>
         </GlassPanel>
       </GlassPressable>
+
+      <GlassPressable
+        haptic="light"
+        onPress={onOpenAnnouncements}
+        disabled={!onOpenAnnouncements}
+        accessibilityRole={onOpenAnnouncements ? 'button' : undefined}
+        accessibilityLabel={t('parent.dashboard.quick.announcements')}
+      >
+        <GlassPanel style={styles.attendanceRow}>
+          <Text style={styles.attendanceLabel}>{t('parent.dashboard.quick.announcements')}</Text>
+          <Text style={styles.announceChevron}>›</Text>
+        </GlassPanel>
+      </GlassPressable>
+
       <GlassPanel style={styles.listCard}>
         {(todayCovered?.items?.length ?? 0) > 0 ? (
           todayCovered!.items!.map((line) => (
@@ -357,6 +373,11 @@ const styles = StyleSheet.create({
   statusPillText: {
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
+  },
+  announceChevron: {
+    fontSize: typeScale.title,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetMuted,
   },
   sectionTitle: {
     fontSize: typeScale.title,

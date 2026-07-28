@@ -1,0 +1,256 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F8 ClassTeacher class announce
+  version: 0.8.0
+  description: >
+    ClassTeacher publishes to their main class/division only. LinkedContacts read
+    announcements for the active child. Frozen contacts skipped on delivery with
+    counts returned to author. Plain text v1; rate limited create.
+paths:
+  /v1/teacher/announcements:
+    get:
+      summary: List announcements for caller's ClassTeacher class/division
+      operationId: listTeacherAnnouncements
+      x-ac-ids: ['5']
+      tags: [announcements, teacher]
+      security: &teacherSecurity
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Newest first; includes historical posts for this class/division
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherAnnouncementPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not in Teacher mode or not ClassTeacher for a class/division
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+    post:
+      summary: Publish announcement to ClassTeacher's main class/division
+      operationId: createTeacherAnnouncement
+      x-ac-ids: ['1', '2', '3', '4', '6', '7']
+      tags: [announcements, teacher]
+      security: *teacherSecurity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTeacherAnnouncementRequest'
+      responses:
+        '201':
+          description: Published; delivery counts for non-frozen LinkedContacts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherAnnouncementCreateResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not ClassTeacher — cannot announce for any class via this endpoint
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '422':
+          description: Missing/empty title or body
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded on create
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+  /v1/linked-contact/announcements:
+    get:
+      summary: Announcement feed for session active child
+      operationId: listLinkedContactAnnouncements
+      x-ac-ids: ['2', '6']
+      tags: [announcements, linked-contact]
+      security: &linkedContactSecurity
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Class-targeted announcements visible to active child (non-frozen)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkedContactAnnouncementPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not in LinkedContact mode, no active child, or student access frozen
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: Active child not set
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      $ref: './f2.yaml#/components/securitySchemes/cookieAuth'
+    bearerAuth:
+      $ref: './f2.yaml#/components/securitySchemes/bearerAuth'
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid session
+      content:
+        application/json:
+          schema:
+            $ref: './f1.yaml#/components/schemas/Error'
+  schemas:
+    CreateTeacherAnnouncementRequest:
+      type: object
+      required: [title, body]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Plain text; server sanitizes XSS
+        body:
+          type: string
+          minLength: 1
+          maxLength: 8000
+          description: Plain text; server sanitizes XSS
+      additionalProperties: false
+      description: >
+        Audience is never client-selected — scope derived from caller's
+        class_teachers row (AC 4).
+
+    AnnouncementScope:
+      type: string
+      enum: [class_division]
+      description: F8 v1 — ClassTeacher class/division only (F10 adds school/student)
+
+    AnnouncementSummary:
+      type: object
+      required:
+        - id
+        - title
+        - body
+        - published_at
+        - scope
+        - class_id
+        - division_id
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+        scope:
+          $ref: '#/components/schemas/AnnouncementScope'
+        class_id:
+          type: string
+        division_id:
+          type: string
+        author_display_name:
+          type: string
+          description: ClassTeacher display name at publish time
+
+    TeacherAnnouncementPage:
+      type: object
+      required: [class_id, division_id, data, next_cursor]
+      properties:
+        class_id:
+          type: string
+        division_id:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnouncementSummary'
+        next_cursor:
+          type: string
+          nullable: true
+
+    TeacherAnnouncementCreateResult:
+      type: object
+      required:
+        - announcement
+        - delivered_count
+        - skipped_count
+      properties:
+        announcement:
+          $ref: '#/components/schemas/AnnouncementSummary'
+        delivered_count:
+          type: integer
+          minimum: 0
+          description: Non-frozen LinkedContacts notified / eligible
+        skipped_count:
+          type: integer
+          minimum: 0
+          description: Frozen or undeliverable contacts (AC 6)
+
+    LinkedContactAnnouncementPage:
+      type: object
+      required: [student, data, next_cursor]
+      properties:
+        student:
+          $ref: './f5.yaml#/components/schemas/LinkedChildSummary'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnouncementSummary'
+        next_cursor:
+          type: string
+          nullable: true

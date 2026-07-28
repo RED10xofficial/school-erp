@@ -18,9 +18,11 @@
 - [x] **F4** Admin roster & linkage — demo approved 2026-07-18
 - [x] **F5** LinkedContact child switcher & dashboard shell — demo approved 2026-07-18
 - [x] **F6** Daily attendance — demo approved 2026-07-24
+- [x] **F7** Subject chat — demo approved 2026-07-28
+- [x] **F8** ClassTeacher class announce — demo approved 2026-07-28
 
 ## In progress
 
-- [ ] **F7** Subject chat
+- [ ] **F9** Marks & reports publish
 
 PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.

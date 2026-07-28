@@ -50,7 +50,7 @@ export function AppHeader({ user, onLogout, onProfile, onSettings, onOpenNav }: 
           <Button
             variant="ghost"
             className={cn(
-              'ml-auto h-auto min-h-[var(--spacing-touch)] gap-3 px-2 py-1 hover:bg-muted',
+              'ml-auto h-auto min-h-touch gap-3 px-2 py-1 hover:bg-muted',
               !onOpenNav && 'ml-0',
             )}
             aria-label={t('shell.menu.account', { name: user.display_name })}
@@ -67,7 +67,7 @@ export function AppHeader({ user, onLogout, onProfile, onSettings, onOpenNav }: 
             </span>
             <ChevronDown
               className={cn(
-                'size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out-quart)]',
+                'size-4 shrink-0 text-muted-foreground transition-transform duration-fast ease-out-quart',
                 open && 'rotate-180',
               )}
               aria-hidden

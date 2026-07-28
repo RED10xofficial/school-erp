@@ -20,6 +20,7 @@
 
 ## References
 - Bruce supplied (2026-07-24 → 2026-07-26): **Netflix-style profile switcher** for LinkedContact child select — hero art, curved “hill” glass sheet, compact avatar tiles; ClassSync teal brand + **dark glass** chrome (not Netflix black marketing chrome)
+- **2026-07-28:** No Figma — **source of truth** is the existing ClassSync app (React Native + admin web) and `DESIGN-TOKENS.md` / `@theme`; new work extends current patterns.
 - Category peers (pattern only, not copy): Google Classroom parent view (clarity), Razorpay checkout (payment trust), Kerala gov/edu portals (bilingual seriousness)
 
 ## User journey (first win)

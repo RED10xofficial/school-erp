@@ -37,3 +37,56 @@
 
 - Auth (F2) and RBAC/dual-role (F3) included — required by saas-web profile + roles in brief.
 - Design system phase required (mobile + admin UI).
+
+## Domain associations
+
+| Join / entity link | Features | Notes |
+|--------------------|----------|-------|
+| Student ↔ Class/Division | F4, F6, F8, F10 | Roster anchor |
+| Student ↔ LinkedContact (StudentLink, PrimaryGuardian) | F4, F5, F7, F8, F14 | Freeze on link affects F7/F8 delivery |
+| Teacher ↔ ClassTeacher (class+division) | F4, F6, F8 | F8 publish scope |
+| Teacher ↔ TeachingAssignment (subject) | F7, F9 | Chat + marks scope |
+| Student × Subject (latent chat thread) | F7 | Per-pair thread |
+
+## Domain workflows
+
+| Workflow | States / steps | Features |
+|----------|----------------|----------|
+| Auth + mode | login → mode (Admin / Teacher / LinkedContact) | F2, F3 |
+| Attendance day | draft mark → submit → correction + audit | F6 |
+| Subject chat | ensure thread → send → freeze deny | F7 |
+| Class announce | ClassTeacher publish → LinkedContact feed (skip frozen) | F8 |
+| Marks publish | draft → publish → parent read | F9 |
+| Leave | apply → ClassTeacher approve → Admin override | F11 |
+
+## Entity surfaces
+
+| Surface pattern | Features | Notes |
+|-----------------|----------|-------|
+| Roster list/search/filter (admin) | F4 | Students, contacts, classes |
+| Child switcher + dashboard | F5 | Parent mobile shell |
+| Attendance mark grid | F6 | ClassTeacher day view |
+| Chat thread list + message stream | F7 | Teacher + parent |
+| Announcement list + compose | F8, F10 | Class vs school scope |
+| Marks/report list + publish | F9 | Draft vs published |
+
+## Role actions
+
+| Role | Can | Cannot | Features |
+|------|-----|--------|----------|
+| Admin | Roster CRUD, linkage, school-wide announce, fee override | Impersonate parent chat as teacher | F4, F10, F14 |
+| Teacher | Mode Teacher; attendance (ClassTeacher); subject chat (assigned); class announce (ClassTeacher) | See other classes' chats; publish school-wide | F6, F7, F8 |
+| LinkedContact | Mode parent; child switcher; read published marks/announcements; apply leave | Admin APIs; teacher attendance mark | F5, F8, F9, F11 |
+
+## Reporting & analytics
+
+Deferred for v1 beyond per-feature lists (attendance day, marks publish). School-wide analytics dashboard **None** — operational exports via Admin roster screens (F4) until a dedicated reporting feature is scoped.
+
+## Compliance & audit
+
+| Control | Features | Notes |
+|---------|----------|-------|
+| DPDP consent / freeze | F4, F7, F8, F16 | PrimaryGuardian; frozen LinkedContact deny |
+| Audit on attendance correction | F6 | Re-notify + log |
+| Auth session boundary | F2, F3 | Mode switch hard boundary |
+| Fee payer record | F14 | Razorpay + cash; retention per NFR |

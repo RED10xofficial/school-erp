@@ -10,9 +10,16 @@
 5. Ponytail ladder on implementation — except auth, validation, tests, WCAG, observability.
 6. DPDP-first: purpose limitation, consent, children’s data safeguards before convenience features.
 
+## MUST / NEVER
+- MUST ship contract-first (OpenAPI before backend) and keep acceptance tests green before demo.
+- MUST use semantic design tokens only — NEVER arbitrary CSS values in UI.
+- MUST treat student/parent personal data as high-sensitivity (DPDP); NEVER log secrets, tokens, or raw PII in app logs.
+- NEVER merge demo approval without Bruce *I approve* on the running app.
+
 ## Approval gates (Bruce only)
-- Kickoff debrief → *proceed*
-- Feature demo → *I approve*
+- **Intent freeze:** kickoff debrief → Bruce says *proceed*
+- **Spec freeze:** feature sub-step 0 reflect-back → Bruce says *proceed*
+- **Verification:** feature demo on the running app → Bruce says *I approve*
 
 ## Enforcement
 - Tier 1: Cursor hooks + Fox verify (default)

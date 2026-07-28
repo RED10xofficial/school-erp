@@ -13,8 +13,8 @@ As a ClassTeacher, I want to announce information to my main class only so that 
 7. [edge case] Empty body or missing title returns 422.
 
 ## Screens
-- teacher/announce → `/teacher/announcements` · AC: 1–7
-- parent/announcements → `/parent/announcements` · AC: 2, 6
+- teacher/announce → `/teacher/announcements` · components: `TeacherMoreScreen`, `TeacherAnnounceList`, `TeacherAnnounceCompose`, `GlassPrimaryButton`, `AuthField`, `Banner`, `EmptyState`, `LoadingState`, `ErrorState` · AC: 1–7
+- parent/announcements → `/parent/announcements` · components: `ParentAnnouncementsScreen`, `GlassPanel`, `GlassPressable`, `EmptyState`, `LoadingState`, `ErrorState` · AC: 2, 6
 
 ## Edge Cases & Error States
 - 6–7. [edge case] Freeze skip count; validation

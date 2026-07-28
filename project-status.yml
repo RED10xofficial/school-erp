@@ -16,6 +16,7 @@ project:
   arch_pattern: "modular-monolith"
   api_versioning: path
   i18n: true
+  e2e_journeys: false
   stack:
     frontend: "React (web) + React Native (mobile)"
     backend: "Hono.js on Cloudflare Workers"
@@ -23,9 +24,13 @@ project:
     hosting: "Cloudflare"
     cicd: "GitHub Actions + Wrangler"
   created_at: "2026-07-16"
-  last_updated: "2026-07-18"
+  last_updated: "2026-07-28"
 
 phases:
+  kickoff:
+    status: done
+    approved_at: "2026-07-28"
+
   discovery:
     status: done
     feature_list: true
@@ -35,6 +40,13 @@ phases:
     grill: true
     edge_cases_harvested: true
     feasibility: false
+    design_sources: true
+    approval: done
+    association_pass: done
+    workflow_pass: done
+    surface_pass: done
+    role_action_pass: done
+    domain_completeness_pass: done
 
   prd:
     status: done
@@ -74,7 +86,7 @@ phases:
     overall_score: null
 
 current_phase: feature_loop
-current_feature: F7
+current_feature: F8
 
 milestones:
   - id: M0
@@ -106,6 +118,7 @@ features:
     execution_doc: true
     openapi: true
     tests: true
+    e2e: false
     backend: true
     observability: true
     frontend: true
@@ -122,6 +135,7 @@ features:
     execution_doc: true
     openapi: true
     tests: true
+    e2e: false
     backend: true
     observability: true
     frontend: true
@@ -139,6 +153,7 @@ features:
     spike: true
     openapi: true
     tests: true
+    e2e: false
     backend: true
     observability: true
     frontend: true
@@ -156,6 +171,7 @@ features:
     spike: true
     openapi: true
     tests: true
+    e2e: false
     backend: true
     observability: true
     frontend: true
@@ -172,6 +188,7 @@ features:
     execution_doc: true
     openapi: true
     tests: true
+    e2e: false
     backend: true
     observability: true
     frontend: true
@@ -188,6 +205,7 @@ features:
     execution_doc: true
     openapi: true
     tests: true
+    e2e: false
     backend: true
     observability: true
     frontend: true
@@ -196,7 +214,7 @@ features:
   - id: F7
     name: Subject chat
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M1
     design: true
@@ -208,20 +226,36 @@ features:
     observability: true
     frontend: true
     code_review: true
-    demo_approved: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "rework sub-2: AC9 history assert uses teacherAuth (revoke-primary freezes all LinkedContacts)"
       - "sub-3 done: chat threads+messages AC1–9 green"
       - "sub-3.5: chat INFO/WARN/ERROR + audit on ensure/send/deny"
       - "sub-4: Parent/Teacher Chat tabs + shared ChatThread"
       - "sub-4.5: inline code review + smoke; chat send rate limit wired (prod KV)"
+      - "sub-5: Bruce demo approved 2026-07-28"
   - id: F8
     name: ClassTeacher class announce
     type: product
-    status: pending
+    status: in_progress
     risk: low
     milestone: M1
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    e2e: false
+    backend: true
+    observability: true
+    frontend: true
+    code_review: true
+    demo_approved: true
+    notes:
+      - "sub-2.5: Playwright live-API journey e2e/F8-classteacher-announce.e2e.ts + Maestro e2e/mobile/F8-classteacher-announce.yaml"
+      - "sub-4.5: inline review PASS; rate limit on create; 8/8 + 2/2 E2E green"
+      - "sub-5: Bruce demo approved 2026-07-28"
   - id: F9
     name: Marks & reports publish
     type: product
@@ -261,7 +295,7 @@ features:
     name: Fees & payments
     type: product
     status: pending
-    risk: high
+    risk: medium
     milestone: M3
     demo_approved: false
   - id: F15
@@ -275,7 +309,7 @@ features:
     name: AI progress assistant
     type: product
     status: pending
-    risk: high
+    risk: medium
     milestone: M4
     demo_approved: false
   - id: F17
@@ -390,9 +424,25 @@ environment_manifest:
   status: approved
   manifest_file: gothamFiles/docs/ENVIRONMENT-MANIFEST.yml
 
+design_sources:
+  status: none
+  resolved: true
+  figma: []
+  web: []
+  xd: []
+  notes: "No Figma; ship against existing ClassSync RN + web UI and gothamFiles design tokens (Bruce 2026-07-28)."
+
+schedule:
+  production_target: null
+  source: none
+  resolved: true
+  notes: "No fixed production/go-live date; milestone targets TBD (Bruce 2026-07-28)."
+
 team:
   mode: solo
   size: 1
+  collaboration: solo
+  confirmed: true
   parallel_work_enabled: false
   developers: []
   pivot_log_triggered_by: true

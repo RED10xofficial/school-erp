@@ -70,6 +70,11 @@ import {
   listChatThreadsRoute,
   sendChatMessageRoute,
 } from './modules/chat/routes';
+import {
+  getLinkedContactAnnouncementsRoute,
+  getTeacherAnnouncementsRoute,
+  postTeacherAnnouncementRoute,
+} from './modules/announcements/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
@@ -227,6 +232,19 @@ app.post(
   ...chatAuth,
   rateLimit({ windowSecs: 60, maxRequests: 30, keyPrefix: 'rl:chat_send' }),
   sendChatMessageRoute,
+);
+
+app.get('/v1/teacher/announcements', ...teacherAttendance, getTeacherAnnouncementsRoute);
+app.post(
+  '/v1/teacher/announcements',
+  ...teacherAttendance,
+  rateLimit({ windowSecs: 60, maxRequests: 10, keyPrefix: 'rl:announce_create' }),
+  postTeacherAnnouncementRoute,
+);
+app.get(
+  '/v1/linked-contact/announcements',
+  ...linkedContactParent,
+  getLinkedContactAnnouncementsRoute,
 );
 
 export default app;

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'motion-press inline-flex min-h-[var(--spacing-touch)] items-center justify-center rounded-md px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'motion-press inline-flex min-h-touch items-center justify-center rounded-md px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -15,7 +15,7 @@ const buttonVariants = cva(
       },
       size: {
         default: 'px-4',
-        sm: 'min-h-9 px-3 text-xs [@media(pointer:coarse)]:min-h-[var(--spacing-touch)]',
+        sm: 'min-h-9 px-3 text-xs [@media(pointer:coarse)]:min-h-touch',
         icon: 'size-10 px-0',
       },
     },

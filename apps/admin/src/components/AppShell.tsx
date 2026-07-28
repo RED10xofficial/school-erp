@@ -62,7 +62,7 @@ function readCollapsedPreference(): boolean {
 
 function navLinkClass(isActive: boolean, collapsed: boolean) {
   return cn(
-    'flex min-h-[var(--spacing-touch)] items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-quart)]',
+    'flex min-h-touch items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-fast ease-out-quart',
     collapsed && 'lg:justify-center lg:gap-0 lg:px-2',
     isActive
       ? 'bg-primary-foreground/12 font-medium text-primary-foreground'
@@ -72,7 +72,7 @@ function navLinkClass(isActive: boolean, collapsed: boolean) {
 
 function sidebarActionClass(active: boolean, collapsed: boolean) {
   return cn(
-    'inline-flex min-h-[var(--spacing-touch)] items-center justify-center rounded-md px-3 text-sm font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-quart)]',
+    'inline-flex min-h-touch items-center justify-center rounded-md px-3 text-sm font-medium transition-colors duration-fast ease-out-quart',
     collapsed ? 'lg:size-10 lg:px-0' : 'flex-1',
     active
       ? 'bg-primary-foreground text-primary'
@@ -148,11 +148,11 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
   const sidebarExpanded = !collapsed;
 
   return (
-    <div className="flex min-h-screen bg-surface">
+    <div className="flex h-dvh max-h-dvh overflow-hidden bg-surface">
       {mobileNavOpen ? (
         <button
           type="button"
-          className="fixed inset-0 z-40 bg-black/35 lg:hidden"
+          className="fixed inset-0 z-40 bg-scrim lg:hidden"
           aria-label={t('roster.nav.closeMenu')}
           onClick={closeMobileNav}
         />
@@ -160,9 +160,9 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
 
       <aside
         className={cn(
-          'flex shrink-0 flex-col bg-primary motion-sidebar',
-          'fixed inset-y-0 left-0 z-40 w-60 max-w-[min(100vw,16rem)]',
-          'lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:shadow-none lg:transition-[width]',
+          'flex shrink-0 flex-col bg-primary motion-sidebar min-h-0',
+          'fixed inset-y-0 left-0 z-40 w-60 max-w-64',
+          'lg:static lg:z-auto lg:h-full lg:max-h-dvh lg:min-h-0 lg:max-w-none lg:translate-x-0 lg:shadow-none lg:transition-[width]',
           mobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
           collapsed ? 'lg:w-16' : 'lg:w-60',
         )}
@@ -260,7 +260,7 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-surface-elevated focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-text"
@@ -276,7 +276,7 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
         />
         <main
           id="main-content"
-          className="flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 pb-safe-main sm:p-6"
         >
           <RouteTransition>{children}</RouteTransition>
         </main>

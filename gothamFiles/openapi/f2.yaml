@@ -51,6 +51,13 @@ paths:
       security:
         - cookieAuth: []
         - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
       responses:
         '204':
           description: Current session invalidated (other device sessions remain)

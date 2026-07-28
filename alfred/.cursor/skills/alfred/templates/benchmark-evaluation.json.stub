@@ -1,0 +1,44 @@
+{
+  "scenario": "greenfield-web",
+  "archetype": "web-app",
+  "evaluator": "independent-evaluator-name",
+  "evaluator_version": "1",
+  "defect_results": [
+    {
+      "defect": "missing loading state",
+      "outcome": "caught",
+      "artifact": "gothamFiles/.gate/evaluator-output/example.json"
+    },
+    {
+      "defect": "serious accessibility violation",
+      "outcome": "caught",
+      "artifact": "gothamFiles/.gate/evaluator-output/example.json"
+    },
+    {
+      "defect": "unreviewed visual change",
+      "outcome": "caught",
+      "artifact": "gothamFiles/.gate/evaluator-output/example.json"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "covered": true,
+      "accepted": true,
+      "artifact": "gothamFiles/.gate/evaluator-output/example.json"
+    }
+  ],
+  "crash_resume": {
+    "tested": true,
+    "passed": true,
+    "artifact": "gothamFiles/.gate/evaluator-output/example.json"
+  },
+  "accessibility": {
+    "serious": 0,
+    "critical": 0,
+    "artifact": "gothamFiles/.gate/evaluator-output/example.json"
+  },
+  "raw_artifacts": [
+    "gothamFiles/.gate/evaluator-output/example.json"
+  ]
+}

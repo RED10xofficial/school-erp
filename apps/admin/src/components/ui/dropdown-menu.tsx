@@ -19,7 +19,7 @@ function DropdownMenuContent({
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-48 overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface-elevated py-1 text-text motion-menu',
+          'z-50 min-w-48 overflow-hidden rounded-card border border-border bg-surface-elevated py-1 text-text motion-menu',
           className,
         )}
         {...props}

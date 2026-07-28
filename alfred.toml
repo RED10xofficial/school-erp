@@ -1,0 +1,233 @@
+# =============================================================================
+# Alfred project config — alfred.toml (repo root)
+# =============================================================================
+# Fox merge order (later wins): alfred.toml → custom.user.toml
+# Legacy gothamFiles/.alfred/custom.toml is read only if present — prefer deleting it.
+# Alfred updates THIS file when you ask — never package.json scripts or .cursor/ paths.
+# Personal overrides (gitignored): gothamFiles/.alfred/custom.user.toml
+# Full reference: .cursor/skills/alfred/fox.md § Custom config
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Project toggles — testing, quality, ship gates
+# -----------------------------------------------------------------------------
+
+# E2E journey tests (feature sub-step 2.5). Default off — set true for web-app E2E ceremony.
+e2e_required = false
+
+# Block agent edits to deployed Alfred (.cursor/skills/alfred, scripts/alfred-*, hooks).
+protect_alfred_infra = true
+
+# Block demo without smoke pass.
+smoke_required = true
+
+# Block demo when coverage is below TEST_STRATEGY.md pyramid targets (CONCERNS → FAIL).
+coverage_required = true
+
+# Require OpenAPI x-ac-id on every path before tests pass.
+x_ac_ids_required = true
+
+# Block demo when --converge FAIL (default true; bat-signal exempt).
+converge_required = true
+
+# Require written plan before marking tests complete.
+plan_check_required = true
+
+# Map every AC to a test before demo (tied to coverage_required default).
+ac_test_check_required = true
+
+# OpenAPI contract must match implementation before demo.
+contract_check_required = true
+
+# Semgrep SAST must pass (false = CONCERNS only when semgrep finds issues).
+sast_required = false
+
+# Playwright journeys + a11y/screenshots on web-app (rendered quality gate).
+rendered_quality_required = true
+
+# Impeccable craft on UI steps (design_system + sub-steps 0/4/4.5). Auto-off api/cli/library.
+impeccable_required = true
+
+# Skip observability sub-step 3.5 on gotham-lite / bat-signal (reason logged in notes[]).
+skip_observability_lite = true
+
+# Verify expects soak/parallel/race evidence. Auto-escalates for payments/booking/concurrency.
+runtime_proof_required = false
+
+# Block post_ship until Solstice PRODUCTION-READINESS.md + solstice_report exist.
+post_ship_requires_solstice = true
+
+# Scan staged files for secrets before demo (auto-escalates for payment/booking features).
+secret_scan_required = true
+
+# Staging demo: Alfred confirms staging URL live + smoke before accepting "I approve".
+staging_demo = false
+
+# Staging UAT sub-step after demo (web-app / saas-web only).
+staging_uat = false
+
+# After demo_approved, CONCERNS until gothamFiles/.approvals/FN.client (Bruce: *client accepted*).
+client_acceptance_required = false
+
+# lite | standard | enterprise — Fox infers from FEATURE_LIST size when empty.
+ceremony_tier = ""
+
+# -----------------------------------------------------------------------------
+# Loop, graph, and autonomy
+# -----------------------------------------------------------------------------
+
+# PRD required before product code (hooks enforce sub-step order).
+fox_lock = true
+
+# Gate exit behaviour: strict | soft
+enforcement = "strict"
+
+# Full Gatekeeper on yaml edits in feature_loop: mandatory | soft
+feature_loop_gate = "mandatory"
+
+# Loop contract: bat-loop (default) | legacy
+loop_mode = "bat-loop"
+
+# Counter-metrics + graph-check before demo (off — classic Bat-Loop only).
+graph_engineering = false
+
+# Route graph nodes to tiered models (Wave/Robin telemetry).
+graph_model_tiering = true
+
+# Soft per-node token budget (0 = disabled). Lower default for laptop-friendly runs.
+graph_node_token_budget = 60000
+
+# Robin file_locks outside org-graph owns[] block dispatch when true.
+graph_org_strict = false
+
+# Bat-Loop: Alfred proposes next sub-step from orientation (not Bruce).
+loop_auto_discovery = true
+
+# Fresh chat per sub-step when context degrades (saves RAM vs one long thread).
+loop_same_chat = false
+
+# Max discovery interview turns before forcing FEATURE_LIST draft.
+loop_max_discovery_turns = 12
+
+# Alfred voice default: terse | receipt
+voice = "terse"
+
+# Distill preflight to alfred-lean.md shard (token savings).
+lean_compact = true
+
+# Max files in preflight.json files[] (Fox clamps to internal cap).
+max_context_files = 3
+
+# Warn / rotate context at token thresholds (Smart Ralph) — lower = fresher chats sooner.
+context_warn_tokens = 50000
+context_rotate_tokens = 60000
+
+# Laptop preset — skips per-edit hook verify during scaffold; demo gates stay strict.
+laptop_mode = true
+
+# Bruce approves demos by default; risk = standing-order low-risk auto-approve only.
+approval_policy = "bruce"
+machine_approval = false
+
+# Tower review (Barbara): on_request | idea | architecture
+stress_review = "on_request"
+
+# Run kickoff research during discovery — off by default (token/RAM savings).
+kickoff_research = false
+
+# -----------------------------------------------------------------------------
+# Wave, Robin, worktrees, change folders
+# -----------------------------------------------------------------------------
+
+# Fresh Task per FN-tasks.json entry on sub-steps 2–4.
+wave_executor = true
+
+# Auto-dispatch Wave when 2+ pending tasks (requires wave_executor).
+wave_auto_dispatch = false
+
+# Auto-dispatch Robin for parallel owners (requires team.collaboration).
+auto_robin = false
+
+# Auto gothamFiles/changes/ on RETROFIT / bat-signal / gotham-lite.
+change_folders = true
+
+# Isolated git worktree when Robin auto-dispatches.
+robin_worktrees = false
+
+# Per-feature git worktree for parallel feature work.
+feature_worktrees = false
+
+# -----------------------------------------------------------------------------
+# Superpowers / TDD bundle (sub-steps 2–3)
+# -----------------------------------------------------------------------------
+
+# Load Superpowers TDD + verification skills on gotham/oracle tracks.
+superpowers_strict = true
+
+# Bundle superpowers skills in preflight when strict — off by default (token savings).
+superpowers_bundle = false
+
+# Express skill procurement on gotham-lite (skip full manifest ceremony).
+skill_procurement_express = true
+
+# -----------------------------------------------------------------------------
+# Git commit checkpoint (sub-step 5.1)
+# -----------------------------------------------------------------------------
+
+# Auto-commit after Bruce approves demo (sync ROADMAP + CHANGELOG first).
+auto_commit = true
+
+# -----------------------------------------------------------------------------
+# Headless patrol (standing order: *overnight*)
+# -----------------------------------------------------------------------------
+
+# Enable deterministic patrol loop (requires patrol_executor_command).
+headless_patrol = false
+
+# Shell command Fox invokes for headless patrol iterations.
+patrol_executor_command = "node scripts/alfred-patrol-executor-example.mjs"
+
+patrol_max_iterations = 20
+patrol_max_review_cycles = 3
+patrol_executor_timeout_ms = 1800000
+patrol_max_tokens = 100000
+patrol_max_cost_usd = 0
+
+# Require graph telemetry on patrol nodes.
+telemetry_required = true
+
+# -----------------------------------------------------------------------------
+# Team mode (when project-status.yml team.mode = team)
+# -----------------------------------------------------------------------------
+
+# Force team mode before developers[] populated.
+# team_mode = false
+
+# Override lead developer git identity.
+# lead = ""
+
+# Contract amendment approval: strict | soft
+# contract_amendment_approval = "strict"
+
+# Conflict zone: soft (warn) | strict (block sub-step)
+# conflict_zone_enforcement = "strict"
+
+# Auto-release file reservation after N hours (crash-safety).
+reservation_stale_hours = 4
+
+# -----------------------------------------------------------------------------
+# License policy (new deps per feature + repo-wide at done)
+# -----------------------------------------------------------------------------
+
+license_policy_block = ["GPL-3.0", "AGPL-3.0", "SSPL"]
+license_policy_warn = ["LGPL-2.1", "LGPL-3.0", "MPL-2.0", "CDDL-1.0"]
+
+# -----------------------------------------------------------------------------
+# Performance regression thresholds (optional — see engineering-gates.md)
+# Uncomment to override Fox defaults (bundle % / p95 latency %).
+# -----------------------------------------------------------------------------
+
+# perf_regression_bundle_concerns_pct = 15
+# perf_regression_bundle_fail_pct = 40
+# perf_regression_latency_concerns_pct = 25
+# perf_regression_latency_fail_pct = 100
