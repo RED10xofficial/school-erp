@@ -50,7 +50,7 @@ phases:
 
   prd:
     status: done
-    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17]
+    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22]
 
   architecture:
     status: done
@@ -98,7 +98,7 @@ milestones:
     features: [F2, F3, F4, F5, F6, F7, F8, F9]
   - id: M2
     name: School ops
-    features: [F10, F11, F12, F13, F17]
+    features: [F10, F11, F12, F13, F17, F18, F19, F20, F21, F22]
   - id: M3
     name: Fees and bus
     features: [F14, F15]
@@ -260,10 +260,24 @@ features:
   - id: F9
     name: Marks & reports publish
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M1
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    observability: true
+    frontend: true
+    code_review: true
+    demo_approved: true
+    notes:
+      - "sub-3: marks assignments/upsert/publish + parent read AC green"
+      - "sub-3.5: marks INFO/WARN/ERROR + marks.publish audit/deny"
+      - "sub-4: Teacher Marks More→roster/overview + Parent Marks + Home average"
+      - "sub-4.5: inline review PASS (subagents usage-limited); roster error UX fixed"
   - id: F10
     name: Admin announcements
     type: product
@@ -320,11 +334,48 @@ features:
     risk: low
     milestone: M2
     demo_approved: false
+  - id: F18
+    name: Parent home briefing
+    type: product
+    status: pending
+    risk: medium
+    milestone: M2
+    demo_approved: false
+  - id: F19
+    name: Parent attendance glass calendar
+    type: product
+    status: pending
+    risk: medium
+    milestone: M2
+    demo_approved: false
+  - id: F20
+    name: Exam catalog & marks compare
+    type: product
+    status: pending
+    risk: medium
+    design: false
+    spike: false
+    milestone: M2
+    demo_approved: false
+  - id: F21
+    name: Parent announce inbox
+    type: product
+    status: pending
+    risk: medium
+    milestone: M2
+    demo_approved: false
+  - id: F22
+    name: Mobile liquid-glass layout redesign
+    type: product
+    status: pending
+    risk: medium
+    milestone: M2
+    demo_approved: false
 
 parallel: []
 roadmap:
   file_exists: true
-  last_synced: "2026-07-16"
+  last_synced: "2026-07-29"
 
 tech_debt: []
 open_questions: []
@@ -334,7 +385,12 @@ notes:
   - "2026-07-16: Alfred concern — parent-facing AI (Q16-C) elevates DPDP risk; consent/retention must be locked before FEATURE_LIST"
   - "2026-07-16: FEATURE_LIST F1–F16 drafted (16 features >8); 3 open questions block PRD"
   - "2026-07-26: Mobile dark hill glass documented; F17 appearance (light/dark) switcher added to FEATURE_LIST (M2)"
+  - "2026-07-29: P001 pivot — mobile light liquid-glass redesign (F22); dark hill deprecated as default; ClassSync brand; school display-name later"
 decisions:
+  - date: "2026-07-29"
+    decision: "Mobile default appearance = light tactile/liquid-glass realism (splash sample); ClassSync name; school display-name deferred; admin unchanged; tracked as F22"
+    reason: "Bruce + team — school-warm premium over dark hill; entire mobile layout may change (P001)"
+    adr: ""
   - date: "2026-07-16"
     decision: "Product ClassSync — Kerala school teacher/parent comms; RN mobile + React admin web; Hono/CF/D1/KV/R2; DPDP strict"
     reason: "Declared by Master Bruce in chat"

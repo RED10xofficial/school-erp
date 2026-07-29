@@ -75,6 +75,13 @@ import {
   getTeacherAnnouncementsRoute,
   postTeacherAnnouncementRoute,
 } from './modules/announcements/routes';
+import {
+  getLinkedContactMarkDetailRoute,
+  getLinkedContactMarksRoute,
+  getTeacherMarksAssignmentsRoute,
+  postPublishMarksAssignmentRoute,
+  putTeacherMarksEntryRoute,
+} from './modules/marks/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
@@ -245,6 +252,24 @@ app.get(
   '/v1/linked-contact/announcements',
   ...linkedContactParent,
   getLinkedContactAnnouncementsRoute,
+);
+
+app.get('/v1/teacher/marks/assignments', ...teacherAttendance, getTeacherMarksAssignmentsRoute);
+app.put(
+  '/v1/teacher/marks/assignments/:assignmentId/entries/:studentId',
+  ...teacherAttendance,
+  putTeacherMarksEntryRoute,
+);
+app.post(
+  '/v1/teacher/marks/assignments/:assignmentId/publish',
+  ...teacherAttendance,
+  postPublishMarksAssignmentRoute,
+);
+app.get('/v1/linked-contact/marks', ...linkedContactParent, getLinkedContactMarksRoute);
+app.get(
+  '/v1/linked-contact/marks/:subjectId',
+  ...linkedContactParent,
+  getLinkedContactMarkDetailRoute,
 );
 
 export default app;

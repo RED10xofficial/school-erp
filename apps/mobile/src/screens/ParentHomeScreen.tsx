@@ -14,8 +14,8 @@ import { ChildAvatarMark } from '../components/ChildAvatarTile';
 import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
 import { SwitchChildIcon } from '../components/TabIcons';
-import type { AttendanceStatus, DashboardSection, DashboardShell } from '../lib/api';
-import { getDashboardMobile } from '../lib/api';
+import type { AttendanceStatus, DashboardSection, DashboardShell, LinkedContactMarksSubjectRow } from '../lib/api';
+import { getDashboardMobile, listLinkedContactMarksMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, glass, radius, spacing, touch, type as typeScale } from '../theme/tokens';
@@ -25,6 +25,7 @@ type ParentHomeScreenProps = {
   multiChild?: boolean;
   onOpenAttendance?: () => void;
   onOpenAnnouncements?: () => void;
+  onOpenMarks?: () => void;
   onSwitchChild?: () => void;
 };
 
@@ -56,11 +57,13 @@ export function ParentHomeScreen({
   multiChild = false,
   onOpenAttendance,
   onOpenAnnouncements,
+  onOpenMarks,
   onSwitchChild,
 }: ParentHomeScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<DashboardShell | null>(null);
+  const [marksSummary, setMarksSummary] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,12 +75,28 @@ export function ParentHomeScreen({
       setError(t('parent.error.load'));
       return false;
     }
-    const dash = await getDashboardMobile(token);
+    const [dash, marks] = await Promise.all([
+      getDashboardMobile(token),
+      listLinkedContactMarksMobile(token),
+    ]);
     if (!dash.ok) {
       setError(t('parent.error.load'));
       return false;
     }
     setData(dash.body as DashboardShell);
+    // AC-2 / AC-3: home card from published marks only
+    if (marks.ok) {
+      const page = marks.body as { subjects?: LinkedContactMarksSubjectRow[] };
+      const published = (page.subjects ?? []).filter((s) => s.status === 'published' && s.score != null);
+      if (published.length > 0) {
+        const avg = published.reduce((sum, s) => sum + (s.score ?? 0), 0) / published.length;
+        setMarksSummary(String(Math.round(avg)));
+      } else {
+        setMarksSummary(null);
+      }
+    } else if (marks.status === 403) {
+      setMarksSummary(null);
+    }
     return true;
   }, [t]);
 
@@ -135,7 +154,8 @@ export function ParentHomeScreen({
   const tone = statusTone(status);
   const statusLabel = t(STATUS_KEYS[status]);
   const classLine = `${data.student.class_name} · ${data.student.division_name}`;
-  const achievementValue = achievement?.placeholder ?? t('parent.dashboard.placeholderScore');
+  const achievementValue =
+    marksSummary ?? achievement?.placeholder ?? t('parent.dashboard.placeholderScore');
 
   return (
     <ScrollView
@@ -181,29 +201,37 @@ export function ParentHomeScreen({
         </View>
       </GlassPanel>
 
-      {/* Overall achievement + progress graph (F9 wires live marks) */}
-      <GlassPanel style={styles.achievementCard}>
-        <Text style={styles.cardLabel}>{t('parent.dashboard.achievement')}</Text>
-        <Text style={styles.achievementValue}>{achievementValue}</Text>
-        {trend.length > 0 ? (
-          <>
-            <Text style={styles.chartSubtitle}>{t('parent.dashboard.achievementTrend')}</Text>
-            <View style={styles.chartRow}>
-              {trend.map((point) => {
-                const barPx = Math.max(8, Math.round((point.value / trendMax) * 96));
-                return (
-                  <View key={point.label} style={styles.chartCol}>
-                    <View style={styles.chartTrack}>
-                      <View style={[styles.chartBar, { height: barPx }]} />
+      {/* Overall achievement — F9 published marks average */}
+      <GlassPressable
+        haptic="light"
+        onPress={onOpenMarks}
+        disabled={!onOpenMarks}
+        accessibilityRole={onOpenMarks ? 'button' : undefined}
+        accessibilityLabel={t('parent.marks.title')}
+      >
+        <GlassPanel style={styles.achievementCard}>
+          <Text style={styles.cardLabel}>{t('parent.dashboard.achievement')}</Text>
+          <Text style={styles.achievementValue}>{achievementValue}</Text>
+          {trend.length > 0 ? (
+            <>
+              <Text style={styles.chartSubtitle}>{t('parent.dashboard.achievementTrend')}</Text>
+              <View style={styles.chartRow}>
+                {trend.map((point) => {
+                  const barPx = Math.max(8, Math.round((point.value / trendMax) * 96));
+                  return (
+                    <View key={point.label} style={styles.chartCol}>
+                      <View style={styles.chartTrack}>
+                        <View style={[styles.chartBar, { height: barPx }]} />
+                      </View>
+                      <Text style={styles.chartLabel}>{point.label}</Text>
                     </View>
-                    <Text style={styles.chartLabel}>{point.label}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          </>
-        ) : null}
-      </GlassPanel>
+                  );
+                })}
+              </View>
+            </>
+          ) : null}
+        </GlassPanel>
+      </GlassPressable>
 
       {/* Single attendance fact — detail on Attendance screen */}
       <GlassPressable
@@ -230,6 +258,19 @@ export function ParentHomeScreen({
       >
         <GlassPanel style={styles.attendanceRow}>
           <Text style={styles.attendanceLabel}>{t('parent.dashboard.quick.announcements')}</Text>
+          <Text style={styles.announceChevron}>›</Text>
+        </GlassPanel>
+      </GlassPressable>
+
+      <GlassPressable
+        haptic="light"
+        onPress={onOpenMarks}
+        disabled={!onOpenMarks}
+        accessibilityRole={onOpenMarks ? 'button' : undefined}
+        accessibilityLabel={t('parent.marks.title')}
+      >
+        <GlassPanel style={styles.attendanceRow}>
+          <Text style={styles.attendanceLabel}>{t('parent.marks.title')}</Text>
           <Text style={styles.announceChevron}>›</Text>
         </GlassPanel>
       </GlassPressable>

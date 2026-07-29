@@ -305,3 +305,126 @@ export async function createTeacherAnnouncementMobile(
 export async function listLinkedContactAnnouncementsMobile(token: string) {
   return apiFetch('/v1/linked-contact/announcements', { method: 'GET' }, token);
 }
+
+export type MarksStatus = 'draft' | 'published';
+
+export type TeacherMarksAssignmentSummary = {
+  assignment_id: string;
+  class_id: string;
+  division_id: string;
+  subject_id: string;
+  subject_name: string;
+  draft_count: number;
+  published_count: number;
+};
+
+export type TeacherMarksAssignmentPage = {
+  data: TeacherMarksAssignmentSummary[];
+};
+
+export type MarksEntry = {
+  student_id: string;
+  assignment_id: string;
+  score: number | null;
+  feedback: string | null;
+  status: MarksStatus;
+  published_at: string | null;
+  updated_at: string;
+  student_display_name?: string;
+};
+
+export type TeacherMarksEntryPage = {
+  assignment_id: string;
+  class_id: string;
+  division_id: string;
+  subject_name: string;
+  entries: MarksEntry[];
+};
+
+export type PublishMarksResult = {
+  assignment_id: string;
+  published_count: number;
+  notified_count: number;
+};
+
+export type TeacherMarksClassOverview = {
+  class_id: string;
+  division_id: string;
+  subjects: Array<{ subject_id: string; subject_name: string }>;
+  students: Array<{
+    student_id: string;
+    display_name: string;
+    cells: Array<{ subject_id: string; status: MarksStatus; score: number | null }>;
+  }>;
+};
+
+export type LinkedContactMarksSubjectRow = {
+  subject_id: string;
+  subject_name: string;
+  status: 'published' | 'not_published';
+  score: number | null;
+};
+
+export type LinkedContactMarksPage = {
+  student: LinkedChildSummary;
+  subjects: LinkedContactMarksSubjectRow[];
+};
+
+export type LinkedContactMarkDetail = {
+  student: LinkedChildSummary;
+  subject_id: string;
+  subject_name: string;
+  score: number | null;
+  feedback: string | null;
+  status: 'published';
+  published_at: string;
+};
+
+export async function listTeacherMarksAssignmentsMobile(token: string) {
+  return apiFetch('/v1/teacher/marks/assignments', { method: 'GET' }, token);
+}
+
+export async function listTeacherMarksEntriesMobile(token: string, assignmentId: string) {
+  return apiFetch(
+    `/v1/teacher/marks/assignments/${encodeURIComponent(assignmentId)}/entries`,
+    { method: 'GET' },
+    token,
+  );
+}
+
+export async function upsertTeacherMarksEntryMobile(
+  token: string,
+  assignmentId: string,
+  studentId: string,
+  payload: { score?: number | null; feedback?: string | null },
+) {
+  return apiFetch(
+    `/v1/teacher/marks/assignments/${encodeURIComponent(assignmentId)}/entries/${encodeURIComponent(studentId)}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export async function publishTeacherMarksAssignmentMobile(token: string, assignmentId: string) {
+  return apiFetch(
+    `/v1/teacher/marks/assignments/${encodeURIComponent(assignmentId)}/publish`,
+    { method: 'POST' },
+    token,
+  );
+}
+
+export async function getTeacherMarksClassOverviewMobile(token: string) {
+  return apiFetch('/v1/teacher/marks/class-overview', { method: 'GET' }, token);
+}
+
+export async function listLinkedContactMarksMobile(token: string) {
+  return apiFetch('/v1/linked-contact/marks', { method: 'GET' }, token);
+}
+
+export async function getLinkedContactMarkDetailMobile(token: string, subjectId: string) {
+  return apiFetch(
+    `/v1/linked-contact/marks/${encodeURIComponent(subjectId)}`,
+    { method: 'GET' },
+    token,
+  );
+}

@@ -9,9 +9,10 @@ import { fonts } from '../theme/typography';
 
 type TeacherMoreScreenProps = {
   onOpenAnnouncements: () => void;
+  onOpenMarks: () => void;
 };
 
-export function TeacherMoreScreen({ onOpenAnnouncements }: TeacherMoreScreenProps) {
+export function TeacherMoreScreen({ onOpenAnnouncements, onOpenMarks }: TeacherMoreScreenProps) {
   const { t } = useTranslation();
 
   return (
@@ -20,6 +21,13 @@ export function TeacherMoreScreen({ onOpenAnnouncements }: TeacherMoreScreenProp
       <GlassPressable haptic="light" onPress={onOpenAnnouncements} accessibilityRole="button">
         <GlassPanel style={styles.row}>
           <Text style={styles.rowLabel}>{t('teacher.announce.title')}</Text>
+          <Text style={styles.chevron}>›</Text>
+        </GlassPanel>
+      </GlassPressable>
+      {/* AC-1 / AC-3: marks entry from More hub */}
+      <GlassPressable haptic="light" onPress={onOpenMarks} accessibilityRole="button">
+        <GlassPanel style={styles.row}>
+          <Text style={styles.rowLabel}>{t('teacher.marks.title')}</Text>
           <Text style={styles.chevron}>›</Text>
         </GlassPanel>
       </GlassPressable>

@@ -5,12 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
 import { TeacherTabBar, type TeacherTabId } from '../components/TeacherTabBar';
-import type { ChatThread, MeUser } from '../lib/api';
+import type { ChatThread, MeUser, TeacherMarksAssignmentSummary } from '../lib/api';
 import { ChatListScreen } from './ChatListScreen';
 import { ChatThreadScreen } from './ChatThreadScreen';
 import { TeacherAnnounceComposeScreen } from './TeacherAnnounceComposeScreen';
 import { TeacherAnnounceListScreen } from './TeacherAnnounceListScreen';
 import { TeacherAttendanceScreen } from './TeacherAttendanceScreen';
+import { TeacherMarksAssignmentsScreen } from './TeacherMarksAssignmentsScreen';
+import { TeacherMarksClassOverviewScreen } from './TeacherMarksClassOverviewScreen';
+import { TeacherMarksRosterScreen } from './TeacherMarksRosterScreen';
 import { TeacherMoreScreen } from './TeacherMoreScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -20,22 +23,34 @@ type TeacherShellProps = {
   onLogout: () => void;
 };
 
-type TeacherMoreView = null | 'announce-list' | 'announce-compose';
+type TeacherMoreView =
+  | null
+  | 'announce-list'
+  | 'announce-compose'
+  | 'marks-assignments'
+  | 'marks-roster'
+  | 'marks-overview';
 
 export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<TeacherTabId>('attendance');
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [moreView, setMoreView] = useState<TeacherMoreView>(null);
+  const [activeAssignment, setActiveAssignment] = useState<TeacherMarksAssignmentSummary | null>(
+    null,
+  );
 
   function handleTabChange(next: TeacherTabId) {
     setActiveThread(null);
     setMoreView(null);
+    setActiveAssignment(null);
     setTab(next);
   }
 
   const inThread = tab === 'chat' && activeThread !== null;
   const hideTabs = inThread || moreView !== null;
+  // Stack screens own their back control — hide floating chrome so it stays tappable
+  const hideHeader = moreView !== null;
 
   let body = null;
   if (tab === 'attendance') {
@@ -69,29 +84,63 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
         onCompose={() => setMoreView('announce-compose')}
       />
     );
+  } else if (moreView === 'marks-roster' && activeAssignment) {
+    body = (
+      <TeacherMarksRosterScreen
+        assignment={activeAssignment}
+        onBack={() => {
+          setActiveAssignment(null);
+          setMoreView('marks-assignments');
+        }}
+      />
+    );
+  } else if (moreView === 'marks-overview') {
+    body = (
+      <TeacherMarksClassOverviewScreen onBack={() => setMoreView('marks-assignments')} />
+    );
+  } else if (moreView === 'marks-assignments') {
+    body = (
+      <TeacherMarksAssignmentsScreen
+        onBack={() => setMoreView(null)}
+        onOpenOverview={() => setMoreView('marks-overview')}
+        onOpenRoster={(assignment) => {
+          setActiveAssignment(assignment);
+          setMoreView('marks-roster');
+        }}
+      />
+    );
   } else if (tab === 'more') {
-    body = <TeacherMoreScreen onOpenAnnouncements={() => setMoreView('announce-list')} />;
+    body = (
+      <TeacherMoreScreen
+        onOpenAnnouncements={() => setMoreView('announce-list')}
+        onOpenMarks={() => setMoreView('marks-assignments')}
+      />
+    );
   }
 
   return (
     <MobileAmbientBackground>
       <GlassShellFrame
         header={
-          <View style={styles.header}>
-            <Text style={styles.appName}>{t('app.name')}</Text>
-            <Text style={styles.teacherName}>{user.display_name}</Text>
-          </View>
+          hideHeader ? undefined : (
+            <View style={styles.header}>
+              <Text style={styles.appName}>{t('app.name')}</Text>
+              <Text style={styles.teacherName}>{user.display_name}</Text>
+            </View>
+          )
         }
         footer={hideTabs ? undefined : <TeacherTabBar active={tab} onChange={handleTabChange} />}
         footerAccessory={
-          <Text
-            style={styles.logout}
-            onPress={onLogout}
-            accessibilityRole="button"
-            accessibilityLabel={t('auth.logout')}
-          >
-            {t('auth.logout')}
-          </Text>
+          hideHeader ? undefined : (
+            <Text
+              style={styles.logout}
+              onPress={onLogout}
+              accessibilityRole="button"
+              accessibilityLabel={t('auth.logout')}
+            >
+              {t('auth.logout')}
+            </Text>
+          )
         }
       >
         {body}

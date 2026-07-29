@@ -69,3 +69,11 @@
 | F8 | 7. Empty title/body → 422 | apps/api/src/modules/announcements/f8-announce.test.ts | POST /v1/teacher/announcements |
 | F8 | E2E journey (live API) | e2e/F8-classteacher-announce.e2e.ts | admin roster → teacher publish → parent feed |
 | F8 | E2E mobile smoke (Maestro) | e2e/mobile/F8-classteacher-announce.yaml | teacher More → Announcements |
+| F9 | 1. TeachingAssignment teacher draft write | apps/api/src/modules/marks/f9-marks.test.ts | PUT /v1/teacher/marks/assignments/{assignmentId}/entries/{studentId} |
+| F9 | 2. LinkedContact cannot read draft | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/linked-contact/marks, GET /v1/linked-contact/marks/{subjectId} |
+| F9 | 3. Publish then LinkedContact read | apps/api/src/modules/marks/f9-marks.test.ts | POST /v1/teacher/marks/assignments/{assignmentId}/publish |
+| F9 | 4. ClassTeacher overview read (staff) | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/teacher/marks/class-overview |
+| F9 | 5. Publish audited / notify | apps/api/src/modules/marks/f9-marks.test.ts | POST …/publish |
+| F9 | 6. Partial publish per subject | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/linked-contact/marks |
+| F9 | 7. Frozen LinkedContact → 403 | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/linked-contact/marks |
+| F9 | 8. No assignment → 403 write | apps/api/src/modules/marks/f9-marks.test.ts | PUT /v1/teacher/marks/assignments/{assignmentId}/entries/{studentId} |

@@ -1,0 +1,268 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
+import type { MarksEntry, TeacherMarksAssignmentSummary } from '../lib/api';
+import {
+  listTeacherMarksEntriesMobile,
+  publishTeacherMarksAssignmentMobile,
+  upsertTeacherMarksEntryMobile,
+} from '../lib/api';
+import { getSessionToken } from '../lib/session';
+import { glassScrollInsets } from '../theme/glassInsets';
+import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { fonts } from '../theme/typography';
+import { TeacherMarksRosterRow } from './TeacherMarksRosterRow';
+
+type TeacherMarksRosterScreenProps = {
+  assignment: TeacherMarksAssignmentSummary;
+  onBack: () => void;
+};
+
+type DraftMap = Record<string, { score: string; feedback: string }>;
+
+export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRosterScreenProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const [entries, setEntries] = useState<MarksEntry[]>([]);
+  const [subjectName, setSubjectName] = useState(assignment.subject_name);
+  const [drafts, setDrafts] = useState<DraftMap>({});
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [forbidden, setForbidden] = useState(false);
+
+  const load = useCallback(async () => {
+    setError(null);
+    setForbidden(false);
+    const token = await getSessionToken();
+    if (!token) {
+      setError(t('teacher.marks.error.load'));
+      return false;
+    }
+    const result = await listTeacherMarksEntriesMobile(token, assignment.assignment_id);
+    if (result.status === 403) {
+      setForbidden(true);
+      setEntries([]);
+      return true;
+    }
+    if (!result.ok) {
+      setError(t('teacher.marks.error.load'));
+      return false;
+    }
+    const page = result.body as { subject_name?: string; entries?: MarksEntry[] };
+    setSubjectName(page.subject_name ?? assignment.subject_name);
+    const rows = page.entries ?? [];
+    setEntries(rows);
+    const next: DraftMap = {};
+    for (const row of rows) {
+      next[row.student_id] = {
+        score: row.score == null ? '' : String(row.score),
+        feedback: row.feedback ?? '',
+      };
+    }
+    setDrafts(next);
+    return true;
+  }, [assignment.assignment_id, assignment.subject_name, t]);
+
+  useEffect(() => {
+    void load().finally(() => setLoading(false));
+  }, [load]);
+
+  const hasDrafts = useMemo(() => entries.some((e) => e.status === 'draft'), [entries]);
+
+  async function saveRow(studentId: string) {
+    const draft = drafts[studentId];
+    if (!draft) return;
+    setSavingId(studentId);
+    setError(null);
+    const token = await getSessionToken();
+    if (!token) {
+      setError(t('teacher.marks.error.save'));
+      setSavingId(null);
+      return;
+    }
+    const scoreRaw = draft.score.trim();
+    const score = scoreRaw === '' ? null : Number(scoreRaw);
+    if (scoreRaw !== '' && (Number.isNaN(score) || score! < 0 || score! > 100)) {
+      setError(t('teacher.marks.error.score'));
+      setSavingId(null);
+      return;
+    }
+    // AC-1: upsert draft
+    const result = await upsertTeacherMarksEntryMobile(
+      token,
+      assignment.assignment_id,
+      studentId,
+      { score, feedback: draft.feedback.trim() || null },
+    );
+    if (result.status === 403) {
+      setForbidden(true);
+      setSavingId(null);
+      return;
+    }
+    if (!result.ok) {
+      setError(t('teacher.marks.error.save'));
+      setSavingId(null);
+      return;
+    }
+    await load();
+    setSavingId(null);
+  }
+
+  async function handlePublish() {
+    setPublishing(true);
+    setError(null);
+    const token = await getSessionToken();
+    if (!token) {
+      setError(t('teacher.marks.error.publish'));
+      setPublishing(false);
+      return;
+    }
+    // AC-3 / AC-5: publish + notify
+    const result = await publishTeacherMarksAssignmentMobile(token, assignment.assignment_id);
+    if (result.status === 403) {
+      setForbidden(true);
+      setPublishing(false);
+      return;
+    }
+    if (!result.ok) {
+      setError(t('teacher.marks.error.publish'));
+      setPublishing(false);
+      return;
+    }
+    const body = result.body as { published_count?: number; notified_count?: number };
+    Alert.alert(
+      t('teacher.marks.publishSuccess'),
+      t('teacher.marks.publishSummary', {
+        published: body.published_count ?? 0,
+        notified: body.notified_count ?? 0,
+      }),
+    );
+    await load();
+    setPublishing(false);
+  }
+
+  return (
+    <View style={styles.root}>
+      <Pressable
+        onPress={onBack}
+        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
+        accessibilityRole="button"
+        accessibilityLabel={t('teacher.marks.back')}
+        hitSlop={12}
+      >
+        <Text style={styles.back}>{t('teacher.marks.back')}</Text>
+      </Pressable>
+
+      <ScrollView
+        contentContainerStyle={[
+          glassScrollInsets({ tabBar: true, logout: false }),
+          styles.scroll,
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.title}>{subjectName}</Text>
+
+        {hasDrafts ? (
+          <View style={styles.banner} accessibilityRole="text">
+            <Text style={styles.bannerText}>{t('teacher.marks.draftBanner')}</Text>
+          </View>
+        ) : null}
+
+        {error && !forbidden ? <Text style={styles.error}>{error}</Text> : null}
+
+        {loading ? (
+          <ActivityIndicator
+            color={colors.primary}
+            accessibilityLabel={t('teacher.marks.loading')}
+          />
+        ) : forbidden ? (
+          <View style={styles.banner}>
+            <Text style={styles.bannerText}>{t('teacher.marks.notAssigned')}</Text>
+          </View>
+        ) : entries.length === 0 && !error ? (
+          <Text style={styles.empty}>{t('teacher.marks.rosterEmpty')}</Text>
+        ) : (
+          entries.map((row) => (
+            <TeacherMarksRosterRow
+              key={row.student_id}
+              entry={row}
+              draft={drafts[row.student_id] ?? { score: '', feedback: '' }}
+              saving={savingId === row.student_id}
+              onChange={(next) =>
+                setDrafts((prev) => ({ ...prev, [row.student_id]: next }))
+              }
+              onSave={() => void saveRow(row.student_id)}
+            />
+          ))
+        )}
+
+        {!forbidden && !loading ? (
+          <GlassPrimaryButton
+            onPress={() => void handlePublish()}
+            disabled={!hasDrafts}
+            loading={publishing}
+            accessibilityLabel={t('teacher.marks.publish')}
+          >
+            {t('teacher.marks.publish')}
+          </GlassPrimaryButton>
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  backRow: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
+    minHeight: touch.comfort,
+    minWidth: touch.min,
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  back: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.semibold,
+    color: colors.primaryOnDark,
+  },
+  scroll: { gap: spacing.md, paddingBottom: spacing.xl },
+  title: {
+    fontSize: typeScale.title,
+    fontFamily: fonts.semibold,
+    color: colors.profileSheetText,
+  },
+  banner: {
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.warningOnDarkBg,
+  },
+  bannerText: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.warningOnDark,
+  },
+  empty: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.profileSheetMuted,
+  },
+  error: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.errorOnDark,
+  },
+});

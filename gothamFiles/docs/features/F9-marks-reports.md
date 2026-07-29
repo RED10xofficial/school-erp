@@ -37,6 +37,7 @@ As a SubjectTeacher, I want to enter marks/reports as drafts and publish when re
 ## Out of Scope (this feature)
 - AI interpretation of marks (F16)
 - Public marksheets without login
+- Admin defined-exam catalog, ad-hoc vs defined publish split, parent marks modal/compare, dashboard marks total — **F20 / F18**
 
 ## Risk
 - Level: medium

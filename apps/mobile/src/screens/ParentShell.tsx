@@ -17,6 +17,7 @@ import { ChatThreadScreen } from './ChatThreadScreen';
 import { ParentHomeScreen } from './ParentHomeScreen';
 import { ParentAttendanceScreen } from './ParentAttendanceScreen';
 import { ParentAnnouncementsScreen } from './ParentAnnouncementsScreen';
+import { ParentMarksScreen } from './ParentMarksScreen';
 import { ParentMoreScreen } from './ParentMoreScreen';
 import { ChildPickerSheet, ParentSwitchScreen } from './ParentSwitchScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
@@ -29,7 +30,14 @@ type ParentShellProps = {
 };
 
 type Gate = 'loading' | 'switch' | 'tabs';
-type ParentScreen = 'home' | 'attendance' | 'announcements' | 'chat' | 'chat-thread' | 'more';
+type ParentScreen =
+  | 'home'
+  | 'attendance'
+  | 'announcements'
+  | 'marks'
+  | 'chat'
+  | 'chat-thread'
+  | 'more';
 
 export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellProps) {
   const { t } = useTranslation();
@@ -141,6 +149,10 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         onPress: () => setScreen('attendance'),
       },
       {
+        text: t('parent.marks.title'),
+        onPress: () => setScreen('marks'),
+      },
+      {
         text: t('parent.dashboard.quick.leave'),
         onPress: () => Alert.alert(t('shell.page.comingSoon')),
       },
@@ -155,6 +167,8 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     body = <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />;
   } else if (screen === 'announcements') {
     body = <ParentAnnouncementsScreen onBack={() => setScreen('home')} />;
+  } else if (screen === 'marks') {
+    body = <ParentMarksScreen onBack={() => setScreen('home')} />;
   } else if (screen === 'attendance' && activeChild) {
     body = <ParentAttendanceScreen child={activeChild} onBack={() => setScreen('home')} />;
   } else if (screen === 'chat-thread' && activeThread) {
@@ -187,6 +201,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         multiChild={multiChild}
         onOpenAttendance={() => setScreen('attendance')}
         onOpenAnnouncements={() => setScreen('announcements')}
+        onOpenMarks={() => setScreen('marks')}
         onSwitchChild={() => setPickerOpen(true)}
       />
     );
@@ -205,7 +220,8 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     gate === 'tabs' &&
     screen !== 'home' &&
     screen !== 'attendance' &&
-    screen !== 'announcements';
+    screen !== 'announcements' &&
+    screen !== 'marks';
 
   if (gate === 'switch') {
     return (
