@@ -1,9 +1,9 @@
 {
   "failures": {
     "fb0069832b81f723": {
-      "count": 5,
+      "count": 6,
       "message": "Fox Lock — Verify fingerprint stale vs patrol state",
-      "last": "2026-07-29T09:04:13.384Z"
+      "last": "2026-07-29T09:05:38.288Z"
     }
   }
 }

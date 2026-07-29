@@ -1,5 +1,5 @@
 {
-  "at": "2026-07-29T09:04:13.998Z",
+  "at": "2026-07-29T09:05:38.909Z",
   "mode": "RESUME",
   "engagement_mode": "greenfield",
   "engagement_inference": {
@@ -131,8 +131,8 @@
   "auto_track_applied": false,
   "loop_mode": "bat-loop",
   "context_quality": "DEGRADING",
-  "context_bytes": 123052,
-  "context_tokens": 30763,
+  "context_bytes": 136011,
+  "context_tokens": 34003,
   "context_signal": "OK",
   "context_warn_at": 50000,
   "context_rotate_at": 60000,

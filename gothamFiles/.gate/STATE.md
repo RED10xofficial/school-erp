@@ -2,14 +2,14 @@
 
 > Fox-maintained — Alfred reads this instead of chat history. Bruce never edits.
 
-- **When:** 2026-07-29T09:04:14.000Z
+- **When:** 2026-07-29T09:05:38.910Z
 - **Mode:** RESUME
 - **Phase / feature / sub-step:** feature_loop / F9 / 5.1
 - **Track:** oracle
 - **Next:** fix gate
 - **Gate:** FAIL
 - **Context fingerprint:** `07435df9cece`
-- **Context load:** 30763 tokens (123052 bytes) · signal **OK**
+- **Context load:** 34003 tokens (136011 bytes) · signal **OK**
 
 ## Blockers
 - Fox Lock — Verify fingerprint stale vs patrol state
