@@ -1,5 +1,5 @@
 {
-  "at": "2026-07-29T09:05:37.581Z",
+  "at": "2026-07-29T09:14:27.856Z",
   "activation": "lean",
   "phase": "feature_loop",
   "feature": "F9",
@@ -39,9 +39,9 @@
     "workflow-track.json",
     "orientation-detail.json"
   ],
-  "next": "Git commit — sync ROADMAP + CHANGELOG, then commit (Bruce approves)",
+  "next": "Fix Gatekeeper",
   "bruce_action": "block",
-  "bruce_next_action": "Resolve the current blocker (code layer).",
+  "bruce_next_action": "Resolve the current blocker (code layer): Fox Lock — Verify fingerprint stale vs patrol state.",
   "fresh_chat_prompt": "Alfred: read @gothamFiles/.gate/preflight.json @gothamFiles/.gate/STATE.md — fix blockers in orientation.json, then continue.",
   "new_chat_required": true,
   "recommend_fresh_chat": true

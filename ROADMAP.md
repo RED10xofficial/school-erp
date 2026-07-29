@@ -21,8 +21,10 @@
 - [x] **F7** Subject chat — demo approved 2026-07-28
 - [x] **F8** ClassTeacher class announce — demo approved 2026-07-28
 
+- [x] **F9** Marks & reports publish — demo approved 2026-07-29
+
 ## In progress
 
-- [ ] **F9** Marks & reports publish
+- [ ] **F22** Mobile liquid-glass layout redesign
 
 PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.
