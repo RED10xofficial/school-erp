@@ -1,0 +1,14 @@
+{
+  "feature": "F8",
+  "verdict": "PASS",
+  "summary": "F8 mobile announce audit rebound",
+  "at": "2026-07-28T11:54:32.141Z",
+  "tool": "impeccable-audit",
+  "report_hash": "7e2c320b47b8ce47367a0dc4bb3097664da1ccdeb00cd59ff14eec3c3401caf7",
+  "report_path": "gothamFiles/.gate/F8-impeccable-audit-report.md",
+  "command": "impeccable audit",
+  "source_fingerprint": "0a018e90051becfdfe1b",
+  "schema": 2,
+  "source": "fox_spot_verify",
+  "spot_verified_at": "2026-07-28T11:55:18.492Z"
+}

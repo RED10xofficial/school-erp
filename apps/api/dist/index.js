@@ -23,13 +23,13 @@ var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
       if (handler) {
         try {
           res = await handler(context, () => dispatch(i + 1));
-        } catch (err2) {
-          if (err2 instanceof Error && onError) {
-            context.error = err2;
-            res = await onError(err2, context);
+        } catch (err7) {
+          if (err7 instanceof Error && onError) {
+            context.error = err7;
+            res = await onError(err7, context);
             isError = true;
           } else {
-            throw err2;
+            throw err7;
           }
         }
       } else {
@@ -396,8 +396,8 @@ var HonoRequest = class {
   }
   #getDecodedParam(key) {
     const paramKey = this.#matchResult[0][this.routeIndex][1][key];
-    const param = this.#getParamValue(paramKey);
-    return param && /\%/.test(param) ? tryDecodeURIComponent(param) : param;
+    const param2 = this.#getParamValue(paramKey);
+    return param2 && /\%/.test(param2) ? tryDecodeURIComponent(param2) : param2;
   }
   #getAllDecodedParams() {
     const decoded = {};
@@ -1102,12 +1102,12 @@ var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 var notFoundHandler = /* @__PURE__ */ __name((c) => {
   return c.text("404 Not Found", 404);
 }, "notFoundHandler");
-var errorHandler = /* @__PURE__ */ __name((err2, c) => {
-  if ("getResponse" in err2) {
-    const res = err2.getResponse();
+var errorHandler = /* @__PURE__ */ __name((err7, c) => {
+  if ("getResponse" in err7) {
+    const res = err7.getResponse();
     return c.newResponse(res.body, res);
   }
-  console.error(err2);
+  console.error(err7);
   return c.text("Internal Server Error", 500);
 }, "errorHandler");
 var Hono = class _Hono {
@@ -1366,11 +1366,11 @@ var Hono = class _Hono {
     this.router.add(method, path, [handler, r]);
     this.routes.push(r);
   }
-  #handleError(err2, c) {
-    if (err2 instanceof Error) {
-      return this.errorHandler(err2, c);
+  #handleError(err7, c) {
+    if (err7 instanceof Error) {
+      return this.errorHandler(err7, c);
     }
-    throw err2;
+    throw err7;
   }
   #dispatch(request, executionCtx, env, method) {
     if (method === "HEAD") {
@@ -1391,12 +1391,12 @@ var Hono = class _Hono {
         res = matchResult[0][0][0][0](c, async () => {
           c.res = await this.#notFoundHandler(c);
         });
-      } catch (err2) {
-        return this.#handleError(err2, c);
+      } catch (err7) {
+        return this.#handleError(err7, c);
       }
       return res instanceof Promise ? res.then(
         (resolved) => resolved || (c.finalized ? c.res : this.#notFoundHandler(c))
-      ).catch((err2) => this.#handleError(err2, c)) : res ?? this.#notFoundHandler(c);
+      ).catch((err7) => this.#handleError(err7, c)) : res ?? this.#notFoundHandler(c);
     }
     const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler);
     return (async () => {
@@ -1408,8 +1408,8 @@ var Hono = class _Hono {
           );
         }
         return context.res;
-      } catch (err2) {
-        return this.#handleError(err2, c);
+      } catch (err7) {
+        return this.#handleError(err7, c);
       }
     })();
   }
@@ -2189,8 +2189,8 @@ function logFeatureSuccess(c, feature, action, fields = {}) {
   );
 }
 __name(logFeatureSuccess, "logFeatureSuccess");
-function logFeatureError(c, feature, action, err2, fields = {}) {
-  const message = err2 instanceof Error ? err2.message : String(err2);
+function logFeatureError(c, feature, action, err7, fields = {}) {
+  const message = err7 instanceof Error ? err7.message : String(err7);
   logJson(
     "ERROR",
     `${feature} ${action} failed`,
@@ -2210,9 +2210,9 @@ function logger() {
     const start = Date.now();
     try {
       await next();
-    } catch (err2) {
-      logFeatureError(c, "api", c.req.method + " " + c.req.path, err2);
-      throw err2;
+    } catch (err7) {
+      logFeatureError(c, "api", c.req.method + " " + c.req.path, err7);
+      throw err7;
     } finally {
       const duration_ms = Date.now() - start;
       const route = `${c.req.method} ${c.req.path}`;
@@ -2443,32 +2443,35 @@ var SEEDS = [
     roles: ["Teacher", "LinkedContact"]
   }
 ];
-async function pbkdf2Hash(password, saltB64) {
+async function pbkdf2Hash(password, saltB64, iterations) {
   const enc = new TextEncoder();
   const salt = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
   const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, [
     "deriveBits"
   ]);
   const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations: 1e5, hash: "SHA-256" },
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
     keyMaterial,
     256
   );
   const hash = btoa(String.fromCharCode(...new Uint8Array(bits)));
-  return `pbkdf2:100000:${saltB64}:${hash}`;
+  return `pbkdf2:${iterations}:${saltB64}:${hash}`;
 }
 __name(pbkdf2Hash, "pbkdf2Hash");
+var PBKDF2_ITERATIONS = 31e4;
 async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const saltB64 = btoa(String.fromCharCode(...salt));
-  return pbkdf2Hash(password, saltB64);
+  return pbkdf2Hash(password, saltB64, PBKDF2_ITERATIONS);
 }
 __name(hashPassword, "hashPassword");
 async function verifyPassword(password, stored) {
   const parts = stored.split(":");
   if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+  const iterations = Number.parseInt(parts[1], 10);
+  if (!Number.isFinite(iterations) || iterations < 1) return false;
   const [, , saltB64, expect] = parts;
-  const next = await pbkdf2Hash(password, saltB64);
+  const next = await pbkdf2Hash(password, saltB64, iterations);
   return next.split(":")[3] === expect;
 }
 __name(verifyPassword, "verifyPassword");
@@ -2482,10 +2485,21 @@ async function putUser(kv, user) {
   if (user.phone) await kv.put(keyFor(user.phone), JSON.stringify(user));
 }
 __name(putUser, "putUser");
+async function repairUserIdIndex(kv, raw2) {
+  const user = JSON.parse(raw2);
+  const idKey = `${ID_PREFIX}${user.id}`;
+  if (!await kv.get(idKey)) {
+    await kv.put(idKey, raw2);
+  }
+}
+__name(repairUserIdIndex, "repairUserIdIndex");
 async function ensureSeedUsers(kv) {
   for (const seed of SEEDS) {
     const existing = await kv.get(keyFor(seed.email));
-    if (existing) continue;
+    if (existing) {
+      await repairUserIdIndex(kv, existing);
+      continue;
+    }
     const user = {
       ...seed,
       password_hash: await hashPassword(SEED_PASSWORD)
@@ -2494,6 +2508,23 @@ async function ensureSeedUsers(kv) {
   }
 }
 __name(ensureSeedUsers, "ensureSeedUsers");
+async function ensureDevSeedUser(kv, seed, password) {
+  await ensureSeedUsers(kv);
+  const byId = await kv.get(`${ID_PREFIX}${seed.id}`);
+  if (byId) {
+    await repairUserIdIndex(kv, byId);
+    return JSON.parse(byId);
+  }
+  const byEmail = await kv.get(keyFor(seed.email));
+  if (byEmail) {
+    await repairUserIdIndex(kv, byEmail);
+    return JSON.parse(byEmail);
+  }
+  const user = { ...seed, password_hash: await hashPassword(password) };
+  await putUser(kv, user);
+  return user;
+}
+__name(ensureDevSeedUser, "ensureDevSeedUser");
 async function findUserByIdentifier(kv, identifier) {
   await ensureSeedUsers(kv);
   const byEmail = await kv.get(keyFor(identifier));
@@ -2526,13 +2557,14 @@ function resolveInitialMode(roles) {
   return null;
 }
 __name(resolveInitialMode, "resolveInitialMode");
-function toMeUser(user, activeMode) {
+function toMeUser(user, activeMode, activeStudentId = null) {
   return {
     id: user.id,
     display_name: user.display_name,
     roles: user.roles,
     email: user.email,
     active_mode: activeMode,
+    ...activeMode === "LinkedContact" && activeStudentId ? { active_student_id: activeStudentId } : activeMode === "LinkedContact" ? { active_student_id: null } : {},
     ...user.phone ? { phone: user.phone } : {}
   };
 }
@@ -2592,7 +2624,8 @@ async function getSession(kv, sessionId) {
     id: parsed.id,
     userId: parsed.userId,
     expiresAt: parsed.expiresAt,
-    activeMode: parsed.activeMode ?? null
+    activeMode: parsed.activeMode ?? null,
+    activeStudentId: parsed.activeStudentId ?? null
   };
   return record;
 }
@@ -2600,12 +2633,21 @@ __name(getSession, "getSession");
 async function updateSessionMode(kv, sessionId, activeMode) {
   const record = await getSession(kv, sessionId);
   if (!record) return null;
-  const next = { ...record, activeMode };
+  const next = { ...record, activeMode, activeStudentId: null };
   const ttl = Math.max(1, Math.floor((record.expiresAt - Date.now()) / 1e3));
   await kv.put(`${PREFIX}${sessionId}`, JSON.stringify(next), { expirationTtl: ttl });
   return next;
 }
 __name(updateSessionMode, "updateSessionMode");
+async function updateSessionActiveStudent(kv, sessionId, activeStudentId) {
+  const record = await getSession(kv, sessionId);
+  if (!record) return null;
+  const next = { ...record, activeStudentId };
+  const ttl = Math.max(1, Math.floor((record.expiresAt - Date.now()) / 1e3));
+  await kv.put(`${PREFIX}${sessionId}`, JSON.stringify(next), { expirationTtl: ttl });
+  return next;
+}
+__name(updateSessionActiveStudent, "updateSessionActiveStudent");
 async function deleteSession(kv, sessionId) {
   await kv.delete(`${PREFIX}${sessionId}`);
 }
@@ -2640,6 +2682,1663 @@ async function sessionAuth(c, next) {
 }
 __name(sessionAuth, "sessionAuth");
 
+// src/modules/auth/audit-store.ts
+var PREFIX2 = "audit:";
+var TTL_S2 = 60 * 60 * 24 * 90;
+async function appendAuditEvent(kv, event) {
+  const record = {
+    id: crypto.randomUUID(),
+    at: (/* @__PURE__ */ new Date()).toISOString(),
+    ...event
+  };
+  await kv.put(`${PREFIX2}${record.id}`, JSON.stringify(record), { expirationTtl: TTL_S2 });
+  return record;
+}
+__name(appendAuditEvent, "appendAuditEvent");
+
+// src/modules/roster/roster-store.ts
+var P = {
+  teacher: "roster:teacher:",
+  admin: "roster:admin:",
+  adminUser: "roster:admin_user:",
+  lc: "roster:lc:",
+  lcUser: "roster:lc_user:",
+  student: "roster:student:",
+  link: "roster:link:",
+  studentLinks: "roster:student_links:",
+  class: "roster:class:",
+  division: "roster:division:",
+  subject: "roster:subject:",
+  classTeacher: "roster:class_teacher:",
+  teaching: "roster:teaching:",
+  listTeachers: "roster:list:teachers",
+  listAdmins: "roster:list:admins",
+  listLc: "roster:list:lc",
+  listStudents: "roster:list:students",
+  listClasses: "roster:list:classes",
+  listSubjects: "roster:list:subjects",
+  listClassTeachers: "roster:list:class_teachers",
+  listTeaching: "roster:list:teaching"
+};
+function id() {
+  return crypto.randomUUID();
+}
+__name(id, "id");
+async function getJson(kv, key) {
+  const raw2 = await kv.get(key);
+  return raw2 ? JSON.parse(raw2) : null;
+}
+__name(getJson, "getJson");
+async function putJson(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
+}
+__name(putJson, "putJson");
+async function appendId(kv, listKey, entityId) {
+  const ids = await getJson(kv, listKey) ?? [];
+  if (!ids.includes(entityId)) {
+    ids.push(entityId);
+    await putJson(kv, listKey, ids);
+  }
+}
+__name(appendId, "appendId");
+async function studentLinkIds(kv, studentId) {
+  return await getJson(kv, `${P.studentLinks}${studentId}`) ?? [];
+}
+__name(studentLinkIds, "studentLinkIds");
+async function setStudentLinkIds(kv, studentId, linkIds) {
+  await putJson(kv, `${P.studentLinks}${studentId}`, linkIds);
+}
+__name(setStudentLinkIds, "setStudentLinkIds");
+async function ensureSeedLinkedContact(kv) {
+  const user = await findUserById(kv, "usr_seed_parent");
+  if (!user) throw new Error("seed parent missing");
+  const existing = await getJson(kv, `${P.lcUser}${user.id}`);
+  if (existing) return existing;
+  const lc = {
+    id: "lc_seed_parent",
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    phone: null,
+    status: "active"
+  };
+  await putJson(kv, `${P.lc}${lc.id}`, lc);
+  await putJson(kv, `${P.lcUser}${user.id}`, lc);
+  await appendId(kv, P.listLc, lc.id);
+  return lc;
+}
+__name(ensureSeedLinkedContact, "ensureSeedLinkedContact");
+async function findLinkedContactByUserId(kv, userId) {
+  await ensureSeedLinkedContact(kv);
+  return getJson(kv, `${P.lcUser}${userId}`);
+}
+__name(findLinkedContactByUserId, "findLinkedContactByUserId");
+async function listTeachers(kv) {
+  const ids = await getJson(kv, P.listTeachers) ?? [];
+  const out = [];
+  for (const tid of ids) {
+    const t = await getJson(kv, `${P.teacher}${tid}`);
+    if (t) out.push(t);
+  }
+  return out;
+}
+__name(listTeachers, "listTeachers");
+async function createTeacher(kv, input) {
+  const user = await createAuthUser(kv, {
+    email: input.email,
+    display_name: input.display_name,
+    password: input.password,
+    roles: ["Teacher"]
+  });
+  const teacher = {
+    id: `tch_${id().slice(0, 8)}`,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: "active"
+  };
+  await putJson(kv, `${P.teacher}${teacher.id}`, teacher);
+  await appendId(kv, P.listTeachers, teacher.id);
+  return teacher;
+}
+__name(createTeacher, "createTeacher");
+async function getTeacher(kv, teacherId) {
+  return getJson(kv, `${P.teacher}${teacherId}`);
+}
+__name(getTeacher, "getTeacher");
+async function findTeacherByUserId(kv, userId) {
+  const ids = await getJson(kv, P.listTeachers) ?? [];
+  for (const tid of ids) {
+    const teacher = await getTeacher(kv, tid);
+    if (teacher?.user_id === userId) return teacher;
+  }
+  return null;
+}
+__name(findTeacherByUserId, "findTeacherByUserId");
+async function findClassTeacherForTeacher(kv, teacherId) {
+  const rows = await listClassTeachers(kv);
+  return rows.find((row) => row.teacher_id === teacherId) ?? null;
+}
+__name(findClassTeacherForTeacher, "findClassTeacherForTeacher");
+async function listStudentsInDivision(kv, divisionId) {
+  const ids = await getJson(kv, P.listStudents) ?? [];
+  const out = [];
+  for (const sid of ids) {
+    const student = await getStudent(kv, sid);
+    if (student && student.division_id === divisionId) out.push(student);
+  }
+  return out;
+}
+__name(listStudentsInDivision, "listStudentsInDivision");
+async function getStudent(kv, studentId) {
+  return getJson(kv, `${P.student}${studentId}`);
+}
+__name(getStudent, "getStudent");
+async function updateTeacher(kv, teacherId, patch) {
+  const teacher = await getTeacher(kv, teacherId);
+  if (!teacher) return null;
+  if (patch.display_name !== void 0 || patch.email !== void 0) {
+    await updateAuthUserProfile(kv, teacher.user_id, patch);
+    const user = await findUserById(kv, teacher.user_id);
+    if (user) {
+      teacher.display_name = user.display_name;
+      teacher.email = user.email;
+    }
+  }
+  await putJson(kv, `${P.teacher}${teacherId}`, teacher);
+  return teacher;
+}
+__name(updateTeacher, "updateTeacher");
+async function deactivateTeacher(kv, teacherId) {
+  const teacher = await getTeacher(kv, teacherId);
+  if (!teacher) return null;
+  teacher.status = "inactive";
+  await putJson(kv, `${P.teacher}${teacherId}`, teacher);
+  return teacher;
+}
+__name(deactivateTeacher, "deactivateTeacher");
+async function ensureSeedAdmin(kv) {
+  const user = await findUserById(kv, "usr_seed_admin");
+  if (!user) throw new Error("seed admin missing");
+  const existing = await getJson(kv, `${P.adminUser}${user.id}`);
+  if (existing) return existing;
+  const admin = {
+    id: "adm_seed_admin",
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: "active"
+  };
+  await putJson(kv, `${P.admin}${admin.id}`, admin);
+  await putJson(kv, `${P.adminUser}${user.id}`, admin);
+  await appendId(kv, P.listAdmins, admin.id);
+  return admin;
+}
+__name(ensureSeedAdmin, "ensureSeedAdmin");
+async function listAdmins(kv) {
+  await ensureSeedAdmin(kv);
+  const ids = await getJson(kv, P.listAdmins) ?? [];
+  const out = [];
+  for (const aid of ids) {
+    const admin = await getJson(kv, `${P.admin}${aid}`);
+    if (admin) out.push(admin);
+  }
+  return out;
+}
+__name(listAdmins, "listAdmins");
+async function createAdmin(kv, input) {
+  const user = await createAuthUser(kv, {
+    email: input.email,
+    display_name: input.display_name,
+    password: input.password,
+    roles: ["Admin"]
+  });
+  const admin = {
+    id: `adm_${id().slice(0, 8)}`,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: "active"
+  };
+  await putJson(kv, `${P.admin}${admin.id}`, admin);
+  await putJson(kv, `${P.adminUser}${user.id}`, admin);
+  await appendId(kv, P.listAdmins, admin.id);
+  return admin;
+}
+__name(createAdmin, "createAdmin");
+async function getAdmin(kv, adminId) {
+  return getJson(kv, `${P.admin}${adminId}`);
+}
+__name(getAdmin, "getAdmin");
+async function deactivateAdmin(kv, adminId) {
+  const admin = await getAdmin(kv, adminId);
+  if (!admin) return null;
+  admin.status = "inactive";
+  await putJson(kv, `${P.admin}${adminId}`, admin);
+  return admin;
+}
+__name(deactivateAdmin, "deactivateAdmin");
+async function listLinkedContacts(kv) {
+  const ids = await getJson(kv, P.listLc) ?? [];
+  const out = [];
+  for (const lid of ids) {
+    const lc = await getJson(kv, `${P.lc}${lid}`);
+    if (lc) out.push(lc);
+  }
+  return out;
+}
+__name(listLinkedContacts, "listLinkedContacts");
+async function createLinkedContact(kv, input) {
+  const user = await createAuthUser(kv, {
+    email: input.email,
+    display_name: input.display_name,
+    password: input.password,
+    roles: ["LinkedContact"],
+    phone: input.phone ?? null
+  });
+  const lc = {
+    id: `lc_${id().slice(0, 8)}`,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    phone: user.phone,
+    status: "active"
+  };
+  await putJson(kv, `${P.lc}${lc.id}`, lc);
+  await putJson(kv, `${P.lcUser}${user.id}`, lc);
+  await appendId(kv, P.listLc, lc.id);
+  return lc;
+}
+__name(createLinkedContact, "createLinkedContact");
+async function getLinkedContact(kv, linkedContactId) {
+  return getJson(kv, `${P.lc}${linkedContactId}`);
+}
+__name(getLinkedContact, "getLinkedContact");
+async function updateLinkedContact(kv, linkedContactId, patch) {
+  const lc = await getLinkedContact(kv, linkedContactId);
+  if (!lc) return null;
+  await updateAuthUserProfile(kv, lc.user_id, patch);
+  const user = await findUserById(kv, lc.user_id);
+  if (user) {
+    lc.display_name = user.display_name;
+    lc.email = user.email;
+    if (patch.phone !== void 0) lc.phone = patch.phone;
+  }
+  await putJson(kv, `${P.lc}${linkedContactId}`, lc);
+  await putJson(kv, `${P.lcUser}${lc.user_id}`, lc);
+  return lc;
+}
+__name(updateLinkedContact, "updateLinkedContact");
+async function deactivateLinkedContact(kv, linkedContactId) {
+  const lc = await getLinkedContact(kv, linkedContactId);
+  if (!lc) return null;
+  lc.status = "inactive";
+  await putJson(kv, `${P.lc}${linkedContactId}`, lc);
+  return lc;
+}
+__name(deactivateLinkedContact, "deactivateLinkedContact");
+async function createClass(kv, input) {
+  const kind = input.kind ?? "standard";
+  const grade = input.grade?.trim() ?? "";
+  const klass = {
+    id: `cls_${id().slice(0, 8)}`,
+    name: input.name.trim(),
+    grade,
+    kind
+  };
+  await putJson(kv, `${P.class}${klass.id}`, klass);
+  await appendId(kv, P.listClasses, klass.id);
+  return klass;
+}
+__name(createClass, "createClass");
+async function getClass(kv, classId) {
+  return getJson(kv, `${P.class}${classId}`);
+}
+__name(getClass, "getClass");
+async function createDivision(kv, classId, name) {
+  if (!await getClass(kv, classId)) return null;
+  const division = { id: `div_${id().slice(0, 8)}`, class_id: classId, name };
+  await putJson(kv, `${P.division}${division.id}`, division);
+  return division;
+}
+__name(createDivision, "createDivision");
+async function listClassesWithDivisions(kv) {
+  const ids = await getJson(kv, P.listClasses) ?? [];
+  const items = [];
+  for (const cid of ids) {
+    const raw2 = await getJson(kv, `${P.class}${cid}`);
+    if (!raw2) continue;
+    const klass = { ...raw2, kind: raw2.kind ?? "standard" };
+    const allDivisions = await listAllDivisions(kv);
+    items.push({ ...klass, divisions: allDivisions.filter((d) => d.class_id === cid) });
+  }
+  return items;
+}
+__name(listClassesWithDivisions, "listClassesWithDivisions");
+async function listAllDivisions(kv) {
+  const list = await kv.list({ prefix: P.division });
+  const out = [];
+  for (const k of list.keys) {
+    const d = await getJson(kv, k.name);
+    if (d) out.push(d);
+  }
+  return out;
+}
+__name(listAllDivisions, "listAllDivisions");
+async function getDivision(kv, divisionId) {
+  return getJson(kv, `${P.division}${divisionId}`);
+}
+__name(getDivision, "getDivision");
+async function createSubject(kv, name) {
+  const subject = { id: `sub_${id().slice(0, 8)}`, name };
+  await putJson(kv, `${P.subject}${subject.id}`, subject);
+  await appendId(kv, P.listSubjects, subject.id);
+  return subject;
+}
+__name(createSubject, "createSubject");
+async function listSubjects(kv) {
+  const ids = await getJson(kv, P.listSubjects) ?? [];
+  const out = [];
+  for (const sid of ids) {
+    const s = await getJson(kv, `${P.subject}${sid}`);
+    if (s) out.push(s);
+  }
+  return out;
+}
+__name(listSubjects, "listSubjects");
+async function getSubject(kv, subjectId) {
+  return getJson(kv, `${P.subject}${subjectId}`);
+}
+__name(getSubject, "getSubject");
+async function updateSubject(kv, subjectId, name) {
+  const subject = await getSubject(kv, subjectId);
+  if (!subject) return null;
+  const updated = { ...subject, name: name.trim() };
+  await putJson(kv, `${P.subject}${subjectId}`, updated);
+  return updated;
+}
+__name(updateSubject, "updateSubject");
+async function deleteSubject(kv, subjectId) {
+  const subject = await getSubject(kv, subjectId);
+  if (!subject) return "not_found";
+  const assignments = await listTeachingAssignments(kv);
+  if (assignments.some((row) => row.subject_id === subjectId)) return "in_use";
+  await kv.delete(`${P.subject}${subjectId}`);
+  const ids = await getJson(kv, P.listSubjects) ?? [];
+  await putJson(
+    kv,
+    P.listSubjects,
+    ids.filter((id2) => id2 !== subjectId)
+  );
+  return "ok";
+}
+__name(deleteSubject, "deleteSubject");
+async function createStudent(kv, input) {
+  if (!input.primary_guardian) {
+    throw new Error("PRIMARY_REQUIRED");
+  }
+  let primaryLc;
+  if ("linked_contact_id" in input.primary_guardian) {
+    const lc = await getLinkedContact(kv, input.primary_guardian.linked_contact_id);
+    if (!lc) throw new Error("LC_NOT_FOUND");
+    primaryLc = lc;
+  } else {
+    primaryLc = await createLinkedContact(kv, input.primary_guardian.create_linked_contact);
+  }
+  const student = {
+    id: `stu_${id().slice(0, 8)}`,
+    name: input.name,
+    admission_no: input.admission_no,
+    class_id: input.class_id,
+    division_id: input.division_id,
+    status: "active",
+    frozen: false,
+    admitted_on: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
+  };
+  const link = {
+    id: `lnk_${id().slice(0, 8)}`,
+    student_id: student.id,
+    linked_contact_id: primaryLc.id,
+    is_primary_guardian: true,
+    status: "active"
+  };
+  await putJson(kv, `${P.student}${student.id}`, student);
+  await putJson(kv, `${P.link}${link.id}`, link);
+  await setStudentLinkIds(kv, student.id, [link.id]);
+  await appendId(kv, P.listStudents, student.id);
+  try {
+    const seedParent = await ensureSeedLinkedContact(kv);
+    if (seedParent.id !== primaryLc.id) {
+      const secondary = {
+        id: `lnk_${id().slice(0, 8)}`,
+        student_id: student.id,
+        linked_contact_id: seedParent.id,
+        is_primary_guardian: false,
+        status: "active"
+      };
+      await putJson(kv, `${P.link}${secondary.id}`, secondary);
+      const linkIds = await studentLinkIds(kv, student.id);
+      linkIds.push(secondary.id);
+      await setStudentLinkIds(kv, student.id, linkIds);
+    }
+  } catch {
+  }
+  return { student, link, primary: primaryLc };
+}
+__name(createStudent, "createStudent");
+async function listStudents(kv) {
+  const ids = await getJson(kv, P.listStudents) ?? [];
+  const items = [];
+  for (const sid of ids) {
+    const row = await studentAdminView(kv, sid);
+    if (row) items.push(row);
+  }
+  return items;
+}
+__name(listStudents, "listStudents");
+async function studentAdminView(kv, studentId) {
+  const student = await getJson(kv, `${P.student}${studentId}`);
+  if (!student) return null;
+  const links = await linksForStudent(kv, studentId);
+  const primary = links.find((l) => l.is_primary_guardian);
+  if (!primary) return null;
+  const lc = await getLinkedContact(kv, primary.linked_contact_id);
+  if (!lc) return null;
+  return {
+    id: student.id,
+    name: student.name,
+    admission_no: student.admission_no,
+    class_id: student.class_id,
+    division_id: student.division_id,
+    status: student.status,
+    primary_guardian: {
+      link_id: primary.id,
+      linked_contact_id: lc.id,
+      display_name: lc.display_name,
+      link_status: student.frozen ? "frozen" : primary.status
+    }
+  };
+}
+__name(studentAdminView, "studentAdminView");
+async function linksForStudent(kv, studentId) {
+  const ids = await studentLinkIds(kv, studentId);
+  const out = [];
+  for (const lid of ids) {
+    const link = await getJson(kv, `${P.link}${lid}`);
+    if (link) out.push(link);
+  }
+  return out;
+}
+__name(linksForStudent, "linksForStudent");
+async function linkedStudentNamesByContactId(kv) {
+  const map = /* @__PURE__ */ new Map();
+  const studentIds = await getJson(kv, P.listStudents) ?? [];
+  for (const sid of studentIds) {
+    const student = await getJson(kv, `${P.student}${sid}`);
+    if (!student) continue;
+    const links = await linksForStudent(kv, sid);
+    for (const link of links) {
+      if (link.status === "revoked") continue;
+      const names = map.get(link.linked_contact_id) ?? [];
+      if (!names.includes(student.name)) names.push(student.name);
+      map.set(link.linked_contact_id, names);
+    }
+  }
+  return map;
+}
+__name(linkedStudentNamesByContactId, "linkedStudentNamesByContactId");
+async function selectableStudentIdsForContact(kv, linkedContactId) {
+  const ids = await getJson(kv, P.listStudents) ?? [];
+  const out = [];
+  for (const sid of ids) {
+    const student = await getJson(kv, `${P.student}${sid}`);
+    if (!student || student.frozen) continue;
+    const links = await linksForStudent(kv, sid);
+    const mine = links.find(
+      (l) => l.linked_contact_id === linkedContactId && l.status === "active"
+    );
+    if (mine) out.push(sid);
+  }
+  return out;
+}
+__name(selectableStudentIdsForContact, "selectableStudentIdsForContact");
+async function hasLinkedStudentsForContact(kv, linkedContactId) {
+  const ids = await getJson(kv, P.listStudents) ?? [];
+  for (const sid of ids) {
+    const links = await linksForStudent(kv, sid);
+    if (links.some((l) => l.linked_contact_id === linkedContactId && l.status !== "revoked")) {
+      return true;
+    }
+  }
+  return false;
+}
+__name(hasLinkedStudentsForContact, "hasLinkedStudentsForContact");
+async function reassignPrimary(kv, studentId, linkedContactId) {
+  const student = await getJson(kv, `${P.student}${studentId}`);
+  if (!student) return null;
+  const lc = await getLinkedContact(kv, linkedContactId);
+  if (!lc) return null;
+  const links = await linksForStudent(kv, studentId);
+  for (const link of links) {
+    link.is_primary_guardian = link.linked_contact_id === linkedContactId;
+    if (link.is_primary_guardian) link.status = "active";
+    await putJson(kv, `${P.link}${link.id}`, link);
+  }
+  const hasLink = links.some((l) => l.linked_contact_id === linkedContactId);
+  if (!hasLink) {
+    const link = {
+      id: `lnk_${id().slice(0, 8)}`,
+      student_id: studentId,
+      linked_contact_id: linkedContactId,
+      is_primary_guardian: true,
+      status: "active"
+    };
+    await putJson(kv, `${P.link}${link.id}`, link);
+    const ids = await studentLinkIds(kv, studentId);
+    ids.push(link.id);
+    await setStudentLinkIds(kv, studentId, ids);
+  }
+  student.frozen = false;
+  await putJson(kv, `${P.student}${studentId}`, student);
+  return studentAdminView(kv, studentId);
+}
+__name(reassignPrimary, "reassignPrimary");
+async function createStudentLink(kv, input) {
+  const student = await getJson(kv, `${P.student}${input.student_id}`);
+  const lc = await getLinkedContact(kv, input.linked_contact_id);
+  if (!student || !lc) return null;
+  if (input.is_primary_guardian) {
+    const existing = (await linksForStudent(kv, input.student_id)).find(
+      (l) => l.is_primary_guardian && l.status === "active"
+    );
+    if (existing) throw new Error("PRIMARY_EXISTS");
+  }
+  const link = {
+    id: `lnk_${id().slice(0, 8)}`,
+    student_id: input.student_id,
+    linked_contact_id: input.linked_contact_id,
+    is_primary_guardian: input.is_primary_guardian ?? false,
+    status: "active"
+  };
+  await putJson(kv, `${P.link}${link.id}`, link);
+  const ids = await studentLinkIds(kv, input.student_id);
+  ids.push(link.id);
+  await setStudentLinkIds(kv, input.student_id, ids);
+  return link;
+}
+__name(createStudentLink, "createStudentLink");
+async function revokeStudentLink(kv, linkId) {
+  const link = await getJson(kv, `${P.link}${linkId}`);
+  if (!link) return false;
+  link.status = "revoked";
+  await putJson(kv, `${P.link}${linkId}`, link);
+  return true;
+}
+__name(revokeStudentLink, "revokeStudentLink");
+async function revokePrimaryGuardian(kv, linkId) {
+  const link = await getJson(kv, `${P.link}${linkId}`);
+  if (!link || !link.is_primary_guardian) return null;
+  const student = await getJson(kv, `${P.student}${link.student_id}`);
+  if (!student) return null;
+  student.frozen = true;
+  await putJson(kv, `${P.student}${link.student_id}`, student);
+  const links = await linksForStudent(kv, link.student_id);
+  for (const l of links) {
+    if (l.status === "active") {
+      l.status = "frozen";
+      await putJson(kv, `${P.link}${l.id}`, l);
+    }
+  }
+  link.status = "frozen";
+  await putJson(kv, `${P.link}${linkId}`, link);
+  return link;
+}
+__name(revokePrimaryGuardian, "revokePrimaryGuardian");
+async function createClassTeacher(kv, input) {
+  if (!await getTeacher(kv, input.teacher_id)) return null;
+  if (!await getClass(kv, input.class_id)) return null;
+  if (!await getDivision(kv, input.division_id)) return null;
+  const row = { id: `ct_${id().slice(0, 8)}`, ...input };
+  await putJson(kv, `${P.classTeacher}${row.id}`, row);
+  await appendId(kv, P.listClassTeachers, row.id);
+  return row;
+}
+__name(createClassTeacher, "createClassTeacher");
+async function listClassTeachers(kv) {
+  const ids = await getJson(kv, P.listClassTeachers) ?? [];
+  const out = [];
+  for (const cid of ids) {
+    const row = await getJson(kv, `${P.classTeacher}${cid}`);
+    if (row) out.push(row);
+  }
+  return out;
+}
+__name(listClassTeachers, "listClassTeachers");
+async function createTeachingAssignment(kv, input) {
+  if (!await getTeacher(kv, input.teacher_id)) return null;
+  if (!await getClass(kv, input.class_id)) return null;
+  if (!await getDivision(kv, input.division_id)) return null;
+  const subject = await getJson(kv, `${P.subject}${input.subject_id}`);
+  if (!subject) return null;
+  const row = {
+    id: `ta_${id().slice(0, 8)}`,
+    teacher_id: input.teacher_id,
+    class_id: input.class_id,
+    division_id: input.division_id,
+    subject_id: input.subject_id,
+    starts_on: input.starts_on,
+    ends_on: input.ends_on ?? null
+  };
+  await putJson(kv, `${P.teaching}${row.id}`, row);
+  await appendId(kv, P.listTeaching, row.id);
+  return row;
+}
+__name(createTeachingAssignment, "createTeachingAssignment");
+async function listTeachingAssignments(kv) {
+  const ids = await getJson(kv, P.listTeaching) ?? [];
+  const out = [];
+  for (const tid of ids) {
+    const row = await getJson(kv, `${P.teaching}${tid}`);
+    if (row) out.push(row);
+  }
+  return out;
+}
+__name(listTeachingAssignments, "listTeachingAssignments");
+async function deleteTeachingAssignment(kv, assignmentId) {
+  const row = await getJson(kv, `${P.teaching}${assignmentId}`);
+  if (!row) return false;
+  await kv.delete(`${P.teaching}${assignmentId}`);
+  const ids = await getJson(kv, P.listTeaching) ?? [];
+  const next = ids.filter((id2) => id2 !== assignmentId);
+  await putJson(kv, P.listTeaching, next);
+  return true;
+}
+__name(deleteTeachingAssignment, "deleteTeachingAssignment");
+async function linkedContactStudentView(kv, userId, studentId) {
+  const lc = await findLinkedContactByUserId(kv, userId);
+  if (!lc) return { ok: false, code: "NOT_LINKED" };
+  const student = await getJson(kv, `${P.student}${studentId}`);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  if (student.frozen) return { ok: false, code: "FROZEN" };
+  const links = await linksForStudent(kv, studentId);
+  const mine = links.find((l) => l.linked_contact_id === lc.id && l.status !== "revoked");
+  if (!mine || mine.status === "frozen") return { ok: false, code: mine ? "FROZEN" : "NOT_LINKED" };
+  const klass = await getClass(kv, student.class_id);
+  const division = await getDivision(kv, student.division_id);
+  return {
+    ok: true,
+    view: {
+      id: student.id,
+      name: student.name,
+      class_name: klass?.name ?? "",
+      division_name: division?.name ?? "",
+      access_status: student.frozen ? "frozen" : "active"
+    }
+  };
+}
+__name(linkedContactStudentView, "linkedContactStudentView");
+
+// src/modules/attendance/attendance-store.ts
+var markKey = /* @__PURE__ */ __name((divisionId, date, studentId) => `attendance:mark:${divisionId}:${date}:${studentId}`, "markKey");
+var dayKey = /* @__PURE__ */ __name((divisionId, date) => `attendance:day:${divisionId}:${date}`, "dayKey");
+async function getJson2(kv, key) {
+  const raw2 = await kv.get(key);
+  return raw2 ? JSON.parse(raw2) : null;
+}
+__name(getJson2, "getJson");
+async function putJson2(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
+}
+__name(putJson2, "putJson");
+function admissionDate(student) {
+  return student.admitted_on ?? "1970-01-01";
+}
+__name(admissionDate, "admissionDate");
+function isBeforeAdmission(student, date) {
+  return date < admissionDate(student);
+}
+__name(isBeforeAdmission, "isBeforeAdmission");
+function resolveStudentStatus(student, date, mark) {
+  if (isBeforeAdmission(student, date)) {
+    return { status: "unmarked", editable: false };
+  }
+  if (mark) return { status: mark.status, editable: true };
+  return { status: "unmarked", editable: true };
+}
+__name(resolveStudentStatus, "resolveStudentStatus");
+async function getMark(kv, divisionId, date, studentId) {
+  return getJson2(kv, markKey(divisionId, date, studentId));
+}
+__name(getMark, "getMark");
+async function getDayMeta(kv, divisionId, date) {
+  return getJson2(kv, dayKey(divisionId, date));
+}
+__name(getDayMeta, "getDayMeta");
+async function getTodayStatusForStudent(kv, student, date = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) {
+  const mark = await getMark(kv, student.division_id, date, student.id);
+  return resolveStudentStatus(student, date, mark).status;
+}
+__name(getTodayStatusForStudent, "getTodayStatusForStudent");
+async function resolveTeacherContext(kv, userId) {
+  const teacher = await findTeacherByUserId(kv, userId);
+  if (!teacher) return { ok: false, code: "NOT_TEACHER" };
+  const classTeacher = await findClassTeacherForTeacher(kv, teacher.id);
+  if (!classTeacher) return { ok: false, code: "NO_CLASS_TEACHER" };
+  const klass = await getClass(kv, classTeacher.class_id);
+  const division = await getDivision(kv, classTeacher.division_id);
+  return {
+    ok: true,
+    teacherId: teacher.id,
+    classTeacher,
+    className: klass?.name ?? "",
+    divisionName: division?.name ?? ""
+  };
+}
+__name(resolveTeacherContext, "resolveTeacherContext");
+async function assertClassTeacherForDivision(kv, userId, divisionId) {
+  const ctx = await resolveTeacherContext(kv, userId);
+  if (!ctx.ok) return ctx;
+  if (ctx.classTeacher.division_id !== divisionId) {
+    return { ok: false, code: "FORBIDDEN" };
+  }
+  return ctx;
+}
+__name(assertClassTeacherForDivision, "assertClassTeacherForDivision");
+function enqueueRenotify(kv, studentId, date) {
+  void kv.put(`attendance:notify:${studentId}:${date}`, (/* @__PURE__ */ new Date()).toISOString());
+  return true;
+}
+__name(enqueueRenotify, "enqueueRenotify");
+async function getTeacherAttendanceSheet(kv, userId, date) {
+  const ctx = await resolveTeacherContext(kv, userId);
+  if (!ctx.ok) {
+    return { ok: false, code: ctx.code };
+  }
+  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
+  const dayMeta = await getDayMeta(kv, ctx.classTeacher.division_id, date);
+  const rows = [];
+  for (const student of students) {
+    const mark = await getMark(kv, ctx.classTeacher.division_id, date, student.id);
+    const resolved = resolveStudentStatus(student, date, mark);
+    rows.push({
+      student_id: student.id,
+      display_name: student.name,
+      status: resolved.status,
+      editable: resolved.editable,
+      admission_date: admissionDate(student)
+    });
+  }
+  return {
+    ok: true,
+    sheet: {
+      date,
+      class_division: {
+        division_id: ctx.classTeacher.division_id,
+        class_name: ctx.className,
+        division_name: ctx.divisionName
+      },
+      submitted: Boolean(dayMeta),
+      class_teacher_assigned: true,
+      students: rows
+    }
+  };
+}
+__name(getTeacherAttendanceSheet, "getTeacherAttendanceSheet");
+async function submitTeacherAttendanceDay(kv, userId, input) {
+  const ctx = await resolveTeacherContext(kv, userId);
+  if (!ctx.ok) {
+    return { ok: false, code: ctx.code };
+  }
+  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
+  const studentIds = new Set(students.map((s) => s.id));
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  for (const mark of input.marks) {
+    if (!studentIds.has(mark.student_id)) {
+      return { ok: false, code: "INVALID_STUDENT" };
+    }
+    const student = students.find((s) => s.id === mark.student_id);
+    if (isBeforeAdmission(student, input.date)) {
+      return { ok: false, code: "INVALID_STUDENT" };
+    }
+    const stored = {
+      student_id: mark.student_id,
+      division_id: ctx.classTeacher.division_id,
+      date: input.date,
+      status: mark.status,
+      updated_at: now,
+      updated_by_user_id: userId,
+      changed_by: "class_teacher"
+    };
+    await putJson2(kv, markKey(ctx.classTeacher.division_id, input.date, mark.student_id), stored);
+    enqueueRenotify(kv, mark.student_id, input.date);
+  }
+  await putJson2(kv, dayKey(ctx.classTeacher.division_id, input.date), {
+    division_id: ctx.classTeacher.division_id,
+    date: input.date,
+    submitted_at: now,
+    submitted_by_user_id: userId
+  });
+  return {
+    ok: true,
+    result: {
+      date: input.date,
+      submitted_at: now,
+      mark_count: input.marks.length
+    }
+  };
+}
+__name(submitTeacherAttendanceDay, "submitTeacherAttendanceDay");
+async function patchTeacherAttendanceMark(kv, userId, studentId, input) {
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  const auth = await assertClassTeacherForDivision(kv, userId, student.division_id);
+  if (!auth.ok) {
+    if ("code" in auth && auth.code === "FORBIDDEN") {
+      return { ok: false, code: "FORBIDDEN" };
+    }
+    return { ok: false, code: auth.code };
+  }
+  if (isBeforeAdmission(student, input.date)) {
+    return { ok: false, code: "INVALID_STATUS" };
+  }
+  const previous = await getMark(kv, student.division_id, input.date, studentId);
+  const previousStatus = previous?.status ?? "unmarked";
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const stored = {
+    student_id: studentId,
+    division_id: student.division_id,
+    date: input.date,
+    status: input.status,
+    updated_at: now,
+    updated_by_user_id: userId,
+    changed_by: "class_teacher"
+  };
+  await putJson2(kv, markKey(student.division_id, input.date, studentId), stored);
+  const audit = await appendAuditEvent(kv, {
+    actorUserId: userId,
+    action: "attendance.correct",
+    meta: {
+      student_id: studentId,
+      date: input.date,
+      previous_status: previousStatus,
+      status: input.status
+    }
+  });
+  const statusChanged = previousStatus !== input.status;
+  const renotify_enqueued = statusChanged ? enqueueRenotify(kv, studentId, input.date) : false;
+  return {
+    ok: true,
+    result: {
+      student_id: studentId,
+      date: input.date,
+      status: input.status,
+      previous_status: previousStatus,
+      audit_id: audit.id,
+      renotify_enqueued
+    }
+  };
+}
+__name(patchTeacherAttendanceMark, "patchTeacherAttendanceMark");
+async function getAdminAttendanceDay(kv, divisionId, date) {
+  const division = await getDivision(kv, divisionId);
+  if (!division) return { ok: false, code: "NOT_FOUND" };
+  const klass = await getClass(kv, division.class_id);
+  const students = await listStudentsInDivision(kv, divisionId);
+  const rows = [];
+  for (const student of students) {
+    const mark = await getMark(kv, divisionId, date, student.id);
+    const resolved = resolveStudentStatus(student, date, mark);
+    rows.push({
+      student_id: student.id,
+      display_name: student.name,
+      status: resolved.status,
+      last_changed_by: mark?.changed_by ?? null,
+      editable: resolved.editable
+    });
+  }
+  return {
+    ok: true,
+    day: {
+      date,
+      class_division: {
+        division_id: divisionId,
+        class_name: klass?.name ?? "",
+        division_name: division.name
+      },
+      students: rows
+    }
+  };
+}
+__name(getAdminAttendanceDay, "getAdminAttendanceDay");
+async function getAdminAttendanceSchoolDay(kv, date) {
+  const classes = await listClassesWithDivisions(kv);
+  const groups = [];
+  for (const klass of classes) {
+    for (const division of klass.divisions) {
+      const result = await getAdminAttendanceDay(kv, division.id, date);
+      if (!result.ok) continue;
+      groups.push({
+        division_id: division.id,
+        class_name: klass.name,
+        division_name: division.name,
+        students: result.day.students
+      });
+    }
+  }
+  groups.sort(
+    (a, b) => a.class_name === b.class_name ? a.division_name.localeCompare(b.division_name) : a.class_name.localeCompare(b.class_name)
+  );
+  return { ok: true, school_day: { date, groups } };
+}
+__name(getAdminAttendanceSchoolDay, "getAdminAttendanceSchoolDay");
+async function adminOverrideAttendance(kv, adminUserId, input) {
+  const student = await getStudent(kv, input.student_id);
+  if (!student || student.division_id !== input.division_id) {
+    return { ok: false, code: "NOT_FOUND" };
+  }
+  if (isBeforeAdmission(student, input.date)) {
+    return { ok: false, code: "INVALID_STATUS" };
+  }
+  const previous = await getMark(kv, input.division_id, input.date, input.student_id);
+  const previousStatus = previous?.status ?? "unmarked";
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const stored = {
+    student_id: input.student_id,
+    division_id: input.division_id,
+    date: input.date,
+    status: input.status,
+    updated_at: now,
+    updated_by_user_id: adminUserId,
+    changed_by: "admin"
+  };
+  await putJson2(kv, markKey(input.division_id, input.date, input.student_id), stored);
+  const audit = await appendAuditEvent(kv, {
+    actorUserId: adminUserId,
+    action: "attendance.admin_override",
+    meta: {
+      student_id: input.student_id,
+      date: input.date,
+      previous_status: previousStatus,
+      status: input.status,
+      reason: input.reason ?? ""
+    }
+  });
+  const renotify_enqueued = previousStatus !== input.status ? enqueueRenotify(kv, input.student_id, input.date) : false;
+  return {
+    ok: true,
+    result: {
+      student_id: input.student_id,
+      date: input.date,
+      status: input.status,
+      previous_status: previousStatus,
+      audit_id: audit.id,
+      renotify_enqueued
+    }
+  };
+}
+__name(adminOverrideAttendance, "adminOverrideAttendance");
+async function listLinkedContactAttendance(kv, userId, studentId, opts) {
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  const limit = Math.min(Math.max(opts?.limit ?? 30, 1), 60);
+  const items = [];
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  for (let i = 0; i < limit; i++) {
+    const d = /* @__PURE__ */ new Date(`${today}T12:00:00.000Z`);
+    d.setUTCDate(d.getUTCDate() - i);
+    const date = d.toISOString().slice(0, 10);
+    const mark = await getMark(kv, student.division_id, date, studentId);
+    const resolved = resolveStudentStatus(student, date, mark);
+    items.push({
+      date,
+      status: resolved.status,
+      label: resolved.status.charAt(0).toUpperCase() + resolved.status.slice(1)
+    });
+  }
+  return { ok: true, items };
+}
+__name(listLinkedContactAttendance, "listLinkedContactAttendance");
+async function getAdminStudentAttendanceHistory(kv, studentId, opts) {
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  const klass = await getClass(kv, student.class_id);
+  const division = await getDivision(kv, student.division_id);
+  const to = opts?.to ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const limit = Math.min(Math.max(opts?.limit ?? 30, 1), 90);
+  const from = opts?.from;
+  const items = [];
+  const cursor = /* @__PURE__ */ new Date(`${to}T12:00:00.000Z`);
+  const fromBound = from ? /* @__PURE__ */ new Date(`${from}T12:00:00.000Z`) : null;
+  while (items.length < limit) {
+    const date = cursor.toISOString().slice(0, 10);
+    if (fromBound && cursor < fromBound) break;
+    const mark = await getMark(kv, student.division_id, date, studentId);
+    const resolved = resolveStudentStatus(student, date, mark);
+    items.push({
+      date,
+      status: resolved.status,
+      last_changed_by: mark?.changed_by ?? null,
+      editable: resolved.editable
+    });
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    if (!fromBound && items.length >= limit) break;
+  }
+  return {
+    ok: true,
+    history: {
+      student: {
+        student_id: student.id,
+        display_name: student.name,
+        admission_no: student.admission_no,
+        division_id: student.division_id,
+        class_name: klass?.name ?? "",
+        division_name: division?.name ?? ""
+      },
+      from: from ?? items.at(-1)?.date ?? to,
+      to,
+      items
+    }
+  };
+}
+__name(getAdminStudentAttendanceHistory, "getAdminStudentAttendanceHistory");
+async function getAdminDivisionAttendanceRange(kv, divisionId, opts) {
+  const division = await getDivision(kv, divisionId);
+  if (!division) return { ok: false, code: "NOT_FOUND" };
+  const klass = await getClass(kv, division.class_id);
+  const students = await listStudentsInDivision(kv, divisionId);
+  const to = opts?.to ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const limit = Math.min(Math.max(opts?.limit ?? 7, 1), 31);
+  const from = opts?.from;
+  const dates = [];
+  const cursor = /* @__PURE__ */ new Date(`${to}T12:00:00.000Z`);
+  const fromBound = from ? /* @__PURE__ */ new Date(`${from}T12:00:00.000Z`) : null;
+  while (dates.length < limit) {
+    const date = cursor.toISOString().slice(0, 10);
+    if (fromBound && cursor < fromBound) break;
+    dates.push(date);
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    if (!fromBound && dates.length >= limit) break;
+  }
+  const cells = [];
+  for (const date of dates) {
+    for (const student of students) {
+      const mark = await getMark(kv, divisionId, date, student.id);
+      const resolved = resolveStudentStatus(student, date, mark);
+      cells.push({
+        date,
+        student_id: student.id,
+        status: resolved.status,
+        last_changed_by: mark?.changed_by ?? null,
+        editable: resolved.editable
+      });
+    }
+  }
+  return {
+    ok: true,
+    range: {
+      class_division: {
+        division_id: divisionId,
+        class_name: klass?.name ?? "",
+        division_name: division.name
+      },
+      from: from ?? dates.at(-1) ?? to,
+      to,
+      dates,
+      students: students.map((student) => ({
+        student_id: student.id,
+        display_name: student.name
+      })),
+      cells
+    }
+  };
+}
+__name(getAdminDivisionAttendanceRange, "getAdminDivisionAttendanceRange");
+async function getAdminSchoolAttendanceRange(kv, opts) {
+  const classes = await listClassesWithDivisions(kv);
+  const groups = [];
+  let from;
+  let to;
+  let dates = [];
+  for (const klass of classes) {
+    for (const division of klass.divisions) {
+      const result = await getAdminDivisionAttendanceRange(kv, division.id, opts);
+      if (!result.ok) continue;
+      if (dates.length === 0) {
+        from = result.range.from;
+        to = result.range.to;
+        dates = result.range.dates;
+      }
+      groups.push({
+        division_id: division.id,
+        class_name: klass.name,
+        division_name: division.name,
+        students: result.range.students,
+        cells: result.range.cells
+      });
+    }
+  }
+  groups.sort(
+    (a, b) => a.class_name === b.class_name ? a.division_name.localeCompare(b.division_name) : a.class_name.localeCompare(b.class_name)
+  );
+  const resolvedTo = to ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  return {
+    ok: true,
+    school_range: {
+      from: from ?? dates.at(-1) ?? resolvedTo,
+      to: resolvedTo,
+      dates,
+      groups
+    }
+  };
+}
+__name(getAdminSchoolAttendanceRange, "getAdminSchoolAttendanceRange");
+
+// src/modules/roster/seed-dev-roster.ts
+var ADMITTED_ON = "2026-04-01";
+var TEACHING_STARTS = "2026-04-01";
+var TEACHER_ID = "tch_seed_teacher";
+var DEV_ACCOUNT_PASSWORD = "Qwerty@1";
+var EXTRA_TEACHER_SEEDS = [
+  {
+    userId: "usr_seed_teacher2",
+    teacherId: "tch_seed_teacher2",
+    email: "teacher2@classsync.school",
+    name: "Priya Nambiar"
+  },
+  {
+    userId: "usr_seed_teacher3",
+    teacherId: "tch_seed_teacher3",
+    email: "teacher3@classsync.school",
+    name: "Rajesh Kumar"
+  },
+  {
+    userId: "usr_seed_teacher4",
+    teacherId: "tch_seed_teacher4",
+    email: "teacher4@classsync.school",
+    name: "Suma Menon"
+  },
+  {
+    userId: "usr_seed_teacher5",
+    teacherId: "tch_seed_teacher5",
+    email: "teacher5@classsync.school",
+    name: "Anil Varma"
+  }
+];
+var EXTRA_PARENT_SEEDS = [
+  {
+    userId: "usr_seed_parent2",
+    lcId: "lc_seed_parent2",
+    email: "parent2@classsync.school",
+    name: "Lakshmi Varma",
+    phone: "+91-98470-00002"
+  },
+  {
+    userId: "usr_seed_parent3",
+    lcId: "lc_seed_parent3",
+    email: "parent3@classsync.school",
+    name: "Mohan Iyer",
+    phone: "+91-98470-00003"
+  },
+  {
+    userId: "usr_seed_parent4",
+    lcId: "lc_seed_parent4",
+    email: "parent4@classsync.school",
+    name: "Beena Thomas",
+    phone: "+91-98470-00004"
+  },
+  {
+    userId: "usr_seed_parent5",
+    lcId: "lc_seed_parent5",
+    email: "parent5@classsync.school",
+    name: "Suresh Pillai",
+    phone: "+91-98470-00005"
+  }
+];
+var SECONDARY_LINK_SEEDS = [
+  { linkId: "lnk_sec_009_p2", studentId: "stu_seed_009", lcId: "lc_seed_parent2" },
+  { linkId: "lnk_sec_010_p2", studentId: "stu_seed_010", lcId: "lc_seed_parent2" },
+  { linkId: "lnk_sec_011_p3", studentId: "stu_seed_011", lcId: "lc_seed_parent3" },
+  { linkId: "lnk_sec_012_p3", studentId: "stu_seed_012", lcId: "lc_seed_parent3" },
+  { linkId: "lnk_sec_013_p4", studentId: "stu_seed_013", lcId: "lc_seed_parent4" },
+  { linkId: "lnk_sec_014_p4", studentId: "stu_seed_014", lcId: "lc_seed_parent4" },
+  { linkId: "lnk_sec_015_p5", studentId: "stu_seed_015", lcId: "lc_seed_parent5" },
+  { linkId: "lnk_sec_016_p5", studentId: "stu_seed_016", lcId: "lc_seed_parent5" }
+];
+var EXTRA_CLASS_TEACHER_SEEDS = [
+  { id: "ct_seed_6b", teacherId: "tch_seed_teacher2", classId: "cls_seed_6", divisionId: "div_seed_6b" },
+  { id: "ct_seed_7a", teacherId: "tch_seed_teacher3", classId: "cls_seed_7", divisionId: "div_seed_7a" },
+  { id: "ct_seed_7b", teacherId: "tch_seed_teacher4", classId: "cls_seed_7", divisionId: "div_seed_7b" },
+  { id: "ct_seed_8a", teacherId: "tch_seed_teacher5", classId: "cls_seed_8", divisionId: "div_seed_8a" }
+];
+var EXTRA_TEACHING_SEEDS = [
+  { id: "ta_seed_6b_math", teacherId: "tch_seed_teacher2", classId: "cls_seed_6", divisionId: "div_seed_6b", subjectId: "sub_seed_math" },
+  { id: "ta_seed_7a_eng", teacherId: "tch_seed_teacher3", classId: "cls_seed_7", divisionId: "div_seed_7a", subjectId: "sub_seed_eng" },
+  { id: "ta_seed_7b_sci", teacherId: "tch_seed_teacher4", classId: "cls_seed_7", divisionId: "div_seed_7b", subjectId: "sub_seed_sci" },
+  { id: "ta_seed_8a_ml", teacherId: "tch_seed_teacher5", classId: "cls_seed_8", divisionId: "div_seed_8a", subjectId: "sub_seed_ml" }
+];
+var CLASS_SEEDS = [
+  {
+    id: "cls_seed_5",
+    name: "Class 5",
+    grade: "5",
+    divisions: [
+      { id: "div_seed_5a", name: "A" },
+      { id: "div_seed_5b", name: "B" }
+    ]
+  },
+  {
+    id: "cls_seed_6",
+    name: "Class 6",
+    grade: "6",
+    divisions: [
+      { id: "div_seed_6a", name: "A" },
+      { id: "div_seed_6b", name: "B" }
+    ]
+  },
+  {
+    id: "cls_seed_7",
+    name: "Class 7",
+    grade: "7",
+    divisions: [
+      { id: "div_seed_7a", name: "A" },
+      { id: "div_seed_7b", name: "B" }
+    ]
+  },
+  {
+    id: "cls_seed_8",
+    name: "Class 8",
+    grade: "8",
+    divisions: [
+      { id: "div_seed_8a", name: "A" },
+      { id: "div_seed_8b", name: "B" }
+    ]
+  }
+];
+var SUBJECT_SEEDS = [
+  { id: "sub_seed_math", name: "Mathematics" },
+  { id: "sub_seed_eng", name: "English" },
+  { id: "sub_seed_sci", name: "Science" },
+  { id: "sub_seed_ml", name: "Malayalam" },
+  { id: "sub_seed_soc", name: "Social Studies" }
+];
+var STUDENT_NAMES = [
+  "Ananya Nair",
+  "Arjun Menon",
+  "Meera Krishnan",
+  "Dev Prasad",
+  "Isha Varma",
+  "Rohan Pillai",
+  "Priya Thomas",
+  "Adithyan Suresh",
+  "Kavya Menon",
+  "Nithin Raj",
+  "Sneha Das",
+  "Vivek Nambiar",
+  "Lakshmi Iyer",
+  "Harish Kumar",
+  "Divya Mohan",
+  "Akash Venugopal",
+  "Neha Balakrishnan",
+  "Sanjay Kurup",
+  "Anjali Ravi",
+  "Kiran Oommen",
+  "Parvathy Nair",
+  "Rahul George",
+  "Shreya Mathew",
+  "Manu Krishnan",
+  "Arya Sunil",
+  "Deepak Chandran",
+  "Reshma Prakash",
+  "Vishnu Unni",
+  "Gayathri Babu",
+  "Fahad Ali",
+  "Nandini Joshi",
+  "Tarun Sekhar"
+];
+var CLASS_TEACHER_SEEDS = [
+  { id: "ct_seed_5a", classId: "cls_seed_5", divisionId: "div_seed_5a" },
+  { id: "ct_seed_5b", classId: "cls_seed_5", divisionId: "div_seed_5b" },
+  { id: "ct_seed_6a", classId: "cls_seed_6", divisionId: "div_seed_6a" }
+];
+var TEACHING_SEEDS = [
+  { id: "ta_seed_5a_math", classId: "cls_seed_5", divisionId: "div_seed_5a", subjectId: "sub_seed_math" },
+  { id: "ta_seed_5a_eng", classId: "cls_seed_5", divisionId: "div_seed_5a", subjectId: "sub_seed_eng" },
+  { id: "ta_seed_5a_sci", classId: "cls_seed_5", divisionId: "div_seed_5a", subjectId: "sub_seed_sci" },
+  { id: "ta_seed_5b_math", classId: "cls_seed_5", divisionId: "div_seed_5b", subjectId: "sub_seed_math" },
+  { id: "ta_seed_5b_ml", classId: "cls_seed_5", divisionId: "div_seed_5b", subjectId: "sub_seed_ml" },
+  { id: "ta_seed_6a_math", classId: "cls_seed_6", divisionId: "div_seed_6a", subjectId: "sub_seed_math" },
+  { id: "ta_seed_6a_sci", classId: "cls_seed_6", divisionId: "div_seed_6a", subjectId: "sub_seed_sci" },
+  { id: "ta_seed_6b_eng", classId: "cls_seed_6", divisionId: "div_seed_6b", subjectId: "sub_seed_eng" }
+];
+var P2 = {
+  teacher: "roster:teacher:",
+  lc: "roster:lc:",
+  student: "roster:student:",
+  link: "roster:link:",
+  studentLinks: "roster:student_links:",
+  class: "roster:class:",
+  division: "roster:division:",
+  subject: "roster:subject:",
+  classTeacher: "roster:class_teacher:",
+  teaching: "roster:teaching:",
+  listTeachers: "roster:list:teachers",
+  listStudents: "roster:list:students",
+  listClasses: "roster:list:classes",
+  listClassTeachers: "roster:list:class_teachers",
+  listSubjects: "roster:list:subjects",
+  listTeaching: "roster:list:teaching",
+  listLc: "roster:list:lc",
+  lcUser: "roster:lc_user:"
+};
+async function getJson3(kv, key) {
+  const raw2 = await kv.get(key);
+  return raw2 ? JSON.parse(raw2) : null;
+}
+__name(getJson3, "getJson");
+async function putJson3(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
+}
+__name(putJson3, "putJson");
+async function appendId2(kv, listKey, entityId) {
+  const ids = await getJson3(kv, listKey) ?? [];
+  if (!ids.includes(entityId)) {
+    ids.push(entityId);
+    await putJson3(kv, listKey, ids);
+  }
+}
+__name(appendId2, "appendId");
+function buildStudentSeeds() {
+  const out = [];
+  let index = 0;
+  for (const klass of CLASS_SEEDS) {
+    for (const division of klass.divisions) {
+      for (let slot = 0; slot < 4; slot += 1) {
+        const n = index + 1;
+        out.push({
+          id: `stu_seed_${String(n).padStart(3, "0")}`,
+          name: STUDENT_NAMES[index] ?? `Student ${n}`,
+          admission_no: `ADM-2026-${String(n).padStart(3, "0")}`,
+          classId: klass.id,
+          divisionId: division.id
+        });
+        index += 1;
+      }
+    }
+  }
+  return out;
+}
+__name(buildStudentSeeds, "buildStudentSeeds");
+var STUDENT_SEEDS = buildStudentSeeds();
+async function upsertExtraTeacher(kv, seed) {
+  const existing = await getTeacher(kv, seed.teacherId);
+  if (existing) return existing;
+  const user = await ensureDevSeedUser(
+    kv,
+    {
+      id: seed.userId,
+      email: seed.email,
+      phone: null,
+      display_name: seed.name,
+      roles: ["Teacher"]
+    },
+    DEV_ACCOUNT_PASSWORD
+  );
+  const teacher = {
+    id: seed.teacherId,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: "active"
+  };
+  await putJson3(kv, `${P2.teacher}${teacher.id}`, teacher);
+  await appendId2(kv, P2.listTeachers, teacher.id);
+  return teacher;
+}
+__name(upsertExtraTeacher, "upsertExtraTeacher");
+async function upsertExtraParent(kv, seed) {
+  const existing = await getJson3(kv, `${P2.lc}${seed.lcId}`);
+  if (existing) return existing;
+  const user = await ensureDevSeedUser(
+    kv,
+    {
+      id: seed.userId,
+      email: seed.email,
+      phone: seed.phone,
+      display_name: seed.name,
+      roles: ["LinkedContact"]
+    },
+    DEV_ACCOUNT_PASSWORD
+  );
+  const lc = {
+    id: seed.lcId,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    phone: seed.phone,
+    status: "active"
+  };
+  await putJson3(kv, `${P2.lc}${lc.id}`, lc);
+  await putJson3(kv, `${P2.lcUser}${user.id}`, lc);
+  await appendId2(kv, P2.listLc, lc.id);
+  return lc;
+}
+__name(upsertExtraParent, "upsertExtraParent");
+async function upsertSecondaryLink(kv, seed) {
+  const student = await getStudent(kv, seed.studentId);
+  const lc = await getJson3(kv, `${P2.lc}${seed.lcId}`);
+  if (!student || !lc) return null;
+  const existing = await getJson3(kv, `${P2.link}${seed.linkId}`);
+  if (existing) return existing;
+  const link = {
+    id: seed.linkId,
+    student_id: seed.studentId,
+    linked_contact_id: seed.lcId,
+    is_primary_guardian: false,
+    status: "active"
+  };
+  await putJson3(kv, `${P2.link}${link.id}`, link);
+  const ids = await getJson3(kv, `${P2.studentLinks}${seed.studentId}`) ?? [];
+  if (!ids.includes(link.id)) {
+    ids.push(link.id);
+    await putJson3(kv, `${P2.studentLinks}${seed.studentId}`, ids);
+  }
+  return link;
+}
+__name(upsertSecondaryLink, "upsertSecondaryLink");
+async function upsertClassTeacherForTeacher(kv, seed) {
+  if (!await getTeacher(kv, seed.teacherId)) return null;
+  return upsertClassTeacher(kv, {
+    id: seed.id,
+    teacherId: seed.teacherId,
+    classId: seed.classId,
+    divisionId: seed.divisionId
+  });
+}
+__name(upsertClassTeacherForTeacher, "upsertClassTeacherForTeacher");
+async function upsertTeachingForTeacher(kv, seed) {
+  if (!await getTeacher(kv, seed.teacherId)) return null;
+  return upsertTeachingAssignment(kv, {
+    id: seed.id,
+    teacherId: seed.teacherId,
+    classId: seed.classId,
+    divisionId: seed.divisionId,
+    subjectId: seed.subjectId
+  });
+}
+__name(upsertTeachingForTeacher, "upsertTeachingForTeacher");
+async function ensureSeedTeacher(kv) {
+  const existing = await getTeacher(kv, TEACHER_ID);
+  if (existing) return existing;
+  const user = await findUserById(kv, "usr_seed_teacher");
+  if (!user) throw new Error("seed teacher missing");
+  const teacher = {
+    id: TEACHER_ID,
+    user_id: user.id,
+    display_name: user.display_name,
+    email: user.email,
+    status: "active"
+  };
+  await putJson3(kv, `${P2.teacher}${teacher.id}`, teacher);
+  await appendId2(kv, P2.listTeachers, teacher.id);
+  return teacher;
+}
+__name(ensureSeedTeacher, "ensureSeedTeacher");
+async function upsertClass(kv, seed) {
+  const existing = await getClass(kv, seed.id);
+  if (existing) return existing;
+  const klass = {
+    id: seed.id,
+    name: seed.name,
+    grade: seed.grade,
+    kind: "standard"
+  };
+  await putJson3(kv, `${P2.class}${klass.id}`, klass);
+  await appendId2(kv, P2.listClasses, klass.id);
+  return klass;
+}
+__name(upsertClass, "upsertClass");
+async function upsertDivision(kv, classId, seed) {
+  const existing = await getDivision(kv, seed.id);
+  if (existing) return existing;
+  const division = { id: seed.id, class_id: classId, name: seed.name };
+  await putJson3(kv, `${P2.division}${division.id}`, division);
+  return division;
+}
+__name(upsertDivision, "upsertDivision");
+async function upsertSubject(kv, seed) {
+  const existing = await getJson3(kv, `${P2.subject}${seed.id}`);
+  if (existing) return existing;
+  const subject = { id: seed.id, name: seed.name };
+  await putJson3(kv, `${P2.subject}${subject.id}`, subject);
+  await appendId2(kv, P2.listSubjects, subject.id);
+  return subject;
+}
+__name(upsertSubject, "upsertSubject");
+async function upsertClassTeacher(kv, seed) {
+  const existing = await getJson3(kv, `${P2.classTeacher}${seed.id}`);
+  if (existing) return existing;
+  const row = {
+    id: seed.id,
+    teacher_id: seed.teacherId,
+    class_id: seed.classId,
+    division_id: seed.divisionId
+  };
+  await putJson3(kv, `${P2.classTeacher}${row.id}`, row);
+  await appendId2(kv, P2.listClassTeachers, row.id);
+  return row;
+}
+__name(upsertClassTeacher, "upsertClassTeacher");
+async function upsertTeachingAssignment(kv, seed) {
+  const existing = await getJson3(kv, `${P2.teaching}${seed.id}`);
+  if (existing) return existing;
+  const row = {
+    id: seed.id,
+    teacher_id: seed.teacherId,
+    class_id: seed.classId,
+    division_id: seed.divisionId,
+    subject_id: seed.subjectId,
+    starts_on: TEACHING_STARTS,
+    ends_on: null
+  };
+  await putJson3(kv, `${P2.teaching}${row.id}`, row);
+  await appendId2(kv, P2.listTeaching, row.id);
+  return row;
+}
+__name(upsertTeachingAssignment, "upsertTeachingAssignment");
+async function upsertSeedStudent(kv, seed, primaryLc) {
+  const existing = await getStudent(kv, seed.id);
+  if (existing) return existing;
+  const student = {
+    id: seed.id,
+    name: seed.name,
+    admission_no: seed.admission_no,
+    class_id: seed.classId,
+    division_id: seed.divisionId,
+    status: "active",
+    frozen: false,
+    admitted_on: ADMITTED_ON
+  };
+  const link = {
+    id: `lnk_${seed.id}`,
+    student_id: seed.id,
+    linked_contact_id: primaryLc.id,
+    is_primary_guardian: true,
+    status: "active"
+  };
+  await putJson3(kv, `${P2.student}${student.id}`, student);
+  await putJson3(kv, `${P2.link}${link.id}`, link);
+  await putJson3(kv, `${P2.studentLinks}${student.id}`, [link.id]);
+  await appendId2(kv, P2.listStudents, student.id);
+  return student;
+}
+__name(upsertSeedStudent, "upsertSeedStudent");
+async function seedAttendanceMarks(kv, teacherUserId) {
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const dayKey2 = `attendance:day:div_seed_5a:${today}`;
+  if (await kv.get(dayKey2)) return;
+  await submitTeacherAttendanceDay(kv, teacherUserId, {
+    date: today,
+    marks: [
+      { student_id: "stu_seed_001", status: "present" },
+      { student_id: "stu_seed_002", status: "absent" },
+      { student_id: "stu_seed_003", status: "leave" }
+    ]
+  });
+}
+__name(seedAttendanceMarks, "seedAttendanceMarks");
+async function ensureSeedDevRoster(kv) {
+  const parent = await ensureSeedLinkedContact(kv);
+  const teacher = await ensureSeedTeacher(kv);
+  const teacherUser = await findUserById(kv, teacher.user_id);
+  if (!teacherUser) throw new Error("seed teacher user missing");
+  for (const subjectSeed of SUBJECT_SEEDS) {
+    await upsertSubject(kv, subjectSeed);
+  }
+  for (const classSeed of CLASS_SEEDS) {
+    await upsertClass(kv, classSeed);
+    for (const divisionSeed of classSeed.divisions) {
+      await upsertDivision(kv, classSeed.id, divisionSeed);
+    }
+  }
+  for (const classTeacherSeed of CLASS_TEACHER_SEEDS) {
+    await upsertClassTeacher(kv, {
+      id: classTeacherSeed.id,
+      teacherId: teacher.id,
+      classId: classTeacherSeed.classId,
+      divisionId: classTeacherSeed.divisionId
+    });
+  }
+  for (const teachingSeed of TEACHING_SEEDS) {
+    await upsertTeachingAssignment(kv, {
+      id: teachingSeed.id,
+      teacherId: teacher.id,
+      classId: teachingSeed.classId,
+      divisionId: teachingSeed.divisionId,
+      subjectId: teachingSeed.subjectId
+    });
+  }
+  for (const teacherSeed of EXTRA_TEACHER_SEEDS) {
+    await upsertExtraTeacher(kv, teacherSeed);
+  }
+  for (const parentSeed of EXTRA_PARENT_SEEDS) {
+    await upsertExtraParent(kv, parentSeed);
+  }
+  for (const studentSeed of STUDENT_SEEDS) {
+    await upsertSeedStudent(kv, studentSeed, parent);
+  }
+  for (const linkSeed of SECONDARY_LINK_SEEDS) {
+    await upsertSecondaryLink(kv, linkSeed);
+  }
+  for (const classTeacherSeed of EXTRA_CLASS_TEACHER_SEEDS) {
+    await upsertClassTeacherForTeacher(kv, classTeacherSeed);
+  }
+  for (const teachingSeed of EXTRA_TEACHING_SEEDS) {
+    await upsertTeachingForTeacher(kv, teachingSeed);
+  }
+  await seedAttendanceMarks(kv, teacherUser.id);
+}
+__name(ensureSeedDevRoster, "ensureSeedDevRoster");
+
 // src/modules/health/routes.ts
 async function checkDb(env) {
   try {
@@ -2651,6 +4350,13 @@ async function checkDb(env) {
 }
 __name(checkDb, "checkDb");
 async function getHealth(c) {
+  if (String(c.env.SEED_DEV_ROSTER ?? "") === "true") {
+    try {
+      await ensureSeedDevRoster(c.env.KV);
+    } catch (err7) {
+      console.error("seed dev roster failed", err7);
+    }
+  }
   const db = await checkDb(c.env);
   const body = {
     status: db === "ok" ? "ok" : "degraded",
@@ -2703,20 +4409,6 @@ function requireMode(...allowed) {
   };
 }
 __name(requireMode, "requireMode");
-
-// src/modules/auth/audit-store.ts
-var PREFIX2 = "audit:";
-var TTL_S2 = 60 * 60 * 24 * 90;
-async function appendAuditEvent(kv, event) {
-  const record = {
-    id: crypto.randomUUID(),
-    at: (/* @__PURE__ */ new Date()).toISOString(),
-    ...event
-  };
-  await kv.put(`${PREFIX2}${record.id}`, JSON.stringify(record), { expirationTtl: TTL_S2 });
-  return record;
-}
-__name(appendAuditEvent, "appendAuditEvent");
 
 // src/modules/auth/client-channel.ts
 function clientChannelFromHeader(header) {
@@ -2862,7 +4554,7 @@ async function getMe(c) {
     duration_ms: Date.now() - start
   });
   return c.json({
-    user: toMeUser(user, activeMode),
+    user: toMeUser(user, activeMode, c.get("session").activeStudentId ?? null),
     requires_mode_selection: requiresModeSelection(user.roles) && activeMode == null,
     available_modes: availableModes(user.roles)
   });
@@ -3005,507 +4697,6 @@ function rateLimit(options) {
 }
 __name(rateLimit, "rateLimit");
 
-// src/modules/roster/roster-store.ts
-var P = {
-  teacher: "roster:teacher:",
-  lc: "roster:lc:",
-  lcUser: "roster:lc_user:",
-  student: "roster:student:",
-  link: "roster:link:",
-  studentLinks: "roster:student_links:",
-  class: "roster:class:",
-  division: "roster:division:",
-  subject: "roster:subject:",
-  classTeacher: "roster:class_teacher:",
-  teaching: "roster:teaching:",
-  listTeachers: "roster:list:teachers",
-  listLc: "roster:list:lc",
-  listStudents: "roster:list:students",
-  listClasses: "roster:list:classes",
-  listSubjects: "roster:list:subjects",
-  listClassTeachers: "roster:list:class_teachers",
-  listTeaching: "roster:list:teaching"
-};
-function id() {
-  return crypto.randomUUID();
-}
-__name(id, "id");
-async function getJson(kv, key) {
-  const raw2 = await kv.get(key);
-  return raw2 ? JSON.parse(raw2) : null;
-}
-__name(getJson, "getJson");
-async function putJson(kv, key, value) {
-  await kv.put(key, JSON.stringify(value));
-}
-__name(putJson, "putJson");
-async function appendId(kv, listKey, entityId) {
-  const ids = await getJson(kv, listKey) ?? [];
-  if (!ids.includes(entityId)) {
-    ids.push(entityId);
-    await putJson(kv, listKey, ids);
-  }
-}
-__name(appendId, "appendId");
-async function studentLinkIds(kv, studentId) {
-  return await getJson(kv, `${P.studentLinks}${studentId}`) ?? [];
-}
-__name(studentLinkIds, "studentLinkIds");
-async function setStudentLinkIds(kv, studentId, linkIds) {
-  await putJson(kv, `${P.studentLinks}${studentId}`, linkIds);
-}
-__name(setStudentLinkIds, "setStudentLinkIds");
-async function ensureSeedLinkedContact(kv) {
-  const user = await findUserById(kv, "usr_seed_parent");
-  if (!user) throw new Error("seed parent missing");
-  const existing = await getJson(kv, `${P.lcUser}${user.id}`);
-  if (existing) return existing;
-  const lc = {
-    id: "lc_seed_parent",
-    user_id: user.id,
-    display_name: user.display_name,
-    email: user.email,
-    phone: null,
-    status: "active"
-  };
-  await putJson(kv, `${P.lc}${lc.id}`, lc);
-  await putJson(kv, `${P.lcUser}${user.id}`, lc);
-  await appendId(kv, P.listLc, lc.id);
-  return lc;
-}
-__name(ensureSeedLinkedContact, "ensureSeedLinkedContact");
-async function findLinkedContactByUserId(kv, userId) {
-  await ensureSeedLinkedContact(kv);
-  return getJson(kv, `${P.lcUser}${userId}`);
-}
-__name(findLinkedContactByUserId, "findLinkedContactByUserId");
-async function listTeachers(kv) {
-  const ids = await getJson(kv, P.listTeachers) ?? [];
-  const out = [];
-  for (const tid of ids) {
-    const t = await getJson(kv, `${P.teacher}${tid}`);
-    if (t) out.push(t);
-  }
-  return out;
-}
-__name(listTeachers, "listTeachers");
-async function createTeacher(kv, input) {
-  const user = await createAuthUser(kv, {
-    email: input.email,
-    display_name: input.display_name,
-    password: input.password,
-    roles: ["Teacher"]
-  });
-  const teacher = {
-    id: `tch_${id().slice(0, 8)}`,
-    user_id: user.id,
-    display_name: user.display_name,
-    email: user.email,
-    status: "active"
-  };
-  await putJson(kv, `${P.teacher}${teacher.id}`, teacher);
-  await appendId(kv, P.listTeachers, teacher.id);
-  return teacher;
-}
-__name(createTeacher, "createTeacher");
-async function getTeacher(kv, teacherId) {
-  return getJson(kv, `${P.teacher}${teacherId}`);
-}
-__name(getTeacher, "getTeacher");
-async function updateTeacher(kv, teacherId, patch) {
-  const teacher = await getTeacher(kv, teacherId);
-  if (!teacher) return null;
-  if (patch.display_name !== void 0 || patch.email !== void 0) {
-    await updateAuthUserProfile(kv, teacher.user_id, patch);
-    const user = await findUserById(kv, teacher.user_id);
-    if (user) {
-      teacher.display_name = user.display_name;
-      teacher.email = user.email;
-    }
-  }
-  await putJson(kv, `${P.teacher}${teacherId}`, teacher);
-  return teacher;
-}
-__name(updateTeacher, "updateTeacher");
-async function deactivateTeacher(kv, teacherId) {
-  const teacher = await getTeacher(kv, teacherId);
-  if (!teacher) return null;
-  teacher.status = "inactive";
-  await putJson(kv, `${P.teacher}${teacherId}`, teacher);
-  return teacher;
-}
-__name(deactivateTeacher, "deactivateTeacher");
-async function listLinkedContacts(kv) {
-  const ids = await getJson(kv, P.listLc) ?? [];
-  const out = [];
-  for (const lid of ids) {
-    const lc = await getJson(kv, `${P.lc}${lid}`);
-    if (lc) out.push(lc);
-  }
-  return out;
-}
-__name(listLinkedContacts, "listLinkedContacts");
-async function createLinkedContact(kv, input) {
-  const user = await createAuthUser(kv, {
-    email: input.email,
-    display_name: input.display_name,
-    password: input.password,
-    roles: ["LinkedContact"],
-    phone: input.phone ?? null
-  });
-  const lc = {
-    id: `lc_${id().slice(0, 8)}`,
-    user_id: user.id,
-    display_name: user.display_name,
-    email: user.email,
-    phone: user.phone,
-    status: "active"
-  };
-  await putJson(kv, `${P.lc}${lc.id}`, lc);
-  await putJson(kv, `${P.lcUser}${user.id}`, lc);
-  await appendId(kv, P.listLc, lc.id);
-  return lc;
-}
-__name(createLinkedContact, "createLinkedContact");
-async function getLinkedContact(kv, linkedContactId) {
-  return getJson(kv, `${P.lc}${linkedContactId}`);
-}
-__name(getLinkedContact, "getLinkedContact");
-async function updateLinkedContact(kv, linkedContactId, patch) {
-  const lc = await getLinkedContact(kv, linkedContactId);
-  if (!lc) return null;
-  await updateAuthUserProfile(kv, lc.user_id, patch);
-  const user = await findUserById(kv, lc.user_id);
-  if (user) {
-    lc.display_name = user.display_name;
-    lc.email = user.email;
-    if (patch.phone !== void 0) lc.phone = patch.phone;
-  }
-  await putJson(kv, `${P.lc}${linkedContactId}`, lc);
-  await putJson(kv, `${P.lcUser}${lc.user_id}`, lc);
-  return lc;
-}
-__name(updateLinkedContact, "updateLinkedContact");
-async function deactivateLinkedContact(kv, linkedContactId) {
-  const lc = await getLinkedContact(kv, linkedContactId);
-  if (!lc) return null;
-  lc.status = "inactive";
-  await putJson(kv, `${P.lc}${linkedContactId}`, lc);
-  return lc;
-}
-__name(deactivateLinkedContact, "deactivateLinkedContact");
-async function createClass(kv, input) {
-  const klass = { id: `cls_${id().slice(0, 8)}`, name: input.name, grade: input.grade };
-  await putJson(kv, `${P.class}${klass.id}`, klass);
-  await appendId(kv, P.listClasses, klass.id);
-  return klass;
-}
-__name(createClass, "createClass");
-async function getClass(kv, classId) {
-  return getJson(kv, `${P.class}${classId}`);
-}
-__name(getClass, "getClass");
-async function createDivision(kv, classId, name) {
-  if (!await getClass(kv, classId)) return null;
-  const division = { id: `div_${id().slice(0, 8)}`, class_id: classId, name };
-  await putJson(kv, `${P.division}${division.id}`, division);
-  return division;
-}
-__name(createDivision, "createDivision");
-async function listClassesWithDivisions(kv) {
-  const ids = await getJson(kv, P.listClasses) ?? [];
-  const items = [];
-  for (const cid of ids) {
-    const klass = await getJson(kv, `${P.class}${cid}`);
-    if (!klass) continue;
-    const allDivisions = await listAllDivisions(kv);
-    items.push({ ...klass, divisions: allDivisions.filter((d) => d.class_id === cid) });
-  }
-  return items;
-}
-__name(listClassesWithDivisions, "listClassesWithDivisions");
-async function listAllDivisions(kv) {
-  const list = await kv.list({ prefix: P.division });
-  const out = [];
-  for (const k of list.keys) {
-    const d = await getJson(kv, k.name);
-    if (d) out.push(d);
-  }
-  return out;
-}
-__name(listAllDivisions, "listAllDivisions");
-async function getDivision(kv, divisionId) {
-  return getJson(kv, `${P.division}${divisionId}`);
-}
-__name(getDivision, "getDivision");
-async function createSubject(kv, name) {
-  const subject = { id: `sub_${id().slice(0, 8)}`, name };
-  await putJson(kv, `${P.subject}${subject.id}`, subject);
-  await appendId(kv, P.listSubjects, subject.id);
-  return subject;
-}
-__name(createSubject, "createSubject");
-async function listSubjects(kv) {
-  const ids = await getJson(kv, P.listSubjects) ?? [];
-  const out = [];
-  for (const sid of ids) {
-    const s = await getJson(kv, `${P.subject}${sid}`);
-    if (s) out.push(s);
-  }
-  return out;
-}
-__name(listSubjects, "listSubjects");
-async function createStudent(kv, input) {
-  if (!input.primary_guardian) {
-    throw new Error("PRIMARY_REQUIRED");
-  }
-  let primaryLc;
-  if ("linked_contact_id" in input.primary_guardian) {
-    const lc = await getLinkedContact(kv, input.primary_guardian.linked_contact_id);
-    if (!lc) throw new Error("LC_NOT_FOUND");
-    primaryLc = lc;
-  } else {
-    primaryLc = await createLinkedContact(kv, input.primary_guardian.create_linked_contact);
-  }
-  const student = {
-    id: `stu_${id().slice(0, 8)}`,
-    name: input.name,
-    admission_no: input.admission_no,
-    class_id: input.class_id,
-    division_id: input.division_id,
-    status: "active",
-    frozen: false
-  };
-  const link = {
-    id: `lnk_${id().slice(0, 8)}`,
-    student_id: student.id,
-    linked_contact_id: primaryLc.id,
-    is_primary_guardian: true,
-    status: "active"
-  };
-  await putJson(kv, `${P.student}${student.id}`, student);
-  await putJson(kv, `${P.link}${link.id}`, link);
-  await setStudentLinkIds(kv, student.id, [link.id]);
-  await appendId(kv, P.listStudents, student.id);
-  try {
-    const seedParent = await ensureSeedLinkedContact(kv);
-    if (seedParent.id !== primaryLc.id) {
-      const secondary = {
-        id: `lnk_${id().slice(0, 8)}`,
-        student_id: student.id,
-        linked_contact_id: seedParent.id,
-        is_primary_guardian: false,
-        status: "active"
-      };
-      await putJson(kv, `${P.link}${secondary.id}`, secondary);
-      const linkIds = await studentLinkIds(kv, student.id);
-      linkIds.push(secondary.id);
-      await setStudentLinkIds(kv, student.id, linkIds);
-    }
-  } catch {
-  }
-  return { student, link, primary: primaryLc };
-}
-__name(createStudent, "createStudent");
-async function listStudents(kv) {
-  const ids = await getJson(kv, P.listStudents) ?? [];
-  const items = [];
-  for (const sid of ids) {
-    const row = await studentAdminView(kv, sid);
-    if (row) items.push(row);
-  }
-  return items;
-}
-__name(listStudents, "listStudents");
-async function studentAdminView(kv, studentId) {
-  const student = await getJson(kv, `${P.student}${studentId}`);
-  if (!student) return null;
-  const links = await linksForStudent(kv, studentId);
-  const primary = links.find((l) => l.is_primary_guardian);
-  if (!primary) return null;
-  const lc = await getLinkedContact(kv, primary.linked_contact_id);
-  if (!lc) return null;
-  return {
-    id: student.id,
-    name: student.name,
-    admission_no: student.admission_no,
-    class_id: student.class_id,
-    division_id: student.division_id,
-    status: student.status,
-    primary_guardian: {
-      link_id: primary.id,
-      linked_contact_id: lc.id,
-      display_name: lc.display_name,
-      link_status: student.frozen ? "frozen" : primary.status
-    }
-  };
-}
-__name(studentAdminView, "studentAdminView");
-async function linksForStudent(kv, studentId) {
-  const ids = await studentLinkIds(kv, studentId);
-  const out = [];
-  for (const lid of ids) {
-    const link = await getJson(kv, `${P.link}${lid}`);
-    if (link) out.push(link);
-  }
-  return out;
-}
-__name(linksForStudent, "linksForStudent");
-async function reassignPrimary(kv, studentId, linkedContactId) {
-  const student = await getJson(kv, `${P.student}${studentId}`);
-  if (!student) return null;
-  const lc = await getLinkedContact(kv, linkedContactId);
-  if (!lc) return null;
-  const links = await linksForStudent(kv, studentId);
-  for (const link of links) {
-    link.is_primary_guardian = link.linked_contact_id === linkedContactId;
-    if (link.is_primary_guardian) link.status = "active";
-    await putJson(kv, `${P.link}${link.id}`, link);
-  }
-  const hasLink = links.some((l) => l.linked_contact_id === linkedContactId);
-  if (!hasLink) {
-    const link = {
-      id: `lnk_${id().slice(0, 8)}`,
-      student_id: studentId,
-      linked_contact_id: linkedContactId,
-      is_primary_guardian: true,
-      status: "active"
-    };
-    await putJson(kv, `${P.link}${link.id}`, link);
-    const ids = await studentLinkIds(kv, studentId);
-    ids.push(link.id);
-    await setStudentLinkIds(kv, studentId, ids);
-  }
-  student.frozen = false;
-  await putJson(kv, `${P.student}${studentId}`, student);
-  return studentAdminView(kv, studentId);
-}
-__name(reassignPrimary, "reassignPrimary");
-async function createStudentLink(kv, input) {
-  const student = await getJson(kv, `${P.student}${input.student_id}`);
-  const lc = await getLinkedContact(kv, input.linked_contact_id);
-  if (!student || !lc) return null;
-  if (input.is_primary_guardian) {
-    const existing = (await linksForStudent(kv, input.student_id)).find(
-      (l) => l.is_primary_guardian && l.status === "active"
-    );
-    if (existing) throw new Error("PRIMARY_EXISTS");
-  }
-  const link = {
-    id: `lnk_${id().slice(0, 8)}`,
-    student_id: input.student_id,
-    linked_contact_id: input.linked_contact_id,
-    is_primary_guardian: input.is_primary_guardian ?? false,
-    status: "active"
-  };
-  await putJson(kv, `${P.link}${link.id}`, link);
-  const ids = await studentLinkIds(kv, input.student_id);
-  ids.push(link.id);
-  await setStudentLinkIds(kv, input.student_id, ids);
-  return link;
-}
-__name(createStudentLink, "createStudentLink");
-async function revokeStudentLink(kv, linkId) {
-  const link = await getJson(kv, `${P.link}${linkId}`);
-  if (!link) return false;
-  link.status = "revoked";
-  await putJson(kv, `${P.link}${linkId}`, link);
-  return true;
-}
-__name(revokeStudentLink, "revokeStudentLink");
-async function revokePrimaryGuardian(kv, linkId) {
-  const link = await getJson(kv, `${P.link}${linkId}`);
-  if (!link || !link.is_primary_guardian) return null;
-  const student = await getJson(kv, `${P.student}${link.student_id}`);
-  if (!student) return null;
-  student.frozen = true;
-  await putJson(kv, `${P.student}${link.student_id}`, student);
-  const links = await linksForStudent(kv, link.student_id);
-  for (const l of links) {
-    if (l.status === "active") {
-      l.status = "frozen";
-      await putJson(kv, `${P.link}${l.id}`, l);
-    }
-  }
-  link.status = "frozen";
-  await putJson(kv, `${P.link}${linkId}`, link);
-  return link;
-}
-__name(revokePrimaryGuardian, "revokePrimaryGuardian");
-async function createClassTeacher(kv, input) {
-  if (!await getTeacher(kv, input.teacher_id)) return null;
-  if (!await getClass(kv, input.class_id)) return null;
-  if (!await getDivision(kv, input.division_id)) return null;
-  const row = { id: `ct_${id().slice(0, 8)}`, ...input };
-  await putJson(kv, `${P.classTeacher}${row.id}`, row);
-  await appendId(kv, P.listClassTeachers, row.id);
-  return row;
-}
-__name(createClassTeacher, "createClassTeacher");
-async function listClassTeachers(kv) {
-  const ids = await getJson(kv, P.listClassTeachers) ?? [];
-  const out = [];
-  for (const cid of ids) {
-    const row = await getJson(kv, `${P.classTeacher}${cid}`);
-    if (row) out.push(row);
-  }
-  return out;
-}
-__name(listClassTeachers, "listClassTeachers");
-async function createTeachingAssignment(kv, input) {
-  if (!await getTeacher(kv, input.teacher_id)) return null;
-  if (!await getClass(kv, input.class_id)) return null;
-  if (!await getDivision(kv, input.division_id)) return null;
-  const subject = await getJson(kv, `${P.subject}${input.subject_id}`);
-  if (!subject) return null;
-  const row = {
-    id: `ta_${id().slice(0, 8)}`,
-    teacher_id: input.teacher_id,
-    class_id: input.class_id,
-    division_id: input.division_id,
-    subject_id: input.subject_id,
-    starts_on: input.starts_on,
-    ends_on: input.ends_on ?? null
-  };
-  await putJson(kv, `${P.teaching}${row.id}`, row);
-  await appendId(kv, P.listTeaching, row.id);
-  return row;
-}
-__name(createTeachingAssignment, "createTeachingAssignment");
-async function listTeachingAssignments(kv) {
-  const ids = await getJson(kv, P.listTeaching) ?? [];
-  const out = [];
-  for (const tid of ids) {
-    const row = await getJson(kv, `${P.teaching}${tid}`);
-    if (row) out.push(row);
-  }
-  return out;
-}
-__name(listTeachingAssignments, "listTeachingAssignments");
-async function linkedContactStudentView(kv, userId, studentId) {
-  const lc = await findLinkedContactByUserId(kv, userId);
-  if (!lc) return { ok: false, code: "NOT_LINKED" };
-  const student = await getJson(kv, `${P.student}${studentId}`);
-  if (!student) return { ok: false, code: "NOT_FOUND" };
-  if (student.frozen) return { ok: false, code: "FROZEN" };
-  const links = await linksForStudent(kv, studentId);
-  const mine = links.find((l) => l.linked_contact_id === lc.id && l.status !== "revoked");
-  if (!mine || mine.status === "frozen") return { ok: false, code: mine ? "FROZEN" : "NOT_LINKED" };
-  const klass = await getClass(kv, student.class_id);
-  const division = await getDivision(kv, student.division_id);
-  return {
-    ok: true,
-    view: {
-      id: student.id,
-      name: student.name,
-      class_name: klass?.name ?? "",
-      division_name: division?.name ?? "",
-      access_status: student.frozen ? "frozen" : "active"
-    }
-  };
-}
-__name(linkedContactStudentView, "linkedContactStudentView");
-
 // src/modules/roster/routes.ts
 var FEATURE2 = "roster";
 function err(code, message) {
@@ -3566,8 +4757,57 @@ async function deactivateTeacherRoute(c) {
   return c.json(teacher);
 }
 __name(deactivateTeacherRoute, "deactivateTeacherRoute");
+async function listAdminsRoute(c) {
+  return c.json({ items: await listAdmins(c.env.KV) });
+}
+__name(listAdminsRoute, "listAdminsRoute");
+async function createAdminRoute(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.email || !body.display_name || !body.password) {
+    return c.json(err("VALIDATION_ERROR", "email, display_name, password required"), 400);
+  }
+  try {
+    const admin = await createAdmin(c.env.KV, {
+      email: body.email,
+      display_name: body.display_name,
+      password: body.password
+    });
+    logFeatureSuccess(c, FEATURE2, "create_admin", { duration_ms: Date.now() - start });
+    return c.json(admin, 201);
+  } catch (e) {
+    logFeatureError(c, FEATURE2, "create_admin", e);
+    if (e instanceof Error && e.message === "USER_EXISTS") {
+      return c.json(err("VALIDATION_ERROR", "User already exists"), 422);
+    }
+    throw e;
+  }
+}
+__name(createAdminRoute, "createAdminRoute");
+async function deactivateAdminRoute(c) {
+  const admin = await deactivateAdmin(c.env.KV, pathId(c, "adminId"));
+  if (!admin) return c.json(err("NOT_FOUND", "Admin not found"), 404);
+  return c.json(admin);
+}
+__name(deactivateAdminRoute, "deactivateAdminRoute");
 async function listLinkedContactsRoute(c) {
-  return c.json({ items: await listLinkedContacts(c.env.KV) });
+  const items = await listLinkedContacts(c.env.KV);
+  const studentNamesByContact = await linkedStudentNamesByContactId(c.env.KV);
+  return c.json({
+    items: items.map((lc) => ({
+      id: lc.id,
+      display_name: lc.display_name,
+      email: lc.email,
+      phone: lc.phone,
+      status: lc.status,
+      linked_student_names: studentNamesByContact.get(lc.id) ?? []
+    }))
+  });
 }
 __name(listLinkedContactsRoute, "listLinkedContactsRoute");
 async function createLinkedContactRoute(c) {
@@ -3774,10 +5014,17 @@ async function createClassRoute(c) {
   } catch {
     return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
   }
-  if (!body.name || !body.grade) {
-    return c.json(err("VALIDATION_ERROR", "name and grade required"), 400);
+  if (!body.name?.trim()) {
+    return c.json(err("VALIDATION_ERROR", "name required"), 400);
   }
-  return c.json(await createClass(c.env.KV, { name: body.name, grade: body.grade }), 201);
+  const kind = body.kind === "special" ? "special" : "standard";
+  if (kind === "standard" && !body.grade?.trim()) {
+    return c.json(err("VALIDATION_ERROR", "grade required for standard classes"), 400);
+  }
+  return c.json(
+    await createClass(c.env.KV, { name: body.name, grade: body.grade, kind }),
+    201
+  );
 }
 __name(createClassRoute, "createClassRoute");
 async function createDivisionRoute(c) {
@@ -3808,6 +5055,38 @@ async function createSubjectRoute(c) {
   return c.json(await createSubject(c.env.KV, body.name), 201);
 }
 __name(createSubjectRoute, "createSubjectRoute");
+async function updateSubjectRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.name?.trim()) return c.json(err("VALIDATION_ERROR", "name required"), 400);
+  const subject = await updateSubject(c.env.KV, pathId(c, "subjectId"), body.name);
+  if (!subject) return c.json(err("NOT_FOUND", "Subject not found"), 404);
+  return c.json(subject);
+}
+__name(updateSubjectRoute, "updateSubjectRoute");
+async function deleteSubjectRoute(c) {
+  const subjectId = pathId(c, "subjectId");
+  const result = await deleteSubject(c.env.KV, subjectId);
+  if (result === "not_found") return c.json(err("NOT_FOUND", "Subject not found"), 404);
+  if (result === "in_use") {
+    return c.json(
+      err("SUBJECT_IN_USE", "Remove teaching assignments for this subject before deleting it"),
+      422
+    );
+  }
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "roster.delete_subject",
+    meta: { subject_id: subjectId }
+  });
+  logFeatureSuccess(c, FEATURE2, "delete_subject", { subject_id: subjectId });
+  return c.body(null, 204);
+}
+__name(deleteSubjectRoute, "deleteSubjectRoute");
 async function listClassTeachersRoute(c) {
   return c.json({ items: await listClassTeachers(c.env.KV) });
 }
@@ -3857,6 +5136,19 @@ async function createTeachingAssignmentRoute(c) {
   return c.json(row, 201);
 }
 __name(createTeachingAssignmentRoute, "createTeachingAssignmentRoute");
+async function deleteTeachingAssignmentRoute(c) {
+  const assignmentId = pathId(c, "assignmentId");
+  const ok = await deleteTeachingAssignment(c.env.KV, assignmentId);
+  if (!ok) return c.json(err("NOT_FOUND", "Teaching assignment not found"), 404);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "roster.delete_teaching_assignment",
+    meta: { assignment_id: assignmentId }
+  });
+  logFeatureSuccess(c, FEATURE2, "delete_teaching_assignment", { assignment_id: assignmentId });
+  return c.body(null, 204);
+}
+__name(deleteTeachingAssignmentRoute, "deleteTeachingAssignmentRoute");
 async function getLinkedContactStudentRoute(c) {
   const result = await linkedContactStudentView(c.env.KV, c.get("userId"), pathId(c, "studentId"));
   if (!result.ok) {
@@ -3868,12 +5160,1653 @@ async function getLinkedContactStudentRoute(c) {
 }
 __name(getLinkedContactStudentRoute, "getLinkedContactStudentRoute");
 
+// src/modules/parent/parent-store.ts
+var CHILD_SEARCH_THRESHOLD = 12;
+function decodeCursor(cursor) {
+  if (!cursor) return 0;
+  try {
+    const parsed = JSON.parse(atob(cursor));
+    return typeof parsed.o === "number" && parsed.o >= 0 ? parsed.o : 0;
+  } catch {
+    return 0;
+  }
+}
+__name(decodeCursor, "decodeCursor");
+function encodeCursor(offset) {
+  return btoa(JSON.stringify({ o: offset }));
+}
+__name(encodeCursor, "encodeCursor");
+async function summarizeChild(kv, userId, studentId) {
+  const view = await linkedContactStudentView(kv, userId, studentId);
+  if (!view.ok) return null;
+  return {
+    student_id: view.view.id,
+    display_name: view.view.name,
+    class_name: view.view.class_name,
+    division_name: view.view.division_name
+  };
+}
+__name(summarizeChild, "summarizeChild");
+async function listLinkedContactChildren(kv, userId, opts) {
+  const lc = await findLinkedContactByUserId(kv, userId);
+  if (!lc) {
+    return { items: [], total_active: 0, search_enabled: false, next_cursor: null };
+  }
+  const ids = await selectableStudentIdsForContact(kv, lc.id);
+  ids.sort();
+  const summaries = [];
+  for (const sid of ids) {
+    const row = await summarizeChild(kv, userId, sid);
+    if (row) summaries.push(row);
+  }
+  const q = opts.q?.trim().toLowerCase();
+  const filtered = q ? summaries.filter((s) => s.display_name.toLowerCase().includes(q)) : summaries;
+  const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
+  const offset = decodeCursor(opts.cursor);
+  const page = filtered.slice(offset, offset + limit);
+  const nextOffset = offset + limit;
+  const next_cursor = nextOffset < filtered.length ? encodeCursor(nextOffset) : null;
+  return {
+    items: page,
+    total_active: summaries.length,
+    search_enabled: summaries.length > CHILD_SEARCH_THRESHOLD,
+    next_cursor
+  };
+}
+__name(listLinkedContactChildren, "listLinkedContactChildren");
+async function setActiveChildForSession(kv, sessionId, userId, studentId) {
+  const view = await linkedContactStudentView(kv, userId, studentId);
+  if (!view.ok) {
+    return { ok: false, code: view.code };
+  }
+  const updated = await updateSessionActiveStudent(kv, sessionId, studentId);
+  if (!updated) return { ok: false, code: "NOT_FOUND" };
+  return {
+    ok: true,
+    active_student_id: studentId,
+    child: {
+      student_id: view.view.id,
+      display_name: view.view.name,
+      class_name: view.view.class_name,
+      division_name: view.view.division_name
+    }
+  };
+}
+__name(setActiveChildForSession, "setActiveChildForSession");
+async function getDashboardShell(kv, userId, activeStudentId) {
+  if (!activeStudentId) return { ok: false, code: "NOT_SET" };
+  const view = await linkedContactStudentView(kv, userId, activeStudentId);
+  if (!view.ok) return { ok: false, code: view.code };
+  const student = await getStudent(kv, activeStudentId);
+  const todayStatus = student ? await getTodayStatusForStudent(kv, student) : "unmarked";
+  const todayLabel = todayStatus.charAt(0).toUpperCase() + todayStatus.slice(1);
+  return {
+    ok: true,
+    student: {
+      student_id: view.view.id,
+      display_name: view.view.name,
+      class_name: view.view.class_name,
+      division_name: view.view.division_name
+    },
+    sections: [
+      {
+        id: "overall_score",
+        title: "Overall achievement",
+        placeholder: "\u2014",
+        href: null,
+        trend: [
+          { label: "W1", value: 58 },
+          { label: "W2", value: 62 },
+          { label: "W3", value: 65 },
+          { label: "W4", value: 68 },
+          { label: "W5", value: 72 }
+        ]
+      },
+      {
+        id: "attendance",
+        title: "Attendance",
+        placeholder: `Today: ${todayLabel}`,
+        href: "/parent/attendance",
+        today_status: todayStatus,
+        today_label: todayLabel
+      },
+      {
+        id: "today_covered",
+        title: "Today in class",
+        placeholder: "Not published yet",
+        href: null,
+        items: []
+      },
+      {
+        id: "home_assignments",
+        title: "Home assignments",
+        placeholder: "Nothing due right now",
+        href: null,
+        items: []
+      },
+      { id: "timetable", title: "Timetable", placeholder: "No schedule yet", href: null },
+      { id: "quick_links", title: "Quick links", placeholder: "Chat \xB7 Fees \xB7 Leave", href: null }
+    ]
+  };
+}
+__name(getDashboardShell, "getDashboardShell");
+
+// src/modules/parent/routes.ts
+function err2(code, message) {
+  return { error: { code, message } };
+}
+__name(err2, "err");
+async function listLinkedContactChildrenRoute(c) {
+  const q = c.req.query("q") ?? void 0;
+  const cursor = c.req.query("cursor") ?? void 0;
+  const limitRaw = c.req.query("limit");
+  const limit = limitRaw ? Number(limitRaw) : void 0;
+  const page = await listLinkedContactChildren(c.env.KV, c.get("userId"), {
+    q,
+    cursor,
+    limit: Number.isFinite(limit) ? limit : void 0
+  });
+  return c.json(page);
+}
+__name(listLinkedContactChildrenRoute, "listLinkedContactChildrenRoute");
+async function putActiveChildRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err2("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const studentId = body.student_id?.trim();
+  if (!studentId) {
+    return c.json(err2("VALIDATION_ERROR", "student_id is required"), 400);
+  }
+  const result = await setActiveChildForSession(
+    c.env.KV,
+    c.get("session").id,
+    c.get("userId"),
+    studentId
+  );
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") {
+      return c.json(err2("NOT_FOUND", "Student not found"), 404);
+    }
+    return c.json(err2("FORBIDDEN", "Not linked to this student"), 403);
+  }
+  return c.json({ active_student_id: result.active_student_id, child: result.child });
+}
+__name(putActiveChildRoute, "putActiveChildRoute");
+async function getLinkedContactDashboardRoute(c) {
+  const activeStudentId = c.get("session").activeStudentId ?? null;
+  const result = await getDashboardShell(c.env.KV, c.get("userId"), activeStudentId);
+  if (!result.ok) {
+    if (result.code === "NOT_SET") {
+      return c.json(err2("NOT_FOUND", "Active child not set"), 404);
+    }
+    if (result.code === "NOT_FOUND") {
+      return c.json(err2("NOT_FOUND", "Student not found"), 404);
+    }
+    return c.json(err2("FORBIDDEN", "Student access is frozen"), 403);
+  }
+  return c.json({ student: result.student, sections: result.sections });
+}
+__name(getLinkedContactDashboardRoute, "getLinkedContactDashboardRoute");
+
+// src/modules/attendance/routes.ts
+var FEATURE3 = "attendance";
+function err3(code, message) {
+  return { error: { code, message } };
+}
+__name(err3, "err");
+function pathId2(c, name) {
+  return c.req.param(name) ?? "";
+}
+__name(pathId2, "pathId");
+var MARK_STATUSES = /* @__PURE__ */ new Set(["present", "absent", "leave"]);
+function logAttendanceFailure(c, action, reason, fields = {}) {
+  logFeatureError(c, FEATURE3, action, reason, fields);
+}
+__name(logAttendanceFailure, "logAttendanceFailure");
+async function getTeacherAttendanceRoute(c) {
+  const date = c.req.query("date")?.trim();
+  if (!date) return c.json(err3("VALIDATION_ERROR", "date is required"), 400);
+  const result = await getTeacherAttendanceSheet(c.env.KV, c.get("userId"), date);
+  if (!result.ok) {
+    return c.json(err3("FORBIDDEN", "ClassTeacher not assigned for this class"), 403);
+  }
+  return c.json(result.sheet);
+}
+__name(getTeacherAttendanceRoute, "getTeacherAttendanceRoute");
+async function putTeacherAttendanceRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err3("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (!body.date || !Array.isArray(body.marks) || body.marks.length === 0) {
+    return c.json(err3("VALIDATION_ERROR", "date and marks are required"), 400);
+  }
+  const marks = [];
+  for (const row of body.marks) {
+    const studentId = row.student_id?.trim();
+    const status = row.status?.trim();
+    if (!studentId || !status || !MARK_STATUSES.has(status)) {
+      return c.json(err3("VALIDATION_ERROR", "Invalid mark row"), 422);
+    }
+    marks.push({ student_id: studentId, status });
+  }
+  const result = await submitTeacherAttendanceDay(c.env.KV, c.get("userId"), {
+    date: body.date,
+    marks
+  });
+  if (!result.ok) {
+    if (result.code === "NO_CLASS_TEACHER" || result.code === "NOT_TEACHER") {
+      logAttendanceFailure(c, "submit_day", result.code, { date: body.date });
+      return c.json(err3("FORBIDDEN", "ClassTeacher not assigned for this class"), 403);
+    }
+    if (result.code === "INVALID_STUDENT") {
+      logAttendanceFailure(c, "submit_day", result.code, { date: body.date });
+      return c.json(err3("VALIDATION_ERROR", "Student not in class or not editable"), 422);
+    }
+    logAttendanceFailure(c, "submit_day", "SUBMIT_FAILED", { date: body.date });
+    return c.json(err3("VALIDATION_ERROR", "Submit failed"), 422);
+  }
+  logFeatureSuccess(c, FEATURE3, "submit_day", {
+    date: body.date,
+    mark_count: result.result.mark_count
+  });
+  return c.json(result.result);
+}
+__name(putTeacherAttendanceRoute, "putTeacherAttendanceRoute");
+async function patchTeacherAttendanceRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err3("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const date = body.date?.trim();
+  const status = body.status?.trim();
+  if (!date || !status || !MARK_STATUSES.has(status)) {
+    return c.json(err3("VALIDATION_ERROR", "date and valid status are required"), 400);
+  }
+  const result = await patchTeacherAttendanceMark(
+    c.env.KV,
+    c.get("userId"),
+    pathId2(c, "studentId"),
+    { date, status }
+  );
+  if (!result.ok) {
+    const studentId = pathId2(c, "studentId");
+    if (result.code === "FORBIDDEN" || result.code === "NO_CLASS_TEACHER" || result.code === "NOT_TEACHER") {
+      logAttendanceFailure(c, "correct_mark", result.code, { student_id: studentId, date });
+      return c.json(err3("FORBIDDEN", "Not ClassTeacher for this student"), 403);
+    }
+    if (result.code === "NOT_FOUND") {
+      logAttendanceFailure(c, "correct_mark", result.code, { student_id: studentId, date });
+      return c.json(err3("NOT_FOUND", "Student not found"), 404);
+    }
+    if (result.code === "INVALID_STATUS") {
+      logAttendanceFailure(c, "correct_mark", result.code, { student_id: studentId, date });
+      return c.json(err3("VALIDATION_ERROR", "Cannot set status for this date"), 422);
+    }
+    logAttendanceFailure(c, "correct_mark", "CORRECTION_FAILED", { student_id: studentId, date });
+    return c.json(err3("VALIDATION_ERROR", "Correction failed"), 422);
+  }
+  logFeatureSuccess(c, FEATURE3, "correct_mark", {
+    student_id: result.result.student_id,
+    date: result.result.date,
+    audit_id: result.result.audit_id
+  });
+  return c.json(result.result);
+}
+__name(patchTeacherAttendanceRoute, "patchTeacherAttendanceRoute");
+async function getLinkedContactAttendanceRoute(c) {
+  const activeStudentId = c.get("session").activeStudentId ?? null;
+  if (!activeStudentId) {
+    const lc = await findLinkedContactByUserId(c.env.KV, c.get("userId"));
+    if (lc) {
+      const selectable = await selectableStudentIdsForContact(c.env.KV, lc.id);
+      if (selectable.length === 0 && await hasLinkedStudentsForContact(c.env.KV, lc.id)) {
+        return c.json(err3("FORBIDDEN", "Student access is frozen"), 403);
+      }
+    }
+    return c.json(err3("NOT_FOUND", "Active child not set"), 404);
+  }
+  const view = await linkedContactStudentView(c.env.KV, c.get("userId"), activeStudentId);
+  if (!view.ok) {
+    if (view.code === "FROZEN") return c.json(err3("FORBIDDEN", "Student access is frozen"), 403);
+    if (view.code === "NOT_FOUND") return c.json(err3("NOT_FOUND", "Student not found"), 404);
+    return c.json(err3("FORBIDDEN", "Not linked to this student"), 403);
+  }
+  const limitRaw = c.req.query("limit");
+  const limit = limitRaw ? Number(limitRaw) : void 0;
+  const page = await listLinkedContactAttendance(c.env.KV, c.get("userId"), activeStudentId, {
+    limit: Number.isFinite(limit) ? limit : void 0
+  });
+  if (!page.ok) return c.json(err3("NOT_FOUND", "Student not found"), 404);
+  return c.json({
+    student: {
+      student_id: view.view.id,
+      display_name: view.view.name,
+      class_name: view.view.class_name,
+      division_name: view.view.division_name
+    },
+    items: page.items,
+    next_cursor: null
+  });
+}
+__name(getLinkedContactAttendanceRoute, "getLinkedContactAttendanceRoute");
+async function getAdminStudentAttendanceHistoryRoute(c) {
+  const studentId = pathId2(c, "studentId").trim();
+  if (!studentId) return c.json(err3("VALIDATION_ERROR", "studentId required"), 400);
+  const from = c.req.query("from")?.trim() || void 0;
+  const to = c.req.query("to")?.trim() || void 0;
+  const limitRaw = c.req.query("limit")?.trim();
+  const limit = limitRaw ? Number.parseInt(limitRaw, 10) : void 0;
+  const result = await getAdminStudentAttendanceHistory(c.env.KV, studentId, { from, to, limit });
+  if (!result.ok) return c.json(err3("NOT_FOUND", "Student not found"), 404);
+  return c.json(result.history);
+}
+__name(getAdminStudentAttendanceHistoryRoute, "getAdminStudentAttendanceHistoryRoute");
+async function getAdminDivisionAttendanceRangeRoute(c) {
+  const divisionId = pathId2(c, "divisionId").trim();
+  if (!divisionId) return c.json(err3("VALIDATION_ERROR", "divisionId required"), 400);
+  const from = c.req.query("from")?.trim() || void 0;
+  const to = c.req.query("to")?.trim() || void 0;
+  const limitRaw = c.req.query("limit")?.trim();
+  const limit = limitRaw ? Number.parseInt(limitRaw, 10) : void 0;
+  const result = await getAdminDivisionAttendanceRange(c.env.KV, divisionId, { from, to, limit });
+  if (!result.ok) return c.json(err3("NOT_FOUND", "Division not found"), 404);
+  return c.json(result.range);
+}
+__name(getAdminDivisionAttendanceRangeRoute, "getAdminDivisionAttendanceRangeRoute");
+async function getAdminAttendanceRoute(c) {
+  const divisionId = c.req.query("division_id")?.trim();
+  const date = c.req.query("date")?.trim();
+  const from = c.req.query("from")?.trim() || void 0;
+  const to = c.req.query("to")?.trim() || void 0;
+  const limitRaw = c.req.query("limit")?.trim();
+  const limit = limitRaw ? Number.parseInt(limitRaw, 10) : void 0;
+  if (!divisionId) {
+    if (from || to) {
+      const result3 = await getAdminSchoolAttendanceRange(c.env.KV, { from, to, limit });
+      return c.json(result3.school_range);
+    }
+    if (!date) {
+      return c.json(err3("VALIDATION_ERROR", "date is required"), 400);
+    }
+    const result2 = await getAdminAttendanceSchoolDay(c.env.KV, date);
+    return c.json(result2.school_day);
+  }
+  if (!date) {
+    return c.json(err3("VALIDATION_ERROR", "date is required"), 400);
+  }
+  const result = await getAdminAttendanceDay(c.env.KV, divisionId, date);
+  if (!result.ok) return c.json(err3("NOT_FOUND", "Division not found"), 404);
+  return c.json(result.day);
+}
+__name(getAdminAttendanceRoute, "getAdminAttendanceRoute");
+async function postAdminAttendanceOverrideRoute(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err3("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const studentId = body.student_id?.trim();
+  const divisionId = body.division_id?.trim();
+  const date = body.date?.trim();
+  const status = body.status?.trim();
+  if (!studentId || !divisionId || !date || !status || !MARK_STATUSES.has(status)) {
+    return c.json(err3("VALIDATION_ERROR", "student_id, division_id, date, status required"), 400);
+  }
+  const result = await adminOverrideAttendance(c.env.KV, c.get("userId"), {
+    student_id: studentId,
+    division_id: divisionId,
+    date,
+    status,
+    reason: body.reason
+  });
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") {
+      logAttendanceFailure(c, "admin_override", result.code, { student_id: studentId, date });
+      return c.json(err3("NOT_FOUND", "Student not found"), 404);
+    }
+    if (result.code === "INVALID_STATUS") {
+      logAttendanceFailure(c, "admin_override", result.code, { student_id: studentId, date });
+      return c.json(err3("VALIDATION_ERROR", "Invalid status for date"), 422);
+    }
+    logAttendanceFailure(c, "admin_override", "OVERRIDE_FAILED", { student_id: studentId, date });
+    return c.json(err3("VALIDATION_ERROR", "Override failed"), 422);
+  }
+  logFeatureSuccess(c, FEATURE3, "admin_override", {
+    student_id: result.result.student_id,
+    date: result.result.date,
+    audit_id: result.result.audit_id
+  });
+  return c.json(result.result);
+}
+__name(postAdminAttendanceOverrideRoute, "postAdminAttendanceOverrideRoute");
+
+// src/modules/chat/chat-store.ts
+var P3 = {
+  thread: "chat:thread:",
+  byPair: "chat:thread_pair:",
+  list: "chat:list:threads",
+  msg: "chat:msg:",
+  threadMsgs: "chat:thread_msgs:"
+};
+var BODY_MAX = 4e3;
+async function getJson4(kv, key) {
+  const raw2 = await kv.get(key);
+  return raw2 ? JSON.parse(raw2) : null;
+}
+__name(getJson4, "getJson");
+async function putJson4(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
+}
+__name(putJson4, "putJson");
+function pairKey(studentId, subjectId) {
+  return `${P3.byPair}${studentId}:${subjectId}`;
+}
+__name(pairKey, "pairKey");
+function isActiveAssignment(row, onDate = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) {
+  if (row.ends_on != null && row.ends_on < onDate) return false;
+  return true;
+}
+__name(isActiveAssignment, "isActiveAssignment");
+async function findActiveAssignmentForStudentSubject(kv, student, subjectId) {
+  const rows = await listTeachingAssignments(kv);
+  return rows.find(
+    (a) => isActiveAssignment(a) && a.subject_id === subjectId && a.class_id === student.class_id && a.division_id === student.division_id
+  ) ?? null;
+}
+__name(findActiveAssignmentForStudentSubject, "findActiveAssignmentForStudentSubject");
+function matchesTeacherStudentSubject(a, teacherId, student, subjectId) {
+  return a.teacher_id === teacherId && a.subject_id === subjectId && a.class_id === student.class_id && a.division_id === student.division_id;
+}
+__name(matchesTeacherStudentSubject, "matchesTeacherStudentSubject");
+async function findTeacherAssignmentForStudentSubject(kv, teacherId, student, subjectId) {
+  const rows = await listTeachingAssignments(kv);
+  return rows.find(
+    (a) => isActiveAssignment(a) && matchesTeacherStudentSubject(a, teacherId, student, subjectId)
+  ) ?? null;
+}
+__name(findTeacherAssignmentForStudentSubject, "findTeacherAssignmentForStudentSubject");
+async function findTeacherAssignmentIncludingEnded(kv, teacherId, student, subjectId) {
+  const rows = await listTeachingAssignments(kv);
+  return rows.find((a) => matchesTeacherStudentSubject(a, teacherId, student, subjectId)) ?? null;
+}
+__name(findTeacherAssignmentIncludingEnded, "findTeacherAssignmentIncludingEnded");
+async function rememberTeacherParticipant(kv, thread, teacherId) {
+  const ids = thread.teacher_participant_ids ?? [];
+  if (ids.includes(teacherId)) return thread;
+  const next = {
+    ...thread,
+    teacher_participant_ids: [...ids, teacherId]
+  };
+  await putJson4(kv, `${P3.thread}${thread.id}`, next);
+  return next;
+}
+__name(rememberTeacherParticipant, "rememberTeacherParticipant");
+async function getChatThread(kv, threadId) {
+  return getJson4(kv, `${P3.thread}${threadId}`);
+}
+__name(getChatThread, "getChatThread");
+async function getChatThreadByPair(kv, studentId, subjectId) {
+  const id2 = await kv.get(pairKey(studentId, subjectId));
+  if (!id2) return null;
+  return getChatThread(kv, id2);
+}
+__name(getChatThreadByPair, "getChatThreadByPair");
+async function ensureChatThread(kv, input) {
+  if (input.activeMode !== "Teacher" && input.activeMode !== "LinkedContact") {
+    return { ok: false, code: "WRONG_MODE" };
+  }
+  const student = await getStudent(kv, input.studentId);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  const subject = await getSubject(kv, input.subjectId);
+  if (!subject) return { ok: false, code: "NOT_FOUND" };
+  const anyAssignment = await findActiveAssignmentForStudentSubject(kv, student, input.subjectId);
+  if (!anyAssignment) return { ok: false, code: "NO_ASSIGNMENT" };
+  let canWrite = false;
+  let teacherIdToRemember = null;
+  if (input.activeMode === "Teacher") {
+    const teacher = await findTeacherByUserId(kv, input.userId);
+    if (!teacher) return { ok: false, code: "FORBIDDEN" };
+    const mine = await findTeacherAssignmentForStudentSubject(
+      kv,
+      teacher.id,
+      student,
+      input.subjectId
+    );
+    if (!mine) return { ok: false, code: "FORBIDDEN" };
+    canWrite = true;
+    teacherIdToRemember = teacher.id;
+  } else {
+    if (input.activeStudentId && input.activeStudentId !== input.studentId) {
+      return { ok: false, code: "FORBIDDEN" };
+    }
+    const view = await linkedContactStudentView(kv, input.userId, input.studentId);
+    if (!view.ok) {
+      return { ok: false, code: view.code === "NOT_FOUND" ? "NOT_FOUND" : "FORBIDDEN" };
+    }
+    canWrite = true;
+  }
+  const existing = await getChatThreadByPair(kv, input.studentId, input.subjectId);
+  if (existing) {
+    const thread2 = teacherIdToRemember ? await rememberTeacherParticipant(kv, existing, teacherIdToRemember) : existing;
+    return {
+      ok: true,
+      created: false,
+      thread: thread2,
+      can_write: canWrite,
+      subject_name: subject.name,
+      student_display_name: student.name
+    };
+  }
+  const thread = {
+    id: `cth_${crypto.randomUUID().slice(0, 8)}`,
+    student_id: input.studentId,
+    subject_id: input.subjectId,
+    created_at: (/* @__PURE__ */ new Date()).toISOString(),
+    last_message_at: null,
+    ...teacherIdToRemember ? { teacher_participant_ids: [teacherIdToRemember] } : {}
+  };
+  await putJson4(kv, `${P3.thread}${thread.id}`, thread);
+  await kv.put(pairKey(input.studentId, input.subjectId), thread.id);
+  const ids = await getJson4(kv, P3.list) ?? [];
+  if (!ids.includes(thread.id)) {
+    ids.push(thread.id);
+    await putJson4(kv, P3.list, ids);
+  }
+  return {
+    ok: true,
+    created: true,
+    thread,
+    can_write: canWrite,
+    subject_name: subject.name,
+    student_display_name: student.name
+  };
+}
+__name(ensureChatThread, "ensureChatThread");
+function toChatThreadResponse(thread, extras) {
+  return {
+    id: thread.id,
+    student_id: thread.student_id,
+    subject_id: thread.subject_id,
+    subject_name: extras.subject_name,
+    student_display_name: extras.student_display_name,
+    can_write: extras.can_write,
+    last_message_at: thread.last_message_at,
+    created_at: thread.created_at
+  };
+}
+__name(toChatThreadResponse, "toChatThreadResponse");
+async function authorizeThreadWrite(kv, input) {
+  if (input.activeMode !== "Teacher" && input.activeMode !== "LinkedContact") {
+    return { ok: false, code: "WRONG_MODE" };
+  }
+  const student = await getStudent(kv, input.thread.student_id);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  if (input.activeMode === "Teacher") {
+    const teacher = await findTeacherByUserId(kv, input.userId);
+    if (!teacher) return { ok: false, code: "FORBIDDEN" };
+    const mine = await findTeacherAssignmentForStudentSubject(
+      kv,
+      teacher.id,
+      student,
+      input.thread.subject_id
+    );
+    if (!mine) return { ok: false, code: "FORBIDDEN" };
+    await rememberTeacherParticipant(kv, input.thread, teacher.id);
+    return { ok: true, sender_role: "SubjectTeacher" };
+  }
+  const view = await linkedContactStudentView(kv, input.userId, input.thread.student_id);
+  if (!view.ok) {
+    return { ok: false, code: view.code === "NOT_FOUND" ? "NOT_FOUND" : "FORBIDDEN" };
+  }
+  return { ok: true, sender_role: "LinkedContact" };
+}
+__name(authorizeThreadWrite, "authorizeThreadWrite");
+async function sendChatMessage(kv, input) {
+  const thread = await getChatThread(kv, input.threadId);
+  if (!thread) return { ok: false, code: "NOT_FOUND" };
+  const authz = await authorizeThreadWrite(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread
+  });
+  if (!authz.ok) return { ok: false, code: authz.code };
+  const body = input.body.trim();
+  if (!body) return { ok: false, code: "UNPROCESSABLE" };
+  if (body.length > BODY_MAX) return { ok: false, code: "UNPROCESSABLE" };
+  const gate = await authorizeThreadWrite(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread
+  });
+  if (!gate.ok) return { ok: false, code: gate.code };
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const message = {
+    id: `cmsg_${crypto.randomUUID().slice(0, 8)}`,
+    thread_id: thread.id,
+    sender_user_id: input.userId,
+    sender_role: gate.sender_role,
+    body,
+    created_at: now
+  };
+  await putJson4(kv, `${P3.msg}${message.id}`, message);
+  const ids = await getJson4(kv, `${P3.threadMsgs}${thread.id}`) ?? [];
+  ids.push(message.id);
+  await putJson4(kv, `${P3.threadMsgs}${thread.id}`, ids);
+  thread.last_message_at = now;
+  await putJson4(kv, `${P3.thread}${thread.id}`, thread);
+  return { ok: true, message };
+}
+__name(sendChatMessage, "sendChatMessage");
+function toChatMessageResponse(message) {
+  return {
+    id: message.id,
+    thread_id: message.thread_id,
+    sender_user_id: message.sender_user_id,
+    sender_role: message.sender_role,
+    body: message.body,
+    created_at: message.created_at
+  };
+}
+__name(toChatMessageResponse, "toChatMessageResponse");
+async function authorizeThreadRead(kv, input) {
+  if (input.activeMode !== "Teacher" && input.activeMode !== "LinkedContact") {
+    return { ok: false, code: "WRONG_MODE" };
+  }
+  const student = await getStudent(kv, input.thread.student_id);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  if (input.activeMode === "Teacher") {
+    const teacher = await findTeacherByUserId(kv, input.userId);
+    if (!teacher) return { ok: false, code: "FORBIDDEN" };
+    const active = await findTeacherAssignmentForStudentSubject(
+      kv,
+      teacher.id,
+      student,
+      input.thread.subject_id
+    );
+    if (active) return { ok: true, can_write: true };
+    const ended = await findTeacherAssignmentIncludingEnded(
+      kv,
+      teacher.id,
+      student,
+      input.thread.subject_id
+    );
+    if (ended) return { ok: true, can_write: false };
+    if ((input.thread.teacher_participant_ids ?? []).includes(teacher.id)) {
+      return { ok: true, can_write: false };
+    }
+    return { ok: false, code: "FORBIDDEN" };
+  }
+  const view = await linkedContactStudentView(kv, input.userId, input.thread.student_id);
+  if (!view.ok) {
+    return { ok: false, code: view.code === "NOT_FOUND" ? "NOT_FOUND" : "FORBIDDEN" };
+  }
+  return { ok: true, can_write: true };
+}
+__name(authorizeThreadRead, "authorizeThreadRead");
+async function getAuthorizedChatThread(kv, input) {
+  const thread = await getChatThread(kv, input.threadId);
+  if (!thread) return { ok: false, code: "NOT_FOUND" };
+  const authz = await authorizeThreadRead(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread
+  });
+  if (!authz.ok) return { ok: false, code: authz.code };
+  const student = await getStudent(kv, thread.student_id);
+  const subject = await getSubject(kv, thread.subject_id);
+  return {
+    ok: true,
+    thread,
+    can_write: authz.can_write,
+    subject_name: subject?.name ?? "",
+    student_display_name: student?.name ?? ""
+  };
+}
+__name(getAuthorizedChatThread, "getAuthorizedChatThread");
+async function listChatMessages(kv, input) {
+  const thread = await getChatThread(kv, input.threadId);
+  if (!thread) return { ok: false, code: "NOT_FOUND" };
+  const authz = await authorizeThreadRead(kv, {
+    userId: input.userId,
+    activeMode: input.activeMode,
+    thread
+  });
+  if (!authz.ok) return { ok: false, code: authz.code };
+  const ids = await getJson4(kv, `${P3.threadMsgs}${thread.id}`) ?? [];
+  const messages = [];
+  for (const id2 of ids) {
+    const msg = await getJson4(kv, `${P3.msg}${id2}`);
+    if (msg) messages.push(msg);
+  }
+  return { ok: true, messages };
+}
+__name(listChatMessages, "listChatMessages");
+async function listChatThreads(kv, input) {
+  if (input.activeMode !== "Teacher" && input.activeMode !== "LinkedContact") {
+    return { ok: false, code: "WRONG_MODE" };
+  }
+  if (input.activeMode === "LinkedContact") {
+    if (!input.activeStudentId) {
+      return { ok: true, threads: [] };
+    }
+    const view = await linkedContactStudentView(kv, input.userId, input.activeStudentId);
+    if (!view.ok) {
+      return { ok: false, code: "FORBIDDEN" };
+    }
+  }
+  const ids = await getJson4(kv, P3.list) ?? [];
+  const out = [];
+  for (const id2 of ids) {
+    const thread = await getChatThread(kv, id2);
+    if (!thread) continue;
+    if (input.activeMode === "LinkedContact" && thread.student_id !== input.activeStudentId) {
+      continue;
+    }
+    const authz = await authorizeThreadRead(kv, {
+      userId: input.userId,
+      activeMode: input.activeMode,
+      thread
+    });
+    if (!authz.ok) continue;
+    const student = await getStudent(kv, thread.student_id);
+    const subject = await getSubject(kv, thread.subject_id);
+    out.push({
+      thread,
+      can_write: authz.can_write,
+      subject_name: subject?.name ?? "",
+      student_display_name: student?.name ?? ""
+    });
+  }
+  return { ok: true, threads: out };
+}
+__name(listChatThreads, "listChatThreads");
+
+// src/modules/chat/routes.ts
+var FEATURE4 = "chat";
+function err4(code, message) {
+  return { error: { code, message } };
+}
+__name(err4, "err");
+function denyMode(c, action) {
+  logAuthFailure(c, "WRONG_MODE", `chat ${action}`);
+  return c.json(err4("WRONG_MODE", "Teacher or LinkedContact mode required"), 403);
+}
+__name(denyMode, "denyMode");
+async function listChatThreadsRoute(c) {
+  const start = Date.now();
+  const result = await listChatThreads(c.env.KV, {
+    userId: c.get("userId"),
+    activeMode: c.get("activeMode"),
+    activeStudentId: c.get("session").activeStudentId
+  });
+  if (!result.ok) {
+    if (result.code === "WRONG_MODE") return denyMode(c, "list_threads");
+    logAuthFailure(c, result.code, "chat list_threads");
+    return c.json(err4("FORBIDDEN", "Not authorized to list chat threads"), 403);
+  }
+  logFeatureSuccess(c, FEATURE4, "list_threads", {
+    count: result.threads.length,
+    duration_ms: Date.now() - start
+  });
+  return c.json({
+    data: result.threads.map(
+      (row) => toChatThreadResponse(row.thread, {
+        can_write: row.can_write,
+        subject_name: row.subject_name,
+        student_display_name: row.student_display_name
+      })
+    ),
+    next_cursor: null
+  });
+}
+__name(listChatThreadsRoute, "listChatThreadsRoute");
+async function ensureChatThreadRoute(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err4("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const studentId = body.student_id?.trim();
+  const subjectId = body.subject_id?.trim();
+  if (!studentId || !subjectId) {
+    return c.json(err4("VALIDATION_ERROR", "student_id and subject_id are required"), 400);
+  }
+  const result = await ensureChatThread(c.env.KV, {
+    userId: c.get("userId"),
+    activeMode: c.get("activeMode"),
+    activeStudentId: c.get("session").activeStudentId,
+    studentId,
+    subjectId
+  });
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") {
+      logFeatureError(c, FEATURE4, "ensure_thread", result.code, {
+        student_id: studentId,
+        subject_id: subjectId
+      });
+      return c.json(err4("NOT_FOUND", "Student or subject not found"), 404);
+    }
+    if (result.code === "NO_ASSIGNMENT") {
+      logAuthFailure(c, result.code, "chat ensure_thread");
+      return c.json(
+        err4("FORBIDDEN", "No active TeachingAssignment for this student and subject"),
+        403
+      );
+    }
+    if (result.code === "WRONG_MODE") return denyMode(c, "ensure_thread");
+    logAuthFailure(c, result.code, "chat ensure_thread");
+    return c.json(err4("FORBIDDEN", "Not authorized for this chat thread"), 403);
+  }
+  if (result.created) {
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get("userId"),
+      action: "chat.ensure_thread",
+      meta: { thread_id: result.thread.id, student_id: studentId, subject_id: subjectId }
+    });
+  }
+  logFeatureSuccess(c, FEATURE4, "ensure_thread", {
+    thread_id: result.thread.id,
+    created: result.created,
+    student_id: studentId,
+    subject_id: subjectId,
+    duration_ms: Date.now() - start
+  });
+  const payload = toChatThreadResponse(result.thread, {
+    can_write: result.can_write,
+    subject_name: result.subject_name,
+    student_display_name: result.student_display_name
+  });
+  return c.json(payload, result.created ? 201 : 200);
+}
+__name(ensureChatThreadRoute, "ensureChatThreadRoute");
+async function sendChatMessageRoute(c) {
+  const start = Date.now();
+  const threadId = c.req.param("threadId")?.trim();
+  if (!threadId) {
+    return c.json(err4("VALIDATION_ERROR", "threadId is required"), 400);
+  }
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err4("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  if (typeof body.body !== "string") {
+    return c.json(err4("VALIDATION_ERROR", "body is required"), 400);
+  }
+  const result = await sendChatMessage(c.env.KV, {
+    userId: c.get("userId"),
+    activeMode: c.get("activeMode"),
+    threadId,
+    body: body.body
+  });
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") {
+      logFeatureError(c, FEATURE4, "send_message", result.code, { thread_id: threadId });
+      return c.json(err4("NOT_FOUND", "Thread not found"), 404);
+    }
+    if (result.code === "WRONG_MODE") return denyMode(c, "send_message");
+    if (result.code === "UNPROCESSABLE") {
+      logFeatureError(c, FEATURE4, "send_message", result.code, { thread_id: threadId });
+      return c.json(err4("UNPROCESSABLE", "Message body empty or exceeds 4000 characters"), 422);
+    }
+    logAuthFailure(c, result.code, "chat send_message");
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get("userId"),
+      action: "chat.send_denied",
+      meta: { thread_id: threadId, reason: result.code }
+    });
+    return c.json(err4("FORBIDDEN", "Not authorized to send in this thread"), 403);
+  }
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "chat.send_message",
+    meta: { thread_id: threadId, message_id: result.message.id }
+  });
+  logFeatureSuccess(c, FEATURE4, "send_message", {
+    thread_id: threadId,
+    message_id: result.message.id,
+    duration_ms: Date.now() - start
+  });
+  return c.json(toChatMessageResponse(result.message), 201);
+}
+__name(sendChatMessageRoute, "sendChatMessageRoute");
+async function getChatThreadRoute(c) {
+  const start = Date.now();
+  const threadId = c.req.param("threadId")?.trim();
+  if (!threadId) {
+    return c.json(err4("VALIDATION_ERROR", "threadId is required"), 400);
+  }
+  const result = await getAuthorizedChatThread(c.env.KV, {
+    userId: c.get("userId"),
+    activeMode: c.get("activeMode"),
+    threadId
+  });
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") {
+      logFeatureError(c, FEATURE4, "get_thread", result.code, { thread_id: threadId });
+      return c.json(err4("NOT_FOUND", "Thread not found"), 404);
+    }
+    if (result.code === "WRONG_MODE") return denyMode(c, "get_thread");
+    logAuthFailure(c, result.code, "chat get_thread");
+    return c.json(err4("FORBIDDEN", "Not authorized for this chat thread"), 403);
+  }
+  logFeatureSuccess(c, FEATURE4, "get_thread", {
+    thread_id: threadId,
+    duration_ms: Date.now() - start
+  });
+  return c.json(
+    toChatThreadResponse(result.thread, {
+      can_write: result.can_write,
+      subject_name: result.subject_name,
+      student_display_name: result.student_display_name
+    })
+  );
+}
+__name(getChatThreadRoute, "getChatThreadRoute");
+async function listChatMessagesRoute(c) {
+  const start = Date.now();
+  const threadId = c.req.param("threadId")?.trim();
+  if (!threadId) {
+    return c.json(err4("VALIDATION_ERROR", "threadId is required"), 400);
+  }
+  const result = await listChatMessages(c.env.KV, {
+    userId: c.get("userId"),
+    activeMode: c.get("activeMode"),
+    threadId
+  });
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") {
+      logFeatureError(c, FEATURE4, "list_messages", result.code, { thread_id: threadId });
+      return c.json(err4("NOT_FOUND", "Thread not found"), 404);
+    }
+    if (result.code === "WRONG_MODE") return denyMode(c, "list_messages");
+    logAuthFailure(c, result.code, "chat list_messages");
+    return c.json(err4("FORBIDDEN", "Not authorized to read this thread"), 403);
+  }
+  logFeatureSuccess(c, FEATURE4, "list_messages", {
+    thread_id: threadId,
+    count: result.messages.length,
+    duration_ms: Date.now() - start
+  });
+  return c.json({
+    data: result.messages.map(toChatMessageResponse),
+    next_cursor: null
+  });
+}
+__name(listChatMessagesRoute, "listChatMessagesRoute");
+
+// src/modules/announcements/announce-store.ts
+var P4 = {
+  item: "announce:item:",
+  classList: "announce:list:"
+};
+var TITLE_MAX = 200;
+var BODY_MAX2 = 8e3;
+async function getJson5(kv, key) {
+  const raw2 = await kv.get(key);
+  return raw2 ? JSON.parse(raw2) : null;
+}
+__name(getJson5, "getJson");
+async function putJson5(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
+}
+__name(putJson5, "putJson");
+function classListKey(classId, divisionId) {
+  return `${P4.classList}${classId}:${divisionId}`;
+}
+__name(classListKey, "classListKey");
+async function appendClassAnnouncement(kv, classId, divisionId, announcementId) {
+  const key = classListKey(classId, divisionId);
+  const ids = await getJson5(kv, key) ?? [];
+  ids.unshift(announcementId);
+  await putJson5(kv, key, ids);
+}
+__name(appendClassAnnouncement, "appendClassAnnouncement");
+function studentInClassDivision(student, classId, divisionId) {
+  return student.class_id === classId && student.division_id === divisionId;
+}
+__name(studentInClassDivision, "studentInClassDivision");
+var ROSTER_LINK = "roster:link:";
+var ROSTER_STUDENT_LINKS = "roster:student_links:";
+async function linksForStudent2(kv, studentId) {
+  const ids = await getJson5(kv, `${ROSTER_STUDENT_LINKS}${studentId}`) ?? [];
+  const out = [];
+  for (const lid of ids) {
+    const link = await getJson5(kv, `${ROSTER_LINK}${lid}`);
+    if (link) out.push(link);
+  }
+  return out;
+}
+__name(linksForStudent2, "linksForStudent");
+async function deliveryCounts(kv, classId, divisionId) {
+  const students = await listStudentsInDivision(kv, divisionId);
+  const inClass = students.filter((s) => studentInClassDivision(s, classId, divisionId));
+  let delivered = 0;
+  let skipped = 0;
+  const seenContacts = /* @__PURE__ */ new Set();
+  for (const student of inClass) {
+    const links = await linksForStudent2(kv, student.id);
+    for (const link of links) {
+      if (link.status === "revoked") continue;
+      if (seenContacts.has(link.linked_contact_id)) continue;
+      seenContacts.add(link.linked_contact_id);
+      if (student.frozen || link.status === "frozen") skipped += 1;
+      else delivered += 1;
+    }
+  }
+  return { delivered, skipped };
+}
+__name(deliveryCounts, "deliveryCounts");
+function toAnnouncementSummary(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    published_at: row.published_at,
+    scope: row.scope,
+    class_id: row.class_id,
+    division_id: row.division_id,
+    author_display_name: row.author_display_name
+  };
+}
+__name(toAnnouncementSummary, "toAnnouncementSummary");
+async function createTeacherAnnouncement(kv, input) {
+  const teacher = await findTeacherByUserId(kv, input.userId);
+  if (!teacher) return { ok: false, code: "NOT_TEACHER" };
+  const assignment = await findClassTeacherForTeacher(kv, teacher.id);
+  if (!assignment) return { ok: false, code: "NOT_CLASS_TEACHER" };
+  const title = input.title.trim();
+  const body = input.body.trim();
+  if (!title || !body) return { ok: false, code: "UNPROCESSABLE" };
+  if (title.length > TITLE_MAX || body.length > BODY_MAX2) {
+    return { ok: false, code: "UNPROCESSABLE" };
+  }
+  const teacherRow = await getTeacher(kv, teacher.id);
+  const published_at = (/* @__PURE__ */ new Date()).toISOString();
+  const row = {
+    id: `ann_${crypto.randomUUID().slice(0, 12)}`,
+    author_user_id: input.userId,
+    author_display_name: teacherRow?.display_name ?? teacher.display_name,
+    scope: "class_division",
+    class_id: assignment.class_id,
+    division_id: assignment.division_id,
+    title,
+    body,
+    published_at
+  };
+  await putJson5(kv, `${P4.item}${row.id}`, row);
+  await appendClassAnnouncement(kv, row.class_id, row.division_id, row.id);
+  const counts = await deliveryCounts(kv, row.class_id, row.division_id);
+  return {
+    ok: true,
+    announcement: row,
+    delivered_count: counts.delivered,
+    skipped_count: counts.skipped
+  };
+}
+__name(createTeacherAnnouncement, "createTeacherAnnouncement");
+async function listTeacherAnnouncements(kv, userId) {
+  const teacher = await findTeacherByUserId(kv, userId);
+  if (!teacher) return { ok: false, code: "NOT_TEACHER" };
+  const assignment = await findClassTeacherForTeacher(kv, teacher.id);
+  if (!assignment) return { ok: false, code: "NOT_CLASS_TEACHER" };
+  const ids = await getJson5(kv, classListKey(assignment.class_id, assignment.division_id)) ?? [];
+  const data = [];
+  for (const id2 of ids) {
+    const row = await getJson5(kv, `${P4.item}${id2}`);
+    if (row) data.push(row);
+  }
+  return {
+    ok: true,
+    class_id: assignment.class_id,
+    division_id: assignment.division_id,
+    data
+  };
+}
+__name(listTeacherAnnouncements, "listTeacherAnnouncements");
+async function listLinkedContactAnnouncements(kv, userId, activeStudentId) {
+  if (!activeStudentId) return { ok: false, code: "NOT_SET" };
+  const view = await linkedContactStudentView(kv, userId, activeStudentId);
+  if (!view.ok) {
+    if (view.code === "FROZEN") return { ok: false, code: "FROZEN" };
+    if (view.code === "NOT_FOUND") return { ok: false, code: "NOT_FOUND" };
+    return { ok: false, code: "NOT_LINKED" };
+  }
+  const student = await getStudent(kv, activeStudentId);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  const ids = await getJson5(kv, classListKey(student.class_id, student.division_id)) ?? [];
+  const data = [];
+  for (const id2 of ids) {
+    const row = await getJson5(kv, `${P4.item}${id2}`);
+    if (row) data.push(row);
+  }
+  return {
+    ok: true,
+    student: {
+      student_id: view.view.id,
+      display_name: view.view.name,
+      class_name: view.view.class_name,
+      division_name: view.view.division_name
+    },
+    data
+  };
+}
+__name(listLinkedContactAnnouncements, "listLinkedContactAnnouncements");
+
+// src/modules/announcements/routes.ts
+var FEATURE5 = "announcements";
+function err5(code, message) {
+  return { error: { code, message } };
+}
+__name(err5, "err");
+async function postTeacherAnnouncementRoute(c) {
+  const start = Date.now();
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err5("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const result = await createTeacherAnnouncement(c.env.KV, {
+    userId: c.get("userId"),
+    title: body.title ?? "",
+    body: body.body ?? ""
+  });
+  if (!result.ok) {
+    if (result.code === "UNPROCESSABLE") {
+      return c.json(err5("VALIDATION_ERROR", "Title and body are required"), 422);
+    }
+    if (result.code === "NOT_CLASS_TEACHER" || result.code === "NOT_TEACHER") {
+      logAuthFailure(c, result.code, "announce create");
+      await appendAuditEvent(c.env.KV, {
+        actorUserId: c.get("userId"),
+        action: "announce.create_denied",
+        meta: { reason: result.code }
+      });
+      return c.json(err5("FORBIDDEN", "Not ClassTeacher for a class"), 403);
+    }
+    logFeatureError(c, FEATURE5, "create", result.code);
+    return c.json(err5("FORBIDDEN", "Not authorized"), 403);
+  }
+  logFeatureSuccess(c, FEATURE5, "create", {
+    announcement_id: result.announcement.id,
+    delivered_count: result.delivered_count,
+    duration_ms: Date.now() - start
+  });
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "announce.create",
+    meta: {
+      announcement_id: result.announcement.id,
+      class_id: result.announcement.class_id,
+      division_id: result.announcement.division_id,
+      delivered_count: String(result.delivered_count),
+      skipped_count: String(result.skipped_count)
+    }
+  });
+  return c.json(
+    {
+      announcement: toAnnouncementSummary(result.announcement),
+      delivered_count: result.delivered_count,
+      skipped_count: result.skipped_count
+    },
+    201
+  );
+}
+__name(postTeacherAnnouncementRoute, "postTeacherAnnouncementRoute");
+async function getTeacherAnnouncementsRoute(c) {
+  const start = Date.now();
+  const result = await listTeacherAnnouncements(c.env.KV, c.get("userId"));
+  if (!result.ok) {
+    logAuthFailure(c, result.code, "announce list_teacher");
+    return c.json(err5("FORBIDDEN", "Not ClassTeacher for a class"), 403);
+  }
+  logFeatureSuccess(c, FEATURE5, "list_teacher", {
+    count: result.data.length,
+    duration_ms: Date.now() - start
+  });
+  return c.json({
+    class_id: result.class_id,
+    division_id: result.division_id,
+    data: result.data.map(toAnnouncementSummary),
+    next_cursor: null
+  });
+}
+__name(getTeacherAnnouncementsRoute, "getTeacherAnnouncementsRoute");
+async function getLinkedContactAnnouncementsRoute(c) {
+  let activeStudentId = c.get("session").activeStudentId ?? null;
+  if (!activeStudentId) {
+    const lc = await findLinkedContactByUserId(c.env.KV, c.get("userId"));
+    if (lc) {
+      const selectable = await selectableStudentIdsForContact(c.env.KV, lc.id);
+      if (selectable.length === 1) activeStudentId = selectable[0];
+      else if (selectable.length === 0 && await hasLinkedStudentsForContact(c.env.KV, lc.id)) {
+        return c.json(err5("FORBIDDEN", "Student access is frozen"), 403);
+      }
+    }
+  }
+  if (!activeStudentId) {
+    return c.json(err5("NOT_FOUND", "Active child not set"), 404);
+  }
+  const result = await listLinkedContactAnnouncements(c.env.KV, c.get("userId"), activeStudentId);
+  if (!result.ok) {
+    if (result.code === "FROZEN") {
+      logAuthFailure(c, "FROZEN", "announce list_parent");
+      return c.json(err5("FORBIDDEN", "Student access is frozen"), 403);
+    }
+    if (result.code === "NOT_FOUND") return c.json(err5("NOT_FOUND", "Student not found"), 404);
+    if (result.code === "NOT_SET") return c.json(err5("NOT_FOUND", "Active child not set"), 404);
+    logFeatureError(c, FEATURE5, "list_parent", result.code);
+    return c.json(err5("FORBIDDEN", "Not linked to this student"), 403);
+  }
+  logFeatureSuccess(c, FEATURE5, "list_parent", { count: result.data.length });
+  return c.json({
+    student: result.student,
+    data: result.data.map(toAnnouncementSummary),
+    next_cursor: null
+  });
+}
+__name(getLinkedContactAnnouncementsRoute, "getLinkedContactAnnouncementsRoute");
+
+// src/modules/marks/marks-store.ts
+var P5 = {
+  entry: "marks:entry:"
+};
+async function getJson6(kv, key) {
+  const raw2 = await kv.get(key);
+  return raw2 ? JSON.parse(raw2) : null;
+}
+__name(getJson6, "getJson");
+async function putJson6(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
+}
+__name(putJson6, "putJson");
+function entryKey(assignmentId, studentId) {
+  return `${P5.entry}${assignmentId}:${studentId}`;
+}
+__name(entryKey, "entryKey");
+function isActiveAssignment2(row, onDate = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) {
+  if (row.ends_on != null && row.ends_on < onDate) return false;
+  return true;
+}
+__name(isActiveAssignment2, "isActiveAssignment");
+async function getTeachingAssignment(kv, assignmentId) {
+  const rows = await listTeachingAssignments(kv);
+  return rows.find((r) => r.id === assignmentId) ?? null;
+}
+__name(getTeachingAssignment, "getTeachingAssignment");
+async function assignmentForTeacher(kv, userId, assignmentId) {
+  const teacher = await findTeacherByUserId(kv, userId);
+  if (!teacher) return { ok: false, code: "NOT_TEACHER" };
+  const assignment = await getTeachingAssignment(kv, assignmentId);
+  if (!assignment) return { ok: false, code: "NOT_FOUND" };
+  if (!isActiveAssignment2(assignment)) return { ok: false, code: "NOT_ASSIGNED" };
+  if (assignment.teacher_id !== teacher.id) return { ok: false, code: "NOT_ASSIGNED" };
+  return { ok: true, teacherId: teacher.id, assignment };
+}
+__name(assignmentForTeacher, "assignmentForTeacher");
+function studentInAssignment(student, assignment) {
+  return student.class_id === assignment.class_id && student.division_id === assignment.division_id;
+}
+__name(studentInAssignment, "studentInAssignment");
+async function upsertMarksEntry(kv, input) {
+  const gate = await assignmentForTeacher(kv, input.userId, input.assignmentId);
+  if (!gate.ok) {
+    if (gate.code === "NOT_FOUND") return { ok: false, code: "NOT_FOUND" };
+    return { ok: false, code: "NOT_ASSIGNED" };
+  }
+  const student = await getStudent(kv, input.studentId);
+  if (!student || !studentInAssignment(student, gate.assignment)) {
+    return { ok: false, code: "NOT_FOUND" };
+  }
+  if (input.score != null && (input.score < 0 || input.score > 100)) {
+    return { ok: false, code: "VALIDATION" };
+  }
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const existing = await getJson6(kv, entryKey(input.assignmentId, input.studentId));
+  const row = {
+    student_id: input.studentId,
+    assignment_id: input.assignmentId,
+    score: input.score,
+    feedback: input.feedback?.trim() || null,
+    status: existing?.status === "published" ? "published" : "draft",
+    published_at: existing?.published_at ?? null,
+    updated_at: now
+  };
+  await putJson6(kv, entryKey(input.assignmentId, input.studentId), row);
+  return { ok: true, entry: row };
+}
+__name(upsertMarksEntry, "upsertMarksEntry");
+async function publishMarksAssignment(kv, userId, assignmentId) {
+  const gate = await assignmentForTeacher(kv, userId, assignmentId);
+  if (!gate.ok) {
+    if (gate.code === "NOT_FOUND") return { ok: false, code: "NOT_FOUND" };
+    return { ok: false, code: "NOT_ASSIGNED" };
+  }
+  const students = await listStudentsInDivision(kv, gate.assignment.division_id);
+  const inClass = students.filter((s) => studentInAssignment(s, gate.assignment));
+  let published_count = 0;
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  for (const student of inClass) {
+    const key = entryKey(assignmentId, student.id);
+    const row = await getJson6(kv, key);
+    if (!row || row.status === "published") continue;
+    row.status = "published";
+    row.published_at = now;
+    row.updated_at = now;
+    await putJson6(kv, key, row);
+    published_count += 1;
+  }
+  if (published_count === 0) return { ok: false, code: "CONFLICT" };
+  return {
+    ok: true,
+    published_count,
+    notified_count: published_count,
+    assignment_id: assignmentId
+  };
+}
+__name(publishMarksAssignment, "publishMarksAssignment");
+function subjectsForStudentClass(assignments, student) {
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const a of assignments) {
+    if (!isActiveAssignment2(a)) continue;
+    if (a.class_id !== student.class_id || a.division_id !== student.division_id) continue;
+    if (seen.has(a.subject_id)) continue;
+    seen.add(a.subject_id);
+    out.push(a);
+  }
+  return out;
+}
+__name(subjectsForStudentClass, "subjectsForStudentClass");
+async function listLinkedContactMarks(kv, userId, studentId) {
+  const view = await linkedContactStudentView(kv, userId, studentId);
+  if (!view.ok) return { ok: false, code: view.code === "FROZEN" ? "FROZEN" : view.code };
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  const assignments = subjectsForStudentClass(await listTeachingAssignments(kv), student);
+  const subjects = [];
+  for (const a of assignments) {
+    const subject = await getSubject(kv, a.subject_id);
+    const entry = await getJson6(kv, entryKey(a.id, studentId));
+    if (entry?.status === "published") {
+      subjects.push({
+        subject_id: a.subject_id,
+        subject_name: subject?.name ?? "Subject",
+        status: "published",
+        score: entry.score ?? void 0
+      });
+    } else {
+      subjects.push({
+        subject_id: a.subject_id,
+        subject_name: subject?.name ?? "Subject",
+        status: "not_published"
+      });
+    }
+  }
+  return {
+    ok: true,
+    student: {
+      student_id: view.view.id,
+      display_name: view.view.name,
+      class_name: view.view.class_name,
+      division_name: view.view.division_name
+    },
+    subjects
+  };
+}
+__name(listLinkedContactMarks, "listLinkedContactMarks");
+async function getLinkedContactMarkDetail(kv, userId, studentId, subjectId) {
+  const view = await linkedContactStudentView(kv, userId, studentId);
+  if (!view.ok) return { ok: false, code: view.code === "FROZEN" ? "FROZEN" : "FORBIDDEN" };
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false, code: "NOT_FOUND" };
+  const assignments = (await listTeachingAssignments(kv)).filter(
+    (a) => isActiveAssignment2(a) && a.subject_id === subjectId && a.class_id === student.class_id && a.division_id === student.division_id
+  );
+  if (assignments.length === 0) return { ok: false, code: "NOT_FOUND" };
+  const assignment = assignments[0];
+  const entry = await getJson6(kv, entryKey(assignment.id, studentId));
+  if (!entry || entry.status !== "published" || !entry.published_at) {
+    return { ok: false, code: "FORBIDDEN" };
+  }
+  const subject = await getSubject(kv, subjectId);
+  return {
+    ok: true,
+    detail: {
+      student: {
+        student_id: view.view.id,
+        display_name: view.view.name,
+        class_name: view.view.class_name,
+        division_name: view.view.division_name
+      },
+      subject_id: subjectId,
+      subject_name: subject?.name ?? "Subject",
+      score: entry.score,
+      feedback: entry.feedback,
+      status: "published",
+      published_at: entry.published_at
+    }
+  };
+}
+__name(getLinkedContactMarkDetail, "getLinkedContactMarkDetail");
+async function listTeacherMarksAssignments(kv, userId) {
+  const teacher = await findTeacherByUserId(kv, userId);
+  if (!teacher) return { ok: false, code: "NOT_TEACHER" };
+  const rows = (await listTeachingAssignments(kv)).filter(
+    (a) => a.teacher_id === teacher.id && isActiveAssignment2(a)
+  );
+  const data = [];
+  for (const a of rows) {
+    const subject = await getSubject(kv, a.subject_id);
+    let draft_count = 0;
+    let published_count = 0;
+    const students = await listStudentsInDivision(kv, a.division_id);
+    for (const s of students) {
+      if (!studentInAssignment(s, a)) continue;
+      const entry = await getJson6(kv, entryKey(a.id, s.id));
+      if (!entry) continue;
+      if (entry.status === "published") published_count += 1;
+      else draft_count += 1;
+    }
+    data.push({
+      assignment_id: a.id,
+      class_id: a.class_id,
+      division_id: a.division_id,
+      subject_id: a.subject_id,
+      subject_name: subject?.name ?? "Subject",
+      draft_count,
+      published_count
+    });
+  }
+  return { ok: true, data };
+}
+__name(listTeacherMarksAssignments, "listTeacherMarksAssignments");
+
+// src/modules/marks/routes.ts
+var FEATURE6 = "marks";
+function err6(code, message) {
+  return { error: { code, message } };
+}
+__name(err6, "err");
+async function resolveActiveStudentId(c) {
+  let activeStudentId = c.get("session").activeStudentId ?? null;
+  if (!activeStudentId) {
+    const lc = await findLinkedContactByUserId(c.env.KV, c.get("userId"));
+    if (lc) {
+      const selectable = await selectableStudentIdsForContact(c.env.KV, lc.id);
+      if (selectable.length === 1) activeStudentId = selectable[0];
+      else if (selectable.length === 0 && await hasLinkedStudentsForContact(c.env.KV, lc.id)) {
+        return { error: c.json(err6("FORBIDDEN", "Student access is frozen"), 403) };
+      }
+    }
+  }
+  if (!activeStudentId) {
+    return { error: c.json(err6("NOT_FOUND", "Active child not set"), 404) };
+  }
+  return { activeStudentId };
+}
+__name(resolveActiveStudentId, "resolveActiveStudentId");
+async function getTeacherMarksAssignmentsRoute(c) {
+  const start = Date.now();
+  const result = await listTeacherMarksAssignments(c.env.KV, c.get("userId"));
+  if (!result.ok) {
+    logAuthFailure(c, result.code, "marks list_assignments");
+    return c.json(err6("FORBIDDEN", "Not a teacher"), 403);
+  }
+  logFeatureSuccess(c, FEATURE6, "list_assignments", {
+    count: result.data.length,
+    duration_ms: Date.now() - start
+  });
+  return c.json({ data: result.data });
+}
+__name(getTeacherMarksAssignmentsRoute, "getTeacherMarksAssignmentsRoute");
+function param(c, name) {
+  return c.req.param(name) ?? "";
+}
+__name(param, "param");
+async function putTeacherMarksEntryRoute(c) {
+  const start = Date.now();
+  const assignmentId = param(c, "assignmentId");
+  const studentId = param(c, "studentId");
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err6("VALIDATION_ERROR", "Invalid JSON body"), 400);
+  }
+  const result = await upsertMarksEntry(c.env.KV, {
+    userId: c.get("userId"),
+    assignmentId,
+    studentId,
+    score: body.score ?? null,
+    feedback: body.feedback ?? null
+  });
+  if (!result.ok) {
+    if (result.code === "VALIDATION") return c.json(err6("VALIDATION_ERROR", "Invalid score"), 422);
+    if (result.code === "NOT_FOUND") return c.json(err6("NOT_FOUND", "Not found"), 404);
+    logAuthFailure(c, result.code, "marks upsert");
+    return c.json(err6("FORBIDDEN", "Not assigned to this class"), 403);
+  }
+  logFeatureSuccess(c, FEATURE6, "upsert", {
+    assignment_id: assignmentId,
+    student_id: studentId,
+    duration_ms: Date.now() - start
+  });
+  return c.json(result.entry);
+}
+__name(putTeacherMarksEntryRoute, "putTeacherMarksEntryRoute");
+async function postPublishMarksAssignmentRoute(c) {
+  const start = Date.now();
+  const assignmentId = param(c, "assignmentId");
+  const result = await publishMarksAssignment(c.env.KV, c.get("userId"), assignmentId);
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") return c.json(err6("NOT_FOUND", "Assignment not found"), 404);
+    if (result.code === "CONFLICT") {
+      logFeatureError(c, FEATURE6, "publish", result.code, { assignment_id: assignmentId });
+      return c.json(err6("CONFLICT", "No drafts to publish"), 409);
+    }
+    logAuthFailure(c, result.code, "marks publish");
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get("userId"),
+      action: "marks.publish_denied",
+      meta: { assignment_id: assignmentId, reason: result.code }
+    });
+    return c.json(err6("FORBIDDEN", "Not assigned"), 403);
+  }
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get("userId"),
+    action: "marks.publish",
+    meta: {
+      assignment_id: assignmentId,
+      published_count: String(result.published_count)
+    }
+  });
+  logFeatureSuccess(c, FEATURE6, "publish", {
+    published_count: result.published_count,
+    notified_count: result.notified_count,
+    duration_ms: Date.now() - start
+  });
+  return c.json({
+    assignment_id: result.assignment_id,
+    published_count: result.published_count,
+    notified_count: result.notified_count
+  });
+}
+__name(postPublishMarksAssignmentRoute, "postPublishMarksAssignmentRoute");
+async function getLinkedContactMarksRoute(c) {
+  const start = Date.now();
+  const resolved = await resolveActiveStudentId(c);
+  if ("error" in resolved) return resolved.error;
+  const result = await listLinkedContactMarks(c.env.KV, c.get("userId"), resolved.activeStudentId);
+  if (!result.ok) {
+    if (result.code === "FROZEN") {
+      logAuthFailure(c, "FROZEN", "marks list_parent");
+      return c.json(err6("FORBIDDEN", "Student access is frozen"), 403);
+    }
+    logFeatureError(c, FEATURE6, "list_parent", result.code);
+    return c.json(err6("FORBIDDEN", "Not linked"), 403);
+  }
+  logFeatureSuccess(c, FEATURE6, "list_parent", {
+    count: result.subjects.length,
+    duration_ms: Date.now() - start
+  });
+  return c.json({ student: result.student, subjects: result.subjects });
+}
+__name(getLinkedContactMarksRoute, "getLinkedContactMarksRoute");
+async function getLinkedContactMarkDetailRoute(c) {
+  const start = Date.now();
+  const resolved = await resolveActiveStudentId(c);
+  if ("error" in resolved) return resolved.error;
+  const subjectId = param(c, "subjectId");
+  const result = await getLinkedContactMarkDetail(
+    c.env.KV,
+    c.get("userId"),
+    resolved.activeStudentId,
+    subjectId
+  );
+  if (!result.ok) {
+    if (result.code === "FROZEN" || result.code === "FORBIDDEN") {
+      logAuthFailure(c, result.code, "marks detail_parent");
+      return c.json(err6("FORBIDDEN", "Marks not available"), 403);
+    }
+    if (result.code === "NOT_FOUND") return c.json(err6("NOT_FOUND", "Not found"), 404);
+    logFeatureError(c, FEATURE6, "detail_parent", result.code);
+    return c.json(err6("NOT_FOUND", "Not found"), 404);
+  }
+  logFeatureSuccess(c, FEATURE6, "detail_parent", {
+    subject_id: subjectId,
+    duration_ms: Date.now() - start
+  });
+  return c.json(result.detail);
+}
+__name(getLinkedContactMarkDetailRoute, "getLinkedContactMarkDetailRoute");
+
 // src/index.ts
 var app = new Hono2();
 var started = false;
 app.use("*", async (c, next) => {
   if (!started) {
     logStartup(String(c.env.ENVIRONMENT ?? "dev"));
+    if (String(c.env.ENVIRONMENT ?? "dev") === "dev" && String(c.env.SEED_DEV_ROSTER ?? "") === "true") {
+      try {
+        await ensureSeedDevRoster(c.env.KV);
+      } catch (err7) {
+        console.error("seed dev roster failed", err7);
+      }
+    }
     started = true;
   }
   await next();
@@ -3921,6 +6854,9 @@ app.get("/v1/admin/roster/teachers", ...adminRoster, listTeachersRoute);
 app.post("/v1/admin/roster/teachers", ...adminRoster, createTeacherRoute);
 app.patch("/v1/admin/roster/teachers/:teacherId", ...adminRoster, updateTeacherRoute);
 app.post("/v1/admin/roster/teachers/:teacherId/deactivate", ...adminRoster, deactivateTeacherRoute);
+app.get("/v1/admin/roster/admins", ...adminRoster, listAdminsRoute);
+app.post("/v1/admin/roster/admins", ...adminRoster, createAdminRoute);
+app.post("/v1/admin/roster/admins/:adminId/deactivate", ...adminRoster, deactivateAdminRoute);
 app.get("/v1/admin/roster/linked-contacts", ...adminRoster, listLinkedContactsRoute);
 app.post("/v1/admin/roster/linked-contacts", ...adminRoster, createLinkedContactRoute);
 app.patch("/v1/admin/roster/linked-contacts/:linkedContactId", ...adminRoster, updateLinkedContactRoute);
@@ -3940,16 +6876,87 @@ app.post("/v1/admin/roster/classes", ...adminRoster, createClassRoute);
 app.post("/v1/admin/roster/classes/:classId/divisions", ...adminRoster, createDivisionRoute);
 app.get("/v1/admin/roster/subjects", ...adminRoster, listSubjectsRoute);
 app.post("/v1/admin/roster/subjects", ...adminRoster, createSubjectRoute);
+app.patch("/v1/admin/roster/subjects/:subjectId", ...adminRoster, updateSubjectRoute);
+app.delete("/v1/admin/roster/subjects/:subjectId", ...adminRoster, deleteSubjectRoute);
 app.get("/v1/admin/roster/class-teachers", ...adminRoster, listClassTeachersRoute);
 app.post("/v1/admin/roster/class-teachers", ...adminRoster, createClassTeacherRoute);
 app.get("/v1/admin/roster/teaching-assignments", ...adminRoster, listTeachingAssignmentsRoute);
 app.post("/v1/admin/roster/teaching-assignments", ...adminRoster, createTeachingAssignmentRoute);
+app.delete(
+  "/v1/admin/roster/teaching-assignments/:assignmentId",
+  ...adminRoster,
+  deleteTeachingAssignmentRoute
+);
 app.get(
   "/v1/linked-contact/students/:studentId",
   sessionAuth,
   requireCapability("LinkedContact"),
   requireMode("LinkedContact"),
   getLinkedContactStudentRoute
+);
+var linkedContactParent = [
+  sessionAuth,
+  requireCapability("LinkedContact"),
+  requireMode("LinkedContact")
+];
+app.get("/v1/linked-contact/children", ...linkedContactParent, listLinkedContactChildrenRoute);
+app.put("/v1/me/active-child", ...linkedContactParent, putActiveChildRoute);
+app.get("/v1/linked-contact/dashboard", ...linkedContactParent, getLinkedContactDashboardRoute);
+app.get("/v1/linked-contact/attendance", ...linkedContactParent, getLinkedContactAttendanceRoute);
+var teacherAttendance = [
+  sessionAuth,
+  requireCapability("Teacher"),
+  requireMode("Teacher")
+];
+app.get("/v1/teacher/attendance", ...teacherAttendance, getTeacherAttendanceRoute);
+app.put("/v1/teacher/attendance", ...teacherAttendance, putTeacherAttendanceRoute);
+app.patch("/v1/teacher/attendance/:studentId", ...teacherAttendance, patchTeacherAttendanceRoute);
+app.get("/v1/admin/attendance/students/:studentId", ...adminRoster, getAdminStudentAttendanceHistoryRoute);
+app.get("/v1/admin/attendance/divisions/:divisionId", ...adminRoster, getAdminDivisionAttendanceRangeRoute);
+app.get("/v1/admin/attendance", ...adminRoster, getAdminAttendanceRoute);
+app.post("/v1/admin/attendance/override", ...adminRoster, postAdminAttendanceOverrideRoute);
+var chatAuth = [
+  sessionAuth,
+  requireCapability("Teacher", "LinkedContact")
+];
+app.get("/v1/chat/threads", ...chatAuth, listChatThreadsRoute);
+app.post("/v1/chat/threads", ...chatAuth, ensureChatThreadRoute);
+app.get("/v1/chat/threads/:threadId", ...chatAuth, getChatThreadRoute);
+app.get("/v1/chat/threads/:threadId/messages", ...chatAuth, listChatMessagesRoute);
+app.post(
+  "/v1/chat/threads/:threadId/messages",
+  ...chatAuth,
+  rateLimit({ windowSecs: 60, maxRequests: 30, keyPrefix: "rl:chat_send" }),
+  sendChatMessageRoute
+);
+app.get("/v1/teacher/announcements", ...teacherAttendance, getTeacherAnnouncementsRoute);
+app.post(
+  "/v1/teacher/announcements",
+  ...teacherAttendance,
+  rateLimit({ windowSecs: 60, maxRequests: 10, keyPrefix: "rl:announce_create" }),
+  postTeacherAnnouncementRoute
+);
+app.get(
+  "/v1/linked-contact/announcements",
+  ...linkedContactParent,
+  getLinkedContactAnnouncementsRoute
+);
+app.get("/v1/teacher/marks/assignments", ...teacherAttendance, getTeacherMarksAssignmentsRoute);
+app.put(
+  "/v1/teacher/marks/assignments/:assignmentId/entries/:studentId",
+  ...teacherAttendance,
+  putTeacherMarksEntryRoute
+);
+app.post(
+  "/v1/teacher/marks/assignments/:assignmentId/publish",
+  ...teacherAttendance,
+  postPublishMarksAssignmentRoute
+);
+app.get("/v1/linked-contact/marks", ...linkedContactParent, getLinkedContactMarksRoute);
+app.get(
+  "/v1/linked-contact/marks/:subjectId",
+  ...linkedContactParent,
+  getLinkedContactMarkDetailRoute
 );
 var index_default = app;
 export {

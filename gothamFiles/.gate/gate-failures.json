@@ -1,34 +1,9 @@
 {
   "failures": {
-    "dffd69ab20157287": {
-      "count": 13,
-      "message": "F7: TDD red-green evidence missing before backend implementation",
-      "last": "2026-07-24T13:51:50.615Z"
-    },
-    "a8ebc1ac0c743595": {
-      "count": 109,
-      "message": "F1: source changed since last verify — re-run Fox --verify",
-      "last": "2026-07-28T06:39:20.287Z"
-    },
-    "4aba83c13cc80986": {
-      "count": 5,
-      "message": "F7: smoke — smoke evidence missing",
-      "last": "2026-07-26T05:54:30.759Z"
-    },
-    "d9351b078abf2193": {
-      "count": 31,
-      "message": "F7: source changed since last verify — re-run Fox --verify",
-      "last": "2026-07-28T06:39:20.291Z"
-    },
     "fb0069832b81f723": {
-      "count": 2,
+      "count": 5,
       "message": "Fox Lock — Verify fingerprint stale vs patrol state",
-      "last": "2026-07-28T06:41:33.189Z"
-    },
-    "0a831a3d44fc6682": {
-      "count": 26,
-      "message": "F7: smoke — smoke evidence stale — source changed",
-      "last": "2026-07-28T06:39:20.288Z"
+      "last": "2026-07-29T09:04:13.384Z"
     }
   }
 }

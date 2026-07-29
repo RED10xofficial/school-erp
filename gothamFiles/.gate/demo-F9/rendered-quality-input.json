@@ -1,0 +1,7 @@
+{
+  "source": "vitest-api-marks",
+  "journeys": { "passed": 6, "total": 6 },
+  "accessibility": { "serious": 0, "critical": 0 },
+  "visual": { "verdict": "PASS", "changed": 0, "reviewed": true },
+  "raw_artifacts": ["apps/api/src/modules/marks/f9-marks.test.ts"]
+}

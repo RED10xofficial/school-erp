@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "items": [],
+  "scope": "graph",
+  "feature": "F8",
+  "loops": {
+    "operational": "ok",
+    "quality": "ok",
+    "governance": "ok",
+    "anchor": "ok"
+  },
+  "pre_demo_ready": true,
+  "disabled": true,
+  "pre_demo": true,
+  "graph_id": "F8",
+  "run_id": "run-ms4dotet-1fkef2",
+  "node_id": "F8:graph-check",
+  "node_kind": "deterministic",
+  "at": "2026-07-28T11:55:18.887Z"
+}

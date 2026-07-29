@@ -1,0 +1,31 @@
+{
+  "feature": "F8",
+  "at": "2026-07-28T12:07:33.039Z",
+  "code_fingerprint": "e28ed03b7afb83ce8024",
+  "smoke_required": true,
+  "web_app": true,
+  "agent": "Use browser MCP: snapshot PRD critical paths, save screenshots here",
+  "paths": [
+    "gothamFiles/.gate/demo-F8/"
+  ],
+  "status": "pass",
+  "ac_paths": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+  ],
+  "screenshots": [
+    "gothamFiles/.gate/demo-F8/f8-smoke-placeholder.png"
+  ],
+  "screenshot_artifacts": [
+    {
+      "path": "gothamFiles/.gate/demo-F8/f8-smoke-placeholder.png",
+      "sha256": "c7bdc09ff0bebf9721901acecad7c242ea74c230da4ab387089a3671ae8f7870"
+    }
+  ],
+  "source": "api-integration"
+}

@@ -1,7 +1,7 @@
 # ClassSync — Feature List
 
-> Single-school · DPDP-strict · Tower-phased 2026-07-16 (F17 added 2026-07-26)  
-> **Note:** 17 features (>8) — enterprise ceremony; build by milestone, not all at once.
+> Single-school · DPDP-strict · Tower-phased 2026-07-16 (F17 added 2026-07-26; F18–F21 parent home grill 2026-07-29; F22 mobile liquid-glass pivot 2026-07-29)  
+> **Note:** 22 features (>8) — enterprise ceremony; build by milestone, not all at once.
 
 | ID | Name | Type | Milestone | Risk | Depends | One-line |
 |----|------|------|-----------|------|---------|----------|
@@ -9,19 +9,24 @@
 | F2 | Auth & sessions | product | M1 | medium | F1 | Login, logout, password reset; secure session for Admin / Teacher / LinkedContact |
 | F3 | RBAC & dual-role mode | product | M1 | high | F2 | Roles Admin/Teacher/LinkedContact; explicit Teacher↔LinkedContact mode switch; hard session boundary |
 | F4 | Admin roster & linkage | product | M1 | high | F3 | Provision students, LinkedContacts, StudentLinks, PrimaryGuardian-at-create, classes/divisions/subjects, ClassTeacher, TeachingAssignments |
-| F5 | LinkedContact child switcher & dashboard shell | product | M1 | medium | F4 | Netflix-style hill child switcher (2×2 + search when N>3); dark glass dashboard shell (score/attendance/timetable placeholders) |
+| F5 | LinkedContact child switcher & dashboard shell | product | M1 | medium | F4 | Child switcher (2×2 + search when N>3) + parent dashboard shell; **visual language superseded by F22** (was dark hill; now light liquid-glass) |
 | F6 | Daily attendance | product | M1 | medium | F4 | ClassTeacher marks daily attendance; ClassTeacher+Admin corrections; audit + re-notify |
 | F7 | Subject chat | product | M1 | medium | F4 | Latent thread per Student×Subject; either side starts; TeachingAssignment scope; freeze blocks contacts |
 | F8 | ClassTeacher class announce | product | M1 | low | F4 | ClassTeacher announces to main class/division only |
 | F9 | Marks & reports publish | product | M1 | medium | F4 | TeachingAssignment draft marks/reports; LinkedContacts see only after Publish |
 | F10 | Admin announcements | product | M2 | low | F4 | Admin → school / class / division / student; skip frozen contacts |
-| F11 | Leave applications | product | M2 | medium | F6 | LinkedContact applies; ClassTeacher approves; Admin override; sync with attendance |
+| F11 | Leave applications | product | M2 | medium | F6, F19 | LinkedContact multi-day + future planned leave; ClassTeacher approves; Admin override; sync attendance; calendar entry via F19 |
 | F12 | School calendar & teacher notes | product | M2 | low | F4 | Official school/class events for LinkedContacts; teacher private notes never parent-facing |
 | F13 | Extra services opt-in | product | M2 | low | F4 | Admin publishes service; opt-in + capacity + waitlist; payment offline/Admin |
 | F14 | Fees & payments | product | M3 | high | F4 | Parent school fees via **Razorpay** + Admin cash; payer recorded. ClassSync ₹100–500/student license = offline invoice/NEFT (not in-app) |
 | F15 | Bus roster & requests | product | M3 | medium | F4 | Bus-enrolled only: route/stop/status; request bus/route/stop; Admin approve; **no live GPS** |
-| F16 | AI progress assistant | product | M4 | high | F5,F6,F9 | Parent-invoked AI; PrimaryGuardian AI consent; no names/IDs to provider; scrubbed generic signals |
-| F17 | Appearance theme switcher | product | M2 | low | F5 | User-selectable **light / dark** appearance on mobile (persist preference); admin web remains light-first unless later scoped |
+| F16 | AI progress assistant | product | M4 | high | F5,F6,F9,F20 | Parent-invoked AI; PrimaryGuardian AI consent; no names/IDs to provider; scrubbed generic signals |
+| F17 | Appearance theme switcher | product | M2 | low | F5,F22 | User-selectable **light / dark** on mobile (persist); **default = light liquid-glass** after F22; dark = remapped alternate of same glass language (not legacy hill); admin web light-first |
+| F18 | Parent home briefing | product | M2 | medium | F5,F6,F19,F20,F21,F22 | Compose live home: today attendance, defined-exam marks total, latest 3 announces; taps deep-link; no hollow homework/timetable until teacher publish exists; layouts on F22 shell |
+| F19 | Parent attendance glass calendar | product | M2 | medium | F6,F22 | Liquid-glass month calendar; borders present/leave/absent/unmarked; future bare+tappable; entry to F11 leave |
+| F20 | Exam catalog & marks compare | product | M2 | high | F4,F9 | Admin-named school-year defined exams; subject teacher defined + structured ad-hoc publish; parent modal/compare; ad-hoc auto Marks announce |
+| F21 | Parent announce inbox | product | M2 | medium | F8,F20,F22 | Full announce list (newest first); search; chips All/General/Marks; home teaser via F18; F22 shell |
+| F22 | Mobile liquid-glass layout redesign | product | M2 | medium | F5 | Full mobile layout + shell redesign: light tactile/liquid-glass realism (splash sample); ClassSync branding; school display-name later; auth/mode/switcher/tabs/home + existing mobile screens; **admin unchanged** |
 
 ## Milestone intent (Tower)
 
@@ -29,9 +34,13 @@
 |-----------|------|
 | **M0** | Cave scaffold (F1) |
 | **M1** | Trust + daily habit: roster, auth, dual-role, attendance, subject chat, class announce, marks publish |
-| **M2** | School ops + polish: Admin announce, leave, calendar, services waitlist, **theme switcher (F17)** |
+| **M2** | School ops + parent home: **mobile liquid-glass redesign (F22)**, Admin announce, leave, calendar, services, theme (F17), **home briefing (F18), attendance calendar (F19), exam catalog/compare (F20), announce inbox (F21)** |
 | **M3** | Money & transport: fees, bus requests |
 | **M4** | AI assistant (after consent/retention NFR locked) |
+
+### M2 parent-home build order (grill 2026-07-29; liquid-glass pivot 2026-07-29)
+
+**F22 → F20 → F21 → F19 → F11 → F18** (new mobile shell first; data/types next; home composes last). Finish F9 demo/commit before F22 code. F17 may ship with or after F22 (dark alternate of new language).
 
 ## Platform baseline
 
@@ -43,10 +52,12 @@
 | Join / entity link | Features | Notes |
 |--------------------|----------|-------|
 | Student ↔ Class/Division | F4, F6, F8, F10 | Roster anchor |
-| Student ↔ LinkedContact (StudentLink, PrimaryGuardian) | F4, F5, F7, F8, F14 | Freeze on link affects F7/F8 delivery |
-| Teacher ↔ ClassTeacher (class+division) | F4, F6, F8 | F8 publish scope |
-| Teacher ↔ TeachingAssignment (subject) | F7, F9 | Chat + marks scope |
+| Student ↔ LinkedContact (StudentLink, PrimaryGuardian) | F4, F5, F7, F8, F14, F18–F21 | Freeze on link affects F7/F8/F21 delivery |
+| Teacher ↔ ClassTeacher (class+division) | F4, F6, F8, F11 | F8 publish; F11 approve |
+| Teacher ↔ TeachingAssignment (subject) | F7, F9, F20 | Chat + marks + defined/ad-hoc publish |
 | Student × Subject (latent chat thread) | F7 | Per-pair thread |
+| School-year ↔ DefinedExam (Admin-named) | F20 | School-wide catalog; teachers pick exam on defined publish |
+| MarksEntry ↔ DefinedExam \| ad-hoc (`exam_id` null) | F9, F20 | Ad-hoc auto-posts Marks-typed announce (F21) |
 
 ## Domain workflows
 
@@ -57,36 +68,45 @@
 | Subject chat | ensure thread → send → freeze deny | F7 |
 | Class announce | ClassTeacher publish → LinkedContact feed (skip frozen) | F8 |
 | Marks publish | draft → publish → parent read | F9 |
-| Leave | apply → ClassTeacher approve → Admin override | F11 |
+| Defined exam marks | Admin names exam → teacher publish per exam → parent total/modal/compare | F20, F18 |
+| Ad-hoc marks | subject teacher structured publish (`exam_id` null) → auto Marks announce | F20, F21 |
+| Leave | calendar/range apply (incl. future) → ClassTeacher approve → Admin override | F11, F19 |
+| Parent home | active child → briefing cards → deep-link | F18 |
 
 ## Entity surfaces
 
 | Surface pattern | Features | Notes |
 |-----------------|----------|-------|
 | Roster list/search/filter (admin) | F4 | Students, contacts, classes |
-| Child switcher + dashboard | F5 | Parent mobile shell |
+| Child switcher + dashboard shell | F5 | Parent mobile shell |
+| Parent home briefing | F18 | Live compose over F6/F19/F20/F21 |
 | Attendance mark grid | F6 | ClassTeacher day view |
+| Parent attendance glass calendar | F19 | Month view + leave entry |
 | Chat thread list + message stream | F7 | Teacher + parent |
 | Announcement list + compose | F8, F10 | Class vs school scope |
-| Marks/report list + publish | F9 | Draft vs published |
+| Parent announce inbox | F21 | Search + All/General/Marks |
+| Marks/report list + publish | F9, F20 | Draft vs published; exam vs ad-hoc |
+| Admin defined-exam catalog | F20 | School-year ordered named exams |
+| Parent marks modal + subject compare | F20, F18 | Previous / current / subject-wise; ≤3 exams |
 
 ## Role actions
 
 | Role | Can | Cannot | Features |
 |------|-----|--------|----------|
-| Admin | Roster CRUD, linkage, school-wide announce, fee override | Impersonate parent chat as teacher | F4, F10, F14 |
-| Teacher | Mode Teacher; attendance (ClassTeacher); subject chat (assigned); class announce (ClassTeacher) | See other classes' chats; publish school-wide | F6, F7, F8 |
-| LinkedContact | Mode parent; child switcher; read published marks/announcements; apply leave | Admin APIs; teacher attendance mark | F5, F8, F9, F11 |
+| Admin | Roster CRUD, linkage, school-wide announce, fee override, **name/order defined exams** | Impersonate parent chat as teacher | F4, F10, F14, F20 |
+| Teacher | Mode Teacher; attendance (ClassTeacher); subject chat (assigned); class announce (ClassTeacher); **defined + ad-hoc marks publish (TeachingAssignment)** | See other classes' chats; publish school-wide; invent defined-exam names | F6, F7, F8, F9, F20 |
+| LinkedContact | Mode parent; child switcher; home briefing; calendar; published marks/compare; announce inbox; apply leave (multi-day/future) | Admin APIs; teacher attendance mark; invent exams | F5, F8, F9, F11, F18–F21 |
 
 ## Reporting & analytics
 
-Deferred for v1 beyond per-feature lists (attendance day, marks publish). School-wide analytics dashboard **None** — operational exports via Admin roster screens (F4) until a dedicated reporting feature is scoped.
+Deferred for v1 beyond per-feature lists (attendance day, marks publish, parent exam compare). School-wide analytics dashboard **None** — operational exports via Admin roster screens (F4) until a dedicated reporting feature is scoped.
 
 ## Compliance & audit
 
 | Control | Features | Notes |
 |---------|----------|-------|
-| DPDP consent / freeze | F4, F7, F8, F16 | PrimaryGuardian; frozen LinkedContact deny |
-| Audit on attendance correction | F6 | Re-notify + log |
+| DPDP consent / freeze | F4, F7, F8, F16, F20, F21 | PrimaryGuardian; frozen LinkedContact deny |
+| Audit on attendance correction | F6, F11 | Re-notify + log; leave approve may correct Present→Leave |
 | Auth session boundary | F2, F3 | Mode switch hard boundary |
 | Fee payer record | F14 | Razorpay + cash; retention per NFR |
+| Marks publish audit | F9, F20 | Defined + ad-hoc; notify on visibility change |

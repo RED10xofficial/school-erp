@@ -1,0 +1,13 @@
+{
+  "verdict": "PASS",
+  "items": [],
+  "scope": "converge",
+  "feature": "F9",
+  "complete": true,
+  "gaps": [],
+  "graph_id": "F9",
+  "run_id": "run-ms4lrick-rh7alq",
+  "node_id": "F9:converge",
+  "node_kind": "deterministic",
+  "at": "2026-07-29T08:56:10.343Z"
+}

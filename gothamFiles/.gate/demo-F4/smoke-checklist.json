@@ -1,7 +1,7 @@
 {
   "feature": "F4",
-  "at": "2026-07-18T12:15:21.718Z",
-  "code_fingerprint": "4e8b56d41aa3ff0bea49",
+  "at": "2026-07-28T12:07:33.038Z",
+  "code_fingerprint": "e28ed03b7afb83ce8024",
   "smoke_required": true,
   "web_app": true,
   "agent": "Use browser MCP: snapshot PRD critical paths, save screenshots here",

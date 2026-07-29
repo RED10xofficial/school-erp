@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPressable } from '../components/GlassPressable';
 import { GlassPanel } from '../components/GlassPanel';
@@ -34,6 +35,7 @@ function formatWhen(iso: string) {
 
 export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounceListScreenProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<AnnouncementSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -75,8 +77,14 @@ export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounce
 
   return (
     <View style={styles.root}>
-      <View style={styles.topBar}>
-        <Pressable onPress={onBack} accessibilityRole="button" hitSlop={8}>
+      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('teacher.announce.back')}
+          hitSlop={12}
+          style={styles.backHit}
+        >
           <Text style={styles.back}>{t('teacher.announce.back')}</Text>
         </Pressable>
         <GlassPressable
@@ -84,6 +92,7 @@ export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounce
           onPress={onCompose}
           accessibilityRole="button"
           accessibilityLabel={t('teacher.announce.compose')}
+          style={styles.composeHit}
         >
           <Text style={styles.compose}>{t('teacher.announce.compose')}</Text>
         </GlassPressable>
@@ -93,6 +102,7 @@ export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounce
         contentContainerStyle={[
           glassScrollInsets({ tabBar: true, logout: false }),
           styles.scroll,
+          { paddingTop: spacing.md },
         ]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
@@ -133,8 +143,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
     minHeight: touch.comfort,
+    zIndex: 2,
+  },
+  backHit: {
+    minHeight: touch.min,
+    minWidth: touch.min,
+    justifyContent: 'center',
+    paddingRight: spacing.md,
+  },
+  composeHit: {
+    minHeight: touch.min,
+    justifyContent: 'center',
+    paddingLeft: spacing.md,
   },
   back: {
     fontSize: typeScale.link,

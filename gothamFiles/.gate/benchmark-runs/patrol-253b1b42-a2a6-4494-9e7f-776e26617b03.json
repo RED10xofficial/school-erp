@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "run_id": "patrol-253b1b42-a2a6-4494-9e7f-776e26617b03",
+  "feature": "F9",
+  "benchmark_scenario": null,
+  "status": "blocked",
+  "stop_reason": "Fox STUCK",
+  "iterations": 0,
+  "approvals": 0,
+  "clarifications": 0,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0,
+    "measured_runs": 0,
+    "unmeasured_runs": 0
+  },
+  "started_at": "2026-07-29T08:48:50.078Z",
+  "finished_at": "2026-07-29T08:48:53.403Z",
+  "reached_review_boundary": false
+}

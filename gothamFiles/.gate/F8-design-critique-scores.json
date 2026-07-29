@@ -1,0 +1,26 @@
+{
+  "hierarchy": {
+    "verdict": "PASS",
+    "evidence": "Title, list, compose CTA ordered like F7 chat shell"
+  },
+  "brand_signal": {
+    "verdict": "PASS",
+    "evidence": "Glass surfaces and teal primary match ClassSync dark chrome"
+  },
+  "anti_slop": {
+    "verdict": "PASS",
+    "evidence": "Tokenized StyleSheet; no raw hex or generic SaaS gradients"
+  },
+  "responsive": {
+    "verdict": "PASS",
+    "evidence": "Scroll + multiline body; touch min on back control"
+  },
+  "a11y": {
+    "verdict": "PASS",
+    "evidence": "Labels on fields and primary actions"
+  },
+  "token_conformance": {
+    "verdict": "PASS",
+    "evidence": "colors/spacing/typeScale/fonts from mobile theme tokens"
+  }
+}

@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import { GlassSurface } from '../components/GlassSurface';
@@ -16,7 +17,6 @@ import type { TeacherAnnouncementCreateResult } from '../lib/api';
 import { createTeacherAnnouncementMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { glassFieldStyles } from '../theme/glassFieldStyles';
-import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
@@ -27,6 +27,7 @@ type TeacherAnnounceComposeScreenProps = {
 
 export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounceComposeScreenProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -68,61 +69,78 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
   const canSend = title.trim().length > 0 && body.trim().length > 0 && !submitting;
 
   return (
-    <ScrollView
-      contentContainerStyle={[
-        glassScrollInsets({ tabBar: false, logout: true }),
-        styles.scroll,
-      ]}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Pressable onPress={onBack} accessibilityRole="button" hitSlop={8}>
+    <View style={styles.root}>
+      <Pressable
+        onPress={onBack}
+        accessibilityRole="button"
+        accessibilityLabel={t('teacher.announce.back')}
+        hitSlop={12}
+        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
+      >
         <Text style={styles.back}>{t('teacher.announce.back')}</Text>
       </Pressable>
-      <Text style={styles.title}>{t('teacher.announce.compose')}</Text>
 
-      <View style={glassFieldStyles.group}>
-        <Text style={glassFieldStyles.label}>{t('teacher.announce.fieldTitle')}</Text>
-        <GlassSurface variant="field" liquid={false} style={glassFieldStyles.shell}>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            style={glassFieldStyles.input}
-            placeholderTextColor={colors.fieldPlaceholder}
-            accessibilityLabel={t('teacher.announce.fieldTitle')}
-          />
-        </GlassSurface>
-      </View>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + spacing.xl }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.title}>{t('teacher.announce.compose')}</Text>
 
-      <View style={glassFieldStyles.group}>
-        <Text style={glassFieldStyles.label}>{t('teacher.announce.fieldBody')}</Text>
-        <GlassSurface variant="field" liquid={false} style={[glassFieldStyles.shell, styles.bodyShell]}>
-          <TextInput
-            value={body}
-            onChangeText={setBody}
-            style={[glassFieldStyles.input, styles.bodyInput]}
-            multiline
-            textAlignVertical="top"
-            placeholderTextColor={colors.fieldPlaceholder}
-            accessibilityLabel={t('teacher.announce.fieldBody')}
-          />
-        </GlassSurface>
-      </View>
+        <View style={glassFieldStyles.group}>
+          <Text style={glassFieldStyles.label}>{t('teacher.announce.fieldTitle')}</Text>
+          <GlassSurface variant="field" liquid={false} style={glassFieldStyles.shell}>
+            <TextInput
+              value={title}
+              onChangeText={setTitle}
+              style={glassFieldStyles.input}
+              placeholderTextColor={colors.fieldPlaceholder}
+              accessibilityLabel={t('teacher.announce.fieldTitle')}
+            />
+          </GlassSurface>
+        </View>
 
-      <GlassPrimaryButton onPress={() => void handleSend()} loading={submitting} disabled={!canSend}>
-        {t('teacher.announce.send')}
-      </GlassPrimaryButton>
-    </ScrollView>
+        <View style={glassFieldStyles.group}>
+          <Text style={glassFieldStyles.label}>{t('teacher.announce.fieldBody')}</Text>
+          <GlassSurface variant="field" liquid={false} style={[glassFieldStyles.shell, styles.bodyShell]}>
+            <TextInput
+              value={body}
+              onChangeText={setBody}
+              style={[glassFieldStyles.input, styles.bodyInput]}
+              multiline
+              textAlignVertical="top"
+              placeholderTextColor={colors.fieldPlaceholder}
+              accessibilityLabel={t('teacher.announce.fieldBody')}
+            />
+          </GlassSurface>
+        </View>
+
+        <GlassPrimaryButton onPress={() => void handleSend()} loading={submitting} disabled={!canSend}>
+          {t('teacher.announce.send')}
+        </GlassPrimaryButton>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { gap: spacing.md },
+  root: { flex: 1 },
+  backRow: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
+    minHeight: touch.comfort,
+    minWidth: touch.min,
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  scroll: {
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+  },
   back: {
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
     color: colors.primaryOnDark,
-    minHeight: touch.min,
-    textAlignVertical: 'center',
   },
   title: {
     fontSize: typeScale.title,

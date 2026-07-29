@@ -1,8 +1,9 @@
 # ClassSync — Design Tokens
 
 > **Admin web (`apps/admin`):** semantic colors, spacing, type below → Tailwind v4 `@theme { }` in `apps/admin/src/index.css`.
-> **Mobile app (`apps/mobile`):** shares **brand primary** and core semantics with admin; **hill / profile / liquid-glass tokens are mobile-only** → `apps/mobile/src/theme/tokens.ts` (documented in § Mobile appearance tokens — not wired into admin CSS).
-> WCAG **AA** validated 2026-07-16.
+> **Mobile app (`apps/mobile`):** shares core semantics with admin; **liquid-glass / ambient tokens are mobile-only** → `apps/mobile/src/theme/tokens.ts` (documented in § Mobile appearance tokens — not wired into admin CSS).
+> **P001 (2026-07-29):** Mobile default = **light liquid-glass**; mobile primary accent `#00756E`. Admin primary remains `#0D6B5C` until brand sync.
+> WCAG **AA** validated 2026-07-16 (admin pairs); **re-validate mobile light-glass pairs when F22 ships tokens**.
 
 ## Color palette
 
@@ -142,72 +143,70 @@ CSS utilities live in `apps/admin/src/index.css`: `motion-overlay`, `motion-dial
 - Malayalam body: use `--leading-relaxed`; allow button `min-height: var(--spacing-touch)` with horizontal padding `--spacing-md`.
 - Do not fix-width primary buttons — use `min-w` token or full-width on mobile.
 
-## Interview record (inferred 2026-07-16; mobile hill theme 2026-07-26; polish 2026-07-28)
+## Interview record (inferred 2026-07-16; mobile hill 2026-07-26; polish 2026-07-28; **liquid-glass pivot P001 2026-07-29**)
 
 | Topic | Decision |
 |-------|----------|
-| Brand mood | Calm, trustworthy |
-| Theme | **Admin web:** light. **Mobile:** dark hill glass default; **F17** light/dark switcher |
-| Primary color | `#0D6B5C` deep teal-green |
-| Neutrals | Admin: cool gray-green. Mobile dark: navy sheet `#1e2736` |
+| Brand mood | Calm, trustworthy; mobile premium school warmth |
+| Theme | **Admin web:** light. **Mobile:** **light liquid-glass default** (P001); **F17** optional dark remap of same glass language |
+| Primary color | Admin `#0D6B5C`; **mobile** `#00756E` (splash sample) until Bruce syncs brand |
+| Neutrals | Admin: cool gray-green. Mobile light: cream / warm off-white atmosphere + mint glass edges |
 | Typography | IBM Plex Sans + Noto Sans Malayalam |
 | Density | Spacious mobile / balanced admin |
 | Icons | Lucide (admin); RN custom icons where needed (auth) |
-| Corner radius | Subtle (6–8px); **mobile-only** hill curve on welcome/auth/switcher sheets |
-| Mobile chrome | **Mobile app only:** dark liquid glass + tactile press (`apps/mobile/src/theme/tokens.ts`) |
-| Hill titles | **Mobile app only:** shared `HillHeroTitles` — brand + large title; no title chips |
+| Corner radius | Admin subtle (6–8px); **mobile** high soft radii on frosted panels (liquid-glass slab) |
+| Mobile chrome | **Mobile only:** light tactile liquid-glass (`apps/mobile/src/theme/tokens.ts`) |
+| Branding | ClassSync; school display-name later (not F22) |
 
 ## Mobile appearance tokens — **`apps/mobile` only (not admin web)**
 
 > Do **not** add these to `apps/admin/src/index.css` or admin components. Admin uses the light palette tables above.
-> Code source of truth: `apps/mobile/src/theme/tokens.ts`. Keep this section in sync when shipping mobile token changes.
+> Code source of truth: `apps/mobile/src/theme/tokens.ts`. Keep this section in sync when shipping F22 token changes.
+> **Legacy dark hill / `profileSheet*` navy values** remain in code until F22 migrates — **do not treat as design target** after P001.
 
-### Profile / hill sheet (dark default)
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `profileSheet` | `#1e2736` | Solid navy fallback / root behind glass |
-| `profileSheetGlass` | `rgba(30, 39, 54, 0.94)` | Hill sheet + panel fill (curve + body same opacity) |
-| `profileSheetText` | `#F1F5F9` | Primary text on dark glass |
-| `profileSheetMuted` | `#B0BCC9` | Secondary labels / captions (≥4.5:1 on sheet) |
-| `profileHeroScrim` | `rgba(8, 12, 20, 0.62)` | Lang control / optional overlays on hero |
-| `profileSheetInputBg` | `rgba(255, 255, 255, 0.1)` | Legacy search / sheet inputs |
-| `profileSheetInputBorder` | `rgba(255, 255, 255, 0.18)` | Sheet input borders |
-| `fieldPlaceholder` | `#A8B4C2` | Auth field placeholders (≥4.5:1 on field fill) |
-| `fieldBorder` | `rgba(255, 255, 255, 0.32)` | Auth field borders (clearer than sheet hairline) |
-| `primaryOnDark` | `#5EEAD4` | Selected icons / focus on dark glass |
-
-### Hill geometry
+### Brand / surface (light default — F22 target)
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `hill.overlap` | `64` | Sheet pull-up over hero |
-| `hill.cap` | `52` | `HillCap` curve height |
-| `hill.stroke` | `rgba(255, 255, 255, 0.14)` | Curve edge hairline |
+| `primary` (mobile) | `#00756E` | CTAs, logo, active nav |
+| `primaryForeground` | `#FFFFFF` | Text on primary |
+| `primaryMuted` | `#E5F5F3` | Soft teal washes / selected rows |
+| `mint` / glass edge | `#B8E4DE` (approx) | Specular / panel edge highlight |
+| `surface` | `#F7F4EF` | Warm cream page / ambient base |
+| `surfaceElevated` | `#FFFFFF` / frost overlays | Raised content |
+| `text` | `#1A1F1C` | Body on light glass |
+| `textMuted` | `#5C6760` | Captions on light |
 
-### Glass chrome (dark default — liquid / tactile)
+### Glass chrome (light default — liquid / tactile)
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `glass.blurTint` | `dark` | `BlurView` tint for chrome + panels |
-| `glass.blurIntensity` | `48` | iOS blur strength |
-| `glass.chromeFill` | `rgba(30, 39, 54, 0.78)` | Header chrome over blur |
-| `glass.chromeFillAndroid` | `rgba(30, 39, 54, 0.92)` | Android chrome |
-| `glass.sheetFill` | `rgba(30, 39, 54, 0.9)` | Sheet glass layer |
-| `glass.panelFill` | `rgba(30, 39, 54, 0.82)` | Dashboard `GlassPanel` |
-| `glass.dockFill` | `rgba(30, 39, 54, 0.96)` | Parent tab dock shape |
-| `glass.chromeBorder` | `rgba(255, 255, 255, 0.14)` | Hairlines / dock stroke |
-| `glass.chromeShine` | `rgba(255, 255, 255, 0.18)` | Specular edge |
-| `glass.liquidSpecular` | `rgba(255, 255, 255, 0.07)` | Soft liquid highlight wash |
-| `glass.fieldFill` | `rgba(255, 255, 255, 0.12)` | Auth / inset fields |
-| `glass.fieldFillFocused` | `rgba(255, 255, 255, 0.16)` | Focused field fill |
-| `glass.chipFill` | `rgba(30, 39, 54, 0.68)` | Child / chrome chips |
-| `glass.ambientBase` | `#1e2736` | Shell background |
-| `glass.ambientPrimary` | `rgba(13, 107, 92, 0.22)` | Teal wash blob |
+| `glass.blurTint` | `light` | `BlurView` tint for chrome + panels |
+| `glass.blurIntensity` | `40`–`56` | iOS blur strength (tune at F22) |
+| `glass.chromeFill` | `rgba(255, 255, 255, 0.55)` | Header chrome over blur |
+| `glass.chromeFillAndroid` | `rgba(255, 255, 255, 0.82)` | Android chrome |
+| `glass.sheetFill` | `rgba(255, 255, 255, 0.62)` | Auth / switcher frosted slab |
+| `glass.panelFill` | `rgba(255, 255, 255, 0.58)` | Dashboard `GlassPanel` |
+| `glass.dockFill` | `rgba(255, 255, 255, 0.72)` | Tab dock |
+| `glass.chromeBorder` | `rgba(0, 117, 110, 0.12)` | Soft teal-tinted hairline |
+| `glass.chromeShine` | `rgba(255, 255, 255, 0.55)` | Specular edge |
+| `glass.liquidSpecular` | `rgba(184, 228, 222, 0.35)` | Mint liquid highlight wash |
+| `glass.fieldFill` | `rgba(255, 255, 255, 0.72)` | Auth / inset fields |
+| `glass.fieldFillFocused` | `rgba(255, 255, 255, 0.88)` | Focused field fill |
+| `glass.ambientBase` | `#F7F4EF` | Shell background |
+| `glass.ambientPrimary` | `rgba(0, 117, 110, 0.12)` | Teal wash blob |
 | `glass.pressScale` | `0.97` | `GlassPressable` press |
 | `glass.pressOpacity` | `0.92` | Press fade |
 | `glass.focusRingWidth` | `2` | WCAG focus ring |
 
-### F17 light mode (planned)
+### Legacy dark hill (deprecated as default — migrate in F22)
 
-When appearance = light, remap mobile surfaces to the **admin light palette** above (`surface`, `text`, light `glass.*` fills). Keep primary teal CTAs. Persist preference locally (and optionally sync later — not required for F17 v1).
+| Token | Legacy value | Notes |
+|-------|--------------|-------|
+| `profileSheet` | `#1e2736` | Navy fallback — F17 dark remap may reuse denser fills, not this as light default |
+| `profileSheetGlass` | `rgba(30, 39, 54, 0.94)` | Deprecated default |
+| `hill.*` | curve geometry | Optional; F22 may drop `HillCap` composition |
+
+### F17 dark mode (after F22)
+
+When appearance = dark, remap mobile surfaces to **dark frosted glass** (deep teal-ink ambient + translucent dark panels) — **same components**, not a return to Netflix hill marketing chrome. Persist preference locally.

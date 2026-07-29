@@ -1,0 +1,13 @@
+{
+  "verdict": "PASS",
+  "items": [],
+  "scope": "converge",
+  "feature": "F8",
+  "complete": true,
+  "gaps": [],
+  "graph_id": "F8",
+  "run_id": "run-ms4dotet-1fkef2",
+  "node_id": "F8:converge",
+  "node_kind": "deterministic",
+  "at": "2026-07-28T11:55:37.150Z"
+}

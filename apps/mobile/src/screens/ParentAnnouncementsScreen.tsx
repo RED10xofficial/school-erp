@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPanel } from '../components/GlassPanel';
 import type { AnnouncementSummary, LinkedContactAnnouncementPage } from '../lib/api';
@@ -32,6 +33,7 @@ function formatWhen(iso: string) {
 
 export function ParentAnnouncementsScreen({ onBack }: ParentAnnouncementsScreenProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<AnnouncementSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -75,9 +77,10 @@ export function ParentAnnouncementsScreen({ onBack }: ParentAnnouncementsScreenP
     <View style={styles.root}>
       <Pressable
         onPress={onBack}
-        style={styles.backRow}
+        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
         accessibilityRole="button"
-        hitSlop={8}
+        accessibilityLabel={t('parent.announce.back')}
+        hitSlop={12}
       >
         <Text style={styles.back}>{t('parent.announce.back')}</Text>
       </Pressable>
@@ -86,6 +89,7 @@ export function ParentAnnouncementsScreen({ onBack }: ParentAnnouncementsScreenP
         contentContainerStyle={[
           glassScrollInsets({ tabBar: true, logout: false }),
           styles.scroll,
+          { paddingTop: spacing.md },
         ]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
@@ -124,8 +128,11 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   backRow: {
     paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
     minHeight: touch.comfort,
+    minWidth: touch.min,
     justifyContent: 'center',
+    zIndex: 2,
   },
   back: {
     fontSize: typeScale.link,

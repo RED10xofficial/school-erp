@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "items": [],
+  "scope": "design",
+  "feature": "F8",
+  "graph_id": "F8",
+  "run_id": "run-ms4dotet-1fkef2",
+  "node_id": "F8:design-gate",
+  "node_kind": "deterministic",
+  "at": "2026-07-28T09:01:43.127Z"
+}

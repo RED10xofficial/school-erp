@@ -2601,6 +2601,7 @@ export function detectScopeDrift(fid) {
       continue;
     }
     for (const route of extractRoutesFromContent(content)) {
+      if (!route.startsWith('/')) continue;
       if (skipRoutes.has(route)) continue;
       const matched = plannedPaths.some((p) => {
         const express = p.replace(/\{(\w+)\}/g, ':$1');

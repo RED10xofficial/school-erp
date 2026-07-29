@@ -2,23 +2,24 @@
 
 > Fox-maintained — Alfred reads this instead of chat history. Bruce never edits.
 
-- **When:** 2026-07-28T06:41:33.206Z
+- **When:** 2026-07-29T09:04:14.000Z
 - **Mode:** RESUME
-- **Phase / feature / sub-step:** feature_loop / F7 / 5
+- **Phase / feature / sub-step:** feature_loop / F9 / 5.1
 - **Track:** oracle
 - **Next:** fix gate
 - **Gate:** FAIL
-- **Context fingerprint:** `5380cc58b639`
-- **Context load:** 7821 tokens (31281 bytes) · signal **OK**
+- **Context fingerprint:** `07435df9cece`
+- **Context load:** 30763 tokens (123052 bytes) · signal **OK**
 
 ## Blockers
 - Fox Lock — Verify fingerprint stale vs patrol state
 
 ## Last verify
-- verify · exit 0 · lint typecheck test build pass; F7 chat tests green
+- verify · exit 0 · F9 marks feature — demo approved, committed
 
 ## Next patrol
 - fix gate
 
 ## Alfred
-- Fresh patrol — new chat; @preflight.json + STATE.md only
+- Fresh patrol — open new Agent chat; paste prompt from orientation.json → fresh_chat_prompt
+- Next chat: Alfred: read @gothamFiles/.gate/preflight.json @gothamFiles/.gate/STATE.md — fix blockers in orientation.json, then continue.

@@ -1,0 +1,15 @@
+{
+  "feature": "F9",
+  "verdict": "PASS",
+  "summary": "re-stamp after mobile liquid-glass docs pivot",
+  "at": "2026-07-29T09:03:24.244Z",
+  "tool": "impeccable-audit",
+  "report_hash": "ae03e539955dc5621d5d1ddb8e6c4faae8b5a51ba54994d1117354ba3bb1e06b",
+  "report_path": "gothamFiles/.gate/F9-impeccable-audit-report.md",
+  "command": "impeccable audit",
+  "source_fingerprint": "858d68028c071552e9ce",
+  "schema": 2,
+  "code_fingerprint": "d33134b0948ea1360946",
+  "source": "fox_spot_verify",
+  "spot_verified_at": "2026-07-29T09:01:16.815Z"
+}

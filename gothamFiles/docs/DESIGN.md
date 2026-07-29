@@ -12,26 +12,28 @@
 |-----------|-------|-------------------|
 | Industry | K–12 school communication (India) | Institutional trust, not startup flash; clarity over delight |
 | Audience | Parents + school staff | Parent UI: large touch, plain language; Admin: scannable tables |
-| Emotion | Calm, trustworthy, respectful | No gamification, no loud marketing; children's data feels protected |
-| Primary action | See child's day → act (message, pay, apply leave) | Dashboard and child switcher are hero — not generic SaaS home |
+| Emotion | Calm, trustworthy, respectful — **premium school warmth** on mobile | No gamification; children's data feels protected; mobile feels tactile and inviting |
+| Primary action | See child's day → act (message, pay, apply leave) | Child switcher + home briefing are heroes — not generic SaaS home |
 | Trust level | High — DPDP, minors' PII, fees | Explicit consent states; freeze/blocked states visible; no dark patterns |
 
-**One-line tone:** *Calm, trustworthy school companion — warm enough for families, precise enough for staff.*
+**One-line tone:** *Calm, trustworthy school companion — warm enough for families, precise enough for staff; mobile feels premium liquid-glass.*
 
 ## References
-- Bruce supplied (2026-07-24 → 2026-07-26): **Netflix-style profile switcher** for LinkedContact child select — hero art, curved “hill” glass sheet, compact avatar tiles; ClassSync teal brand + **dark glass** chrome (not Netflix black marketing chrome)
-- **2026-07-28:** No Figma — **source of truth** is the existing ClassSync app (React Native + admin web) and `DESIGN-TOKENS.md` / `@theme`; new work extends current patterns.
-- Category peers (pattern only, not copy): Google Classroom parent view (clarity), Razorpay checkout (payment trust), Kerala gov/edu portals (bilingual seriousness)
+- Bruce supplied (2026-07-24 → 2026-07-26): Netflix-style **interaction** for child switcher (grid + search when N>3) — **visual chrome superseded 2026-07-29**.
+- Bruce supplied (2026-07-29): Splash sample — **tactile / liquid-glass realism** (frosted slab, soft 3D depth, school-warm classroom atmosphere, teal + mint + cream). Copy in sample (“ClassLink”) is **wrong** — product is **ClassSync**; school may set display name later (product/config, not F22).
+- **2026-07-28:** No Figma — source of truth is ClassSync app + tokens; new work extends current patterns.
+- **2026-07-29 pivot (P001):** Mobile default flips from dark hill glass → **light liquid-glass**. Admin web unchanged.
+- Category peers (pattern only): Google Classroom parent view (clarity), Razorpay checkout (payment trust), Kerala gov/edu portals (bilingual seriousness)
 
 ## User journey (first win)
 
-**LinkedContact (mobile):** Login → mode (if dual-role) → **child switcher** → **dashboard** (attendance + today's summary) = first win.
+**LinkedContact (mobile):** Login → mode (if dual-role) → **child switcher** → **home briefing** (attendance + marks total + latest announces) = first win.
 
 **Teacher (mobile):** Login → mode → **today's class attendance** or **chat inbox** = first win.
 
 **Admin (web):** Login → **roster overview** or **unlinked/frozen queue** = first win.
 
-Design the **child switcher + dashboard shell** and **admin sidebar shell** before decorative marketing.
+Design **splash → auth → switcher → parent/teacher shells** in the new liquid-glass language before decorative marketing.
 
 ## Visual direction
 
@@ -39,34 +41,34 @@ Design the **child switcher + dashboard shell** and **admin sidebar shell** befo
 
 | Surface | App | Visual system |
 |---------|-----|----------------|
-| **Admin web** | `apps/admin` | Light-first, flat tokens, Tailwind `@theme`, shadcn — **§ DESIGN_SYSTEM §11** |
-| **Mobile app** | `apps/mobile` | Dark hill glass default, hero + curved sheets, liquid/tactile glass — **§ below + DESIGN_SYSTEM §12** |
+| **Admin web** | `apps/admin` | Light-first, flat tokens, Tailwind `@theme`, shadcn — **DESIGN_SYSTEM §11** (unchanged by P001) |
+| **Mobile app** | `apps/mobile` | **Light tactile / liquid-glass realism** default — **§ below + DESIGN_SYSTEM §12**; F17 optional dark remap |
 
-Recent hero/glass/tactile polish (**2026-07-28**) applies **only to the mobile app**. Admin login and all `/admin/*` screens stay on the existing light AuthLayout / AppShell — no `HillHeroTitles`, no `GlassPressable`, no `profileSheet*` tokens in admin CSS.
+### Branding
 
-- **Mood:** Calm institutional trust with Kerala clay hero atmosphere on **mobile** — not cold corporate, not playful ed-tech
-- **Theme (mobile):** **Dark hill glass is the default shell** (auth, child switcher, dashboard, tabs). **Light theme** is a first-class alternate via **F17** appearance switcher (persist user preference). Admin web stays **light-first** (flat tokens).
-- **Density:** Spacious on mobile (44px min touch); balanced-compact on admin tables
-- **Typography feel:** Humanist sans with full Malayalam coverage — IBM Plex Sans + Noto Sans Malayalam fallback
-- **Corner & shape:** Subtle rounded (8px cards, 6px inputs); **mobile-only** auth/switcher hill curve (soft upward arc, not toy blobs)
-- **Motion:** State-only (150–300ms, ease-out-quart) — overlays, drawers, menus; no page-load choreography or bounce/gamification. See `gothamFiles/docs/DESIGN_SYSTEM.md` §11.
+- **Product name:** ClassSync (i18n `app.name`). Sample “ClassLink” / sample tagline are **not** product copy.
+- **School display name:** Future config (school can rename in production) — out of F22; do not hardcode a school name into the shell.
+- **Primary teal (mobile):** `#00756E` (sample) — CTAs, logo, active states. Admin web may keep `#0D6B5C` until Bruce syncs brand globally.
+- **Mint / seafoam:** glass edge highlights, secondary washes — not purple, not cold navy.
+- **Cream / warm neutrals:** atmospheric backgrounds (classroom/study softness) — not flat pure white void.
 
-### Mobile app only — dark hill glass (`apps/mobile`)
+### Mobile app only — light liquid-glass (`apps/mobile`) — P001 / F22
 
-**Not used on admin web.** Bruce-approved 2026-07-21; hill theme 2026-07-26; hero polish 2026-07-28.
+**Not used on admin web.**
 
-- **Scope:** **`apps/mobile` only** — **`apps/admin` unchanged** (flat light tokens, DESIGN_SYSTEM §11).
-- **Hero:** `classsync-hero` clay art as atmospheric background (centered/cropped) + vertical **scrim** (same stops as switcher/auth).
-- **Hill titles (shared):** `HillHeroTitles` — small centered **ClassSync** brand + large centered title (welcome / Sign in / Whose day?). Text shadow for AA on imagery — **no opaque title chips** on these screens. Component: `apps/mobile/src/components/HillHeroTitles.tsx`.
-- **Hill sheet:** `HillCap` curve + body share **one** `profileSheetGlass` fill; sheet pins to physical bottom (no transparent safe-area strip). Geometry tokens: `hill.overlap` / `hill.cap`.
-- **Auth stack:** `AuthHeroLayout` — hero band (lang + titles) + hill sheet; short forms **vertically balanced** in the sheet (not top-stuck with empty void below). Visible field labels + placeholders; inset `glass.fieldFill` / `fieldBorder`.
-- **Tactile liquid glass:** `GlassSurface` / `GlassPressable` / `GlassPrimaryButton` — blur + specular, press scale/opacity (`glass.pressScale` / `pressOpacity`), light haptics on primary actions. Mobile only.
-- **Glass applies to:** auth/welcome sheets, child switcher sheet, dashboard panels, top chrome, bottom dock, chips.
-- **Tokens:** `profileSheet*` + `field*` + dark `glass.*` — `apps/mobile/src/theme/tokens.ts` ↔ `DESIGN-TOKENS.md` § Mobile.
-- **Brand:** primary teal `#0D6B5C` for CTAs / FAB; light text on dark glass (`profileSheetText`).
-- **Child switcher:** ≤2 children one row; ≤3 fill 2×2 without search; **>3** shows first three + **Search account** → browse list with search. Same hill titles + scrim as auth/welcome.
-- **Dashboard / shell:** Same dark ambient + dark glass panels/dock — one vibe from welcome → login → switcher → tabs.
-- **Appearance (F17):** Explicit light/dark control in More (or settings); default dark until user chooses; do not rely on OS-only unless also offering a manual switch.
+- **Mood:** Premium school warmth — frosted glass over soft, out-of-focus school atmosphere; tactile depth (soft shadows, specular edges); calm, not playful ed-tech cartoons as UI chrome.
+- **Default appearance:** **Light liquid-glass**. Dark = F17 alternate remapped to the **same** glass language (no revival of navy hill `#1e2736` as default).
+- **Splash:** Full-bleed warm atmosphere + thick rounded frosted panel; ClassSync wordmark + emblem; loading indicator; optional 3D sticker art (home/school metaphor) — assets owned under `apps/mobile` assets.
+- **Shell:** Soft high-radius frosted panels/chrome/dock over ambient; blur + translucent fills (`glass.*` light tokens); tactile press (scale/opacity + light haptics).
+- **Auth / welcome / mode:** Same glass language — **retire dark hill curve as the default composition**. Prefer frosted content panel over atmospheric hero (layout may change entirely under F22). Shared brand/title treatment (evolve `HillHeroTitles` → liquid-glass title stack or replace).
+- **Child switcher:** Keep **behavior** (≤2 one row; ≤3 → 2×2; >3 → first three + search). Rebuild **layout** in light glass + soft tiles.
+- **Parent home (F18):** Briefing cards as liquid-glass surfaces; child context always visible; deep-links to attendance / marks / announce.
+- **Teacher shell:** Matching light glass chrome; tabs optimized for speed (attendance, chat, announce, more).
+- **Density:** Spacious mobile (44px min touch); Malayalam wrap on CTAs.
+- **Typography:** IBM Plex Sans + Noto Sans Malayalam (unchanged).
+- **Motion:** State-only 150–300ms ease-out-quart; tactile press; respect Reduce Motion. Splash may use restrained presence motion (≤2–3 intentional beats) — no bounce/gamification.
+- **Tokens:** Light `glass.*` + warm ambient + mobile primary `#00756E` — `apps/mobile/src/theme/tokens.ts` ↔ `DESIGN-TOKENS.md` § Mobile.
+- **Scope of F22:** Entire mobile layout/shell redesign across existing screens; IA may evolve to match FEATURE_LIST (especially F18 home). **Admin/API unchanged.**
 
 ## Anti-slop rules (project-specific)
 
@@ -77,24 +79,26 @@ Alfred MUST NOT use unless DESIGN.md explicitly allows:
 - [ ] Identical 3-column feature card grid on login or dashboard
 - [ ] shadcn defaults unmodified on a DPDP-trust product
 - [ ] Hardcoded Tailwind arbitrary values or raw palette (`bg-red-500`, `pt-[10px]`)
-- [ ] Light mint “reference glass” wash on **mobile** after hill theme — mobile shell is dark glass unless F17 light mode
-- [ ] Mismatched curve vs body opacity on **mobile** hill sheets (one fill only)
-- [ ] Opaque title chips on **mobile** welcome / auth / switcher (use `HillHeroTitles` + scrim + text shadow)
-- [ ] Text on **mobile** hero without scrim or text shadow (must stay AA-readable)
-- [ ] Divergent hero headings across **mobile** welcome / login / child switcher (one shared pattern)
-- [ ] Porting hill glass, `GlassPressable`, or `profileSheet*` tokens to **admin web**
+- [ ] Reviving **dark navy hill** (`#1e2736` / Netflix-black chrome) as mobile **default** after P001
+- [ ] Using sample **ClassLink** / sample tagline as product copy
+- [ ] Opaque title chips that fight frosted glass readability
+- [ ] Porting mobile liquid-glass / `GlassPressable` / `profileSheet*` to **admin web**
+- [ ] Flat single-color mobile backgrounds with no atmosphere (sample requires soft depth)
 
 **Positive rules (ClassSync-specific):**
 1. **Child context always visible** in LinkedContact mode — name chip or switcher persistent after first select.
 2. **Consent and freeze states** use dedicated semantic tokens (`warning`, `blocked`) — never generic gray alone.
 3. **Malayalam strings** must not clip or truncate in buttons — allow wrap / min-height on primary actions.
-4. **One appearance language on mobile** across welcome → auth → switcher → dashboard → dock (F17 light mode remaps the same semantic surfaces).
-5. **Mobile hill hero titles** always via `HillHeroTitles` (`apps/mobile`) — never invent a parallel brand/title stack per screen; **admin web** keeps AuthLayout card headings.
+4. **One appearance language on mobile** across splash → auth → switcher → dashboard → dock (F17 dark remaps the same surfaces).
+5. **Shared title/brand stack** on splash/auth/switcher — one pattern; ClassSync via i18n until school display-name exists.
+6. **Glass is tactile:** blur + specular + press feedback; not flat white cards with a blur filter bolted on.
 
 ## Quality checks (before demo approval)
-- [ ] Squint test: blurred UI still feels calm/trustworthy, not generic dashboard
-- [ ] Word swap: copy sounds like a school notice, not a fintech ad
-- [ ] Competitor test: related to classroom apps, not a clone of Stripe or Notion
+- [ ] Squint test: still calm/trustworthy school app — premium glass, not generic fintech dark mode
+- [ ] Word swap: copy sounds like a school notice, not a startup ad
+- [ ] Competitor test: related to classroom/parent apps, not Stripe/Notion clones
+- [ ] Brand test: first screens read as ClassSync (or school display-name), not ClassLink
+- [ ] AA contrast on frosted light surfaces (teal on mint/cream; charcoal on frost)
 
 ## Open questions
-- *(none — tone inferred from brief + grill)*
+- *(none locked for P001 — school display-name deferred; F17 dark remaps after light shell ships)*

@@ -1,7 +1,7 @@
 # Edge Cases — discovery harvest
 
-> Source: grill-with-docs session 2026-07-16. Feed into PRD ACs at feature writing.
-> Status: **spine + module grill complete (Q1–Q21)** — Tower spine accepted; single-school. Ready for FEATURE_LIST after Bruce *proceed* (optional module Tower).
+> Source: grill-with-docs session 2026-07-16; parent-home grill 2026-07-29 (F18–F21). Feed into PRD ACs at feature writing.
+> Status: **spine + module grill complete**; **parent home briefing split accepted** (F18–F21 + F11 refine).
 
 ## Identity & linkage
 - **[confirmed]** Adult on the app is a **LinkedContact**, not only a legal “parent”
@@ -35,6 +35,10 @@
 
 ## Attendance
 - **[confirmed]** v1: ClassTeacher marks **daily** attendance for main class only
+- **[confirmed]** Day statuses: **Present** | **Absent** | **Leave** (teacher/Admin marks) + **Unmarked** (no row yet — display-only)
+- **[confirmed]** Unmarked ≠ Absent — unmarked = roll not taken; absent = not in school and not Leave
+- **[confirmed]** Pending leave request is **F11 application state**, not an attendance enum
+- **[confirmed]** Parent glass calendar borders (F19): Present `success` · Leave `danger` · Absent `warning` · Unmarked past/today `info` · Future **no border** (still tappable for planned leave)
 - **[confirmed]** Corrections: ClassTeacher + Admin override; audit log; re-notify LinkedContacts on status change
 - **[edge case]** Substitute / ClassTeacher absent — no mark that day unless Admin temporarily assigns ClassTeacher
 - **[edge case]** Correction after LinkedContact already notified — must re-notify; old push may still be on device
@@ -79,12 +83,16 @@
 
 ## Leave
 - **[confirmed]** ClassTeacher approves; Admin override; keep attendance consistent
+- **[confirmed]** LinkedContact may request **multi-day consecutive** leave and **future planned** dates (F11); entry from F19 calendar
 - **[edge case]** Leave approved after ClassTeacher already marked Present — correction flow required
+- **[edge case]** Leave range overlapping Present days — block or fail clearly; approve may correct Present→Leave with audit
 - **[edge case]** Two LinkedContacts submit overlapping leave — dedupe / one application per student+date range
 - **[edge case]** Freeze — cannot submit leave from app
 
 ## Announcements
 - **[confirmed]** Admin: school / class / division / student; ClassTeacher: main class only
+- **[confirmed]** Parent inbox (F21): newest first; search title/body; chips **All · General · Marks**; home teaser = latest 3 of All (F18)
+- **[confirmed]** SubjectTeacher structured **ad-hoc** marks publish auto-posts **Marks-typed** announce (F20→F21); ClassTeacher not required to re-type
 - **[edge case]** Student-targeted announcement visible to all LinkedContacts of that student
 - **[edge case]** Frozen contacts skipped; Admin sees undeliverable count
 - **[edge case]** Edit/recall after send — v1 append correction vs delete (note for PRD)
@@ -102,7 +110,16 @@
 
 ## Marks / reports
 - **[confirmed]** Draft until teacher **Publish**; then visible to LinkedContacts
+- **[confirmed]** **Defined exam** (F20): Admin names/orders school-year exams; subject teachers pick exam on publish; teachers do not invent defined-exam titles
+- **[confirmed]** **Ad-hoc** (F20): structured publish with `exam_id` null + auto Marks announce; **excluded** from dashboard total and exam compare
+- **[confirmed]** Parent home total (F18): **running sum** of published subject scores for latest defined exam with ≥1 published mark; caption `obtained / subjects published`
+- **[confirmed]** Parent marks modal: previous | current | subject-wise link; subject compare selects up to **3** published defined exams
 - **[edge case]** Partial publish (one subject out of exam set) — parents see uneven set; OK if labeled
 - **[edge case]** Unpublish / correction after publish — re-notify; audit
 - **[edge case]** ClassTeacher reads drafts across subjects; cannot publish another teacher’s subject without assignment
 - **[edge case]** Freeze — LinkedContacts cannot see newly published; staff retain access
+- **[edge case]** Fewer than 2 published defined exams for a subject — hide compare; show empty hint
+
+## Parent home (F18–F21 grill 2026-07-29)
+- **[confirmed]** Home is an **at-a-glance briefing** composing existing signals — not hollow homework/timetable until a teacher publish workflow exists
+- **[confirmed]** M2 build order: **F20 → F21 → F19 → F11 → F18**

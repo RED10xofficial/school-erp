@@ -1,12 +1,8 @@
 {
-  "at": "2026-07-24T13:52:11.955Z",
-  "feature": "F7",
-  "task_id": "T9",
-  "sha": "791c516",
-  "header": "feat(f7): ac 9 mid-freeze in-flight send fails closed no partial deliver",
-  "files": [
-    "apps/api/src/modules/chat/chat-store.ts",
-    "apps/api/src/modules/chat/f7-chat.test.ts",
-    "project-status.yml"
-  ]
+  "feature": "F9",
+  "commit": "c54e637",
+  "at": "2026-07-29T09:04:10.304Z",
+  "message": "feat(F9): marks & reports publish — API, mobile screens, i18n",
+  "status": "done",
+  "demo_approved": true
 }

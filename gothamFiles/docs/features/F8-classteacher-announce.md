@@ -35,7 +35,8 @@ As a ClassTeacher, I want to announce information to my main class only so that 
 
 ## Out of Scope (this feature)
 - Admin school-wide announce (F10)
-- SubjectTeacher announce
+- SubjectTeacher free-text class announce
+- SubjectTeacher **Marks-typed** auto-announce from ad-hoc/defined publish — **F20 / F21**
 
 ## Risk
 - Level: low

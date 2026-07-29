@@ -1,7 +1,7 @@
-# Environment procurement plan — 2026-07-28
+# Environment procurement plan — 2026-07-29
 
 **Profile:** mobile
-**Preset:** none
+**Preset:** react-native-mobile
 **Skill manifest:** approved
 **MCP detected in workspace:** none (mcps/ not in project — Bruce confirms in Cursor Settings)
 
@@ -20,6 +20,7 @@ Alfred **must** read `environment-procurement.md` and present this table to Bruc
 | hooks.tier3_git | hooks | Git pre-commit Gatekeeper (tier 3) | no | alfred_on_approval | After Alfred runs alfred-hooks.mjs install: git config core.hooksPath .githooks |
 | plugin.alfred | plugin | Alfred Cursor plugin (optional zero-copy path) | no | bruce_manual | Cursor marketplace → install Alfred plugin → say Alfred ready in any project |
 | plugin.context7 | plugin | Context7 Cursor plugin | no | bruce_manual | Cursor marketplace → Context7 plugin (enables MCP server) |
+| cli.playwright | cli | Playwright browsers installed | no | alfred_on_approval | npx playwright install (after Bruce approves) |
 
 ## After Bruce *proceed*
 

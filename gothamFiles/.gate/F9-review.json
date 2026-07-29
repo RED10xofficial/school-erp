@@ -1,0 +1,53 @@
+{
+  "feature": "F9",
+  "at": "2026-07-28T17:08:30.000Z",
+  "review_method": "inline_fallback",
+  "bugbot_verdict": "PASS",
+  "security_verdict": "PASS",
+  "findings_count": 2,
+  "fixed_count": 1,
+  "subagent_failures": [
+    {
+      "id": "01cc67d1-aeaf-407f-b20f-815c0450258f",
+      "role": "bugbot",
+      "reason": "usage_limit"
+    },
+    {
+      "id": "76787aee-83db-412e-ad69-57777e7d82c7",
+      "role": "security-review",
+      "reason": "usage_limit"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "FAIL",
+      "source": "pragmatist",
+      "issue": "TeacherMarksRosterScreen hid the entire roster when save/publish set error — drafts unreachable after a failed save",
+      "fixed": true,
+      "file": "apps/mobile/src/screens/TeacherMarksRosterScreen.tsx"
+    },
+    {
+      "severity": "CONCERNS",
+      "source": "red-teamer",
+      "issue": "ParentHome still shows dashboard overall_score placeholder/trend when marks API returns 403 (frozen) — ParentMarksScreen handles freeze correctly; home card remains soft",
+      "fixed": false,
+      "file": "apps/mobile/src/screens/ParentHomeScreen.tsx"
+    }
+  ],
+  "passes": {
+    "red_teamer": [
+      "Parent detail only opens for status===published; 403/404 treated as not published",
+      "Teacher 403 without TeachingAssignment surfaces notAssigned banner",
+      "IDs encodeURIComponent’d; auth via Bearer from session only"
+    ],
+    "security_auditor": [
+      "All marks clients hit OpenAPI paths only",
+      "Draft write/publish/parent read enforce server-side scope (AC 2/7/8 covered in API tests)",
+      "No secrets or raw PII logged from mobile marks screens"
+    ],
+    "pragmatist": [
+      "Screen split matches screen-map; one primary UI unit per file under 300 lines after roster row extract",
+      "i18n EN+ML keys present; no invented endpoints"
+    ]
+  }
+}
