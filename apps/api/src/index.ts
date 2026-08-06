@@ -71,6 +71,11 @@ import {
   sendChatMessageRoute,
 } from './modules/chat/routes';
 import {
+  getAdminAnnouncementsRoute,
+  postAdminAnnouncementRoute,
+  requireAdminAnnounceCreate,
+} from './modules/announcements/admin-announce-routes';
+import {
   getLinkedContactAnnouncementsRoute,
   getTeacherAnnouncementsRoute,
   postTeacherAnnouncementRoute,
@@ -247,6 +252,14 @@ app.post(
   ...teacherAttendance,
   rateLimit({ windowSecs: 60, maxRequests: 10, keyPrefix: 'rl:announce_create' }),
   postTeacherAnnouncementRoute,
+);
+app.get('/v1/admin/announcements', ...adminRoster, getAdminAnnouncementsRoute);
+app.post(
+  '/v1/admin/announcements',
+  sessionAuth,
+  requireAdminAnnounceCreate,
+  rateLimit({ windowSecs: 60, maxRequests: 10, keyPrefix: 'rl:admin_announce_create' }),
+  postAdminAnnouncementRoute,
 );
 app.get(
   '/v1/linked-contact/announcements',

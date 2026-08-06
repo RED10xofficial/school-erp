@@ -147,7 +147,9 @@ Bruce approves demo only — not Robin internals.
 
 ## Wave patrol (fresh context — sub-steps 2, 3, 4)
 
-When `orientation.json` → `wave_auto_dispatch: true`, Alfred dispatches **one Task per pending execution task** (`FN-tasks.json`) — main thread stays lean; implementation/tests run in fresh subagent context.
+When `orientation.json` → `sequential_dispatch: true` (laptop / `max_parallel_tasks=1`), **do not** dispatch Wave/Robin Tasks — complete work in the main thread one task at a time.
+
+When `orientation.json` → `wave_auto_dispatch: true` **and** `sequential_dispatch: false`, Alfred dispatches **one Task per pending execution task** (`FN-tasks.json`) — main thread stays lean; implementation/tests run in fresh subagent context.
 
 **Fox:** `node scripts/alfred-fox.mjs --wave [--feature FN] [--sub-step N]` → `gothamFiles/.gate/FN-wave.json`
 
@@ -195,7 +197,8 @@ Fox now emits a **dependency DAG** with `file_ownership[]` per wave:
 
 **Sub-steps that stay main thread:** 0, 1 (OpenAPI), 4.5, 5 (demo).
 
-Disable: `custom.toml → wave_executor = false` or `wave_auto_dispatch = false`.
+Disable fan-out: `alfred.toml → max_parallel_tasks = 1` (laptop default) or `wave_executor = false`.  
+Note: `wave_auto_dispatch = false` alone only blocks *silent* auto-dispatch — `wave_opportunity` can still appear unless sequential/`wave_executor` is off.
 
 ---
 

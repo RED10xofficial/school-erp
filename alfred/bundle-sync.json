@@ -1,14 +1,14 @@
 {
   "synced": true,
-  "built_at": "2026-07-28T10:38:58.863Z",
-  "source_fingerprint": "524134ab383777ed003b6586c9262c27738e610a4a4b4e9d66622d5d1b786c4a",
-  "bundle_fingerprint": "d328c23c267731c71c059a7a8b5ad28f7e051f725d2b5b8038439f03777b32d2",
+  "built_at": "2026-08-05T10:28:53.952Z",
+  "source_fingerprint": "993fb07cd146c6184fe6e889dc69e7206895fe277f7d057ff16c839d2f05c042",
+  "bundle_fingerprint": "19a55d2c2d479dbfdf00638ed208c4b354e1184734ce51547d328e6ebfa169e4",
   "skills": [
     ".cursor/skills/alfred",
     ".cursor/skills/impeccable",
     ".cursor/skills/production-readiness",
     ".agents/skills/caveman"
   ],
-  "file_count": 204,
+  "file_count": 229,
   "check": "node scripts/alfred-build-bundle.mjs --check"
 }

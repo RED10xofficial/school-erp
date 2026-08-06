@@ -15,7 +15,8 @@
 # E2E journey tests (feature sub-step 2.5). Default off — set true for web-app E2E ceremony.
 e2e_required = false
 
-# Block agent edits to deployed Alfred (.cursor/skills/alfred, scripts/alfred-*, hooks).
+# Block agent edits/shell mutations of deployed Alfred (.cursor/skills/alfred, scripts/alfred-*, hooks).
+# Ceremony mismatch → change knobs in THIS file; never patch gate scripts. Nuclear escape: false.
 protect_alfred_infra = true
 
 # Block demo without smoke pass.
@@ -44,9 +45,17 @@ sast_required = false
 
 # Playwright journeys + a11y/screenshots on web-app (rendered quality gate).
 rendered_quality_required = true
+# Mobile/desktop demo: smoke checklist + device screenshots (opt out: ui_demo_evidence_required = false)
+ui_demo_evidence_required = true
 
 # Impeccable craft on UI steps (design_system + sub-steps 0/4/4.5). Auto-off api/cli/library.
 impeccable_required = true
+
+# L3 design revision sweep — reference screens before app-wide propagate (see design-sweep.md).
+design_sweep_reference_screens = 2
+
+# Pause propagate every N screens so Bruce can continue next session (design-sweep.json checkpoint).
+design_sweep_checkpoint_every = 3
 
 # Skip observability sub-step 3.5 on gotham-lite / bat-signal (reason logged in notes[]).
 skip_observability_lite = true
@@ -71,6 +80,9 @@ client_acceptance_required = false
 
 # lite | standard | enterprise — Fox infers from FEATURE_LIST size when empty.
 ceremony_tier = ""
+
+# auto | manual — auto merges delivery tier presets; explicit keys in this file always win.
+delivery_mode = "auto"
 
 # -----------------------------------------------------------------------------
 # Loop, graph, and autonomy
@@ -115,6 +127,13 @@ voice = "terse"
 # Distill preflight to alfred-lean.md shard (token savings).
 lean_compact = true
 
+# Instruction weight for Bruce's Cursor model — gates unchanged.
+# auto | frontier | standard | compact — see context-profiles.md
+context_profile = "auto"
+
+# Compile feature-loop sub-step only → gothamFiles/.gate/playbook-current.md (token savings).
+playbook_substep_compile = true
+
 # Max files in preflight.json files[] (Fox clamps to internal cap).
 max_context_files = 3
 
@@ -124,6 +143,26 @@ context_rotate_tokens = 60000
 
 # Laptop preset — skips per-edit hook verify during scaffold; demo gates stay strict.
 laptop_mode = true
+
+# -----------------------------------------------------------------------------
+# Graphify — optional codebase knowledge graph (offered at environment procurement)
+# -----------------------------------------------------------------------------
+
+# Offer Graphify when estate is large, retrofit/hybrid/migrate, or many features.
+graphify_auto_offer = true
+
+# Source-file count threshold for large-estate offer (Tree-sitter walk; excludes node_modules).
+graphify_offer_threshold_files = 200
+
+# Build graph with --code-only (no doc/PDF LLM extraction — privacy-friendly default).
+graphify_code_only = true
+
+# Set true after Fox --graphify-install succeeds.
+graphify_enabled = false
+
+# Concurrent Task/Robin fan-out cap. 1 = sequential main-thread (M2/laptop safe).
+# 0 = unlimited (team parallel_owners + wave_auto_dispatch). Default follows laptop_mode.
+max_parallel_tasks = 1
 
 # Bruce approves demos by default; risk = standing-order low-risk auto-approve only.
 approval_policy = "bruce"
@@ -139,10 +178,10 @@ kickoff_research = false
 # Wave, Robin, worktrees, change folders
 # -----------------------------------------------------------------------------
 
-# Fresh Task per FN-tasks.json entry on sub-steps 2–4.
+# Fresh Task per FN-tasks.json entry on sub-steps 2–4 (ignored when max_parallel_tasks=1).
 wave_executor = true
 
-# Auto-dispatch Wave when 2+ pending tasks (requires wave_executor).
+# Auto-dispatch Wave when 2+ pending tasks (requires wave_executor + parallel_owners).
 wave_auto_dispatch = false
 
 # Auto-dispatch Robin for parallel owners (requires team.collaboration).

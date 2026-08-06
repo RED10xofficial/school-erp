@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, glass, radius } from '../theme/tokens';
+import { colors, radius } from '../theme/tokens';
 import { GlassSurface } from './GlassSurface';
 
 type GlassPanelProps = {
@@ -9,16 +9,16 @@ type GlassPanelProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Dark frosted panel — liquid glass language (mobile-only). */
+/** Frosted panel — light liquid glass (mobile-only). */
 export function GlassPanel({ children, style }: GlassPanelProps) {
   return (
-    <GlassSurface variant="panel" borderRadius={radius.xl} style={style}>
+    <GlassSurface variant="panel" borderRadius={radius.glass} style={style}>
       {children}
     </GlassSurface>
   );
 }
 
-/** Primary CTA — solid primary for AA; glossy glass cap on top. */
+/** Primary CTA — solid teal pill + thin top gloss (mockup). */
 export function GlassPrimaryButtonShell({
   children,
   style,
@@ -30,8 +30,7 @@ export function GlassPrimaryButtonShell({
 }) {
   return (
     <View style={[styles.primaryWrap, style, pressed && styles.primaryPressed]}>
-      <View style={styles.primaryFill} />
-      <View pointerEvents="none" style={styles.primarySpecular} />
+      <View pointerEvents="none" style={styles.primaryGloss} />
       <View style={styles.primaryContent}>{children}</View>
     </View>
   );
@@ -39,42 +38,35 @@ export function GlassPrimaryButtonShell({
 
 const styles = StyleSheet.create({
   primaryWrap: {
-    borderRadius: radius.xl,
+    borderRadius: radius.full,
     overflow: 'hidden',
-    minHeight: 48,
+    minHeight: 56,
     justifyContent: 'center',
     position: 'relative',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: colors.primaryBrand,
     ...Platform.select({
       ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 10,
+        shadowColor: '#005A5A',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.28,
+        shadowRadius: 12,
       },
-      android: { elevation: 4 },
+      android: { elevation: 5 },
     }),
   },
-  primaryFill: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.primary,
-  },
-  primarySpecular: {
+  primaryGloss: {
     position: 'absolute',
     top: 0,
-    left: '6%',
-    right: '6%',
-    height: '42%',
-    backgroundColor: glass.liquidSpecular,
-    borderBottomLeftRadius: 9999,
-    borderBottomRightRadius: 9999,
+    left: 0,
+    right: 0,
+    height: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
   },
   primaryContent: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
   primaryPressed: {
     opacity: 0.94,

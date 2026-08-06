@@ -41,6 +41,7 @@ Required fields: `timestamp`, `level`, `service`, `trace_id`, `message`.
 - Fee: payment initiated, webhook processed, idempotent skip
 - Marks: publish action
 - ClassTeacher announce: create (`announce.create` audit + delivered/skipped counts); list teacher/parent INFO; auth deny WARN
+- Admin announce: create (`admin_announce.create` audit + delivered/skipped); list INFO; validation/auth deny WARN+audit
 - AI: invoke (prompt_hash only — no child name), scrub failure abort
 
 ## 4. Error capture

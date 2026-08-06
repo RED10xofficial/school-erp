@@ -33,6 +33,20 @@ As a LinkedContact or SubjectTeacher, I want a chat thread per student and subje
 - [x] OWASP relevance: IDOR, XSS
 - [x] Concurrent access risk: Y — message ordering
 
+## Architecture class
+- Class: realtime
+- Peak load (this feature): ~100 concurrent; ~5 msg/s school-wide chat peak
+- Write path (planned): KV chat message put (ceiling until D1)
+- Read path (planned): REST thread list/messages poll (TanStack Query)
+- ADR required: N — no WS/SSE/Redis; ADR-001
+
+## Non-functional
+- p95 latency target: < 400 ms send/list
+- Sustained write rate: < 5 msg/s school-wide
+- Fan-out ceiling: N/A (per-thread; multi-LinkedContact read of same thread)
+- Degradation: 429 on send rate-limit; client retry
+- Load test stub: none at school scale
+
 ## Feature flag
 - Required: N
 

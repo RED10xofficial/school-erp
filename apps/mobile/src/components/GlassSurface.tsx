@@ -13,6 +13,8 @@ type GlassSurfaceProps = {
   style?: StyleProp<ViewStyle>;
   /** Extra top specular band (liquid glass). */
   liquid?: boolean;
+  tinted?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
 };
 
 function fillForVariant(variant: GlassSurfaceVariant) {
@@ -30,9 +32,11 @@ function fillForVariant(variant: GlassSurfaceVariant) {
 
 function blurIntensityForVariant(variant: GlassSurfaceVariant) {
   if (Platform.OS === 'ios') {
-    return variant === 'field' || variant === 'chip' ? 32 : glass.blurIntensity;
+    if (variant === 'panel') return 52;
+    return variant === 'field' || variant === 'chip' ? 28 : glass.blurIntensity;
   }
-  return variant === 'field' || variant === 'chip' ? 28 : 36;
+  if (variant === 'panel') return 48;
+  return variant === 'field' || variant === 'chip' ? 24 : 36;
 }
 
 /** Shared frosted stack — panel, chrome, inset fields (mobile-only). */
@@ -41,7 +45,9 @@ export function GlassSurface({
   variant = 'panel',
   borderRadius = radiusTokens.xl,
   style,
-  liquid = true,
+  liquid = variant === 'panel',
+  tinted = variant === 'panel',
+  contentStyle,
 }: GlassSurfaceProps) {
   const intensity = blurIntensityForVariant(variant);
   const fill = fillForVariant(variant);
@@ -59,10 +65,31 @@ export function GlassSurface({
         />
       )}
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
+      {tinted ? (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: glass.tint }]} />
+      ) : null}
       {liquid ? (
         <>
           <View pointerEvents="none" style={[styles.specularBand, { borderTopLeftRadius: borderRadius, borderTopRightRadius: borderRadius }]} />
           <View pointerEvents="none" style={styles.liquidSheen} />
+        </>
+      ) : null}
+      {variant === 'panel' ? (
+        <>
+          <View
+            pointerEvents="none"
+            style={[
+              styles.rimTop,
+              { borderTopLeftRadius: borderRadius, borderTopRightRadius: borderRadius },
+            ]}
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.rimLeft,
+              { borderTopLeftRadius: borderRadius, borderBottomLeftRadius: borderRadius },
+            ]}
+          />
         </>
       ) : null}
       <View
@@ -72,7 +99,7 @@ export function GlassSurface({
           { borderRadius },
         ]}
       />
-      {children ? <View style={styles.content}>{children}</View> : null}
+      {children ? <View style={[styles.content, contentStyle]}>{children}</View> : null}
     </View>
   );
 }
@@ -134,10 +161,26 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 9999,
     borderBottomRightRadius: 9999,
   },
+  rimTop: {
+    position: 'absolute',
+    top: 0,
+    left: 8,
+    right: 8,
+    height: 3,
+    backgroundColor: glass.chromeShine,
+  },
+  rimLeft: {
+    position: 'absolute',
+    top: 12,
+    bottom: 18,
+    left: 0,
+    width: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+  },
   hairlineBorder: {
     ...StyleSheet.absoluteFillObject,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: glass.chromeBorder,
+    borderWidth: 2,
+    borderColor: glass.edgeBorder,
   },
   fieldBorder: {
     ...StyleSheet.absoluteFillObject,

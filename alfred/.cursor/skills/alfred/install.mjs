@@ -22,6 +22,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 import { printBatSignal, printSignalLost } from './vendor/bat-signal.mjs';
+import { installAlfredRules } from './vendor/scripts/alfred-rules.mjs';
 
 const skillRoot = dirname(fileURLToPath(import.meta.url));
 const vendorRoot = join(skillRoot, 'vendor');
@@ -31,6 +32,20 @@ const jsonOut = args.has('--json');
 const doInstall = args.has('--install');
 const doCheck = args.has('--check') || (!doInstall && args.size === 0);
 const pruneBundle = args.has('--prune-bundle');
+const profileIdx = process.argv.indexOf('--profile');
+const installProfile =
+  profileIdx !== -1 && process.argv[profileIdx + 1] ? process.argv[profileIdx + 1].toLowerCase() : null;
+
+function presetFileForProfile(profile) {
+  const map = {
+    api: 'express-api.toml',
+    web: 'nextjs-saas.toml',
+    mobile: 'react-native-mobile.toml',
+    cli: 'firm-lite.toml',
+    'firm-lite': 'firm-lite.toml',
+  };
+  return map[profile] ?? `${profile}.toml`;
+}
 const MAKER_ONLY_SCRIPTS = [
   'alfred-audit-smoke.mjs',
   'alfred-benchmark-smoke.mjs',
@@ -46,8 +61,15 @@ const MAKER_ONLY_SCRIPTS = [
 const THEMED_OK = {
   skill: 'Alfred      · at your service',
   ponytail: 'Ponytail    · Manor discipline fitted',
+  alfred_voice: 'Voice       · butler tone secured',
   tailwind_design: 'Design      · cave tokens secured',
   code_structure: 'Structure   · file boundaries secured',
+  secrets_safety: 'Vault       · secrets discipline armed',
+  gate_honesty: 'Gatekeeper  · honest verdicts bound',
+  react_patterns: 'Frontend    · React patterns fitted',
+  api_contracts: 'Contracts   · API boundaries set',
+  graphify: 'Graph       · graph-first navigation',
+  alfred_project: 'Manor       · Alfred project rule inscribed',
   hooks: 'Bat-signal  · session hooks armed',
   hook_scripts: 'Fox         · surveillance online',
   scripts: 'Bat-computer· patrol scripts deployed',
@@ -103,9 +125,51 @@ const CHECKS = [
   { id: 'skill', label: 'Alfred skill', path: '.cursor/skills/alfred/SKILL.md', required: true },
   { id: 'ponytail', label: 'Ponytail rule', path: '.cursor/rules/ponytail.mdc', required: true },
   {
+    id: 'alfred_voice',
+    label: 'Alfred voice rule',
+    path: '.cursor/rules/alfred-voice.mdc',
+    required: true,
+  },
+  {
+    id: 'secrets_safety',
+    label: 'Secrets safety rule',
+    path: '.cursor/rules/secrets-safety.mdc',
+    required: true,
+  },
+  {
+    id: 'gate_honesty',
+    label: 'Gate honesty rule',
+    path: '.cursor/rules/gate-honesty.mdc',
+    required: true,
+  },
+  {
     id: 'tailwind_design',
     label: 'Tailwind v4 design rule',
     path: '.cursor/rules/tailwind-design.mdc',
+    required: false,
+  },
+  {
+    id: 'react_patterns',
+    label: 'React patterns rule',
+    path: '.cursor/rules/react-patterns.mdc',
+    required: false,
+  },
+  {
+    id: 'api_contracts',
+    label: 'API contracts rule',
+    path: '.cursor/rules/api-contracts.mdc',
+    required: false,
+  },
+  {
+    id: 'graphify',
+    label: 'Graphify rule',
+    path: '.cursor/rules/graphify.mdc',
+    required: false,
+  },
+  {
+    id: 'alfred_project',
+    label: 'Alfred project rule',
+    path: '.cursor/rules/alfred-project.mdc',
     required: true,
   },
   {
@@ -162,23 +226,49 @@ function present(rel) {
   return existsSync(abs(rel));
 }
 
-/** Mirror alfred-lib hasSourceCode — brownfield detection at install. */
-function hasSourceCode() {
-  return (
-    existsSync(abs('package.json')) ||
-    existsSync(abs('pyproject.toml')) ||
-    existsSync(abs('go.mod')) ||
-    existsSync(abs('Cargo.toml')) ||
-    existsSync(abs('src')) ||
-    existsSync(abs('apps')) ||
-    existsSync(abs('lib')) ||
-    existsSync(abs('cmd')) ||
-    existsSync(abs('internal'))
+const SOURCE_ROOT_DIRS = ['src', 'apps', 'lib', 'cmd', 'internal', 'packages', 'server', 'api'];
+const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|cs|php|rb|swift|vue|svelte)$/i;
+
+/** Count real source files — bare package.json / empty src ≠ brownfield. */
+function countEstateSourceFiles(limit = 40) {
+  let count = 0;
+  const walk = (dir, depth = 0) => {
+    if (count >= limit || depth > 8 || !existsSync(dir)) return;
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (['node_modules', '.git', 'dist', 'build', '.next', 'coverage', 'gothamFiles', '.cursor'].includes(e.name)) {
+        continue;
+      }
+      const p = join(dir, e.name);
+      if (e.isDirectory()) walk(p, depth + 1);
+      else if (SOURCE_EXT.test(e.name)) {
+        count += 1;
+        if (count >= limit) return;
+      }
+    }
+  };
+  for (const d of SOURCE_ROOT_DIRS) walk(abs(d));
+  return count;
+}
+
+function hasSubstantialSource() {
+  if (SOURCE_ROOT_DIRS.some((d) => d !== 'src' && existsSync(abs(d))) && countEstateSourceFiles(8) >= 1) {
+    return true;
+  }
+  if (countEstateSourceFiles(8) >= 3) return true;
+  const nonNode = ['pyproject.toml', 'go.mod', 'Cargo.toml', 'pom.xml', 'composer.json', 'Gemfile'].some((f) =>
+    existsSync(abs(f))
   );
+  return nonNode && countEstateSourceFiles(8) >= 1;
 }
 
 function isBrownfield() {
-  return hasSourceCode() && !present('gothamFiles/docs/FEATURE_LIST.md');
+  return hasSubstantialSource() && !present('gothamFiles/docs/FEATURE_LIST.md');
 }
 
 function stampProjectMode(text, mode) {
@@ -188,16 +278,28 @@ function stampProjectMode(text, mode) {
   return text.replace(/^version:\s*\d+\s*\n/m, (m) => `${m}\nmode: ${mode}\n`);
 }
 
+function stampEngagementMode(text, engagement) {
+  if (/^\s+engagement_mode:\s*\S+/m.test(text)) {
+    return text.replace(/^\s+engagement_mode:\s*\S+/m, `  engagement_mode: ${engagement}`);
+  }
+  if (/^\s+track:\s*\S+/m.test(text)) {
+    return text.replace(/^(\s+track:\s*\S+)/m, `$1\n  engagement_mode: ${engagement}`);
+  }
+  return text;
+}
+
 function seedProjectStatus(stubPath, destPath) {
   let text = readFileSync(stubPath, 'utf8');
   if (isBrownfield()) {
     text = stampProjectMode(text, 'RETROFIT');
-    const note = `${new Date().toISOString().slice(0, 10)} install brownfield RETROFIT until FEATURE_LIST`;
+    text = stampEngagementMode(text, 'retrofit');
+    const note = `${new Date().toISOString().slice(0, 10)} install brownfield RETROFIT until substantive FEATURE_LIST`;
     if (/^notes:\s*\[\]\s*$/m.test(text)) {
       text = text.replace(/^notes:\s*\[\]\s*$/m, `notes:\n  - "${note}"`);
     }
   } else {
     text = stampProjectMode(text, 'NEW');
+    text = stampEngagementMode(text, 'greenfield');
   }
   writeFileSync(destPath, text);
 }
@@ -207,7 +309,8 @@ function patchExistingProjectMode() {
   if (!existsSync(statusPath)) return null;
   let text = readFileSync(statusPath, 'utf8');
   if (!isBrownfield()) return null;
-  const next = stampProjectMode(text, 'RETROFIT');
+  let next = stampProjectMode(text, 'RETROFIT');
+  next = stampEngagementMode(next, 'retrofit');
   if (next === text) return null;
   writeFileSync(statusPath, next);
   return 'RETROFIT';
@@ -353,6 +456,16 @@ function mergeCustomTomlStub(stubPath, destPath) {
   return { merged: true, added: added.map((line) => line.split('=')[0].trim()) };
 }
 
+function installRulesHarness() {
+  return installAlfredRules({
+    root: projectRoot,
+    vendorRoot,
+    skillRoot,
+    profile: installProfile,
+    prune: true,
+  });
+}
+
 function runInstall() {
   const actions = [];
   if (!existsSync(vendorRoot)) {
@@ -379,24 +492,6 @@ function runInstall() {
   } else {
     actions.push({ item: 'skill', action: 'fail', message: 'Copy .cursor/skills/alfred/ into this repo first' });
     return { ok: false, actions };
-  }
-
-  const ponytailSrc = join(vendorRoot, 'ponytail.mdc');
-  if (existsSync(ponytailSrc)) {
-    copyFile(ponytailSrc, abs('.cursor/rules/ponytail.mdc'));
-    actions.push({ item: 'ponytail', action: 'installed' });
-  }
-
-  const tailwindDesignSrc = join(vendorRoot, 'tailwind-design.mdc');
-  if (existsSync(tailwindDesignSrc)) {
-    copyFile(tailwindDesignSrc, abs('.cursor/rules/tailwind-design.mdc'));
-    actions.push({ item: 'tailwind_design', action: 'installed' });
-  }
-
-  const codeStructureSrc = join(vendorRoot, 'code-structure.mdc');
-  if (existsSync(codeStructureSrc)) {
-    copyFile(codeStructureSrc, abs('.cursor/rules/code-structure.mdc'));
-    actions.push({ item: 'code_structure', action: 'installed' });
   }
 
   const hooksMerge = mergeHooksJson();
@@ -474,12 +569,6 @@ function runInstall() {
       timeout: 15000,
     });
     actions.push({ item: 'lean_manifest', action: lean.status === 0 ? 'compiled' : 'skip' });
-    const ide = spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--ide-rules', '--quiet'], {
-      cwd: projectRoot,
-      encoding: 'utf8',
-      timeout: 10000,
-    });
-    actions.push({ item: 'ide_rules', action: ide.status === 0 ? 'installed' : 'skip' });
   }
 
   const presetSrc = join(skillRoot, 'templates/presets');
@@ -491,12 +580,6 @@ function runInstall() {
       copyFile(join(presetSrc, name), join(presetDest, name));
     }
     actions.push({ item: 'presets', action: 'installed' });
-  }
-
-  const ideStub = join(skillRoot, 'templates/alfred-project.mdc.stub');
-  if (existsSync(ideStub)) {
-    copyFile(ideStub, abs('.cursor/rules/alfred-project.mdc'));
-    actions.push({ item: 'alfred_project_rule', action: 'installed' });
   }
 
   const alfredStub = join(skillRoot, 'templates/alfred.toml.stub');
@@ -511,6 +594,26 @@ function runInstall() {
       action: merged.merged ? 'merged' : 'present',
       ...(merged.added.length && { keys: merged.added.join(', ') }),
     });
+  }
+
+  if (installProfile && existsSync(alfredDest)) {
+    const presetName = presetFileForProfile(installProfile);
+    const presetPath = join(skillRoot, 'templates/presets', presetName);
+    if (existsSync(presetPath)) {
+      const merged = mergeCustomTomlStub(presetPath, alfredDest);
+      actions.push({
+        item: 'profile_preset',
+        action: merged.merged ? 'merged' : 'present',
+        profile: installProfile,
+        ...(merged.added.length && { keys: merged.added.join(', ') }),
+      });
+    } else {
+      actions.push({
+        item: 'profile_preset',
+        action: 'skip',
+        reason: `no preset file ${presetName}`,
+      });
+    }
   }
 
   const constitutionStub = join(skillRoot, 'templates/CONSTITUTION.md.stub');
@@ -585,6 +688,9 @@ function runInstall() {
   if (pruneBundle) {
     actions.push({ item: 'deploy_bundle', ...pruneDeployBundle() });
   }
+
+  const rulesResult = installRulesHarness();
+  actions.push(...(rulesResult.actions ?? []));
 
   const check = runCheck();
   return { ok: check.installed, actions, check };

@@ -21,7 +21,7 @@ Copy the `alfred/` folder into any project, run deploy once, reload Cursor — t
 
    Deploy will:
    - Copy all bundled skills (`.cursor/skills/*`, `.agents/skills/*`) into the project
-   - Run `install.mjs --install` (Ponytail, Tailwind rule, hooks, scripts, `gothamFiles/`)
+   - Run `install.mjs --install` (rule harness, hooks, scripts, `gothamFiles/`)
    - **Remove the `alfred/` folder** — packaging only; nothing needed stays there
 
    Other project root:
@@ -51,7 +51,7 @@ Copy the `alfred/` folder into any project, run deploy once, reload Cursor — t
 |----------|---------|
 | `.cursor/skills/*` | All bundled Cursor skills |
 | `.agents/skills/*` | All bundled agent skills |
-| `.cursor/rules/` | Ponytail + Tailwind v4 token + code-structure rules |
+| `.cursor/rules/` | Rule harness — always-on + stack-conditional |
 | `.cursor/hooks/` | Session hooks |
 | `scripts/alfred-*.mjs` | Bat-computer, Fox, gates |
 | `gothamFiles/` | Docs, gates, approvals |
@@ -96,4 +96,4 @@ node .cursor/skills/alfred/install.mjs --check
 - [HOW-TO-INSTALL.md](./HOW-TO-INSTALL.md) — step-by-step install guide
 - Install: `.cursor/skills/alfred/INSTALL.md`
 - Day-to-day: `.cursor/skills/alfred/HOW-TO-USE.md`
-- Cookbook: `.cursor/skills/alfred/COOKBOOK.md` — cast, greenfield, brownfield, Bat-Loop, Fox
+- Cookbook: `.cursor/skills/alfred/COOKBOOK.md` — cast, greenfield, brownfield, Bat-Loop, Fox, **design sample prompts** (§18.16b)

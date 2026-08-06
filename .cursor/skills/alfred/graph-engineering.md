@@ -79,9 +79,11 @@ Default mandates: Dick (api), Jason (security/CI), Tim (spikes/ADR), Damian (web
 
 ## Fan-out / fan-in (wave + Robins)
 
+When `orientation.json → sequential_dispatch: true` (laptop / `max_parallel_tasks=1`), **skip fan-out** — graph checks and anchors still run; work stays main-thread sequential. Concurrency is capped; **dual_task reviewers and fresh Task isolation are deferred** (inline multi-persona review + `FN-review.json` required).
+
 | Pattern | Alfred |
 |---------|--------|
-| **Fan-out** | Wave `dispatches[]` or Robin Task dispatch (`node_kind: agent`) |
+| **Fan-out** | Wave `dispatches[]` or Robin Task dispatch (`node_kind: agent`) — off when sequential |
 | **Router** | Wave payload groups ownership waves (`node_kind: router`) |
 | **Barrier** | Fox `--wave-barrier` after all tasks pass — dedupe outputs (`node_kind: join`) |
 | **Robin barrier** | Fox `--robin-barrier` after dual reviewer PASS + worktree merge |
@@ -90,7 +92,7 @@ Default mandates: Dick (api), Jason (security/CI), Tim (spikes/ADR), Damian (web
 | **Model tier** | `fast` (explore/spike) · `code` (impl) · `reasoning` (review) on dispatch payloads |
 | **Node telemetry** | `graph-nodes.jsonl` + `orientation.json → graph_node_telemetry` (schema 2 + budget flags) |
 
-After wave completes: Alfred runs Fox `--wave-barrier` (auto when last `--tasks --pass` clears gate).
+After all tasks pass: Fox `--wave-barrier` runs automatically from the last `--tasks --pass` (join/dedupe) — even under sequential; no separate `--wave` ceremony required.
 
 ---
 

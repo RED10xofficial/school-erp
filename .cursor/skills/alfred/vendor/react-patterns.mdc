@@ -1,0 +1,17 @@
+---
+description: React / Next.js — components, hooks, and client boundaries
+globs:
+  - "**/*.{tsx,jsx}"
+alwaysApply: false
+---
+
+# React patterns
+
+- One primary component per file — private helpers stay in the same file if tightly coupled
+- Prefer existing design-system components over one-off markup
+- Server vs client: default server components in Next.js App Router; `'use client'` only when hooks, browser APIs, or interactivity require it
+- Colocate types with the component; shared types in a dedicated types module
+- Data fetching at the boundary the stack declares in `CONSTRAINTS.md` — do not invent a parallel pattern
+- Accessibility: semantic HTML, labels on inputs, keyboard focus — WCAG tier from `NFR.md`
+
+Stack detail: `.cursor/skills/alfred/playbook-architecture.md` and procured React skills.

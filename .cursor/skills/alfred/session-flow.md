@@ -42,9 +42,10 @@ Fox marks every active lane `in_progress`; `active[]` may contain several featur
 
 **Alfred does:**
 1. `concerns-capture.md` — persist declarations same turn (including Figma/web URLs and explicit *none*)
-2. **Foundation gap scan** (`adaptive-interview.md`) — infer first; ask **one** highest-priority UNKNOWN only (problem, users, v1 scope, delivery team, design sources on UI, production schedule, compliance, …)
+2. **Foundation gap scan** (`adaptive-interview.md`) — infer first; ask **one** highest-priority UNKNOWN only (problem, users, v1 scope, delivery team, design sources on UI, production schedule, compliance, **peak concurrent / hot-path rate when live features implied**, …)
+3. **Structured answers:** when the gap has 2–5 discrete options, Alfred uses Cursor **`AskQuestion`** (Bruce picks an option or **Other** + custom text) — not a chat essay
 3. For greenfield, resolve **delivery team** before kickoff: human count + sequential, paired, or parallel ownership. Product user count is not team size. Persist `team.*` and `team.confirmed: true`.
-4. For `web-app` / `mobile`, resolve **design sources** before kickoff: Figma/web/XD URLs **or** explicit *none*. Persist `design_sources.*` and `phases.discovery.design_sources: true`. Do not fetch Figma yet.
+4. For UI projects (`web-app` / `mobile` / `desktop`), resolve **design sources** before kickoff: Figma/web/image mockups/XD URLs **or** explicit *none*. Persist `design_sources.*` and `phases.discovery.design_sources: true`. Do not fetch Figma yet.
 5. For greenfield, resolve **production schedule** before kickoff: target go-live ISO date **or** explicit *none*. Persist `schedule.*` and `schedule.resolved: true`. When *none*, Alfred proposes `milestones[].target_date` at FEATURE_LIST; when Bruce gives a date, Alfred back-plans milestone dates from it.
 6. Set `project.description` (+ stack hints) in `project-status.yml`
 7. Mark `idea: done`, `kickoff: next` only when **all foundation gaps** for this project are KNOWN, INFERRED, or explicitly *none*
@@ -202,7 +203,7 @@ After review (or skip): mark `approval: next`.
 
 **Discovery completion criteria (evidence, not stubs):**
 - Greenfield delivery-team size and collaboration are explicitly recorded; the untouched solo stub is not evidence
-- UI projects (`web-app` / `mobile`): `design_sources.resolved: true` with `status: none` or URLs in `figma` / `web` / `xd`
+- UI projects (`web-app` / `mobile` / `desktop`): `design_sources.resolved: true` with `status: none` or URLs/paths in `figma` / `web` / `images` / `xd`
 - Greenfield schedule is resolved: `schedule.resolved: true` with Bruce ISO `production_target` **or** `source: none` (Alfred-dated milestones present)
 - FEATURE_LIST has F-ids/build order; platform baseline + **domain completeness** recorded
 - FEATURE_LIST includes triggered completeness sections (associations / workflows / surfaces / roles / reporting) — Fox `--clarify` clear
@@ -252,7 +253,7 @@ Alfred trusts `orientation.json` → `workflow_current`, `workflow_next`, and `w
 - *skip grill* → `grill: skip`
 - *skip tower* → `tower_review: skip`
 
-On *status?* / *where were we?* / *what next?* — Alfred reports project percentage, all active lanes, gate/blocker state, and **Bruce's immediate action** from `bruce_action` (≤4 lines). At a demo gate this means *review the demo and say “I approve” or describe changes*; it does not mean proposing the next feature. If `bruce_action: none`, report the next Alfred-owned workflow item and whether Bruce needs to do anything.
+On *status?* / *where were we?* / *what next?* — Alfred reports project percentage, all active lanes, gate/blocker state, and **Bruce's immediate action** from `bruce_action` (≤4 lines). If `orientation.json → workflow_track_stale: true`, Fox refresh already ran — note *ledger refreshed* before quoting. At a demo gate this means *review the demo and say “I approve” or describe changes*; at `commit` say *commit*; at `client_accept` say *client accepted*. It does not mean proposing the next feature. If `bruce_action: none`, report the next Alfred-owned workflow item and whether Bruce needs to do anything.
 
 ---
 

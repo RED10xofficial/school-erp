@@ -25,6 +25,8 @@
 | **Architecture** (mandatory sub-step) | Execute plan: find → present → Bruce approves → install → SKILL-MANIFEST.yml |
 | **Before feature_loop** | `skill_manifest.status: approved` — Gatekeeper FAIL if missing |
 
+**Lite skip (`workflow-calibration.md` §9):** when `ceremony_tier: lite`, Alfred may build manifest in one turn from CONSTRAINTS without a standalone procurement plan unless the stack is exotic. Standard/enterprise: full procedure below.
+
 ---
 
 ## Procedure (Alfred — every greenfield project)
@@ -61,14 +63,28 @@
 | frontend | React/Next/Vue/Svelte or React Native/Expo in CONSTRAINTS, project state, or `package.json` |
 | backend | Express/Hono/FastAPI/Django/etc.; search the detected framework, never substitute Express for Hono |
 | database | ORM, driver, or service detected (Drizzle/Prisma/Postgres/SQLite/MongoDB/Realm/etc.) |
+| data | Same as database layer — query tuning, index strategy, Postgres/MySQL performance (`npx skills find postgres performance` or `database design`) |
 | testing | Vitest/Jest/Playwright/Pytest in CONSTRAINTS |
 | performance | Web UI profiles (saas-web, web-app) |
 | process | Always (TDD for sub-step 2) |
-| design, design_craft, accessibility | UI profiles — defaults in manifest stub |
+| design, design_craft, accessibility | UI profiles — **Impeccable bundled** → `design_craft` only (skip ui-ux-pro-max to avoid conflicting UI doctrine) |
+| motion_craft | **Optional** — when `DESIGN.md` motion depth ≠ none or brownfield motion audit. Impeccable = build; Emil skills = audit/plan only. See `design-motion.md` |
+
+**Blocked packages (never install):** `caveman` — conflicts with Alfred butler voice (`voice-economy.md` uses caveman-*lite* compression only).
 
 Web React projects: frontend layer **must** be a React web skill (e.g. `vercel-labs/agent-skills@vercel-react-best-practices`).
 
 React Native/Expo projects: frontend, accessibility, performance, and testing searches **must say React Native**; do not use a web React skill as the mobile primary.
+
+### motion_craft (optional — Bruce approves)
+
+| Track | Suggested skill | Find command |
+|-------|-----------------|--------------|
+| Greenfield UI, depth subtle/expressive | `emilkowalski/skills@find-animation-opportunities` | `npx skills find animation opportunities` |
+| Any UI with motion (4.5 audit) | `emilkowalski/skills@review-animations` | `npx skills find review animations` |
+| Brownfield / MOTION-DEBT | `emilkowalski/skills@improve-animations` | `npx skills find improve animations` |
+
+Skip when Bruce sets motion depth **none**. Add to `sub_step_load["4.5"]` only — never replace `design_craft`.
 
 ---
 

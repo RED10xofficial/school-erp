@@ -45,6 +45,8 @@ Triage fast; ceremony off by default. Escalate only when blast radius demands it
 3. Dependency audit if > 30 days since last
 4. Receipt: queue depth + oldest P1 age
 
+**Post-ship entry:** when `post_ship.status: done` or Bruce *maintenance mode* → set `engagement_mode: bau` and run this cadence (`workflow-calibration.md` §18–20).
+
 ---
 
 ## Ceremony

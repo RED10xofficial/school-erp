@@ -33,6 +33,12 @@ As a LinkedContact, I want to invoke an AI assistant about my selected child’s
 - [x] OWASP relevance: IDOR, data leakage to third party
 - [x] Concurrent access risk: N
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: Y
 - Flag key: `ff_ai_progress`

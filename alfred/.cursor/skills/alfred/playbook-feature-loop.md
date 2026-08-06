@@ -35,8 +35,8 @@ Alfred checks `project-status.yml features[FN]` to determine where to begin.
 **Skills for this sub-step** (token-optimal):
 1. Always: `@.agents/skills/[project]/SKILL.md` (distilled index)
 2. Plus: layer `path` entries from `gothamFiles/docs/SKILL-MANIFEST.yml` → `sub_step_load["N"]` for this sub-step
-3. Sub-step 0 loads `design` + `design_craft` + `frontend` — PRD screen mapping (React-first, no HTML)
-4. **Impeccable mandatory** when `custom.toml → impeccable_required = true` (default): Bat-computer always `@` `.cursor/skills/impeccable/SKILL.md` on design_system + sub-steps 0 / 4 / 4.5 for UI projects. No Figma → `/impeccable shape` at sub-step 0; `/impeccable audit` + Fox stamp before frontend done; `/impeccable critique` + Fox stamp before demo. See `design-tone.md`.
+3. Sub-step 0 loads `design` + `design_craft` + `frontend` — PRD screen mapping (web · mobile · desktop — no HTML). Image mockups → `design-image-import.md`.
+4. **Impeccable mandatory** when `custom.toml → impeccable_required = true` (default): Bat-computer always `@` `.cursor/skills/impeccable/SKILL.md` on design_system + sub-steps 0 / 4 / 4.5 for UI projects. **Motion:** when `DESIGN.md` depth ≠ none, also load `design-motion.md`; `/impeccable animate` at sub-step 4; optional `motion_craft` at 4.5 (`skill-procurement.md`). See `design-tone.md`.
 5. Read those SKILL.md files **before** writing code — implementation must follow them
 6. Do not load the full manifest or re-run find-skills mid-loop
 
@@ -136,7 +136,7 @@ Product features begin at F2. Next: F2 design prep (sub-step 0). Alfred proceeds
 
 ---
 
-### Sub-step 0 — Design prep (React-first — no HTML)
+### Sub-step 0 — Design prep (stack-native — no HTML throwaways)
 
 *"The interface intent is decided before the foundation, Master Bruce. We build it once in React — not twice in HTML."*
 
@@ -170,6 +170,21 @@ Update project-status.yml features[FN].design: true when screen mapping is compl
 Visual sign-off: demo sub-step 5 — Bruce patches via design-tone.md Step 6.
 Optional: gothamFiles/.approvals/FN.design after Bruce approves at demo.
 ```
+
+---
+
+### Sub-step 0.5b — Figma reconcile (when design_sources.figma[] set)
+
+**Skip when:** `design_sources.status: none` or no Figma URLs in yaml.
+
+```
+1. Figma MCP: get_design_context per URL tied to FN screens
+2. Write gothamFiles/.gate/FN-design-map.json — screen → nodeId, component notes, token drift flags
+3. Update PRD screens: if Figma contradicts PRD → fix PRD first (spec before code)
+4. Receipt: design-map written or drift flagged for demo
+```
+
+See `workflow-calibration.md` §5 / §13.
 
 ---
 
@@ -239,7 +254,9 @@ Update project-status.yml features[FN].openapi: true
 
 *"We test first, Master Bruce. We do not discover a flaw by deploying to Gotham."*
 
-**Wave patrol (default):** When `FN-tasks.json` has pending tasks, Fox builds `FN-wave.json` — Alfred dispatches one fresh Task per task (TDD red only). Main thread merges receipts; `Fox --tasks --pass Tn` after each; when all tasks pass, Fox `--wave-barrier` dedupes outputs before next sub-step.
+**Patrol mode** (read `orientation.json` first):
+- `sequential_dispatch: true` (laptop / `max_parallel_tasks=1`) — **main thread only.** Complete pending `FN-tasks.json` entries one at a time in this chat. No Task/Robin fan-out. Still run `Fox --tasks --pass Tn` after each; no wave required.
+- `sequential_dispatch: false` **and** `wave_opportunity` set — Wave patrol: Fox builds `FN-wave.json`; Alfred dispatches one fresh Task per task (TDD red only). Main thread merges receipts; `Fox --tasks --pass Tn` after each; when all pass, Fox `--wave-barrier`.
 
 ```
 Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/openapi/fN.yaml
@@ -302,7 +319,7 @@ Update project-status.yml features[FN].e2e: false (set true after sub-step 3 mak
 
 *"The foundations first, Master Bruce. Always the foundations."*
 
-**Wave patrol (default):** One fresh Task per pending `FN-tasks.json` entry — backend impl only. Alfred main thread: dispatch → `--pass Tn` → verify → `--wave-barrier` when gate clear → Receipt.
+**Patrol mode** (same as sub-step 2): `sequential_dispatch: true` → implement pending **backend** tasks in this chat one at a time (this sub-step’s scope only — not “skip frontend forever”). Else when `wave_opportunity` set → one fresh Task per pending entry; main thread: dispatch → `--pass Tn` → verify → barrier via last `--tasks --pass` → Receipt.
 
 ```
 Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/openapi/fN.yaml @gothamFiles/docs/ARCHITECTURE.md @gothamFiles/docs/DATABASE.md @gothamFiles/docs/CONSTRAINTS.md
@@ -329,6 +346,7 @@ Alfred, flag any endpoint being added that is not in gothamFiles/openapi/fN.yaml
 If PRD feature_flag = Y: wrap feature entry point behind the flag key; set features[FN].feature_flag: true.
 If feature calls any external API: apply resilience patterns per `engineering-gates.md` §12 (timeout, retry, error boundary, fallback).
 If a migration file is added: run migration safety review per `engineering-gates.md` §9 before applying.
+Run query review per `engineering-gates.md` §9.1 on FN hot-path queries before marking backend done.
 Run tests after each change.
 Stop when: all FN tests pass and lint is clean.
 Max 5 iterations — then stop and report blockers. Do not continue.
@@ -376,6 +394,8 @@ Update project-status.yml features[FN].observability: true
 
 **Skip when:** `project.type: api / cli / library` OR this specific feature has no screen ACs (pure backend endpoint, background job, webhook handler). Set `features[FN].frontend: skipped` in yaml — not false.
 
+**Patrol mode** (same as sub-step 2): `sequential_dispatch: true` → implement pending frontend tasks in this chat one at a time (no Task fan-out); `Fox --tasks --pass Tn` after each. Else when `wave_opportunity` set → one fresh Task per pending entry → `--pass` → `--wave-barrier` (auto on last pass).
+
 ```
 Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/openapi/fN.yaml @gothamFiles/docs/DESIGN_SYSTEM.md @gothamFiles/docs/DESIGN-TOKENS.md @gothamFiles/docs/CONSTRAINTS.md
 (After architecture: use @.agents/skills/[project]/SKILL.md)
@@ -418,9 +438,12 @@ Update project-status.yml features[FN].frontend: true
 
 *Even the finest work deserves a second pair of eyes before it leaves the cave, Master Bruce.*
 
-**No agent reviews its own output.** Fox dispatches two independent Task subagents -- Bugbot (code quality + logic bugs) and Security Review (OWASP, auth, secrets) -- running in parallel with genuine model independence. Alfred synthesises both reports. Bruce sees one summary receipt.
+**Prefer maker ≠ checker.** Read `orientation.json → adversarial_review` first:
 
-**Fox dispatch (Alfred launches both in parallel, silently):**
+- **`inline`** (laptop / `sequential_dispatch: true` / `max_parallel_tasks=1`) — **default on laptops.** Same-agent multi-persona review (independence reduced vs dual_task): voice Red Teamer, Security Auditor, Pragmatist as three full passes in this chat — not three sentences. Do **not** launch Bugbot/Security Task subagents. **Hard gate:** write `gothamFiles/.gate/FN-review.json` with `review_method: "inline_fallback"` and `findings_count` (number; 0 if clean) before setting `code_review: true`. Also log `review_method: inline_fallback` in verify-last.json.
+- **`dual_task`** — Fox dispatches two independent Task subagents (Bugbot + Security Review) in parallel. Alfred synthesises both reports. **Hard gate:** write `FN-review.json` with `bugbot_verdict`, `security_verdict`, `findings_count`, and `review_method: "dual_task"`.
+
+**Fox dispatch when `adversarial_review: dual_task` only:**
 
 ```
 BUGBOT SUBAGENT (Task -- subagent_type: bugbot, readonly: true, run_in_background: true):
@@ -438,15 +461,13 @@ SECURITY SUBAGENT (Task -- subagent_type: security-review, readonly: true, run_i
     Flag any gap between OpenAPI auth requirements and implementation.
 ```
 
-**Alfred synthesises after both complete:**
+**After review (either mode):**
 - Merge findings; de-duplicate overlapping observations
 - Apply all FAIL-severity findings in one pass -- Fox `--verify`
 - CONCERNS findings: list in receipt with recommended action (max 5 lines)
-- Log to `gothamFiles/.gate/FN-review.json`: `{ bugbot_verdict, security_verdict, findings_count, fixed_count }`
-- Receipt: `Reviewers: bugbot [PASS|FAIL] / security [PASS|FAIL] -- [N] findings fixed. Gate: PASS|CONCERNS|FAIL`
+- Log to `gothamFiles/.gate/FN-review.json`: `{ bugbot_verdict, security_verdict, findings_count, fixed_count, review_method }`
+- Receipt: `Reviewers: [method] [PASS|FAIL] -- [N] findings fixed. Gate: PASS|CONCERNS|FAIL`
 - Bruce never reads subagent briefs; Alfred never mentions skill names
-
-**Fallback (Task subagents unavailable this session):** Alfred voices three reviewer perspectives sequentially -- Red Teamer (exploits, broken assumptions), Security Auditor (auth, OWASP, secrets), Pragmatist (abstraction, YAGNI). Three full passes, not three sentences. Log `review_method: inline_fallback` in verify-last.json. Receipt notes: *"Inline review only -- independent subagents unavailable."*
 
 **Full checklist** (Robin reviews against these — Alfred does not re-run if Robin PASS):
 
@@ -479,6 +500,7 @@ CONTRACT COMPLIANCE (contract drift check)
 - [ ] Rate limiting: if PRD Security → Rate limiting needed = Y, confirm middleware is wired — flag if absent
 - [ ] List endpoints (returning arrays): pagination applied per ARCHITECTURE.md strategy — no unbounded array response
 - [ ] New filter/sort columns: corresponding index declared in DATABASE.md and in the migration file
+- [ ] Query review (§9.1): no N+1 on hot paths; pagination on lists; tenant filter when multi-tenant
 - [ ] Multi-tenant (when declared): every query on tenant-owned data filters by tenant_id from context — no caller-supplied tenant_id trusted
 - [ ] Concurrent access (when PRD Security → concurrent access risk = Y): shared resource uses atomic DB operation, optimistic lock, or queue — no unguarded read-modify-write
 - [ ] DB connection pool (F1 check only): pool config is explicit (min/max/timeouts declared in code, not left at library defaults); pool-wait log event is wired
@@ -497,11 +519,27 @@ CODE QUALITY
 - [ ] Headlines pass word-swap test; no slop blocklist patterns (design-tone.md)
 - [ ] i18n (when `project.i18n: true`): zero hardcoded strings, RTL logical CSS, plural via library — per `engineering-gates.md` §11
 
-RESPONSIVE (when DESIGN.md context of use ≠ desktop-only)
-- [ ] Layout tested at mobile (375px), tablet (768px), desktop (1280px) — no overflow or broken grid
-- [ ] No fixed-width containers that clip on small screens (`width: 347px` → `max-w-full`)
-- [ ] Touch targets ≥ 44px on mobile viewport
-- [ ] Tables/data grids scroll horizontally or collapse on small screens
+RESPONSIVE & PLATFORM (pick section by `project.type` in DESIGN.md)
+
+**web-app** (when context ≠ desktop-only):
+- [ ] Layout at 375px, 768px, 1280px — no overflow or broken grid
+- [ ] Touch targets ≥ 44px at mobile viewport
+- [ ] Tables scroll or collapse on small screens
+
+**mobile** (`project.type: mobile`):
+- [ ] Safe area respected (notch, home indicator) on primary screens
+- [ ] Touch targets ≥ 44pt on all interactive elements
+- [ ] Tested on at least one physical device or accurate simulator frame
+- [ ] Tab bar / stack nav matches DESIGN.md navigation pattern
+- [ ] Demo evidence: `gothamFiles/.gate/demo-FN/smoke-checklist.json` with `platform: mobile` + screenshots
+
+**desktop** (`project.type: desktop`):
+- [ ] Min window width from DESIGN.md — layout does not clip
+- [ ] Keyboard focus order logical; primary actions reachable without mouse
+- [ ] Demo evidence: smoke checklist with `platform: desktop` + window screenshots
+
+**All UI types:**
+- [ ] No fixed-width containers that clip (`width: 347px` → `max-w-full` / flex)
 
 ACCESSIBILITY (when NFR.md WCAG ≠ none)
 - [ ] All interactive elements reachable via keyboard (Tab order logical)
@@ -554,6 +592,24 @@ PR description (write to `gothamFiles/.gate/FN-pr.md`):
 Update project-status.yml features[FN].code_review: true
 ```
 
+**Plugin degradation (`workflow-calibration.md` §17):** when Impeccable missing but `impeccable_required`, run manual checklist above + design-tone.md; receipt documents manual pass — Fox design-gate CONCERNS until stamp or Bruce sets `impeccable_required = false`. When Superpowers missing but `superpowers_strict`, receipt notes TDD evidence from manual red-green — no false PASS.
+
+---
+
+### Sub-step 4.6 — Human PR (team mode only)
+
+**Skip when:** `project.team.mode: solo`.
+
+**When:** sub-step 4.5 complete and `team.mode: team`.
+
+```
+Alfred: "Shall I open a PR for [developer]'s lane, Master Bruce?"
+Bruce supplies PR URL → write gothamFiles/.gate/FN-pr.json { url, at, reviewer }
+Human review happens outside Alfred — Fox does not block demo on PR merge.
+```
+
+See `team.md` + `workflow-calibration.md` §23.
+
 ---
 
 ### Sub-step 5 — Demo, design review, and approve
@@ -568,7 +624,7 @@ update docs → @theme/components → React, re-demo until approved.
 
 If `custom.toml → staging_demo = true`: Alfred confirms staging URL is live and smoke passes before accepting "I approve". Alfred asks Bruce for the staging URL on first feature if not in CICD.md.
 
-**Fox before demo (all product tracks):** `--converge` → **`--graph-check`** (PASS / `pre_demo_ready`) before inviting Bruce. **Web-app also:** `/impeccable audit` → `--impeccable-audit` → `/impeccable critique` → `--design-critique` → `--design-gate`. Fix gaps; re-run until PASS (skipped when `converge_required = false` or `track: bat-signal`; audit stamp skipped only when `impeccable_required = false`).
+**Fox before demo (UI projects):** `--converge` → **`--graph-check`** before inviting Bruce. **Also:** `/impeccable audit` → `--impeccable-audit` → `/impeccable critique` → `--design-critique` (scores include `preflight`; add `motion` when depth ≠ none) → `--design-gate`. When `motion_craft` procured and depth ≠ none: run review-animations at 4.5 **before** critique stamp. Fix gaps; re-run until PASS.
 
 **Graph block:** when `orientation.json → graph_pre_demo.pre_demo_ready: false`, Alfred Receipt `Blocker: graph — …` and repairs internally — do **not** ask Bruce to review until ready.
 
@@ -583,6 +639,7 @@ Alfred, do not set demo_approved: true without gothamFiles/.approvals/FN.demo �
 
 If issues found:
 - Record the feedback in `project-status.yml` notes, but never leave a durable decision only in notes or chat.
+- **At 2× rejection:** offer reconcile docs **or** restate AC from scratch (`workflow-calibration.md` §16) before another code pass.
 - Run Fox `--rework --feature FN --sub-step N --categories requirement,design,...`; Fox persists per-feature rejection history and locks product source when durable documents must change.
 - Classify each item before touching implementation:
   - **Requirement / scope / acceptance criteria** → update the feature PRD; update FEATURE_LIST / OUT_OF_SCOPE when scope or build order changed.

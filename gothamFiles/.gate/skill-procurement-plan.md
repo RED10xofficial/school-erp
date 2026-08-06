@@ -1,4 +1,4 @@
-# Skill procurement plan — 2026-07-29
+# Skill procurement plan — 2026-08-06
 
 **Preset:** express-api
 
@@ -10,11 +10,12 @@ Alfred **must** read `find-skills` SKILL.md and run **every** find command below
 | testing | `npx skills find vitest` | — pick best from search |
 | frontend | `npx skills find react native` | — pick best from search |
 | database | `npx skills find drizzle` | — pick best from search |
-| design | `npx skills find ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max |
 | design_craft | `npx skills find impeccable` | pbakaus/impeccable@impeccable |
 | accessibility | `npx skills find react native accessibility` | — pick best from search |
 | performance | `npx skills find react native performance` | — pick best from search |
+| motion_craft | `npx skills find review animations` | emilkowalski/skills@review-animations |
 | process | `npx skills find tdd` | — pick best from search |
+| data | `npx skills find drizzle performance` | — pick best from search |
 
 ## After Bruce approves
 

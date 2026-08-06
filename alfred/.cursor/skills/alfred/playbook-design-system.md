@@ -9,15 +9,17 @@
 
 *"The suit matters, Master Bruce. Presentation is not vanity — it is precision."*
 
-**Skip entirely when `project.type` is `api` / `cli` / `library`** — no UI means no design system. Set `design_system.status: skipped` in yaml. Cave inspection does not block on `design_system.status` for these types.
+**Skip entirely when `project.type` is `api` / `cli` / `library` / `mobile-backend`** — no UI means no design system. Set `design_system.status: skipped` in yaml. Cave inspection does not block on `design_system.status` for these types.
+
+**UI project types:** `web-app`, `mobile`, `desktop` — all follow this phase. Platform rules in `design-tone.md` + `design-image-import.md`.
 
 **Executor:** **Stephanie Brown** (Robin V) when Bruce approves parallel brief — else Alfred follows `design-tone.md` in-session.
 
 **Prerequisites:** `skill_manifest.status: approved` — design layers installed. Read `design-tone.md` + manifest paths for `design`, `design_craft`, and `accessibility`. **Impeccable is mandatory** when `impeccable_required = true` (default): load `@.cursor/skills/impeccable/SKILL.md`. Ensure `PRODUCT.md` at project root (impeccable context bridge). Do not write tokens/system from general knowledge alone.
 
-**Files produced:** `gothamFiles/docs/DESIGN.md` (first) · `gothamFiles/docs/DESIGN-TOKENS.md` · `gothamFiles/docs/DESIGN_SYSTEM.md`
+**Files produced:** `gothamFiles/docs/DESIGN.md` (first) · `gothamFiles/docs/DESIGN-TOKENS.md` · `gothamFiles/docs/DESIGN_SYSTEM.md` · optional `DESIGN-AUDIT.md` (retrofit)
 
-**DESIGN.md required sections (Fox presence-checks):** `## References`, `## Anti-slop rules`, `## Quality checks` (squint / word-swap / competitor). Missing sections → design-gate FAIL on UI features.
+**DESIGN.md required sections (Fox presence-checks):** `## References`, `## Foundation choice`, `## Layout family`, `## Anti-slop rules`, `## Quality checks`, `## Pre-flight ship checklist`. Missing sections → design-gate FAIL on UI features.
 
 ---
 
@@ -27,7 +29,10 @@ Read `project-status.yml` → `design_sources` (set during idea/discovery founda
 
 ```
 IF design_sources.status == provided:
-  IF design_sources.figma[] AND Figma MCP detected (ENVIRONMENT-MANIFEST / orientation):
+  IF design_sources.images[] (paths or chat attachments):
+    → Load design-image-import.md — analyse each image → seed DESIGN.md + token candidates
+    → Gap interview asks ONLY remaining UNKNOWNs
+  ELIF design_sources.figma[] AND Figma MCP detected (ENVIRONMENT-MANIFEST / orientation):
     → Call Figma MCP: get_variable_defs + get_design_context per URL
     → Seed DESIGN-TOKENS.md from variables; stub DESIGN.md → References with URLs
     → Design interview (below) asks ONLY remaining UNKNOWNs — not full re-interview
@@ -38,11 +43,36 @@ IF design_sources.status == provided:
     → Treat as reference notes until migrated to Figma; gap interview for tokens
 
 ELIF design_sources.status == none OR design_sources unset:
-  → Full design interview path (below) — same as pre-import Alfred
+  → Full design interview path (below) — infer Foundation choice + Layout family from CONSTRAINTS
   → Sub-step 0 on features: /impeccable shape when screens undefined (design-tone.md)
 ```
 
 After import or interview, always run WCAG gate before marking tokens final.
+
+---
+
+### Motion (when depth ≠ none)
+
+1. Read **`design-motion.md`** — greenfield vs brownfield path
+2. Write **`DESIGN.md` → § Motion** (personality, libraries, no-animation surfaces)
+3. **Greenfield:** optional `MOTION-PLAN.md` for high-traffic surfaces at sub-step 0
+4. **Brownfield (`mode: RETROFIT`):** motion inventory lives in `DESIGN-AUDIT.md` — fix via feature_loop chunks, not design_system bulk rewrite
+5. **Skill:** present optional `motion_craft` layer to Bruce at architecture (`skill-procurement.md`) when depth is subtle/expressive
+6. Set `phases.design_system.motion_doc: true` and `motion_plan: true` when § Motion + surface mapping complete
+
+Skip entire motion block when Bruce chooses **motion depth: none**.
+
+---
+
+### Foundation & layout (mandatory — before tokens)
+
+After tone inference (`design-tone.md` Step 1), Alfred **writes** to DESIGN.md without asking when inferable:
+
+1. **Platform & surface** from `project.type` + CONSTRAINTS
+2. **Foundation choice** — use decision table in `design-tone.md`; one-sentence rationale
+3. **Layout family** — primary (+ secondary only if dual-mode product)
+
+Ask Bruce **one question** only when two foundations tie (e.g. shadcn vs Carbon for internal admin).
 
 ---
 
@@ -54,14 +84,17 @@ Gap-driven like `adaptive-interview.md` — **one question per turn**. Persist e
 
 | Topic | Example question |
 |-------|------------------|
+| Foundation | *"Shall we build on shadcn/Radix, or adopt Carbon for this enterprise admin, Master Bruce?"* |
+| Layout family | *"Primary experience: dashboard shell or editorial marketing pages?"* |
 | Brand mood | *"Professional and minimal, or bold and energetic, Master Bruce?"* |
 | Theme | Light / dark / system / both |
 | Primary color | *"A hex, a brand reference, or shall I propose three options?"* |
 | Neutrals | Warm gray vs cool gray vs pure neutral |
 | Typography | Font family preference (or propose pair: display + body) |
 | Density | Compact (data-heavy) vs spacious (marketing-style) |
-| Icons | Lucide / Heroicons / Phosphor / other |
+| Icons | Lucide / Heroicons / Phosphor / SF Symbols / Material icons |
 | Corner radius | Sharp / subtle / rounded |
+| Mobile-only | Tab bar vs stack-only · haptic feedback · platform (iOS/Android/both) |
 
 When interview complete → `phases.design_system.interview: true`.
 
@@ -112,16 +145,18 @@ Load skills (mandatory):
 - layers.accessibility.path
 
 Write gothamFiles/docs/DESIGN_SYSTEM.md (keep under 200 lines):
-1. Layout: page shell pattern (nav, sidebar, main, footer)
+0. Platform: [web | mobile | desktop] · Foundation: [from DESIGN.md] · Layout family: [from DESIGN.md]
+1. Layout: page/shell pattern (nav, sidebar, tabs, stack, main, safe areas)
 2. Typography: heading scale (H1–H3), body, monospace — from interview
 3. Colors: token names with hex from DESIGN-TOKENS.md — primary, surface, text, error, success, warning, muted
 4. Spacing: base unit and scale
 5. Components: catalogue — Button, Input, Badge, Card… with size/variant list. No code.
 6. Patterns: form layout, empty state, loading state, error state
-7. Icons: library from interview
-8. Accessibility: contrast table (copy from DESIGN-TOKENS.md); WCAG level from NFR.md
+7. Blocks (marketing web only): allowed block types + max per page — see design-tone.md
+8. Icons: library from interview
+9. Accessibility: contrast table (copy from DESIGN-TOKENS.md); WCAG level from NFR.md; mobile touch targets when applicable
 
-Follow ui-ux-pro-max + impeccable guidance from loaded skills.
+Follow impeccable guidance from loaded skills (design_craft layer).
 Match stack from ARCHITECTURE.md. No features not in FEATURE_LIST.
 
 Update project-status.yml:

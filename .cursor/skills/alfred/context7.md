@@ -68,8 +68,13 @@ Alfred flags Bruce if `ARCHITECTURE.md` or `DX_SETUP.md` references outdated pat
 1. Identify libraries touched this sub-step (from CONSTRAINTS + task)
 2. If Context7 MCP available:
      resolve-library-id → query-docs per library (max 3 queries per turn per Context7 limits)
-3. Implement using fetched docs — match file names and imports exactly
-4. If Context7 unavailable:
+3. After MCP queries, Fox stamps provenance (mandatory when package.json changes):
+     node scripts/alfred-fox.mjs --stamp-context7 \
+       --packages react,tailwindcss \
+       --library-ids /org/react,/org/tailwind \
+       --query-hash <sha256 of query strings used>
+4. Implement using fetched docs — match file names and imports exactly
+5. If Context7 unavailable:
      State: "Context7 MCP is not available; I will use find-skills + official docs URLs and flag version risk in notes."
      Log open question in project-status.yml notes
 ```

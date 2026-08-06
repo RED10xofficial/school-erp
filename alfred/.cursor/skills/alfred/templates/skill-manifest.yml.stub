@@ -29,6 +29,12 @@ layers:
     installs: 0
     installed_version: ""
     installed_at: ""
+  data:
+    package: ""   # e.g. postgres performance / database design — when database layer set
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
   testing:
     package: ""
     path: ""
@@ -48,7 +54,7 @@ layers:
     installed_version: ""
     installed_at: ""
   design:
-    package: nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max
+    package: ""   # leave empty when Impeccable bundled — design_craft only (see skill-procurement.md)
     path: ""
     installs: 0
     installed_version: ""
@@ -65,16 +71,22 @@ layers:
     installs: 0
     installed_version: ""
     installed_at: ""
+  motion_craft:
+    package: ""   # optional — emilkowalski/skills@review-animations (see design-motion.md)
+    path: ""
+    installs: 0
+    installed_version: ""
+    installed_at: ""
 
 sub_step_load:
   design_system: [design, design_craft, accessibility]
   "0": [design, design_craft, frontend]
   "1": [backend]
   "2": [testing, process]
-  "3": [backend, database]
+  "3": [backend, database, data]
   "3.5": [backend]
   "4": [frontend, design_craft, performance]
-  "4.5": [accessibility, design_craft]
+  "4.5": [accessibility, design_craft, motion_craft]   # motion_craft optional — omit layer if motion depth none
 
 conflicts_resolved: []
 # - dropped: owner/repo@skill-b

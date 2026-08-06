@@ -35,7 +35,10 @@ gothamFiles/           ← all Alfred-managed project documents
     TEST_STRATEGY.md
     DATABASE.md
     CICD.md
-    DESIGN.md             ← tone brief: audience, references, anti-slop (before tokens)
+    DESIGN.md             ← tone brief: platform, foundation, layout family, references, anti-slop, pre-flight (before tokens)
+    DESIGN-AUDIT.md       ← retrofit visual inventory (optional)
+    MOTION-PLAN.md        ← greenfield high-traffic motion tiers (optional)
+    MOTION-DEBT.md        ← brownfield animation backlog (optional)
     DESIGN-TOKENS.md
     DESIGN_SYSTEM.md
     OBSERVABILITY.md
@@ -48,9 +51,13 @@ gothamFiles/           ← all Alfred-managed project documents
     COMPLIANCE-GAP.md   ← Oracle mission output (only if compliance flag Y)
     SKILL-MANIFEST.yml  ← curated stack skills (architecture procurement)
     PRODUCTION-READINESS.md ← Solstice patrol (after done phase)
+    COST-MODEL.md       ← monthly infra estimates (when devops_required)
+    PLATFORM-OPS.md     ← deploy, backup, thresholds (when devops_required)
     PERF-M[N].md        ← Tim Drake performance gate output (per milestone)
+    INFRA-MANIFEST.yml  ← capacity sizing: replicas, Redis, workers (architecture)
     features/
       FN-[name].md      ← PRD per feature
+      FN-architecture.md ← optional — hot feature write/read path detail
     adr/
       ADR-NNN-[name].md ← one per significant decision
     spikes/
@@ -364,11 +371,13 @@ Set skill_manifest.status: approved · architecture.project_skill: true
 | frontend | `react`, `nextjs`, `vue`, `svelte`, `[css framework]` — React stack **requires** a React skill in manifest |
 | backend | `hono`, `express`, `fastapi`, `django`, `rails` |
 | database | `sqlite`, `postgres`, `drizzle`, `prisma`, `[orm]` |
+| data | `[db] performance`, `database design` — auto-proposed when database layer set; sub-step 3 |
 | testing | `vitest`, `jest`, `playwright`, `pytest`, `e2e` |
 | performance | `web vitals`, `core web vitals`, `lighthouse` |
 | process | `tdd`, `test driven`, `testing` (for sub-step 2) |
 | design | `ui-ux-pro-max` — default: `nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max` |
 | design_craft | `impeccable` — default: `pbakaus/impeccable@impeccable` |
+| motion_craft | **optional** — `review-animations` (greenfield) or `improve-animations` (retrofit); see `design-motion.md` |
 | accessibility | `wcag` — default: `wshobson/agents@wcag-audit-patterns` |
 
 **Procurement is not optional.** Alfred must run `npx skills find` for each layer query and read `find-skills` SKILL.md before presenting the manifest. Skipping find-skills and guessing packages is a standing-order violation (`character.md`).
@@ -402,7 +411,7 @@ Default `sub_step_load` (override in manifest if needed):
 | 3 Backend | backend, database |
 | 3.5 Observability | backend |
 | 4 Frontend | frontend, design_craft, performance |
-| 4.5 Review | project skill, accessibility, design_craft |
+| 4.5 Review | project skill, accessibility, design_craft, motion_craft (when procured + depth ≠ none) |
 
 When `impeccable_required = true` (default), Fox also forces `@.cursor/skills/impeccable/SKILL.md` on design_system + 0/4/4.5 even if the manifest `design_craft.path` is empty.
 
@@ -457,11 +466,12 @@ Alfred reads the skill, uses NFR / ARCHITECTURE / CICD / OBSERVABILITY context, 
 |-------|------|-------|
 | `find-skills` | architecture procurement | Mandatory |
 | **Context7 MCP** | F1, DX setup, backend/frontend loops, production readiness | **Mandatory when MCP server available** — see `context7.md` |
+| **Cloud MCP** | `platform_ops` when `devops_required` | **Mandatory when detected** — see `cloud-mcp.md` |
 | **Environment manifest** | after skill manifest approved | **ENVIRONMENT-MANIFEST.yml** — MCP, plugins, rules, hooks — see `environment-procurement.md` |
 | `production-readiness` | after done phase | **Solstice (Kiran Singh)** — bundled with Alfred install |
 | `grill-with-docs` | discovery sub-step 0 | Map to gothamFiles/, not CONTEXT.md |
 | ponytail | always | `.cursor/rules/ponytail.mdc` — not npx install |
-| tailwind-design | always | `.cursor/rules/tailwind-design.mdc` — Tailwind v4 + tokens; installed with Alfred |
+| tailwind-design | web/mobile NativeWind | `.cursor/rules/tailwind-design.mdc` when stack uses Tailwind/NativeWind — token discipline; RN StyleSheet projects use DESIGN-TOKENS constants instead |
 
 ---
 

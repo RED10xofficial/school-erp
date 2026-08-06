@@ -16,6 +16,12 @@
 | Unified Teacher+LinkedContact home (no mode switch) | Explicit mode switch required |
 | Open self-signup for parents/teachers | Admin provisions all users |
 
+## Dropped from FEATURE_LIST
+
+| Item | Why |
+|------|-----|
+| F22 Mobile liquid-glass layout redesign | Design/layout change has no API; not a product feature. Visual work belongs in design system / existing screens. Dropped 2026-08-05 (P002). |
+
 ## Not in product (unless Bruce adds later)
 
 - Public marketing website / school website CMS

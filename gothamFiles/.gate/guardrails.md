@@ -5266,3 +5266,1673 @@ notes:
 - Repeated gate FAIL (×3): Fox Lock — Verify evidence is for F1, not F9 — Fox switched to sequential patrol
 
 - Repeated gate FAIL (×4): Fox Lock — Verify evidence is for F1, not F9 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F22: F21 must be demo_approved before starting F22 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F10: verify evidence is for F22, not F10 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F10: demo_approved without gothamFiles/.approvals/F10.demo — Bruce must approve — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F10: TRACEABILITY.md missing rows for all ACs — engineering-gates.md §5 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): F21: git_committed without Fox --feature-commit stamp — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F22: plan-check before backend — cover ACs in tasks: AC-3, AC-4, AC-5, AC-6, AC-7 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×75): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×76): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×77): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×78): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×79): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×80): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×81): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×82): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×83): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×84): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×85): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×86): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×87): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×88): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×89): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×90): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×91): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×92): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×93): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×94): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×95): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×96): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×97): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×98): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×99): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×100): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×101): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×102): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×103): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×104): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×105): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×106): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×107): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×108): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×109): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×110): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×111): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×112): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×113): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×114): F22: plan-check — tasks missing ACs: AC-3, AC-4, AC-5, AC-6, AC-7 (2/7) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): F22: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×75): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×75): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×75): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×76): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×76): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×76): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×77): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×77): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×77): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×78): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×78): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×78): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×79): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×79): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×79): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×80): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×80): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×80): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×81): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×81): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×81): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×82): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×82): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×82): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×83): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×83): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×83): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×84): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×84): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×84): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×85): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×85): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×85): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×86): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×86): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×86): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×87): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×87): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×87): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×88): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×88): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×88): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×89): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×89): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×89): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×90): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×90): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×90): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×91): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×91): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×91): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×92): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×92): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×92): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×93): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×93): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×93): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×94): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×94): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×94): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×95): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×95): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×95): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×96): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×96): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×96): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×97): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×97): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×97): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×98): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×98): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×98): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×99): NFR.md missing ## Capacity profile — required when FEATURE_LIST has live/realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×99): NFR.md — hot-path write rate (messages/sec or events/min) required for realtime/broadcast features — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×99): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×100): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×101): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×102): FEATURE_LIST.md missing ## Feature architecture signals — tag each hot F-id with architecture_class — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F2: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F2: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F3: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F2: OpenAPI quality — /v1/auth/login: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F2: OpenAPI quality — /v1/auth/login: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F10: requirements_clarity not pass — Bruce must approve the sub-step 0 intent lock — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F10: requirements_clarity not pass — Bruce must approve the sub-step 0 intent lock — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F10: requirements_clarity not pass — Bruce must approve the sub-step 0 intent lock — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F10: requirements_clarity not pass — Bruce must approve the sub-step 0 intent lock — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F10: requirements_clarity not pass — Bruce must approve the sub-step 0 intent lock — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F10: requirements_clarity not pass — Bruce must approve the sub-step 0 intent lock — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×268): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×269): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×270): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×271): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×272): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×273): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×274): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×275): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×289): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×276): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×290): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×277): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×291): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×278): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×292): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×279): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F10: TDD red-green evidence missing before backend implementation — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×293): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×280): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×294): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×281): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×295): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×282): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×296): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×283): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×297): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×284): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×298): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×285): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×299): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×286): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×300): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×287): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×301): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×288): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×302): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×289): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×303): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×290): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×304): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×291): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×305): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×292): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×306): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×293): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×307): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×294): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×308): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×295): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×309): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×296): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×310): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×297): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×311): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×298): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×312): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×299): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×313): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×300): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×314): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×301): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×315): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×302): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×316): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×303): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×75): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×76): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×77): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×78): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×79): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×80): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×81): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×82): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×83): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×84): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×85): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×86): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×87): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×88): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×89): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×90): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×91): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×92): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×93): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol

@@ -77,3 +77,14 @@
 | F9 | 6. Partial publish per subject | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/linked-contact/marks |
 | F9 | 7. Frozen LinkedContact → 403 | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/linked-contact/marks |
 | F9 | 8. No assignment → 403 write | apps/api/src/modules/marks/f9-marks.test.ts | PUT /v1/teacher/marks/assignments/{assignmentId}/entries/{studentId} |
+| F10 | 1. Admin create audience school \| class \| division \| student | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements, GET /v1/admin/announcements |
+| F10 | 2. Non-frozen LinkedContacts of targeted students see announcement | apps/api/src/modules/announcements/f10-admin-announce.test.ts | GET /v1/linked-contact/announcements |
+| F10 | 3. Frozen contacts skipped; Admin sees skipped/undeliverable count | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements |
+| F10 | 4. Non-Admin receives 403 on create | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements |
+| F10 | 5. Student-targeted visible to all active LinkedContacts | apps/api/src/modules/announcements/f10-admin-announce.test.ts | GET /v1/linked-contact/announcements |
+| F10 | 6. Invalid audience reference (unknown class id) → 422 | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements |
+| F10 | 7. Correction/follow-up linked to original (no silent rewrite) | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements, GET /v1/admin/announcements |
+| F21 | 1. Full announce list renders newest-first with pagination/scroll. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?cursor=&limit= |
+| F21 | 2. Search by keyword filters announcements. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?q= |
+| F21 | 3. Filter chips: All, General, Marks — filters by announcement type. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?type= |
+| F21 | 4. Home teaser (via F18) shows latest 3; tapping opens this inbox. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?limit=3 |

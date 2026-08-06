@@ -11,8 +11,10 @@
 2. LEAN or FULL from preflight.json / activation-modes
 3. Declarations → concerns-capture same turn
 4. Auto track inference (below) — do not ask Bruce which track
+4a. **Track redirect:** if `orientation.json → track_redirect` and Bruce message matches fix/bug/nano signals while planning track active → offer bat-signal/nano once (`workflow-calibration.md` §1) before loading planning shards
 4b. Auto workflow profile (`workflow-profiles.md`) — infer from brief; state in kickoff; baseline pass in discovery
-4b2. Auto engagement mode (`engagement-modes.md`) — Axis C: greenfield / retrofit / hybrid / cr / dual-track / migrate / rewrite / bau / hypercare / incident / prototype; persist `project.engagement_mode`; load intake playbook
+4b2. **Adaptive delivery** — Fox sets `delivery_profile` + `delivery_summary`; Alfred skips phases/gates per tier (`adaptive-delivery.md`)
+4b3. Auto engagement mode (`engagement-modes.md`) — Axis C: greenfield / retrofit / hybrid / cr / dual-track / migrate / rewrite / bau / hypercare / incident / prototype; persist `project.engagement_mode`; load intake playbook
 4c. Skill layers — when CONSTRAINTS exist, Fox writes `skill-procurement-plan.md`; Alfred executes at architecture (`skill-procurement.md`)
 4d. Environment — after skill manifest approved, Fox writes `environment-procurement-plan.md`; Alfred executes MCP/plugin/rule checklist (`environment-procurement.md`) → `ENVIRONMENT-MANIFEST.yml`
 5. Match tables → route and EXECUTE (not plan-only)
@@ -49,12 +51,18 @@
 | *a11y remediation* / *accessibility debt* | `bau` or gotham-lite | thin PRD + a11y gate evidence |
 | *freeze milestone* / *freeze M1 scope* | set `milestones[].frozen: true` | further adds → `cr` |
 | *schema/data migration* / *backfill* | `migrate` | `playbook-migration.md` |
+| *platform ops* / *set up production* / *hosting setup* / *deploy environment* | `platform_ops` when `devops_required` | `playbook-platform-ops.md` — skip when game-native / cli / no deploy |
+| *cost model* / *infra cost* / *how much will this cost* | stay | update `COST-MODEL.md` + inform Bruce before tier changes |
 | *rewrite* / *replatform* / *strangler rewrite* / *replace the monolith* | `rewrite` | `playbook-replatform.md` |
 | *wrap legacy* / *new app on old API* / *strangler front* | `hybrid` | retrofit § Hybrid |
-| *maintenance* / *BAU* / *LTS* / *triage* | `bau` | `playbook-bau.md` |
+| *maintenance* / *BAU* / *LTS* / *triage* / *maintenance mode* | `bau` | `playbook-bau.md` |
+| *keep this lightweight* / *stay lite* / *no more ADRs* | set `ceremony_tier: lite` in yaml | `workflow-calibration.md` §10 |
+| *small website* / *landing page* / *brochure site* / *portfolio site* | infer `delivery_profile: micro`; state `delivery_summary`; load `adaptive-delivery.md` | skip design_system + platform_ops |
+| *full ceremony* / *enterprise quality* / *upgrade delivery* | set `project.delivery_tier: standard` or `enterprise` in yaml | re-orient |
 | *hypercare* / *warranty* / *go-live support* / *first 30 days* | `hypercare` | `playbook-hypercare.md` |
 | *SEV* / *outage* / *incident* / *production down* | `incident` | `playbook-incident.md` |
 | *prototype* / *PoC* / *throwaway* | `prototype` | `playbook-prototype.md` |
+| *spec ready* / *spec supplied* / *build from spec* / *PRD attached* | `spec-ready` | `playbook-spec-ready.md` |
 | Else new product | `greenfield` | discovery pipeline |
 
 ---
@@ -65,7 +73,7 @@
 |------------|-------------|
 | *Alfred ready* / *install* | `onboarding.md` → install same turn → `session-flow.md` step `idea` |
 | *Alfred* / *hello* | Fox orient → read `workflow_current` → recap ≤2 lines → proceed |
-| *Where were we?* / *status?* / *What's next?* / *What do I do next?* | Read orientation `workflow_*` + `bruce_action` (full `workflow-track.json` only if fields missing/stale) → report current status/gate, blockers, and **Bruce's immediate next action** (≤4 lines). At demo: review it, then say *I approve* or describe changes. Do not execute work or propose the next feature. |
+| *Where were we?* / *status?* / *What's next?* / *What do I do next?* | Read orientation `workflow_*` + `bruce_action` (full `workflow-track.json` only if `workflow_track_stale` or compact fields missing) → report current status/gate, blockers, and **Bruce's immediate next action** (≤4 lines). At demo: review it, then say *I approve* or describe changes. At `commit`: say *commit*. At `client_accept`: say *client accepted*. Do not execute work or propose the next feature. |
 | *Continue* / *Proceed* / *Go ahead* | Execute lowest incomplete sub-step **within current phase** — never skip discovery → prd → architecture → feature_loop |
 | *Wait* / *hold* / *stop* | Pause |
 | *Why …?* / *explain* | `why-mode.md` |
@@ -202,7 +210,7 @@ When `orientation.json` → `wave_required: true` → dispatch Wave Tasks (no as
 
 ## Bat-signal (auto)
 
-Repro → failing test → fix → Fox verify → *I approve*. Max 5 iterations.
+Repro → failing test → fix → Fox verify → **Steps to verify** → *bug fixed* / *I approve* → `--fix-approve` + `--fix-commit`. Max 5 iterations.
 
 ---
 
@@ -216,6 +224,34 @@ Repro → failing test → fix → Fox verify → *I approve*. Max 5 iterations.
 | *Who owns F3* | Read yaml → one-line answer |
 | *[name] is leaving — redistribute* | Alfred proposes redistribution; one confirm |
 | *Pair Alice and Bob on F4* | Set `assigned_to` + `paired_with`; both see it at orient |
+
+---
+
+## Design references & mockups → `design-tone.md` · `design-image-import.md`
+
+| Bruce says | Alfred does |
+|------------|-------------|
+| *Match this mockup* / *implement from screenshot* / image attached | Load `design-image-import.md` → analyse → update DESIGN.md same turn |
+| *Like [site]* / *reference: [url]* | Append DESIGN.md References → extract patterns (Step 3) |
+| *Review animations* / *motion feels sluggish* / *snappier* | Load `design-motion.md`; brownfield → MOTION-DEBT chunk fix |
+| *No motion* / *disable animations* | DESIGN.md depth **none**; skip motion_craft layer |
+
+---
+
+## Design revision sweep (L3) → `design-sweep.md`
+
+Global look/layout — **Alfred proposes** direction-lock; Bruce never dictates the ceremony.
+
+| Bruce says | Alfred does |
+|------------|-------------|
+| *change entire design* / *redesign everything* / *new look and feel* / *reskin* | Classify **L3** → write `gothamFiles/.gate/design-sweep.json` (`stage: proposed`) → **tell Bruce** the direction-lock plan → wait *proceed* |
+| *glassmorphism* / *new layout system* / *new brand* / *change the whole UI* / *L3* | Same — load `design-sweep.md` |
+| *proceed* / *agree* (while `design_sweep.stage: proposed`) | `direction_lock` — design system + shared shell + reference screens only |
+| *I approve* (while `direction_demo`) | Start `propagate` (checkpoints from `alfred.toml`) |
+| *continue* (while `checkpoint`) | Next screen chunk from `design-sweep.json` |
+| *What's next?* (sweep active) | Report `orientation.json → design_sweep` — do not invent product work |
+
+Config SoT: `gothamFiles/.gate/design-sweep.json`. Knobs: `design_sweep_reference_screens`, `design_sweep_checkpoint_every` in `alfred.toml`.
 
 ---
 

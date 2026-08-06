@@ -28,11 +28,14 @@ import {
   buildOrientation,
   writeOrientation,
   productionReadinessReportDone,
+  platformOpsPhaseStatus,
+  devOpsRequiredFromStatus,
   playbookShard,
   detectEngagementMode,
   MAX_PREFLIGHT,
   buildFileSlices,
   buildLeanManifest,
+  compilePlaybookSubStep,
 } from './alfred-lib.mjs';
 
 const quiet = process.argv.includes('--quiet');
@@ -85,6 +88,14 @@ function main() {
   log(`Manifest  : ${skillManifest?.approved ? '✅ approved' : manifestStatus}`);
   if (phase === 'production_readiness' && prodScore) {
     log(`Solstice  : ${prodScore} — see gothamFiles/docs/PRODUCTION-READINESS.md`);
+  }
+  if (devOpsRequiredFromStatus(statusText)) {
+    log(`DevOps    : required — platform_ops after Solstice`);
+    if (platformOpsPhaseStatus(statusText) !== 'done') {
+      log(`Platform  : @gothamFiles/docs/COST-MODEL.md + PLATFORM-OPS.md — cloud-mcp.md when MCP on`);
+    }
+  } else {
+    log(`DevOps    : skip (game-native / cli / no deploy)`);
   }
 
   const interview = parseInterview(statusText);
@@ -143,12 +154,22 @@ function main() {
   }
   skillPaths = [...skillPaths, ...superpowersFromOrient(orient)];
   const uniqueSkills = [...new Set(skillPaths.filter((s) => !s.startsWith('(')))];
-  const playbook = playbookShard(phase, projectTrack, {
+  const playbookRaw = playbookShard(phase, projectTrack, {
     mode,
     engagement: engagementMode,
     statusText,
   });
+  const playbook = compilePlaybookSubStep(
+    playbookRaw,
+    subStep === '—' ? null : subStep,
+    phase
+  );
   const secondary = buildSecondaryContextBudget(uniqueSkills, playbook, MAX_SECONDARY_BYTES);
+  if (orient.superpowers_missing) {
+    secondary.warnings.push(
+      'Superpowers plugin not installed — install Cursor Superpowers plugin or set superpowers_strict = false in alfred.toml'
+    );
+  }
 
   // Token cut: do not embed full orientation — agents read orientation.json once.
   writePreflight({
@@ -162,6 +183,12 @@ function main() {
     files: pf,
     file_slices: phase === 'feature_loop' && feature ? buildFileSlices(feature, subStep === '—' ? null : subStep, projectTrack) : [],
     lean_manifest: act === 'lean' ? 'gothamFiles/.gate/alfred-lean.md' : null,
+    context_profile: orient.context_profile ?? 'standard',
+    context_profile_source: orient.context_profile_source ?? 'auto',
+    scaffolding_level: orient.scaffolding_level ?? 'medium',
+    instruction_hint: orient.instruction_hint ?? null,
+    suggested_model_tier: orient.suggested_model_tier ?? 'code',
+    context_audit_due: orient.context_audit_due ?? false,
     skills: secondary.skills,
     skill_slices: secondary.skill_slices,
     secondary_budget_bytes: secondary.secondary_budget_bytes,
@@ -218,8 +245,14 @@ function main() {
     log('Solstice  : @.cursor/skills/production-readiness/SKILL.md');
     if (!productionReadinessReportDone(statusText)) {
       log('Suggest   : "Before production, Master Bruce — shall I call Solstice for a readiness audit?"');
+    } else if (devOpsRequiredFromStatus(statusText) && platformOpsPhaseStatus(statusText) !== 'done') {
+      log('Next      : platform_ops — playbook-platform-ops.md + cloud-mcp.md');
     }
     log('Command   : Ask Alfred for production readiness  |  Alfred debrief');
+  } else if (phase === 'platform_ops') {
+    log('Platform  : @.cursor/skills/alfred/playbook-platform-ops.md + cloud-mcp.md');
+    log('Docs      : COST-MODEL.md · PLATFORM-OPS.md · .gate/PO-staging.json');
+    log('Command   : Alfred platform ops  |  Alfred continue');
   } else if (phase === 'architecture' && manifestStatus !== 'approved') {
     log('Procure   : Read ~/.agents/skills/find-skills/SKILL.md → Alfred skills');
   } else if (gateBlocked) {

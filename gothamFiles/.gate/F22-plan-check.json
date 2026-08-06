@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "items": [
+    {
+      "level": "pass",
+      "message": "F22: plan-check — 7/7 ACs tasked"
+    }
+  ],
+  "scope": "plan-check",
+  "feature": "F22",
+  "ok": true,
+  "uncovered": [],
+  "missing": [],
+  "total": 7,
+  "covered": 7,
+  "graph_id": "F22",
+  "run_id": "run-ms5vjjxa-po3035",
+  "node_id": "F22:plan-check",
+  "node_kind": "deterministic",
+  "at": "2026-08-05T14:33:59.077Z"
+}

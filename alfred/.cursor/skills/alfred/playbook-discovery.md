@@ -94,7 +94,19 @@ Follow **`adaptive-interview.md`** + Interview Protocol in `character.md`. **Not
 ## Scale
 - Target prod users (12 months): [answer]
 - Peak concurrent sessions: [derived estimate or stated]
+- Hot-path write rate: [messages/sec or events/min — required when FEATURE_LIST has live/chat/broadcast/commentary; else N/A]
 - Data volume estimate: [stated or "unknown"]
+
+## Capacity profile
+> Required when any FEATURE_LIST row is tagged `architecture_class: realtime` or `fan-out`, or brief mentions live session / broadcast.
+
+| Context | Peak concurrent | Write rate | Read pattern |
+|---------|-----------------|------------|--------------|
+| Normal operation | [e.g. 50] | [e.g. 5 msg/s] | [paginated REST] |
+| Event spike (keynote, launch) | [e.g. 2000] | [e.g. 200 msg/s] | [cursor feed + SSE] |
+
+- Staging must simulate: [Y/N — which spike row]
+- Infra sizing source: `gothamFiles/docs/INFRA-MANIFEST.yml` (architecture phase)
 
 ## Performance
 - API p95 latency target: < [X] ms
@@ -128,6 +140,15 @@ Note: Alfred sets project.i18n: true ONLY when Bruce names languages or says Y e
 ## Architecture Pattern
 - Chosen: [Monolith / Modular Monolith / Microservices]
 - Reason: [one sentence from interview answers]
+
+## Budget & cost posture
+> Skip when `project.devops_required: false` (game-native, cli, library without deploy) — note *N/A — no hosted infra*.
+
+- Monthly infra budget (target): [$X — infer *cost effective* → ~$50 unless stated]
+- Monthly infra ceiling (Bruce must approve above): [$Y — typically 2–3× target]
+- Cost sensitivity: [high / medium / low]
+- Who pays: [client / internal / TBD]
+- Currency / region: [USD / ap-south-1 / …]
 
 ## Open Questions
 - [anything Alfred could not determine from answers]
@@ -200,7 +221,7 @@ Interview Protocol for anything missing (scale, team, budget, i18n, etc.):
 one question at a time — gap scan first; never dump a question list.
 
 Then create:
-1. gothamFiles/docs/CONSTRAINTS.md — stack, auth, scale, hard limits (under 20 bullets)
+1. gothamFiles/docs/CONSTRAINTS.md — stack, auth, scale, hard limits, **data design policy** (normalized default — see `engineering-gates.md` §8.4)
 2. gothamFiles/docs/NFR.md — from interview answers
 3. gothamFiles/docs/OUT_OF_SCOPE.md
 4. ROADMAP.md (root) if milestone plan came up in interview
@@ -394,6 +415,35 @@ Audit-log / soft-delete / retention F-ids, `## Compliance & audit`, or OUT_OF_SC
 | ETL warehouse | Profile baselines: ingest + quality/freshness |
 
 **Anti-pattern:** Isolated master-data CRUD with FKs invented only in DATABASE.md later.
+
+---
+
+### Feature architecture signals (mandatory when hot paths detected)
+
+*"Live commentary and broadcast are not the same ledger as CRUD, Master Bruce — I mark them before we lock architecture."*
+
+Run **after** FEATURE_LIST draft when corpus matches live/realtime/broadcast/chat/commentary/WebSocket/fan-out signals (Fox `REALTIME_ARCH` scan).
+
+Add to `FEATURE_LIST.md`:
+
+```markdown
+## Feature architecture signals
+| F-id | architecture_class | Peak signal | Notes |
+| F7   | realtime           | 500 concurrent commentary | spike if write path unknown |
+| F8   | fan-out              | 50k notification recipients | async fan-out required |
+```
+
+| `architecture_class` | When |
+|----------------------|------|
+| `crud` | Default — omit row or mark explicitly |
+| `realtime` | Chat, live feed, commentary session, WebSocket, presence |
+| `fan-out` | Broadcast, mass notification, many subscribers |
+
+For each non-`crud` row: set `risk: medium` minimum in yaml; `high` if write path or peak load unknown.
+
+Ask **peak concurrent** and **hot-path write rate** via `AskQuestion` when not inferable (`adaptive-interview.md`).
+
+Stamp `phases.discovery.architecture_signals: done` when section exists or Fox confirms no hot features.
 
 ---
 

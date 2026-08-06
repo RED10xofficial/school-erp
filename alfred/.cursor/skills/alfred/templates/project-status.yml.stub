@@ -16,6 +16,28 @@ project:
 
   track: gotham
 
+  engagement_mode: greenfield
+
+  engagement_confirmed: false
+
+  devops_required: null          # Fox infers at discovery — true | false; see platform-ops.md
+
+  cost_approval_threshold_usd: 25  # Bruce confirm before infra change above this Δ/mo
+
+  client_facing: false           # when true, COST-MODEL must state client budget line
+
+  platform_ops:
+
+    cost_model: false
+
+    platform_ops_doc: false
+
+    cost_reviewed: false
+
+    prod_approved: false
+
+    mcp_tier: ""                 # cloudflare | aws | fly | railway | manual
+
   complexity: standard
 
   fox:
@@ -138,6 +160,32 @@ phases:
 
     skills_loaded: false
 
+    adopt_existing: false
+
+    tone_doc: false
+
+    motion_depth: ""              # none | subtle | expressive — sync with DESIGN.md
+
+    motion_doc: false             # DESIGN.md § Motion complete
+
+    motion_plan: false            # MOTION-PLAN.md or § Motion surfaces mapped
+
+    audit_complete: false         # brownfield — DESIGN-AUDIT.md acknowledged
+
+    audit_path: ""                # gothamFiles/docs/DESIGN-AUDIT.md
+
+    revision: 1                   # bump on L2/L3 design patches
+
+
+
+  done:
+
+    status: pending
+
+    dependency_audit: pending
+
+    shipped_at: ""
+
 
 
   production_readiness:
@@ -151,6 +199,22 @@ phases:
     risk_accepted: false
 
     overall_score: null
+
+
+
+  platform_ops:
+
+    status: skip                 # skip | pending | in_progress | done — Fox sets skip when devops_required: false
+
+    cost_model: false
+
+    platform_ops_doc: false
+
+    cost_reviewed: false
+
+    prod_approved: false
+
+    mcp_tier: ""
 
 
 
@@ -227,6 +291,13 @@ team:
 
 
 
+# L3 global reskin — see design-sweep.md (active during propagate only)
+design_sweep:
+  status: idle                    # idle | proposed | direction_lock | propagate | checkpoint | done
+  path: gothamFiles/.gate/design-sweep.json
+
+
+
 design_sources:
 
   status: pending                 # pending | none | provided
@@ -237,7 +308,21 @@ design_sources:
 
   web: []                         # reference site URLs
 
+  images: []                      # mockup paths — gothamFiles/design/refs/*.png (see design-image-import.md)
+
   xd: []                          # Adobe XD share/export notes or URLs
+
+  notes: ""
+
+
+
+schedule:
+
+  production_target: null         # ISO date or null when none
+
+  source: ""                      # bruce | alfred | none — required before kickoff proceeds
+
+  resolved: false                 # true only when Bruce set a date, alfred proposed + accepted, or explicit none
 
   notes: ""
 
@@ -268,4 +353,3 @@ interview:
   log: []
 
   archived_to: ""
-

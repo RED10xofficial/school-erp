@@ -44,11 +44,16 @@
  *   node scripts/alfred-fox.mjs --secret-scan [--json]
  *   node scripts/alfred-fox.mjs --sast [--json]
  *   node scripts/alfred-fox.mjs --license-check [--json]
- *   node scripts/alfred-fox.mjs --a11y-check --feature F2 [--json]
- *   node scripts/alfred-fox.mjs --perf-check --baseline path.json --current path.json [--max-regression 0.1]
+ *   node scripts/alfred-fox.mjs --a11y-check|--a11y --feature F2 [--json]
+ *   node scripts/alfred-fox.mjs --perf-check|--perf-regression --baseline path.json --current path.json [--max-regression 0.1]
+ *   node scripts/alfred-fox.mjs --contradiction-scan --new-declaration "text" [--json]
+ *   node scripts/alfred-fox.mjs --skill-versions [--json]
  *   node scripts/alfred-fox.mjs --reconcile [--feature F2] [--json]
  *   node scripts/alfred-fox.mjs --tasks-export [--feature F2] [--provider gitlab|github] [--json]
  *   node scripts/alfred-fox.mjs --feature-commit [--feature F1] [--description "..."] [--json]
+ *   node scripts/alfred-fox.mjs --fix-approve --slug checkout-oauth [--summary "..."] [--repro "..."] [--json]
+ *   node scripts/alfred-fox.mjs --fix-pending --slug checkout-oauth [--summary "..."] [--repro "..."] [--json]
+ *   node scripts/alfred-fox.mjs --fix-commit --slug checkout-oauth [--description "..."] [--scope checkout] [--json]
  *   node scripts/alfred-fox.mjs --stuck [--json]
  *   node scripts/alfred-fox.mjs --clarify [--json]
  *   node scripts/alfred-fox.mjs --research [--json]
@@ -60,7 +65,10 @@
  *   node scripts/alfred-fox.mjs --story-shard --feature F2 --task T1 [--json]
  *   node scripts/alfred-fox.mjs --ide-rules [--json]
  *   node scripts/alfred-fox.mjs --environment-scan [--json]
+ *   node scripts/alfred-fox.mjs --graphify-scan [--json]
+ *   node scripts/alfred-fox.mjs --graphify-install [--json]
  *   node scripts/alfred-fox.mjs --workflow-override --step vicki_research|harper_prfaq|grill|tower_review --value pending|done|skip [--json]
+ *   node scripts/alfred-fox.mjs --context-audit [--force] [--json]
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
@@ -119,6 +127,7 @@ import {
   yamlNestedVal,
   mergeRobinWorktree,
   buildLeanManifest,
+  runContextAudit,
   stampContext7Resolved,
   mapCodebase,
   writeDependencyAuditReport,
@@ -127,6 +136,8 @@ import {
   runLicenseCheck,
   runAccessibilityEvidenceCheck,
   runPerformanceRegressionCheck,
+  runContradictionScan,
+  runSkillVersionCheck,
   runSpecReconcile,
   exportTasksToIssues,
   runHeadlessPatrolOnce,
@@ -141,6 +152,9 @@ import {
   parseFeatures,
   runAutoCommitForTask,
   runFeatureCommit,
+  recordFixApproval,
+  runFixCommit,
+  writeFixPending,
   recordContextBytes,
   resetSessionContextBytes,
   readSessionState,
@@ -159,6 +173,8 @@ import {
   scanEnvironmentProcurementGaps,
   inferEnvironmentProcurementPlan,
   detectWorkspaceMcps,
+  installGraphify,
+  scanGraphify,
   computeCodeFingerprint,
   hashEvidenceArtifacts,
   writeKickoffResearchBundle,
@@ -218,6 +234,10 @@ function orient() {
     log(`  next: ${orientPayload.next}`);
     if (orientPayload.bruce_action === 'approve') log('  awaiting: Master Bruce — I approve');
     if (orientPayload.bruce_action === 'commit') log('  awaiting: Master Bruce — commit (ROADMAP + CHANGELOG first)');
+    if (orientPayload.bruce_action === 'client_accept') log('  awaiting: Master Bruce — client accepted');
+    if (orientPayload.bruce_action === 'track_redirect') log('  track redirect offered — bat-signal/nano vs planning');
+    if (orientPayload.patrol_executor_missing) log('  patrol: executor not configured — supervised only');
+    if (orientPayload.workflow_track_stale) log('  workflow ledger was stale — refreshed this orient');
     if (orientPayload.bruce_action === 'production_readiness_suggested') {
       log('  Solstice audit recommended before real users');
     }
@@ -239,6 +259,12 @@ function orient() {
     if (orientPayload.auto_proceed) log('  Bat-Loop: Alfred proceeds next sub-step while gates PASS');
     if (orientPayload.stuck) log(`  STUCK: ${(orientPayload.stuck_causes ?? []).join('; ')}`);
     if (orientPayload.context_quality === 'POOR') log('  context POOR — heavy sub-step blocked');
+    if (orientPayload.context_profile) {
+      log(
+        `  context profile: ${orientPayload.context_profile} (${orientPayload.context_profile_source ?? 'auto'}) · scaffold ${orientPayload.scaffolding_level ?? 'medium'} · suggest tier ${orientPayload.suggested_model_tier ?? 'code'}`
+      );
+    }
+    if (orientPayload.context_audit_due) log('  context audit due — Fox --context-audit');
     if (orientPayload.context_signal === 'WARN') {
       log(`  context WARN — ${orientPayload.context_tokens ?? '?'} tokens (wrap up)`);
     }
@@ -290,6 +316,8 @@ function doctor(fix) {
 
   push('skill', existsSync(join(root, '.cursor/skills/alfred/SKILL.md')), 'Alfred skill');
   push('ponytail', existsSync(join(root, '.cursor/rules/ponytail.mdc')), 'Ponytail rule');
+  push('alfred_voice', existsSync(join(root, '.cursor/rules/alfred-voice.mdc')), 'Alfred voice rule');
+  push('alfred_project', existsSync(join(root, '.cursor/rules/alfred-project.mdc')), 'Alfred project rule');
   push('scripts', existsSync(join(root, 'scripts/alfred-fox.mjs')), 'Fox script');
   push('status', existsSync(join(root, 'project-status.yml')), 'project-status.yml');
   push('orient', existsSync(join(root, 'gothamFiles/.gate/orientation.json')), 'orientation.json');
@@ -315,7 +343,7 @@ function doctor(fix) {
   }
 
   let fixActions = [];
-  if (fix && checks.some((c) => !c.ok && ['ponytail', 'scripts'].includes(c.id))) {
+  if (fix && checks.some((c) => !c.ok && ['ponytail', 'alfred_voice', 'alfred_project', 'scripts'].includes(c.id))) {
     const r = spawnSync(process.execPath, ['.cursor/skills/alfred/install.mjs', '--install'], {
       cwd: root,
       encoding: 'utf8',
@@ -339,15 +367,53 @@ function verifyEvidence() {
   const summary = getArg('summary') ?? '';
   const source = getArg('source') ?? 'agent_report';
   const feature = getArg('feature') ?? readStatus()?.feature ?? null;
+  const wantsTdd = flags.has('--tdd');
+  const tddRedExit = getArg('tdd-red-exit');
+  const tddGreenExit = getArg('tdd-green-exit');
+  let tddRedGreen = false;
+  if (wantsTdd) {
+    if (tddRedExit == null || tddGreenExit == null) {
+      const result = {
+        recorded: false,
+        error: 'TDD stamp requires --tdd-red-exit (non-zero) and --tdd-green-exit 0 — bare --tdd is rejected',
+      };
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else log(result.error);
+      process.exitCode = 1;
+      return result;
+    }
+    if (Number(tddRedExit) === 0 || Number(tddGreenExit) !== 0) {
+      const result = {
+        recorded: false,
+        error: 'TDD stamp invalid — red phase must fail (non-zero exit) and green phase must pass (exit 0)',
+      };
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else log(result.error);
+      process.exitCode = 1;
+      return result;
+    }
+    tddRedGreen = true;
+  }
   writeVerifyEvidence({
     claim,
     exit: exitCode,
     summary,
     source,
     feature,
-    tdd_red_green: flags.has('--tdd'),
+    tdd_red_green: tddRedGreen,
+    tdd_red_exit: tddRedExit != null ? Number(tddRedExit) : null,
+    tdd_green_exit: tddGreenExit != null ? Number(tddGreenExit) : null,
+    tdd_log_hash: getArg('tdd-log-hash') ?? null,
   });
-  const result = { recorded: true, claim, exit: exitCode, summary, source, feature };
+  const result = {
+    recorded: true,
+    claim,
+    exit: exitCode,
+    summary,
+    source,
+    feature,
+    tdd_red_green: tddRedGreen,
+  };
   if (jsonOut) console.log(JSON.stringify(result, null, 2));
   else log(`Fox evidence logged: ${claim} exit ${exitCode} — ${summary}`);
   return result;
@@ -820,6 +886,80 @@ function featureCommitCmd() {
   else if (commit.ok) log(`Fox feature-commit ${fid}: ${commit.header} (${commit.sha})`);
   else log(`Fox feature-commit ${fid} skipped: ${commit.reason}`);
   return commit;
+}
+
+function fixApproveCmd() {
+  const slug = getArg('slug');
+  if (!slug) {
+    const result = { ok: false, error: 'pass --slug checkout-oauth' };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    return result;
+  }
+  const status = readStatus();
+  const track =
+    getArg('track') ?? status?.text?.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'bat-signal';
+  const result = recordFixApproval(slug, {
+    summary: getArg('summary') ?? '',
+    repro_steps: getArg('repro') ?? '',
+    track,
+  });
+  writeGateArtifact('fix-approve', `BS-${result.slug ?? slug}`, {
+    verdict: result.ok ? 'PASS' : 'FAIL',
+    ...result,
+  });
+  if (jsonOut) console.log(JSON.stringify(result, null, 2));
+  else if (result.ok) log(`Fox fix-approve BS-${result.slug}: verified by Bruce`);
+  else log(`Fox fix-approve skipped: ${result.reason ?? result.error}`);
+  return result;
+}
+
+function fixCommitCmd() {
+  const slug = getArg('slug');
+  if (!slug) {
+    const result = { ok: false, error: 'pass --slug checkout-oauth' };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    return result;
+  }
+  const status = readStatus();
+  const config = readAlfredConfig();
+  const track =
+    getArg('track') ?? status?.text?.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'bat-signal';
+  const commit = runFixCommit({
+    slug,
+    descriptionOverride: getArg('description') ?? '',
+    scope: getArg('scope') ?? '',
+    track,
+    summary: getArg('summary') ?? '',
+    reproSteps: getArg('repro') ?? '',
+    config,
+  });
+  writeGateArtifact('fix-commit', `BS-${slug}`, { verdict: commit.ok ? 'PASS' : 'FAIL', ...commit });
+  if (jsonOut) console.log(JSON.stringify(commit, null, 2));
+  else if (commit.ok) log(`Fox fix-commit BS-${commit.slug ?? slug}: ${commit.header} (${commit.sha})`);
+  else log(`Fox fix-commit BS-${slug} skipped: ${commit.reason}`);
+  return commit;
+}
+
+function fixPendingCmd() {
+  const slug = getArg('slug');
+  if (!slug) {
+    const result = { ok: false, error: 'pass --slug checkout-oauth' };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    return result;
+  }
+  const status = readStatus();
+  const track =
+    getArg('track') ?? status?.text?.match(/^\s+track:\s*(\S+)/m)?.[1] ?? 'bat-signal';
+  const payload = writeFixPending({
+    slug,
+    summary: getArg('summary') ?? '',
+    repro_steps: getArg('repro') ?? '',
+    track,
+    fix_ready: !flags.has('--not-ready'),
+  });
+  if (jsonOut) console.log(JSON.stringify({ ok: true, ...payload }, null, 2));
+  else log(`Fox fix-pending BS-${payload.slug}: ready=${payload.fix_ready}`);
+  return payload;
 }
 
 function waveBarrierCmd() {
@@ -1494,11 +1634,11 @@ function main() {
     qualityToolCmd(runLicenseCheck(), 'license check');
     return;
   }
-  if (flags.has('--a11y-check')) {
+  if (flags.has('--a11y-check') || flags.has('--a11y')) {
     qualityToolCmd(runAccessibilityEvidenceCheck(getArg('feature') ?? readStatus()?.feature), 'accessibility');
     return;
   }
-  if (flags.has('--perf-check')) {
+  if (flags.has('--perf-check') || flags.has('--perf-regression')) {
     qualityToolCmd(
       runPerformanceRegressionCheck(
         getArg('baseline'),
@@ -1509,12 +1649,32 @@ function main() {
     );
     return;
   }
+  if (flags.has('--contradiction-scan')) {
+    qualityToolCmd(runContradictionScan(getArg('new-declaration') ?? ''), 'contradiction scan');
+    return;
+  }
+  if (flags.has('--skill-versions')) {
+    qualityToolCmd(runSkillVersionCheck(), 'skill versions');
+    return;
+  }
   if (flags.has('--tasks')) {
     tasksCmd();
     return;
   }
   if (flags.has('--feature-commit')) {
     featureCommitCmd();
+    return;
+  }
+  if (flags.has('--fix-approve')) {
+    fixApproveCmd();
+    return;
+  }
+  if (flags.has('--fix-commit')) {
+    fixCommitCmd();
+    return;
+  }
+  if (flags.has('--fix-pending')) {
+    fixPendingCmd();
     return;
   }
   if (flags.has('--wave')) {
@@ -1575,16 +1735,40 @@ function main() {
     return;
   }
   if (flags.has('--lean-manifest')) {
-    const path = buildLeanManifest();
-    if (jsonOut) console.log(JSON.stringify({ path }, null, 2));
-    else log(`Fox lean manifest: ${path}`);
+    const status = readStatus();
+    const orient = status ? buildOrientation(status) : null;
+    const ctxProfile = getArg('profile') ?? orient?.context_profile ?? 'standard';
+    const path = buildLeanManifest(ctxProfile);
+    if (jsonOut) console.log(JSON.stringify({ path, context_profile: ctxProfile }, null, 2));
+    else log(`Fox lean manifest: ${path} (profile ${ctxProfile})`);
+    return;
+  }
+  if (flags.has('--context-audit')) {
+    const r = runContextAudit({ force: flags.has('--force') });
+    if (jsonOut) console.log(JSON.stringify(r, null, 2));
+    else {
+      log(`Fox context audit: ${r.findings.length} finding(s), audit_due=${r.audit_due}`);
+      for (const f of r.findings.slice(0, 5)) log(`  [${f.severity}] ${f.layer}: ${f.message}`);
+      for (const rec of r.recommendations.slice(0, 3)) log(`  → ${rec}`);
+    }
     return;
   }
   if (flags.has('--stamp-context7')) {
-    const pkgs = getArg('packages')?.split(',') ?? [];
-    stampContext7Resolved(pkgs);
-    if (jsonOut) console.log(JSON.stringify({ stamped: pkgs }, null, 2));
-    else log(`Fox Context7 stamp: ${pkgs.length ? pkgs.join(', ') : 'ok'}`);
+    const pkgs = getArg('packages')?.split(',').filter(Boolean) ?? [];
+    const libraryIds = (getArg('library-ids') ?? getArg('library_ids') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const queryHash = getArg('query-hash') ?? getArg('query_hash') ?? '';
+    const stamped = stampContext7Resolved(pkgs, { library_ids: libraryIds, query_hash: queryHash });
+    if (!stamped.ok) {
+      if (jsonOut) console.log(JSON.stringify(stamped, null, 2));
+      else log(stamped.error);
+      process.exitCode = 1;
+      return;
+    }
+    if (jsonOut) console.log(JSON.stringify(stamped, null, 2));
+    else log(`Fox Context7 stamp: ${libraryIds.length} librar${libraryIds.length === 1 ? 'y' : 'ies'}`);
     return;
   }
   if (flags.has('--environment-scan')) {
@@ -1603,6 +1787,28 @@ function main() {
       log(`Fox environment scan: ${payload.mcp_servers.length} MCP folder(s)`);
       if (gaps.gaps.length) log(`Gaps: ${gaps.gaps.join('; ')}`);
     }
+    return;
+  }
+  if (flags.has('--graphify-scan')) {
+    const status = readStatus();
+    const payload = scanGraphify({ statusText: status?.text ?? '' });
+    if (jsonOut) console.log(JSON.stringify(payload, null, 2));
+    else {
+      log(
+        `Fox graphify: offer=${payload.offer.offer} estate=${payload.offer.estate_files ?? 0} installed=${payload.state.installed}`
+      );
+    }
+    return;
+  }
+  if (flags.has('--graphify-install')) {
+    const result = installGraphify({ codeOnly: !flags.has('--with-docs') });
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else if (result.ok) {
+      log(`Fox graphify: installed (Python ${result.python}) — ${result.message}`);
+    } else {
+      log(`Fox graphify: ${result.error} — ${result.message}`);
+    }
+    process.exit(result.ok ? 0 : 1);
     return;
   }
   if (flags.has('--map')) {

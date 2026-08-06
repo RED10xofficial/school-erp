@@ -2,7 +2,7 @@
 
 > **Admin web (`apps/admin`):** semantic colors, spacing, type below → Tailwind v4 `@theme { }` in `apps/admin/src/index.css`.
 > **Mobile app (`apps/mobile`):** shares core semantics with admin; **liquid-glass / ambient tokens are mobile-only** → `apps/mobile/src/theme/tokens.ts` (documented in § Mobile appearance tokens — not wired into admin CSS).
-> **P001 (2026-07-29):** Mobile default = **light liquid-glass**; mobile primary accent `#00756E`. Admin primary remains `#0D6B5C` until brand sync.
+> **P001 (2026-07-29):** Mobile default = **light liquid-glass**. **Rev 3 (2026-08-05):** mobile primary `#0A7F6B`, cream `#F7F3EA`, white glass border, CTA gradient. Admin primary remains `#0D6B5C` until brand sync.
 > WCAG **AA** validated 2026-07-16 (admin pairs); **re-validate mobile light-glass pairs when F22 ships tokens**.
 
 ## Color palette
@@ -149,7 +149,7 @@ CSS utilities live in `apps/admin/src/index.css`: `motion-overlay`, `motion-dial
 |-------|----------|
 | Brand mood | Calm, trustworthy; mobile premium school warmth |
 | Theme | **Admin web:** light. **Mobile:** **light liquid-glass default** (P001); **F17** optional dark remap of same glass language |
-| Primary color | Admin `#0D6B5C`; **mobile** `#00756E` (splash sample) until Bruce syncs brand |
+| Primary color | Admin `#0D6B5C`; **mobile rev 3** `#0A7F6B` (+ CTA gradient) — see § Mobile |
 | Neutrals | Admin: cool gray-green. Mobile light: cream / warm off-white atmosphere + mint glass edges |
 | Typography | IBM Plex Sans + Noto Sans Malayalam |
 | Density | Spacious mobile / balanced admin |
@@ -161,40 +161,40 @@ CSS utilities live in `apps/admin/src/index.css`: `motion-overlay`, `motion-dial
 ## Mobile appearance tokens — **`apps/mobile` only (not admin web)**
 
 > Do **not** add these to `apps/admin/src/index.css` or admin components. Admin uses the light palette tables above.
-> Code source of truth: `apps/mobile/src/theme/tokens.ts`. Keep this section in sync when shipping F22 token changes.
-> **Legacy dark hill / `profileSheet*` navy values** remain in code until F22 migrates — **do not treat as design target** after P001.
+> Code source of truth: `apps/mobile/src/theme/tokens.ts`. Implementation rules: `DESIGN_SYSTEM.md` §12 (iOS + Android).
+> **Legacy dark hill / `profileSheet*` navy values** remain in code for F17 only — **not** the light default.
 
-### Brand / surface (light default — F22 target)
+### Brand / surface (light default — rev 3)
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `primary` (mobile) | `#00756E` | CTAs, logo, active nav |
+| `primary` (mobile) | `#0A7F6B` | Logo, labels, icons |
+| `primaryCtaStart/Mid/End` | `#10BCA0` / `#38D9BC` / `#0EA88F` | CTA gradient |
 | `primaryForeground` | `#FFFFFF` | Text on primary |
-| `primaryMuted` | `#E5F5F3` | Soft teal washes / selected rows |
-| `mint` / glass edge | `#B8E4DE` (approx) | Specular / panel edge highlight |
-| `surface` | `#F7F4EF` | Warm cream page / ambient base |
+| `primaryMuted` | `#E6FBF5` | Soft teal washes / selected rows |
+| `surface` | `#F7F3EA` | Warm cream page / ambient base |
 | `surfaceElevated` | `#FFFFFF` / frost overlays | Raised content |
-| `text` | `#1A1F1C` | Body on light glass |
-| `textMuted` | `#5C6760` | Captions on light |
+| `text` | `#0F3A33` | Body on light glass |
+| `textMuted` | `#5A7A74` | Captions on light |
 
 ### Glass chrome (light default — liquid / tactile)
 
 | Token | Value | Usage |
 |-------|-------|-------|
 | `glass.blurTint` | `light` | `BlurView` tint for chrome + panels |
-| `glass.blurIntensity` | `40`–`56` | iOS blur strength (tune at F22) |
+| `glass.blurIntensity` | `18`–`26` (`22` default) | Frost strength; Android compensates with tint |
 | `glass.chromeFill` | `rgba(255, 255, 255, 0.55)` | Header chrome over blur |
 | `glass.chromeFillAndroid` | `rgba(255, 255, 255, 0.82)` | Android chrome |
-| `glass.sheetFill` | `rgba(255, 255, 255, 0.62)` | Auth / switcher frosted slab |
-| `glass.panelFill` | `rgba(255, 255, 255, 0.58)` | Dashboard `GlassPanel` |
+| `glass.sheetFill` | `rgba(255, 255, 255, 0.55)` | Auth / switcher frosted slab |
+| `glass.panelFill` | `rgba(255, 255, 255, 0.42)` | Dashboard `GlassPanel` |
 | `glass.dockFill` | `rgba(255, 255, 255, 0.72)` | Tab dock |
-| `glass.chromeBorder` | `rgba(0, 117, 110, 0.12)` | Soft teal-tinted hairline |
-| `glass.chromeShine` | `rgba(255, 255, 255, 0.55)` | Specular edge |
-| `glass.liquidSpecular` | `rgba(184, 228, 222, 0.35)` | Mint liquid highlight wash |
+| `glass.chromeBorder` | `rgba(255, 255, 255, 0.45)` | White glass edge |
+| `glass.chromeShine` | `rgba(255, 255, 255, 0.22)` | Specular edge |
+| `glass.tint` / `liquidSpecular` | `rgba(16, 188, 160, 0.14)` | Teal tint overlay |
 | `glass.fieldFill` | `rgba(255, 255, 255, 0.72)` | Auth / inset fields |
 | `glass.fieldFillFocused` | `rgba(255, 255, 255, 0.88)` | Focused field fill |
-| `glass.ambientBase` | `#F7F4EF` | Shell background |
-| `glass.ambientPrimary` | `rgba(0, 117, 110, 0.12)` | Teal wash blob |
+| `glass.ambientBase` | `#F7F3EA` | Shell background |
+| `glass.ambientPrimary` | `rgba(16, 188, 160, 0.14)` | Teal wash blob |
 | `glass.pressScale` | `0.97` | `GlassPressable` press |
 | `glass.pressOpacity` | `0.92` | Press fade |
 | `glass.focusRingWidth` | `2` | WCAG focus ring |

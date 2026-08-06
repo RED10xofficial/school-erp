@@ -19,6 +19,8 @@
 
 Alfred: impact one-liner → Fox sync check → confirm only if destructive or gate conflict.
 
+**Under freeze or dual-track post-ship:** one Bruce line before CR intake — *"Scope is frozen — I need a change request, not a casual add. Shall I open CR intake?"* (`workflow-calibration.md` §3). Route → `playbook-change-request.md`.
+
 ### Add vs CR (disambiguation)
 
 | Situation | Route |

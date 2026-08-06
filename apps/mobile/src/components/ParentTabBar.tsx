@@ -92,7 +92,7 @@ export function ParentTabBar({ active, onChange, onCenterPress, width }: ParentT
                 accessibilityLabel={t(tab.labelKey)}
               >
                 <Icon
-                  color={selected ? colors.primaryOnDark : colors.profileSheetMuted}
+                  color={selected ? colors.primaryAccent : colors.textMuted}
                   size={24}
                 />
               </GlassPressable>
@@ -115,7 +115,7 @@ export function ParentTabBar({ active, onChange, onCenterPress, width }: ParentT
                 accessibilityLabel={t(tab.labelKey)}
               >
                 <Icon
-                  color={selected ? colors.primaryOnDark : colors.profileSheetMuted}
+                  color={selected ? colors.primaryAccent : colors.textMuted}
                   size={24}
                 />
               </GlassPressable>

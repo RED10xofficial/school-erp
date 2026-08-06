@@ -30,6 +30,7 @@
 | With `--dependency-audit` (new deps, RETROFIT intake) | `--license-check` | *Licenses: clean* or *[N] conflicts* |
 | Start of sub-step 3/4 in team mode | `--reserve` | Silent unless another developer holds the file |
 | File in `files[]` exceeds 300 lines | `--doc-shard` → updates `file_slices[]` | Zero — preflight sliced silently |
+| Quarterly / model upgrade | `--context-audit [--force]` | Recommendations in `context-audit.json` — Bruce approves cuts |
 | End of every sub-step | `--session-digest --append` | Zero — appended silently |
 | Milestone all demo_approved | retro prompt in orient | Alfred asks *what did we learn?* only if Bruce wants |
 | CI / headless | `node scripts/alfred-ci.mjs` | (no Bruce interaction) |
@@ -157,7 +158,7 @@ Run **once, automatically, before PRD phase begins** (after discovery is marked 
 - Open questions, FEATURE_LIST presence, discovery done, thin CONSTRAINTS/NFR
 - **Platform baseline** — auth/RBAC + profile baselines (data-platform ingest/quality, integration webhook/retry)
 - **Domain completeness** — `## Domain associations`, `## Domain workflows`, `## Entity surfaces`, `## Role actions`, `## Reporting & analytics` (when triggered)
-- **Clarify coverage** — `risk: high` without spike; OAuth/payment/storage/email implied without CONSTRAINTS/NFR/OUT_OF_SCOPE; PII/compliance without audit/retention/soft-delete account
+- **Clarify coverage** — `risk: high` without spike; OAuth/payment/storage/email implied without CONSTRAINTS/NFR/OUT_OF_SCOPE; PII/compliance without audit/retention/soft-delete account; **hot-path features** without NFR Capacity profile, FEATURE_LIST architecture signals, PRD architecture sections, or ARCHITECTURE registry (`REALTIME_ARCH` scan)
 - Skill procurement + SDLC evidence gaps
 - After PRDs exist: non-F1 PRDs missing edge-case harvest (`[edge case]` AC or `None — rationale`)
 
@@ -297,6 +298,9 @@ Rework: writes `gothamFiles/.gate/rework.json` so Alfred resumes the rejected su
 node scripts/alfred-fox.mjs --tasks --feature F2          # sync FN-tasks.json from execution packet
 node scripts/alfred-fox.mjs --tasks --feature F2 --pass T1   # marks pass + auto-commit (Conventional Commits, imperative)
 node scripts/alfred-fox.mjs --feature-commit --feature F1   # feature gate — ROADMAP + CHANGELOG required first
+node scripts/alfred-fox.mjs --fix-pending --slug checkout-oauth --summary "..." --repro "1. ..."  # bat-signal ready for verify
+node scripts/alfred-fox.mjs --fix-approve --slug checkout-oauth   # Bruce said bug fixed
+node scripts/alfred-fox.mjs --fix-commit --slug checkout-oauth [--scope checkout]  # after fix-approve stamp
 node scripts/alfred-fox.mjs --context-bytes [--add N] [--reset]  # Ralph byte counter; orient accumulates preflight sizes
 node scripts/alfred-fox.mjs --wave [--feature F2] [--sub-step 3]  # fresh Task payloads per pending task
 node scripts/alfred-fox.mjs --change-init [--feature F2]   # brownfield change folder (orient also auto-runs)
@@ -337,10 +341,12 @@ replace Alfred skills or Fox gates. Default approval remains Bruce-only.
 - `context_signal` — OK | WARN | ROTATE (70k/80k token thresholds; configurable in custom.toml)
 - `auto_commit` — when true, `--tasks --pass` runs atomic git commit per task (`commit-convention.md`, imperative mood)
 - **Feature commit gate** — after demo, Alfred prompts Bruce; on approval syncs ROADMAP + CHANGELOG then `--feature-commit` (never skipped between features)
+- **Fix commit gate** — bat-signal / nano: repro steps → Bruce *bug fixed* → `--fix-approve` + `--fix-commit` (never skip after verify)
 - `stuck` / `stuck_cause` — STUCK protocol active; Alfred halts loop
 - `steering_pending` — Bruce wrote to steering.md; Alfred reads before next sub-step
 - `robin_auto_dispatch` — Robin Task brief ready; may include `worktree` path + `dependency_edges` DAG
-- `wave_opportunity` / `wave_auto_dispatch` / `wave_required` — sub-steps 2/3/4: fresh Task per task; required when 2+ pending; payloads include `dependency_edges` + `file_ownership[]`
+- `max_parallel_tasks` / `sequential_dispatch` / `adversarial_review` — laptop cap (`1` → main-thread only, `adversarial_review: inline`); `0` = unlimited fan-out when team allows
+- `wave_opportunity` / `wave_auto_dispatch` / `wave_required` — sub-steps 2/3/4: fresh Task per task when `sequential_dispatch: false`; null when laptop sequential
 - `context_budget` — wave_required, recommend_fresh_chat, utilization
 - `superpowers_skills` — bundled TDD/verification skills in preflight
 - `stack_preset` — matched from CONSTRAINTS via Fox presets
@@ -467,7 +473,24 @@ node scripts/alfred-fox.mjs --verify-evidence --feature F2 --claim "tests" --exi
 
 # Reasoning without a runner can never support PASS:
 node scripts/alfred-fox.mjs --verify-evidence --claim "tests" --exit 0 --summary "looks ok" --source alfred_estimate
+
+# TDD red-green (sub-step 3 gate — bare --tdd rejected):
+node scripts/alfred-fox.mjs --verify-evidence --feature F2 --claim tests --exit 0 \
+  --summary "red fail then green pass" --source script --tdd --tdd-red-exit 1 --tdd-green-exit 0
 ```
+
+## `--stamp-context7`
+
+After Context7 MCP `resolve-library-id` + `query-docs` calls (before changing package.json):
+
+```bash
+node scripts/alfred-fox.mjs --stamp-context7 \
+  --packages react,vite \
+  --library-ids /facebook/react,/vitejs/vite \
+  --query-hash <sha256 of queries>
+```
+
+Fox rejects timestamp-only stamps — `library_ids` and `query_hash` are required.
 
 **`evidence_source` rule:** The default is `agent_report`, which is not enough
 for PASS until `--spot-verify` independently reruns it. `--source script` is
@@ -496,7 +519,7 @@ Install seeds **`alfred.toml`** from `templates/alfred.toml.stub` (missing keys 
 | Key | Effect |
 |-----|--------|
 | `e2e_required = false` | E2E sub-step 2.5 off by default; set `true` for web-app E2E — Alfred sets this in `alfred.toml`, never package.json scripts |
-| `protect_alfred_infra = true` | **Default on** — Fox Lock denies edits to `.cursor/skills/alfred`, `.cursor/hooks`, `scripts/alfred-*`, etc. Edit **`alfred.toml`**, **`project-status.yml`**, or **`gothamFiles/`** instead |
+| `protect_alfred_infra = true` | **Default on** — Fox Lock denies edits (and shell mutations) to `.cursor/skills/alfred`, hooks, `scripts/alfred-*`, etc. — including bat-signal/nano. Edit **`alfred.toml`**, **`project-status.yml`**, or **`gothamFiles/`** instead. Running `node scripts/alfred-*.mjs` remains allowed. Set `false` only as Bruce-approved nuclear escape |
 | `enforcement = "soft"\|"strict"` | Gate exit behaviour |
 | `feature_loop_gate = "mandatory"\|"soft"` | Full Gatekeeper on yaml edits in feature_loop (default mandatory) |
 | `smoke_required = true` | Demo blocked without smoke pass |
@@ -505,6 +528,8 @@ Install seeds **`alfred.toml`** from `templates/alfred.toml.stub` (missing keys 
 | `staging_demo = true` | Demo blocked until Alfred confirms app deployed to staging URL and smoke passes |
 | `converge_required = true` | `--converge` FAIL blocks demo (default true; bat-signal exempt) |
 | `impeccable_required = true` | Load Impeccable on UI steps; design-gate requires `/impeccable audit` + critique stamps (default true; auto-off for api/cli/library) |
+| `design_sweep_reference_screens = 2` | L3 sweep: how many reference screens before direction demo (`design-sweep.md`) |
+| `design_sweep_checkpoint_every = 3` | L3 sweep: pause propagate every N screens; state in `gothamFiles/.gate/design-sweep.json` |
 | `post_ship_requires_solstice = true` | Block `post_ship` without PRODUCTION-READINESS.md + solstice_report; critical gaps need fix or `risk_accepted: true` |
 | `runtime_proof_required = false` | When true: verify expects soak/parallel/race evidence in verify-last.json. **Auto-escalates to `true`** regardless of this key when a feature's PRD/ARCHITECTURE mentions payments, booking/inventory (double-spend risk), rate limiting, distributed locks, or concurrent-write endpoints on shared state — Alfred cannot opt out of concurrency evidence for these, only Bruce can via `risk_accepted: true` logged in `notes[]` |
 | `wave_executor = true` | Fresh Task per FN-tasks.json entry on sub-steps 2–4 |

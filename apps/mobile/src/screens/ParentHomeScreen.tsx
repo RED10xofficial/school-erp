@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChildAvatarMark } from '../components/ChildAvatarTile';
 import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
+import { ParentHomeHero } from '../components/ParentHomeHero';
 import { SwitchChildIcon } from '../components/TabIcons';
 import type { AttendanceStatus, DashboardSection, DashboardShell, LinkedContactMarksSubjectRow } from '../lib/api';
 import { getDashboardMobile, listLinkedContactMarksMobile } from '../lib/api';
@@ -22,12 +23,15 @@ import { colors, glass, radius, spacing, touch, type as typeScale } from '../the
 import { fonts } from '../theme/typography';
 
 type ParentHomeScreenProps = {
+  guardianName?: string;
   multiChild?: boolean;
   onOpenAttendance?: () => void;
   onOpenAnnouncements?: () => void;
   onOpenMarks?: () => void;
   onSwitchChild?: () => void;
 };
+
+const EMPTY_TREND: Array<{ label: string; value: number }> = [];
 
 const STATUS_KEYS: Record<AttendanceStatus, string> = {
   present: 'parent.dashboard.status.present',
@@ -43,17 +47,18 @@ function sectionById(sections: DashboardSection[], id: string) {
 function statusTone(status: AttendanceStatus | undefined) {
   switch (status) {
     case 'present':
-      return { bg: colors.successOnDarkBg, fg: colors.successOnDark };
+      return { bg: colors.successMuted, fg: colors.success };
     case 'absent':
-      return { bg: colors.errorOnDarkBg, fg: colors.errorOnDark };
+      return { bg: colors.errorMuted, fg: colors.error };
     case 'leave':
-      return { bg: colors.warningOnDarkBg, fg: colors.warningOnDark };
+      return { bg: colors.warningMuted, fg: colors.warning };
     default:
-      return { bg: 'rgba(13, 107, 92, 0.35)', fg: colors.primaryOnDark };
+      return { bg: colors.primaryMuted, fg: colors.primaryAccent };
   }
 }
 
 export function ParentHomeScreen({
+  guardianName,
   multiChild = false,
   onOpenAttendance,
   onOpenAnnouncements,
@@ -127,16 +132,13 @@ export function ParentHomeScreen({
     [data],
   );
 
-  const trend = achievement?.trend ?? [];
-  const trendMax = useMemo(
-    () => Math.max(1, ...trend.map((p) => p.value)),
-    [trend],
-  );
+  const trend = achievement?.trend ?? EMPTY_TREND;
+  const trendMax = Math.max(1, ...trend.map((p) => p.value));
 
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primaryOnDark} />
+        <ActivityIndicator color={colors.primaryAccent} />
         <Text style={styles.loadingHint}>{t('parent.switch.loading')}</Text>
       </View>
     );
@@ -171,11 +173,20 @@ export function ParentHomeScreen({
         <RefreshControl
           refreshing={refreshing}
           onRefresh={() => void handleRefresh()}
-          tintColor={colors.primaryOnDark}
-          colors={[colors.primaryOnDark]}
+          tintColor={colors.primaryAccent}
+          colors={[colors.primaryAccent]}
         />
       }
     >
+      <ParentHomeHero
+        greetingName={guardianName || data.student.display_name}
+        achievementValue={achievementValue}
+        statusLabel={statusLabel}
+        classLine={classLine}
+        onOpenMarks={onOpenMarks}
+        onOpenAttendance={onOpenAttendance}
+      />
+
       <GlassPanel style={styles.profileCard}>
         <View style={styles.profileRow}>
           <ChildAvatarMark child={data.student} size={56} />
@@ -195,7 +206,7 @@ export function ParentHomeScreen({
               accessibilityRole="button"
               accessibilityLabel={t('parent.switch.title')}
             >
-              <SwitchChildIcon color={colors.primaryOnDark} />
+              <SwitchChildIcon color={colors.primaryAccent} />
             </GlassPressable>
           ) : null}
         </View>
@@ -322,12 +333,12 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: typeScale.title,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   profileMeta: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
   switchBtn: {
     width: touch.min,
@@ -335,9 +346,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.profileSheetInputBg,
+    backgroundColor: glass.fieldFill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.profileSheetInputBorder,
+    borderColor: glass.chromeBorder,
   },
   pressed: { opacity: 0.85 },
   achievementCard: {
@@ -347,17 +358,17 @@ const styles = StyleSheet.create({
   cardLabel: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
   achievementValue: {
     fontSize: typeScale.brand,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   chartSubtitle: {
     fontSize: typeScale.caption,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
     marginTop: spacing.sm,
   },
   chartRow: {
@@ -385,14 +396,14 @@ const styles = StyleSheet.create({
   },
   chartBar: {
     width: '100%',
-    backgroundColor: colors.primaryOnDark,
+    backgroundColor: colors.primaryAccent,
     borderTopLeftRadius: radius.sm,
     borderTopRightRadius: radius.sm,
   },
   chartLabel: {
     fontSize: typeScale.caption,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
   attendanceRow: {
     flexDirection: 'row',
@@ -404,7 +415,7 @@ const styles = StyleSheet.create({
   attendanceLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   statusPill: {
     paddingHorizontal: spacing.md,
@@ -418,12 +429,12 @@ const styles = StyleSheet.create({
   announceChevron: {
     fontSize: typeScale.title,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
   sectionTitle: {
     fontSize: typeScale.title,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
     marginTop: spacing.sm,
   },
   listCard: {
@@ -433,13 +444,13 @@ const styles = StyleSheet.create({
   listItem: {
     fontSize: typeScale.input,
     fontFamily: fonts.regular,
-    color: colors.profileSheetText,
+    color: colors.text,
     lineHeight: typeScale.input * 1.4,
   },
   listEmpty: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
   center: {
     flex: 1,
@@ -451,12 +462,12 @@ const styles = StyleSheet.create({
   loadingHint: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
   error: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.errorOnDark,
+    color: colors.error,
     textAlign: 'center',
   },
 });

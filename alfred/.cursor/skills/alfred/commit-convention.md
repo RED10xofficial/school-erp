@@ -1,7 +1,7 @@
 # Alfred — commit convention (Conventional Commits 1.0.0)
 
 > Spec: [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)  
-> Fox enforces on **auto-commit per task** (`Fox --tasks --pass Tn`) and **feature commit gate** (`Fox --feature-commit`).
+> Fox enforces on **auto-commit per task** (`Fox --tasks --pass Tn`), **feature commit gate** (`Fox --feature-commit`), and **bat-signal / nano fix commit** (`Fox --fix-commit`).
 
 ---
 
@@ -28,7 +28,9 @@
 | Imperative mood (present tense) | `add login routes` · `scaffold project foundation` · `add user table` |
 | All lowercase in description | `feat(f2): add refresh token rotation` |
 | One logical feature per commit (feature gate) | `build(f1): scaffold monorepo foundation` |
+| One logical fix per commit (bat-signal gate) | `fix(checkout): redirect after oauth` |
 | Split task commits by type when possible | `test(f2): add auth integration tests` |
+| **No comma-separated lists in description** | ✗ `fix(auth): add login, fix redirect` |
 
 ### Breaking changes
 
@@ -70,6 +72,51 @@ Alfred: feature commit gate
 
 Refs: F2
 ```
+
+---
+
+## Bat-signal / nano fix commit gate
+
+After Bruce verifies the bug is fixed (`*bug fixed*` · `*I approve*`), Alfred **must** commit via Fox — never manual `git commit`.
+
+### Alfred prompts Bruce (verify gate)
+
+When fix is ready (`Fox --fix-pending` stamped, `fix-pending.json`):
+
+> *Master Bruce — the fix is in place. Please verify using the steps below. When the bug is resolved, say **bug fixed** or **I approve**; I shall commit immediately.*
+
+Include **Steps to verify** (numbered). If the report lacked repro detail, state inferred steps and ask Bruce to confirm they match the stakeholder report.
+
+### When Bruce verifies
+
+Bruce says: *bug fixed* · *I approve* · *verified*
+
+Alfred executes **in order**:
+
+1. **Fox** — `node scripts/alfred-fox.mjs --fix-approve --slug {slug} --summary "..." --repro "..."`
+2. **Fox** — `node scripts/alfred-fox.mjs --fix-commit --slug {slug} [--scope area]`
+3. **Optional** — one line under `CHANGELOG.md` → `## [Unreleased]` (Fox adds when CHANGELOG exists)
+
+**Example (fix gate):**
+
+```
+fix(checkout): redirect to confirmation after oauth
+
+Bug: blank page after OAuth on checkout
+Track: bat-signal
+Alfred: bat-signal fix commit
+
+Repro:
+1. Login as test user
+2. Add item → checkout → complete OAuth
+Expected: /order-confirmation
+
+Refs: BS-checkout-oauth
+```
+
+**Scope:** area keyword (`checkout`, `auth`, `ui`) — not F-id.
+
+**Stamp:** `gothamFiles/.approvals/BS-{slug}.fix` + `gothamFiles/.gate/BS-{slug}-commit.json`
 
 ---
 
@@ -117,4 +164,6 @@ Fox blocks `--feature-commit` if ROADMAP or CHANGELOG are not synced.
 
 ## Bruce manual commits
 
-Follow the same convention — imperative mood, all lowercase description, Conventional Commits types. Prefer one logical change per commit; split `feat` vs `fix` vs `test` when possible.
+**Do not** — Alfred and Bruce use Fox for all product commits. Manual `git commit` bypasses validation and breaks atomic history.
+
+If Bruce commits outside Alfred, follow the same convention — imperative mood, all lowercase description, Conventional Commits types. One logical change per commit; **no comma-separated lists**.

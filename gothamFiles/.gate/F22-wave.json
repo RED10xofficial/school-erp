@@ -1,0 +1,435 @@
+{
+  "at": "2026-08-01T11:50:59.443Z",
+  "feature": "F22",
+  "sub_step": "3",
+  "pending_count": 7,
+  "auto_dispatch": false,
+  "graph_id": "F22",
+  "run_id": "run-ms5vjjxa-po3035",
+  "node_kind": "router",
+  "spawn_policy": {
+    "may_spawn_agents": true,
+    "nest_depth_max": 1,
+    "inherit": [
+      "file_locks",
+      "sot",
+      "graph_id",
+      "run_id",
+      "org_owns"
+    ],
+    "on_timeout": "sequential_fallback",
+    "on_cancel": "abandon_deliverable_no_yaml_flags"
+  },
+  "token_budget": 60000,
+  "model_tier": "code",
+  "barrier": {
+    "required": true,
+    "command": "node scripts/alfred-fox.mjs --wave-barrier --feature F22 --sub-step 3",
+    "early_exit_when": "all tasks pass — dedupe outputs before next sub-step",
+    "node_kind": "join"
+  },
+  "alfred_role": "Dispatch every dispatches[] entry within a wave in parallel; await the wave before its dependent wave; after each task run Fox --tasks --pass TASK_ID [--tokens N]; when wave complete run Fox --wave-barrier; main thread Receipt ≤4 lines only. Propagate graph_id/run_id/node_id.",
+  "alfred_line": "Wave ready — 7 task(s) in fresh Task context. Proceed with wave patrol?",
+  "waves": [
+    {
+      "id": "W1",
+      "depends_on": [],
+      "tasks": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T7"
+      ],
+      "task_id": null,
+      "sequential": false,
+      "story_shard": null,
+      "file_ownership": {
+        "T1": [
+          "mobile/splash"
+        ],
+        "T2": [
+          "mobile/login",
+          "mobile/forgot",
+          "mobile/reset"
+        ],
+        "T3": [
+          "mobile/child-switcher",
+          "mobile/dashboard"
+        ],
+        "T4": [
+          "BlurView",
+          "glass.*"
+        ],
+        "T5": [
+          "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx"
+        ],
+        "T7": [
+          "mobile/welcome"
+        ]
+      },
+      "dispatches": [
+        {
+          "subagent_type": "generalPurpose",
+          "readonly": false,
+          "model_tier": "code",
+          "graph_id": "F22",
+          "run_id": "run-ms5vjjxa-po3035",
+          "node_id": "T1",
+          "node_kind": "agent",
+          "spawn_policy": {
+            "may_spawn_agents": false,
+            "nest_depth_max": 0,
+            "inherit": [
+              "file_locks",
+              "sot",
+              "graph_id",
+              "run_id",
+              "org_owns"
+            ],
+            "on_timeout": "sequential_fallback",
+            "on_cancel": "abandon_deliverable_no_yaml_flags"
+          },
+          "token_budget": 60000,
+          "description": "F22 T1 wave sub-3",
+          "contract": {
+            "inputs": [
+              "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+              "gothamFiles/openapi/f22.yaml",
+              "gothamFiles/docs/TRACEABILITY.md",
+              "gothamFiles/.gate/STATE.md"
+            ],
+            "outputs": [
+              "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx",
+              "mobile/splash"
+            ],
+            "done_when": "[AC 1] `mobile/splash`: ClassSync branding on warm cream ambient background, teal-accent logo, frosted glass card, and loading indicator."
+          },
+          "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T1 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T1-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T1 — [AC 1] `mobile/splash`: ClassSync branding on warm cream ambient background, teal-accent logo, frosted glass card, and loading indicator.\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx, mobile/splash\nDONE WHEN: [AC 1] `mobile/splash`: ClassSync branding on warm cream ambient background, teal-accent logo, frosted glass card, and loading indicator.\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: mobile/splash\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+        },
+        {
+          "subagent_type": "generalPurpose",
+          "readonly": false,
+          "model_tier": "code",
+          "graph_id": "F22",
+          "run_id": "run-ms5vjjxa-po3035",
+          "node_id": "T2",
+          "node_kind": "agent",
+          "spawn_policy": {
+            "may_spawn_agents": false,
+            "nest_depth_max": 0,
+            "inherit": [
+              "file_locks",
+              "sot",
+              "graph_id",
+              "run_id",
+              "org_owns"
+            ],
+            "on_timeout": "sequential_fallback",
+            "on_cancel": "abandon_deliverable_no_yaml_flags"
+          },
+          "token_budget": 60000,
+          "description": "F22 T2 wave sub-3",
+          "contract": {
+            "inputs": [
+              "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+              "gothamFiles/openapi/f22.yaml",
+              "gothamFiles/docs/TRACEABILITY.md",
+              "gothamFiles/.gate/STATE.md"
+            ],
+            "outputs": [
+              "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx",
+              "mobile/login"
+            ],
+            "done_when": "[AC 3] `mobile/login` · `mobile/forgot` · `mobile/reset`: adopt light liquid-glass tokens (frosted white panels, teal accents, warm cream ambient)."
+          },
+          "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T2 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T2-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T2 — [AC 3] `mobile/login` · `mobile/forgot` · `mobile/reset`: adopt light liquid-glass tokens (frosted white panels, teal accents, warm cream ambient).\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx, mobile/login\nDONE WHEN: [AC 3] `mobile/login` · `mobile/forgot` · `mobile/reset`: adopt light liquid-glass tokens (frosted white panels, teal accents, warm cream ambient).\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: mobile/login, mobile/forgot, mobile/reset\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+        },
+        {
+          "subagent_type": "generalPurpose",
+          "readonly": false,
+          "model_tier": "code",
+          "graph_id": "F22",
+          "run_id": "run-ms5vjjxa-po3035",
+          "node_id": "T3",
+          "node_kind": "agent",
+          "spawn_policy": {
+            "may_spawn_agents": false,
+            "nest_depth_max": 0,
+            "inherit": [
+              "file_locks",
+              "sot",
+              "graph_id",
+              "run_id",
+              "org_owns"
+            ],
+            "on_timeout": "sequential_fallback",
+            "on_cancel": "abandon_deliverable_no_yaml_flags"
+          },
+          "token_budget": 60000,
+          "description": "F22 T3 wave sub-3",
+          "contract": {
+            "inputs": [
+              "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+              "gothamFiles/openapi/f22.yaml",
+              "gothamFiles/docs/TRACEABILITY.md",
+              "gothamFiles/.gate/STATE.md"
+            ],
+            "outputs": [
+              "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx",
+              "mobile/child-switcher"
+            ],
+            "done_when": "[AC 4] `mobile/child-switcher` · `mobile/dashboard`: adopt light glass language (replaces legacy dark hill)."
+          },
+          "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T3 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T3-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T3 — [AC 4] `mobile/child-switcher` · `mobile/dashboard`: adopt light glass language (replaces legacy dark hill).\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx, mobile/child-switcher\nDONE WHEN: [AC 4] `mobile/child-switcher` · `mobile/dashboard`: adopt light glass language (replaces legacy dark hill).\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: mobile/child-switcher, mobile/dashboard\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+        },
+        {
+          "subagent_type": "generalPurpose",
+          "readonly": false,
+          "model_tier": "code",
+          "graph_id": "F22",
+          "run_id": "run-ms5vjjxa-po3035",
+          "node_id": "T4",
+          "node_kind": "agent",
+          "spawn_policy": {
+            "may_spawn_agents": false,
+            "nest_depth_max": 0,
+            "inherit": [
+              "file_locks",
+              "sot",
+              "graph_id",
+              "run_id",
+              "org_owns"
+            ],
+            "on_timeout": "sequential_fallback",
+            "on_cancel": "abandon_deliverable_no_yaml_flags"
+          },
+          "token_budget": 60000,
+          "description": "F22 T4 wave sub-3",
+          "contract": {
+            "inputs": [
+              "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+              "gothamFiles/openapi/f22.yaml",
+              "gothamFiles/docs/TRACEABILITY.md",
+              "gothamFiles/.gate/STATE.md"
+            ],
+            "outputs": [
+              "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx",
+              "BlurView"
+            ],
+            "done_when": "[AC 5] Tab dock, headers, and panels use light `BlurView` tint with `glass.*` light tokens (DESIGN-TOKENS P001)."
+          },
+          "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T4 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T4-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T4 — [AC 5] Tab dock, headers, and panels use light `BlurView` tint with `glass.*` light tokens (DESIGN-TOKENS P001).\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx, BlurView\nDONE WHEN: [AC 5] Tab dock, headers, and panels use light `BlurView` tint with `glass.*` light tokens (DESIGN-TOKENS P001).\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: BlurView, glass.*\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+        },
+        {
+          "subagent_type": "generalPurpose",
+          "readonly": false,
+          "model_tier": "code",
+          "graph_id": "F22",
+          "run_id": "run-ms5vjjxa-po3035",
+          "node_id": "T5",
+          "node_kind": "agent",
+          "spawn_policy": {
+            "may_spawn_agents": false,
+            "nest_depth_max": 0,
+            "inherit": [
+              "file_locks",
+              "sot",
+              "graph_id",
+              "run_id",
+              "org_owns"
+            ],
+            "on_timeout": "sequential_fallback",
+            "on_cancel": "abandon_deliverable_no_yaml_flags"
+          },
+          "token_budget": 60000,
+          "description": "F22 T5 wave sub-3",
+          "contract": {
+            "inputs": [
+              "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+              "gothamFiles/openapi/f22.yaml",
+              "gothamFiles/docs/TRACEABILITY.md",
+              "gothamFiles/.gate/STATE.md"
+            ],
+            "outputs": [
+              "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx"
+            ],
+            "done_when": "[AC 6] All text pairs pass WCAG AA contrast on the new light surfaces."
+          },
+          "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T5 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T5-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T5 — [AC 6] All text pairs pass WCAG AA contrast on the new light surfaces.\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nDONE WHEN: [AC 6] All text pairs pass WCAG AA contrast on the new light surfaces.\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+        },
+        {
+          "subagent_type": "generalPurpose",
+          "readonly": false,
+          "model_tier": "code",
+          "graph_id": "F22",
+          "run_id": "run-ms5vjjxa-po3035",
+          "node_id": "T7",
+          "node_kind": "agent",
+          "spawn_policy": {
+            "may_spawn_agents": false,
+            "nest_depth_max": 0,
+            "inherit": [
+              "file_locks",
+              "sot",
+              "graph_id",
+              "run_id",
+              "org_owns"
+            ],
+            "on_timeout": "sequential_fallback",
+            "on_cancel": "abandon_deliverable_no_yaml_flags"
+          },
+          "token_budget": 60000,
+          "description": "F22 T7 wave sub-3",
+          "contract": {
+            "inputs": [
+              "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+              "gothamFiles/openapi/f22.yaml",
+              "gothamFiles/docs/TRACEABILITY.md",
+              "gothamFiles/.gate/STATE.md"
+            ],
+            "outputs": [
+              "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx",
+              "mobile/welcome"
+            ],
+            "done_when": "[AC 2] `mobile/welcome`: Same warm/liquid-glass language with frosted translucent card, brand + tagline, and CTA button."
+          },
+          "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T7 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T7-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T7 — [AC 2] `mobile/welcome`: Same warm/liquid-glass language with frosted translucent card, brand + tagline, and CTA button.\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx, mobile/welcome\nDONE WHEN: [AC 2] `mobile/welcome`: Same warm/liquid-glass language with frosted translucent card, brand + tagline, and CTA button.\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: mobile/welcome\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+        }
+      ],
+      "dispatch": {
+        "subagent_type": "generalPurpose",
+        "readonly": false,
+        "model_tier": "code",
+        "graph_id": "F22",
+        "run_id": "run-ms5vjjxa-po3035",
+        "node_id": "T1",
+        "node_kind": "agent",
+        "spawn_policy": {
+          "may_spawn_agents": false,
+          "nest_depth_max": 0,
+          "inherit": [
+            "file_locks",
+            "sot",
+            "graph_id",
+            "run_id",
+            "org_owns"
+          ],
+          "on_timeout": "sequential_fallback",
+          "on_cancel": "abandon_deliverable_no_yaml_flags"
+        },
+        "token_budget": 60000,
+        "description": "F22 T1 wave sub-3",
+        "contract": {
+          "inputs": [
+            "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+            "gothamFiles/openapi/f22.yaml",
+            "gothamFiles/docs/TRACEABILITY.md",
+            "gothamFiles/.gate/STATE.md"
+          ],
+          "outputs": [
+            "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx",
+            "mobile/splash"
+          ],
+          "done_when": "[AC 1] `mobile/splash`: ClassSync branding on warm cream ambient background, teal-accent logo, frosted glass card, and loading indicator."
+        },
+        "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T1 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T1-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T1 — [AC 1] `mobile/splash`: ClassSync branding on warm cream ambient background, teal-accent logo, frosted glass card, and loading indicator.\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx, mobile/splash\nDONE WHEN: [AC 1] `mobile/splash`: ClassSync branding on warm cream ambient background, teal-accent logo, frosted glass card, and loading indicator.\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: mobile/splash\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+      }
+    },
+    {
+      "id": "W2",
+      "depends_on": [
+        "W1"
+      ],
+      "tasks": [
+        "T6"
+      ],
+      "task_id": "T6",
+      "sequential": true,
+      "story_shard": "gothamFiles/.gate/F22-T6-story.md",
+      "file_ownership": {
+        "T6": [
+          "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx"
+        ]
+      },
+      "dispatches": [
+        {
+          "subagent_type": "generalPurpose",
+          "readonly": false,
+          "model_tier": "code",
+          "graph_id": "F22",
+          "run_id": "run-ms5vjjxa-po3035",
+          "node_id": "T6",
+          "node_kind": "agent",
+          "spawn_policy": {
+            "may_spawn_agents": false,
+            "nest_depth_max": 0,
+            "inherit": [
+              "file_locks",
+              "sot",
+              "graph_id",
+              "run_id",
+              "org_owns"
+            ],
+            "on_timeout": "sequential_fallback",
+            "on_cancel": "abandon_deliverable_no_yaml_flags"
+          },
+          "token_budget": 60000,
+          "description": "F22 T6 wave sub-3",
+          "contract": {
+            "inputs": [
+              "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+              "gothamFiles/openapi/f22.yaml",
+              "gothamFiles/docs/TRACEABILITY.md",
+              "gothamFiles/.gate/STATE.md"
+            ],
+            "outputs": [
+              "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx"
+            ],
+            "done_when": "[AC 7] Admin web unchanged (mobile only)."
+          },
+          "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T6 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T6-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T6 — [AC 7] Admin web unchanged (mobile only).\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nDONE WHEN: [AC 7] Admin web unchanged (mobile only).\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+        }
+      ],
+      "dispatch": {
+        "subagent_type": "generalPurpose",
+        "readonly": false,
+        "model_tier": "code",
+        "graph_id": "F22",
+        "run_id": "run-ms5vjjxa-po3035",
+        "node_id": "T6",
+        "node_kind": "agent",
+        "spawn_policy": {
+          "may_spawn_agents": false,
+          "nest_depth_max": 0,
+          "inherit": [
+            "file_locks",
+            "sot",
+            "graph_id",
+            "run_id",
+            "org_owns"
+          ],
+          "on_timeout": "sequential_fallback",
+          "on_cancel": "abandon_deliverable_no_yaml_flags"
+        },
+        "token_budget": 60000,
+        "description": "F22 T6 wave sub-3",
+        "contract": {
+          "inputs": [
+            "gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md",
+            "gothamFiles/openapi/f22.yaml",
+            "gothamFiles/docs/TRACEABILITY.md",
+            "gothamFiles/.gate/STATE.md"
+          ],
+          "outputs": [
+            "apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx"
+          ],
+          "done_when": "[AC 7] Admin web unchanged (mobile only)."
+        },
+        "prompt": "Robin wave patrol — fresh context. Alfred main thread merges receipt only. Do not rely on chat history.\nGRAPH: graph_id=F22 run_id=run-ms5vjjxa-po3035 node_id=T6 node_kind=agent\nSPAWN POLICY: may_spawn_agents=false nest_depth_max=0 on_timeout=sequential_fallback\nTOKEN BUDGET: soft cap 60000 tokens for this node\nMODEL TIER: code — fast=explore/spike, code=impl, reasoning=review/judgment\n@gothamFiles/.gate/STATE.md\n@gothamFiles/.gate/F22-T6-story.md\nFILES: @gothamFiles/.gate/STATE.md @gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md @gothamFiles/openapi/f22.yaml\n@gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md\n@gothamFiles/openapi/f22.yaml\nMISSION: Backend implementation for this task only — make tests green.\nTASK: T6 — [AC 7] Admin web unchanged (mobile only).\nINPUTS: gothamFiles/docs/features/F22-mobile-liquid-glass.execution.md, gothamFiles/openapi/f22.yaml, gothamFiles/docs/TRACEABILITY.md, gothamFiles/.gate/STATE.md\nOUTPUTS: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nDONE WHEN: [AC 7] Admin web unchanged (mobile only).\nDELIVERABLE: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nFILE OWNERSHIP: apps/mobile/src/screens/{SplashScreen,WelcomeScreen}.tsx\nSTOP WHEN: task scope done + lint-clean\nDO NOT: edit outside FILE OWNERSHIP; do not edit project-status.yml; no yaml flags; ponytail diff only; do not dispatch nested Robins/Tasks\nRETURN: Done: [one line] · Files: [comma paths]"
+      }
+    }
+  ],
+  "path": "gothamFiles/.gate/F22-wave.json"
+}

@@ -1,24 +1,30 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AuthField } from '../components/AuthField';
-import { AuthHeroLayout } from '../components/AuthHeroLayout';
-import { MailIcon } from '../components/AuthIcons';
-import { AuthPasswordField } from '../components/AuthPasswordField';
+
+import { ClassSyncMark } from '../components/ClassSyncMark';
+import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from '../components/AuthIcons';
 import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
+import { GlassSurface } from '../components/GlassSurface';
+import { LiquidGlassSplashBase } from '../components/LiquidGlassSplashBase';
 import { loginMobile } from '../lib/api';
 import { setSessionToken } from '../lib/session';
-import { formStyles } from '../theme/formStyles';
+import { colors, glassLight, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { fonts } from '../theme/typography';
 
 type LoginScreenProps = {
   onSuccess: () => void;
   onForgot: () => void;
 };
 
+/** Login — desk wash + frosted panel + milky fields (mockup). */
 export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
   const { t } = useTranslation();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [identifierFocused, setIdentifierFocused] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -51,40 +57,222 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
   }
 
   return (
-    <AuthHeroLayout panelTitle={t('auth.login.title')}>
+    <LiquidGlassSplashBase art="form" lift="form" showLanguageSwitcher>
+      <ClassSyncMark name={t('app.name')} divider />
+
       {error ? (
-        <View style={formStyles.errorBox} accessibilityLiveRegion="polite">
-          <Text style={formStyles.errorText}>{error}</Text>
+        <View style={styles.errorBox} accessibilityLiveRegion="polite">
+          <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
 
-      <AuthField
-        icon={<MailIcon />}
-        label={t('auth.login.identifier')}
-        value={identifier}
-        onChangeText={setIdentifier}
-        placeholder={t('auth.login.identifierPlaceholder')}
-        autoCapitalize="none"
-        autoComplete="username"
-      />
-
-      <AuthPasswordField
-        label={t('auth.login.password')}
-        value={password}
-        onChangeText={setPassword}
-        placeholder={t('auth.login.passwordPlaceholder')}
-        autoComplete="password"
-      />
-
-      <View style={formStyles.forgotRow}>
-        <Pressable onPress={onForgot} accessibilityRole="button" style={formStyles.textLink}>
-          <Text style={formStyles.textLinkLabel}>{t('auth.login.forgot')}</Text>
-        </Pressable>
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>{t('auth.login.identifier')}</Text>
+        <GlassSurface
+          variant="field"
+          borderRadius={16}
+          liquid={false}
+          tinted={false}
+          style={[styles.fieldSurface, identifierFocused && styles.fieldFocused]}
+        >
+          <View style={styles.inputRow}>
+            <MailIcon />
+            <TextInput
+              style={styles.input}
+              value={identifier}
+              onChangeText={setIdentifier}
+              placeholder={t('auth.login.identifierPlaceholder')}
+              placeholderTextColor={colors.fieldPlaceholder}
+              autoCapitalize="none"
+              autoComplete="username"
+              keyboardType="email-address"
+              textContentType="username"
+              accessibilityLabel={t('auth.login.identifier')}
+              onFocus={() => setIdentifierFocused(true)}
+              onBlur={() => setIdentifierFocused(false)}
+            />
+          </View>
+        </GlassSurface>
       </View>
 
-      <GlassPrimaryButton onPress={handleSubmit} loading={loading}>
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>{t('auth.login.password')}</Text>
+        <GlassSurface
+          variant="field"
+          borderRadius={16}
+          liquid={false}
+          tinted={false}
+          style={[styles.fieldSurface, passwordFocused && styles.fieldFocused]}
+        >
+          <View style={styles.inputRow}>
+            <LockIcon />
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder={t('auth.login.passwordPlaceholder')}
+              placeholderTextColor={colors.fieldPlaceholder}
+              secureTextEntry={!showPassword}
+              autoComplete="password"
+              textContentType="password"
+              accessibilityLabel={t('auth.login.password')}
+              onFocus={() => setPasswordFocused(true)}
+              onBlur={() => setPasswordFocused(false)}
+            />
+            <Pressable
+              onPress={() => setShowPassword((v) => !v)}
+              style={styles.eyeHit}
+              accessibilityRole="button"
+              accessibilityLabel={showPassword ? t('auth.password.hide') : t('auth.password.show')}
+            >
+              {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+              <Text style={styles.showHint}>{t('auth.password.showShort')}</Text>
+            </Pressable>
+          </View>
+        </GlassSurface>
+      </View>
+
+      <Pressable
+        style={styles.checkRow}
+        onPress={() => setShowPassword((v) => !v)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: showPassword }}
+        accessibilityLabel={t('auth.password.show')}
+      >
+        <View style={[styles.checkbox, showPassword && styles.checkboxChecked]}>
+          {showPassword ? <Text style={styles.checkmark}>✓</Text> : null}
+        </View>
+        <Text style={styles.checkLabel}>{t('auth.password.show')}</Text>
+      </Pressable>
+
+      <Pressable
+        onPress={onForgot}
+        accessibilityRole="button"
+        style={styles.forgot}
+        accessibilityLabel={t('auth.login.forgot')}
+      >
+        <Text style={styles.forgotLabel}>{t('auth.login.forgot')}</Text>
+      </Pressable>
+
+      <GlassPrimaryButton onPress={handleSubmit} loading={loading} style={styles.cta}>
         {t('auth.login.submit')}
       </GlassPrimaryButton>
-    </AuthHeroLayout>
+
+      <Text style={styles.welcomeBack}>{t('auth.mobile.welcomeBack')}</Text>
+    </LiquidGlassSplashBase>
   );
 }
+
+const styles = StyleSheet.create({
+  fieldGroup: {
+    alignSelf: 'stretch',
+    gap: 6,
+  },
+  label: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.semibold,
+    color: colors.primaryBrand,
+  },
+  fieldSurface: {
+    minHeight: 48,
+  },
+  fieldFocused: {
+    borderWidth: glassLight.focusRingWidth,
+    borderColor: colors.primaryAccent,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+  },
+  input: {
+    flex: 1,
+    fontSize: typeScale.input,
+    fontFamily: fonts.regular,
+    color: colors.text,
+    paddingVertical: 12,
+  },
+  eyeHit: {
+    minHeight: touch.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingLeft: 4,
+  },
+  showHint: {
+    fontSize: 13,
+    fontFamily: fonts.semibold,
+    color: colors.primaryBrand,
+  },
+  checkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: touch.min,
+    alignSelf: 'flex-start',
+    marginTop: -4,
+  },
+  checkbox: {
+    width: 18,
+    height: 18,
+    borderRadius: 3,
+    borderWidth: 1.5,
+    borderColor: colors.primaryBrand,
+    backgroundColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: colors.primaryBrand,
+  },
+  checkmark: {
+    color: colors.primaryForeground,
+    fontSize: 12,
+    fontFamily: fonts.semibold,
+    lineHeight: 14,
+  },
+  checkLabel: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.primaryBrand,
+  },
+  cta: {
+    width: '100%',
+    marginTop: spacing.sm,
+  },
+  forgot: {
+    minHeight: touch.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    marginTop: -8,
+  },
+  forgotLabel: {
+    color: colors.primaryBrand,
+    fontSize: typeScale.link,
+    fontFamily: fonts.semibold,
+    textDecorationLine: 'underline',
+  },
+  welcomeBack: {
+    fontFamily: fonts.regular,
+    fontSize: typeScale.link,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  errorBox: {
+    backgroundColor: colors.errorMuted,
+    borderColor: colors.error,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    alignSelf: 'stretch',
+  },
+  errorText: {
+    color: colors.error,
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+  },
+});

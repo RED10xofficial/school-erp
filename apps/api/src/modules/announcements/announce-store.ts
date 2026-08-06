@@ -72,18 +72,15 @@ async function linksForStudent(kv: KVNamespace, studentId: string): Promise<Stud
 }
 
 /** Count unique LinkedContacts deliverable vs skipped (frozen/revoked). */
-async function deliveryCounts(
+export async function deliveryCountsForStudents(
   kv: KVNamespace,
-  classId: string,
-  divisionId: string,
+  students: StudentRecord[],
 ): Promise<{ delivered: number; skipped: number }> {
-  const students = await listStudentsInDivision(kv, divisionId);
-  const inClass = students.filter((s) => studentInClassDivision(s, classId, divisionId));
   let delivered = 0;
   let skipped = 0;
   const seenContacts = new Set<string>();
 
-  for (const student of inClass) {
+  for (const student of students) {
     const links = await linksForStudent(kv, student.id);
     for (const link of links) {
       if (link.status === 'revoked') continue;
@@ -94,6 +91,18 @@ async function deliveryCounts(
     }
   }
   return { delivered, skipped };
+}
+
+async function deliveryCounts(
+  kv: KVNamespace,
+  classId: string,
+  divisionId: string,
+): Promise<{ delivered: number; skipped: number }> {
+  const students = await listStudentsInDivision(kv, divisionId);
+  return deliveryCountsForStudents(
+    kv,
+    students.filter((s) => studentInClassDivision(s, classId, divisionId)),
+  );
 }
 
 export function toAnnouncementSummary(row: AnnouncementRecord) {

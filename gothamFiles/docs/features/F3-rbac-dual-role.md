@@ -31,6 +31,12 @@ As a user who may be both Teacher and LinkedContact, I want explicit role capabi
 - [x] OWASP relevance: IDOR
 - [x] Concurrent access risk: Y — mode is session-scoped; parallel tabs must not widen scope
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

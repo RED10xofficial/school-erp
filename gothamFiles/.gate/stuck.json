@@ -1,8 +1,10 @@
 {
-  "at": "2026-07-29T09:14:28.666Z",
+  "at": "2026-08-06T01:33:48.245Z",
   "causes": [
-    "Fox Lock — Verify fingerprint stale vs patrol state"
+    "F1: source changed since last verify — re-run Fox --verify",
+    "F2: source changed since last verify — re-run Fox --verify",
+    "F3: source changed since last verify — re-run Fox --verify"
   ],
-  "count": 16,
+  "count": 211,
   "failure_layer": "code"
 }

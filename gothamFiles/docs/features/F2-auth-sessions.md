@@ -35,6 +35,12 @@ As an Admin, Teacher, or LinkedContact, I want to log in, stay signed in securel
 - [x] OWASP relevance: CSRF (web), credential stuffing
 - [x] Concurrent access risk: Y — multi-device sessions allowed; logout invalidates current session only (SECURITY.md)
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

@@ -1,5 +1,5 @@
 {
-  "at": "2026-07-29T09:14:29.411Z",
+  "at": "2026-08-06T01:33:49.020Z",
   "config": {
     "fox_lock": "true",
     "enforcement": "strict",
@@ -62,7 +62,18 @@
     "sast_required": "false",
     "staging_demo": "false",
     "staging_uat": "false",
-    "laptop_mode": "true"
+    "laptop_mode": "true",
+    "ui_demo_evidence_required": "true",
+    "design_sweep_reference_screens": "4",
+    "design_sweep_checkpoint_every": "3",
+    "delivery_mode": "auto",
+    "context_profile": "auto",
+    "playbook_substep_compile": "true",
+    "graphify_auto_offer": "true",
+    "graphify_offer_threshold_files": "200",
+    "graphify_code_only": "true",
+    "graphify_enabled": "false",
+    "max_parallel_tasks": "1"
   },
   "workflow_checklist": [
     {
@@ -110,7 +121,7 @@
     {
       "id": "prd.done",
       "label": "PRDs for all features",
-      "done": false,
+      "done": true,
       "required": true
     },
     {
@@ -148,6 +159,24 @@
       "label": "Feature loop (F1 scaffold first)",
       "done": true,
       "required": true
+    },
+    {
+      "id": "architecture.cost_model",
+      "label": "COST-MODEL.md (baseline + spike estimates)",
+      "done": false,
+      "required": true
+    },
+    {
+      "id": "platform_ops.docs",
+      "label": "PLATFORM-OPS.md (deploy, backup, thresholds)",
+      "done": false,
+      "required": true
+    },
+    {
+      "id": "platform_ops.done",
+      "label": "Platform ops phase complete",
+      "done": false,
+      "required": true
     }
   ],
   "skill_procurement_plan": [
@@ -180,18 +209,11 @@
       "source": "constraints"
     },
     {
-      "layer": "design",
-      "query": "ui-ux-pro-max",
-      "find_command": "npx skills find ui-ux-pro-max",
-      "default_package": "nextlevelbuilder/ui-ux-pro-max-skill@ui-ux-pro-max",
-      "source": "profile"
-    },
-    {
       "layer": "design_craft",
       "query": "impeccable",
       "find_command": "npx skills find impeccable",
       "default_package": "pbakaus/impeccable@impeccable",
-      "source": "profile"
+      "source": "profile+bundled"
     },
     {
       "layer": "accessibility",
@@ -208,31 +230,36 @@
       "source": "profile"
     },
     {
+      "layer": "motion_craft",
+      "query": "review animations",
+      "find_command": "npx skills find review animations",
+      "default_package": "emilkowalski/skills@review-animations",
+      "source": "profile+optional"
+    },
+    {
       "layer": "process",
       "query": "tdd",
       "find_command": "npx skills find tdd",
       "default_package": null,
       "source": "default"
+    },
+    {
+      "layer": "data",
+      "query": "drizzle performance",
+      "find_command": "npx skills find drizzle performance",
+      "default_package": null,
+      "source": "database-companion"
     }
   ],
   "environment_procurement_plan": [
     {
       "id": "alfred.core",
       "category": "alfred",
-      "name": "Alfred skill, Ponytail, hooks, Bat-computer scripts",
+      "name": "Alfred skill, rule harness, hooks, Bat-computer scripts",
       "required": true,
       "install": "alfred",
       "bruce_steps": null,
       "notes": "node .cursor/skills/alfred/install.mjs --install"
-    },
-    {
-      "id": "rules.ponytail",
-      "category": "rules",
-      "name": "Ponytail rule (.cursor/rules/ponytail.mdc)",
-      "required": true,
-      "install": "alfred",
-      "bruce_steps": null,
-      "notes": ""
     },
     {
       "id": "hooks.tier1",
@@ -262,6 +289,69 @@
       "notes": "Mandatory for stack install/config on UI profiles — see context7.md"
     },
     {
+      "id": "rules.ponytail",
+      "category": "rules",
+      "name": "Ponytail rule",
+      "required": true,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
+      "id": "rules.alfred_voice",
+      "category": "rules",
+      "name": "Alfred voice rule",
+      "required": true,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
+      "id": "rules.code_structure",
+      "category": "rules",
+      "name": "Code structure rule",
+      "required": true,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
+      "id": "rules.secrets_safety",
+      "category": "rules",
+      "name": "Secrets safety rule",
+      "required": true,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
+      "id": "rules.gate_honesty",
+      "category": "rules",
+      "name": "Gate honesty rule",
+      "required": true,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
+      "id": "rules.react_patterns",
+      "category": "rules",
+      "name": "React patterns rule",
+      "required": false,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
+      "id": "rules.api_contracts",
+      "category": "rules",
+      "name": "API contracts rule",
+      "required": false,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
       "id": "mcp.browser",
       "category": "mcp",
       "name": "Cursor IDE Browser — demo smoke",
@@ -287,6 +377,15 @@
       "install": "bruce_manual",
       "bruce_steps": "Install gh CLI + gh auth login; optional GitHub MCP in Cursor Settings",
       "notes": ""
+    },
+    {
+      "id": "mcp.cloudflare",
+      "category": "mcp",
+      "name": "Cloudflare MCP — Workers/Pages/D1/R2 deploy",
+      "required": false,
+      "install": "bruce_manual",
+      "bruce_steps": "Cursor Settings → MCP → enable Cloudflare plugin",
+      "notes": "Mandatory at platform_ops when available — see cloud-mcp.md"
     },
     {
       "id": "hooks.tier3_git",
@@ -323,6 +422,15 @@
       "install": "alfred_on_approval",
       "bruce_steps": "npx playwright install (after Bruce approves)",
       "notes": ""
+    },
+    {
+      "id": "tooling.graphify",
+      "category": "tooling",
+      "name": "Graphify — codebase knowledge graph (token-efficient context)",
+      "required": false,
+      "install": "alfred",
+      "bruce_steps": "Say *proceed* — Alfred runs Fox --graphify-install; reload Cursor after.",
+      "notes": "Estate ~178 source files (medium); reason: many_features. Python 3.10+ required."
     }
   ],
   "kickoff_research_payloads": null,

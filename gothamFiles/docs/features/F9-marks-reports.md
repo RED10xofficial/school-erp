@@ -31,6 +31,12 @@ As a SubjectTeacher, I want to enter marks/reports as drafts and publish when re
 - [x] OWASP relevance: IDOR
 - [x] Concurrent access risk: Y — publish race; use status transition guard
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

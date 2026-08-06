@@ -28,6 +28,8 @@ node scripts/alfred-patrol.mjs --feature F3 --executor "<agent adapter command>"
 
 **Executor invariant:** headless patrol cannot start without a configured, executable adapter. If `patrol_executor_command` is empty or its preflight fails, set the patrol state to blocked and report `Blocker: patrol executor not configured`; do not claim unattended execution and do not substitute Fox `--headless`.
 
+**Supervised fallback:** offer to continue sub-steps in chat until demo (`workflow-calibration.md` §2). Example executor ships at `scripts/alfred-patrol-executor-example.mjs` — Alfred sets `patrol_executor_command` on standing order, Bruce never types it.
+
 The executor adapter receives the prompt on stdin and:
 
 - `ALFRED_PROMPT_FILE`, `ALFRED_RESULT_FILE`
@@ -47,7 +49,9 @@ This only prepares one dispatch iteration. It is not the autonomous runner.
 
 ---
 
-## Optional interactive fallback: Cursor `/loop` (not headless)
+## Optional interactive fallback: Cursor `/loop` (not headless — last resort)
+
+**Alfred owns Bat-Loop.** Cursor `/loop` is a **manual fallback only** when no patrol executor exists and Bruce explicitly wants supervised continuation. It is **not** part of Alfred's default stack and must not run in parallel with `alfred-patrol.mjs` or Fox `--headless`.
 
 Alfred may suggest — Bruce does not need to learn syntax:
 

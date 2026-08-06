@@ -31,6 +31,12 @@ As an Admin, I want to offer optional services with capacity, and as a LinkedCon
 - [x] OWASP relevance: IDOR
 - [x] Concurrent access risk: Y — capacity atomic decrement
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

@@ -5,7 +5,19 @@
 ## Scale
 - Target prod users (12 months): ~500–2 000 (one Kerala school: staff + LinkedContacts) *(inferred)*
 - Peak concurrent sessions: ~100 *(inferred)*
+- Hot-path write rate: chat ~5 msg/s school-wide peak; announcements ~10 events/min burst (PTA / results day) *(inferred — single-school)*
 - Data volume estimate: academic year of attendance, chat, marks, fees for ≤2 000 students *(inferred)*
+
+## Capacity profile
+> Single Kerala school. No multi-tenant SaaS. Inferred from Scale + FEATURE_LIST hot paths (F6 re-notify, F7 chat, F8/F10/F20/F21 announce).
+
+| Context | Peak concurrent | Write rate | Read pattern |
+|---------|-----------------|------------|--------------|
+| Normal operation | ~100 | ~2 msg/s chat; ~1 announce event/min | REST poll (TanStack Query); KV/D1 list |
+| Event spike (PTA / exam results day) | ~200 | ~5 msg/s chat; ~10 announce events/min | Same REST poll; query-time audience + freeze filter |
+
+- Staging must simulate: N — school-scale spike is modest; staging matches prod bindings, not a 50k fan-out drill
+- Infra sizing source: `gothamFiles/docs/INFRA-MANIFEST.yml`
 
 ## Commercial
 - Model: B2B school license — per-student remittance to ClassSync **₹100–₹500 / student** (school-set within band)

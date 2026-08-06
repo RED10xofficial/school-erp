@@ -230,6 +230,17 @@ Team status — [project name]
 
 ---
 
+## Human PR step (sub-step 4.6)
+
+When `team.mode: team` and sub-step 4.5 complete, Alfred may offer: *"Shall I open a PR for [developer]'s lane?"*
+
+- Human review happens outside Alfred (GitHub/GitLab UI)
+- Bruce supplies PR URL → Alfred writes `gothamFiles/.gate/FN-pr.json` `{ url, at, reviewer }`
+- Fox does **not** block demo on PR merge — engineering gates unchanged
+- Solo projects skip 4.6 (`workflow-calibration.md` §23)
+
+---
+
 ## Pivot-log in team mode
 
 Scope changes are recorded in `PIVOT-LOG.md` as usual. Entry includes `triggered_by: [git_name]` so it is clear which developer initiated the change.

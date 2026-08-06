@@ -26,7 +26,7 @@ Everything between: **Alfred proceeds** — Receipt ≤4 lines, no *Shall I proc
 | Worktrees | Robin / feature worktrees | Robins |
 | Skills | Playbook shards, manifest, `design-tone.md` | Alfred loads |
 | MCP | Context7, GitLab, Figma, browser | Fox — see `environment-procurement.md` + `ENVIRONMENT-MANIFEST.yml` |
-| Sub-agents | Robins + Wave + adversarial review | Alfred dispatches |
+| Sub-agents | Robins + Wave + dual-task review | Only when `sequential_dispatch: false`; laptop → main-thread + inline review |
 | Memory | `project-status.yml`, `STATE.md`, `session-digest.md` | Fox writes |
 | Hard stops | iteration · token · cost · executor · no-progress · STUCK · context · risk | Runtime + Fox |
 

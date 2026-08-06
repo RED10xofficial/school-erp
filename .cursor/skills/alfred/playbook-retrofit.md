@@ -42,7 +42,7 @@ Alfred, survey this project. Report only - no changes yet.
    List all HTTP routes or RPC methods, grouped by domain.
 
 3. Screens and pages built:
-   List all page components or views, grouped by domain.
+   List all page components, views, or **mobile screens** (navigator routes from `app/`, `src/screens/`, etc.), grouped by domain.
 
 4. Database schema:
    List tables, models, or collections with key fields.
@@ -106,6 +106,27 @@ bundle audit check --update                # Ruby
 Set `phases.done.dependency_audit: true` after Bruce acknowledges (even if not all CVEs fixed).
 
 Alfred after CRITICAL: *"The dependency audit found [N] critical vulnerabilities in [package], Master Bruce. I recommend addressing these before adding features. Shall I apply the safe upgrades?"*
+
+---
+
+## RETROFIT STEP 1.25 — Visual design audit (UI projects only)
+
+*"The façade deserves the same honesty as the wiring, Master Bruce."*
+
+**When:** survey shows implemented screens/pages AND `project.type` is `web-app`, `mobile`, or `desktop`.
+
+**Skip when:** `api` / `cli` / `library` / `mobile-backend` — no UI surface.
+
+Load **`design-audit.md`**. Produce `gothamFiles/docs/DESIGN-AUDIT.md` — inventory, signature slop, keep/refactor/replace tags. Bruce confirms tags (one question per turn if needed).
+
+**If Bruce provides target mockups:** after audit → **`design-image-import.md`** for target direction.
+
+**Then:** either light token pass (`design_system.adopt_existing: true`) or full `design_system` / L3 `design-sweep.json`.
+
+**Motion (brownfield):** if audit lists motion **remove/refactor** tags → write `MOTION-DEBT.md` — Alfred fixes during feature_loop per `design-motion.md`, not before F1.
+
+Set `phases.design_system.audit_complete: true` when audit file exists and Bruce acknowledged.
+
 ---
 
 ## RETROFIT STEP 2 — Build the feature list, then interview
@@ -132,6 +153,8 @@ Also create gothamFiles/docs/CONSTRAINTS.md from what you see:
 
 Alfred, do NOT invent features not evidenced in the code or told to you by me.
 After drafting, stop and wait for my review.
+
+**Domain completeness (retrofit):** when legacy code already covers associations/workflows/surfaces, mark FEATURE_LIST sections **Satisfied by legacy** with file/route pointers — do not duplicate invented features (`workflow-calibration.md` §6).
 ```
 
 After reviewing, Alfred runs gap scan (`adaptive-interview.md`) — roadmap interview **only for UNKNOWNs**:

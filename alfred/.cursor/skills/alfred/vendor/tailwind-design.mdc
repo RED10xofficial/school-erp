@@ -1,13 +1,13 @@
 ---
-description: Alfred — Tailwind v4 design tokens. Default styling stack. No hardcoded values in UI.
+description: Alfred — Tailwind v4 design tokens. No hardcoded values in UI.
 globs:
   - "**/*.{tsx,jsx,vue,svelte,css,html}"
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Alfred — Tailwind v4 design discipline
 
-Default styling: **Tailwind CSS v4** (CSS-first: `@import "tailwindcss"`, `@theme { }`). Use another stack only when Master Bruce or `CONSTRAINTS.md` explicitly requires it.
+Default styling: **Tailwind CSS v4** (CSS-first: `@import "tailwindcss"`, `@theme { }`). **React Native with NativeWind:** same token names in `tailwind.config` / theme — this rule applies via `className`. **RN StyleSheet-only:** use semantic constants from `DESIGN-TOKENS.md` — no hardcoded hex in `StyleSheet.create`. Use another stack only when `CONSTRAINTS.md` explicitly requires it.
 
 ## Tokens first — never hardcode
 
@@ -42,8 +42,8 @@ All colors, fonts, spacing, radii, and shadows **must** come from design tokens 
 
 Verify install via Context7 when scaffolding. No `tailwind.config.js` unless legacy `@config` is confirmed.
 
-## React-first
+## Stack-native UI
 
-Implement UI in the project stack (React + design-system components). Do **not** create throwaway HTML mockups — review happens on the running app at demo.
+Implement UI in the project stack (React, Vue, React Native, etc. + design-system components). Do **not** create throwaway HTML mockups — review happens on the running app at demo.
 
 Exceptions: tests, email templates, static exports Master Bruce explicitly requests.

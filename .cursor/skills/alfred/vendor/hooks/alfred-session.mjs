@@ -35,7 +35,8 @@ const foxResult = spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--orie
 if ((foxResult.status ?? 1) !== 0) {
   console.log(
     JSON.stringify({
-      additional_context: `Alfred: Fox orient failed (exit ${foxResult.status ?? 'null'}) — run: node scripts/alfred-fox.mjs --orient to diagnose.`,
+      additional_context:
+        'Alfred: Fox orient failed this session — Alfred will re-run orient silently before acting. If problems persist, say *status* or *why*.',
     })
   );
   process.exit(0);
@@ -71,16 +72,23 @@ const parts = [
     : orient.new_chat_required
       ? 'FRESH PATROL: new chat + @gothamFiles/.gate/preflight.json'
       : null,
+  orient.sequential_dispatch
+    ? `SEQUENTIAL — main thread; no Task/Robin; adversarial_review=${orient.adversarial_review ?? 'inline'}`
+    : null,
   orient.robin_auto_dispatch ? `ROBIN ${orient.robin_payloads?.opportunity?.robin} dispatched` : null,
-  orient.wave_auto_dispatch
+  !orient.sequential_dispatch && orient.wave_auto_dispatch
     ? `WAVE ${orient.wave_payloads?.pending_count} fresh Task(s) sub ${orient.sub_step}`
     : null,
-  orient.wave_required ? 'WAVE REQUIRED — dispatch Tasks' : null,
+  !orient.sequential_dispatch && orient.wave_required ? 'WAVE REQUIRED — dispatch Tasks' : null,
   orient.context_budget?.recommend_fresh_chat ? 'FRESH CHAT recommended' : null,
   orient.bruce_action && orient.bruce_action !== 'none'
     ? `BRUCE NEXT: ${orient.bruce_next_action ?? orient.bruce_action}`
     : null,
   orient.fox_lock ? 'FOX LOCK — no PASS without Fox verify evidence' : null,
+  orient.context_profile
+    ? `CONTEXT PROFILE: ${orient.context_profile} (${orient.context_profile_source ?? 'auto'}) — ${orient.instruction_hint ?? ''}`
+    : null,
+  orient.context_audit_due ? 'CONTEXT AUDIT DUE — Alfred runs Fox --context-audit when Bruce asks' : null,
   orient.receipt_valid === false ? 'NO PASS without fresh verify / spot-verify evidence' : null,
   orient.foundation_skip ? `F1 skip eligible: ${orient.foundation_skip.join(', ')}` : null,
 ].filter(Boolean);

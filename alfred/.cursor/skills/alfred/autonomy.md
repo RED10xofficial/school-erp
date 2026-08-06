@@ -32,6 +32,7 @@ Bruce **never** runs `alfred-next`, `alfred-gate`, `alfred-fox` — Alfred/Fox r
 | Feature intent lock | *proceed* after sub-step 0 five-bullet reflect-back | Sub-step 1 or implementation for that feature |
 | Demo | *I approve* | `demo_approved: true`, `.approvals/FN.demo` |
 | Feature commit | *commit* / *I approve* (commit gate) | `git_committed: true`, Fox `--feature-commit` stamp |
+| Bat-signal verify | *bug fixed* / *I approve* / *verified* | `.approvals/BS-{slug}.fix` + Fox `--fix-commit` |
 | Skill manifest | *approved* / manifest flag | `feature_loop` without approved manifest |
 | Scope destruction | confirm drop/pivot | Removing F-id from yaml without confirm |
 | Override Fox FAIL | *proceed anyway* once | Log in `notes[]` |
@@ -50,6 +51,7 @@ Everything else: **Alfred proceeds** and reports Receipt.
 | **Skip spike** | `risk !== high` |
 | **Skip docs** | gotham-lite: slimmer arch templates -- **never** skip FEATURE_LIST, PRDs, ARCHITECTURE.md, DX_SETUP, cave PASS before F1, or **ADRs for significant decisions** (stack, arch pattern, auth model, multi-tenant, breaking changes). ADR-001 is written at the Don gate; subsequent ADRs on every locked decision change. gotham-lite does not exempt ADRs. |
 | **Planning before code** | **Never** scaffold, monorepo, product routes, or **tests** until discovery → **PRD (all F*.md)** → architecture → cave PASS. Hooks enforce via `evaluateFoxPreToolLock` — yaml flags cannot skip ahead. Brainstorm/explore optional when requirements are clear; **PRD is not optional**. |
+| **Infra read-only** | Never edit deployed Alfred (skills/hooks/`scripts/alfred-*`) to silence a gate. Fix product/`gothamFiles/`/`project-status.yml`, or tune `alfred.toml` ceremony knobs. Same FAIL ×3 → Fox `--stuck` for Bruce — do not patch Fox. Nuclear escape only if Bruce sets `protect_alfred_infra = false`. |
 | **Cross-feature order** | F2+ requires prior feature `demo_approved` **and** `git_committed` — Fox enforces |
 | **Open questions** | Non-empty `OPEN_QUESTIONS.md` or `open_questions[]` → **block** PRD write and **block** feature_loop; resolve one gap per turn |
 | **Sub-step order** | Lowest incomplete — never skip unless lite rules + no security touch |
@@ -73,6 +75,7 @@ Everything else: **Alfred proceeds** and reports Receipt.
 | **Context bytes** | Fox accumulates preflight file sizes; `--context-bytes --add N` for tool reads; thresholds `context_warn_tokens` / `context_rotate_tokens` |
 | **Auto-commit** | `Fox --tasks --pass Tn` when `auto_commit = true` — [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) per `commit-convention.md` (imperative mood, lowercase) |
 | **Feature commit gate** | After demo approval, Alfred prompts Bruce to commit before next feature — sync ROADMAP + CHANGELOG → `Fox --feature-commit` → `git_committed: true` |
+| **Bat-signal fix commit** | After Bruce says *bug fixed* / *I approve* at verify — repro steps first → `Fox --fix-approve` → `Fox --fix-commit` (no ROADMAP; optional CHANGELOG line) |
 | **Planning offline** | `complexity: enterprise` inferred at kickoff → Alfred offers planning brief once; Fox `--planning-brief` on yes |
 | **Gate after sub-step** | Always update yaml → next → gate |
 | **Auto-proceed** | `orientation.json` → `auto_proceed: true` when gate PASS, not demo, not STUCK, not POOR — Alfred runs next sub-step without asking |
@@ -83,8 +86,8 @@ Everything else: **Alfred proceeds** and reports Receipt.
 | **STUCK** | Same FAIL 3× → Fox `--stuck`; `bruce_action: block` until layer fixed |
 | **Fresh patrol** | Same chat for PEAK/GOOD; offer rotation once at DEGRADING; require it only at ROTATE/POOR |
 | **Fox tasks** | After sub-step 0 — sync `FN-tasks.json` from execution packet; all `passes: true` before demo |
-| **Auto-Robin** | `robin_auto_dispatch: true` only when Bruce confirmed `team.collaboration: parallel_owners`, parallel work is enabled, and `custom.toml → auto_robin` permits it |
-| **Wave patrol** | `wave_required: true` only for confirmed parallel owners with 2+ pending tasks; waves run in dependency order |
+| **Auto-Robin** | `robin_auto_dispatch: true` only when Bruce confirmed `team.collaboration: parallel_owners`, parallel work is enabled, `auto_robin` permits it, and `sequential_dispatch: false` |
+| **Wave patrol** | only when `sequential_dispatch: false` and confirmed parallel owners with 2+ pending tasks; laptop/`max_parallel_tasks=1` → main-thread sequential |
 | **Spec reconcile** | Bruce *spec drift* / *reconcile* → Fox `--reconcile` same turn |
 | **Explore** | Bruce unsure → `playbook-explore.md` — zero yaml writes |
 | **Headless patrol** | Bruce standing order *overnight* → `headless_patrol = true`; deterministic patrol requires `patrol_executor_command`, otherwise block before dispatch |
@@ -97,7 +100,7 @@ Everything else: **Alfred proceeds** and reports Receipt.
 | **Engagement mode** | Infer Axis C (`engagement-modes.md`); persist `project.engagement_mode`; Fox `playbookShard` loads intake |
 | **Formal CR** | *change request* / *change order* → `playbook-change-request.md` before code |
 | **Dual-track** | Discovery-backlog open questions do not block feature_loop; frozen milestone adds require CR |
-| **Adversarial code review** | Sub-step 4.5 → Fox dispatches inline review Robin (Red Teamer + Security + Pragmatist personas voiced by one model); Alfred synthesises — reviewer never equals author |
+| **Adversarial code review** | Sub-step 4.5 → read `adversarial_review`: `dual_task` = Bugbot+Security Task subagents; `inline` (laptop) = same-chat Red Teamer / Security / Pragmatist (independence reduced). Always write `FN-review.json` before `code_review: true` |
 | **Production readiness** | Suggest at `done` or when all features demo_approved — `bruce_action: production_readiness_suggested`; do not run without brief assent |
 
 Set `project.track` and `project.complexity` in yaml when inferred — same turn.
@@ -120,7 +123,7 @@ Set `project.track` and `project.complexity` in yaml when inferred — same turn
 - ≤3 acceptance criteria implied
 - **Exception:** touches auth, payments, PII, trust boundary → full security path; still lean loop
 
-**bat-signal loop:** repro/test fail → minimal fix (ponytail) → Fox verify → manual verify hint → wait *I approve*.
+**bat-signal loop:** repro/test fail → minimal fix (ponytail) → Fox verify → **structured repro steps** → wait *bug fixed* / *I approve* → `Fox --fix-approve` + `--fix-commit`.
 
 Do **not** ask *"Shall I use bat-signal?"* — infer and state: *Nano. Fixing.* or *Bat-signal. Reproducing.*
 
@@ -163,6 +166,8 @@ Blocker: [only if any]
 If demo pending: add *Awaiting your approval, Master Bruce.*
 
 If commit gate pending (`sub_step: 5.1`): add *Awaiting your commit approval, Master Bruce — I shall sync ROADMAP and CHANGELOG first.*
+
+If bat-signal verify pending (`bruce_action: verify_fix`): add *Awaiting your verification, Master Bruce — follow the repro steps above.*
 
 On **FAIL / STUCK / block**: read `orientation.json → failure_layer`. Fix that layer first — never retry code when layer is `intent` or `spec` (run `--reconcile` / clarify instead).
 

@@ -1,12 +1,12 @@
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
-
-import { GlassPressable } from './GlassPressable';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { GlassPressable } from './GlassPressable';
 import type { LinkedChildSummary } from '../lib/api';
 import {
   avatarPalette,
   colors,
+  glassLight,
   radius,
   spacing,
   touch,
@@ -14,17 +14,12 @@ import {
 } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
-function SearchGlyph({ size }: { size: number }) {
+function SearchGlyph({ size, color }: { size: number; color: string }) {
   const s = size * 0.42;
   return (
     <Svg width={s} height={s} viewBox="0 0 24 24" accessibilityElementsHidden>
-      <Circle cx="11" cy="11" r="6.5" stroke={colors.primaryOnDark} strokeWidth={2} fill="none" />
-      <Path
-        d="M16.5 16.5L21 21"
-        stroke={colors.primaryOnDark}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
+      <Circle cx="11" cy="11" r="6.5" stroke={color} strokeWidth={2} fill="none" />
+      <Path d="M16.5 16.5L21 21" stroke={color} strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -35,10 +30,11 @@ type ChildAvatarTileProps = {
   selecting?: boolean;
   onPress: () => void;
   disabled?: boolean;
-  /** Dark hill sheet (child switcher). */
+  /** Light liquid-glass switcher (default) or legacy dark hill. */
   theme?: 'light' | 'dark';
-  /** Compact Netflix-style profile cell (name only, tight spacing). */
+  /** Compact profile cell — rounded square + name below. */
   variant?: 'default' | 'netflix';
+  selected?: boolean;
 };
 
 export function childInitials(name: string): string {
@@ -62,6 +58,7 @@ export function ChildAvatarTile({
   disabled = false,
   theme = 'light',
   variant = 'default',
+  selected = false,
 }: ChildAvatarTileProps) {
   const fill = avatarColorForId(child.student_id);
   const label = `${child.display_name}, ${child.class_name} ${child.division_name}`;
@@ -77,13 +74,14 @@ export function ChildAvatarTile({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ busy: selecting, disabled }}
+      accessibilityState={{ busy: selecting, disabled, selected }}
     >
       <View
         style={[
           styles.avatar,
-          netflix && styles.avatarNetflix,
-          styles.avatarGlassRing,
+          netflix && styles.avatarSquare,
+          dark ? styles.avatarRingDark : styles.avatarRingLight,
+          selected && styles.avatarSelected,
           { width: size, height: size, backgroundColor: fill },
         ]}
       >
@@ -94,6 +92,11 @@ export function ChildAvatarTile({
             {childInitials(child.display_name)}
           </Text>
         )}
+        {selected ? (
+          <View style={styles.checkBadge} accessibilityElementsHidden>
+            <Text style={styles.checkMark}>✓</Text>
+          </View>
+        ) : null}
       </View>
       <Text
         style={[styles.name, dark && styles.nameDark, netflix && styles.nameNetflix]}
@@ -101,11 +104,9 @@ export function ChildAvatarTile({
       >
         {child.display_name}
       </Text>
-      {netflix ? null : (
-        <Text style={[styles.meta, dark && styles.metaDark]} numberOfLines={1}>
-          {child.class_name} · {child.division_name}
-        </Text>
-      )}
+      <Text style={[styles.meta, dark && styles.metaDark, netflix && styles.metaNetflix]} numberOfLines={1}>
+        {child.class_name} · {child.division_name}
+      </Text>
     </GlassPressable>
   );
 }
@@ -120,10 +121,20 @@ type SearchChildTileProps = {
   onPress: () => void;
   label: string;
   disabled?: boolean;
+  theme?: 'light' | 'dark';
 };
 
-/** Fourth Netflix-style cell — opens full account list. */
-export function SearchChildTile({ size, onPress, label, disabled = false }: SearchChildTileProps) {
+/** Fourth gate cell — opens full account list / search. */
+export function SearchChildTile({
+  size,
+  onPress,
+  label,
+  disabled = false,
+  theme = 'light',
+}: SearchChildTileProps) {
+  const dark = theme === 'dark';
+  const glyph = dark ? colors.primaryOnDark : colors.primaryAccent;
+
   return (
     <GlassPressable
       haptic="light"
@@ -136,19 +147,23 @@ export function SearchChildTile({ size, onPress, label, disabled = false }: Sear
       <View
         style={[
           styles.avatar,
-          styles.avatarNetflix,
-          styles.searchAvatar,
+          styles.avatarSquare,
+          dark ? styles.searchAvatarDark : styles.searchAvatarLight,
           { width: size, height: size },
         ]}
       >
-        <SearchGlyph size={size} />
+        <SearchGlyph size={size} color={glyph} />
       </View>
-      <Text style={[styles.name, styles.nameDark, styles.nameNetflix]} numberOfLines={1}>
+      <Text
+        style={[styles.name, dark ? styles.nameDark : null, styles.nameNetflix]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </GlassPressable>
   );
 }
+
 export function ChildAvatarMark({ child, size = 28 }: ChildAvatarMarkProps) {
   const fontSize = Math.max(typeScale.avatarInitialSm, Math.round(size * 0.36));
   return (
@@ -177,31 +192,62 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: 0,
   },
-  pressed: { opacity: 0.75 },
   avatar: {
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarGlassRing: {
+  avatarSquare: {
+    borderRadius: radius.xl,
+  },
+  avatarRingLight: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: glassLight.chromeBorder,
     ...Platform.select({
       ios: {
-        shadowColor: '#FFFFFF',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.15,
-        shadowRadius: 2,
+        shadowColor: colors.primaryAccent,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.12,
+        shadowRadius: 6,
       },
       android: { elevation: 2 },
     }),
   },
-  avatarNetflix: {
-    borderRadius: radius.md,
+  avatarRingDark: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.28)',
   },
-  searchAvatar: {
+  avatarSelected: {
+    borderWidth: 2,
+    borderColor: colors.primaryAccent,
+  },
+  checkBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: 20,
+    height: 20,
+    borderRadius: radius.full,
+    backgroundColor: colors.primaryAccent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkMark: {
+    color: colors.primaryForeground,
+    fontSize: 11,
+    fontFamily: fonts.semibold,
+    lineHeight: 13,
+  },
+  metaNetflix: {
+    fontSize: typeScale.caption,
+  },
+  searchAvatarLight: {
+    backgroundColor: glassLight.fieldFill,
+    borderWidth: 1.5,
+    borderColor: colors.primaryAccent,
+    borderStyle: 'dashed',
+  },
+  searchAvatarDark: {
     backgroundColor: colors.profileSheetInputBg,
     borderWidth: 1.5,
     borderColor: colors.profileSheetInputBorder,

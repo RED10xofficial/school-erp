@@ -1,10 +1,10 @@
 import './src/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  IBMPlexMono_400Regular,
-  IBMPlexMono_600SemiBold,
+  IBMPlexSans_400Regular,
+  IBMPlexSans_600SemiBold,
   useFonts,
-} from '@expo-google-fonts/ibm-plex-mono';
+} from '@expo-google-fonts/ibm-plex-sans';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoSplashScreen from 'expo-splash-screen';
 import { StyleSheet, Text, View } from 'react-native';
@@ -28,6 +28,7 @@ import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { ClassSyncHeroImage } from './src/components/ClassSyncHeroImage';
 import { GlassShellFrame } from './src/components/GlassShellFrame';
 import { MobileAmbientBackground } from './src/components/MobileAmbientBackground';
+import { preloadLiquidGlassArt } from './src/assets/preload';
 import { colors, spacing } from './src/theme/tokens';
 import { glassScrollInsets } from './src/theme/glassInsets';
 import { fonts } from './src/theme/typography';
@@ -55,8 +56,8 @@ export default function App() {
 function AppRoot() {
   const { t } = useTranslation();
   const [fontsLoaded, fontError] = useFonts({
-    IBMPlexMono_400Regular,
-    IBMPlexMono_600SemiBold,
+    IBMPlexSans_400Regular,
+    IBMPlexSans_600SemiBold,
   });
   const fontsReady = fontsLoaded || !!fontError;
   const [ready, setReady] = useState(false);
@@ -89,12 +90,14 @@ function AppRoot() {
       if (!cancelled) setReady(true);
     }, BOOTSTRAP_MS);
 
-    bootstrap().finally(() => {
-      if (!cancelled) {
-        clearTimeout(cap);
-        setReady(true);
-      }
-    });
+    Promise.all([bootstrap(), preloadLiquidGlassArt()])
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) {
+          clearTimeout(cap);
+          setReady(true);
+        }
+      });
 
     return () => {
       cancelled = true;
@@ -103,7 +106,7 @@ function AppRoot() {
   }, [bootstrap]);
 
   useEffect(() => {
-    if (fontsReady || ready) {
+    if (fontsReady && ready) {
       ExpoSplashScreen.hideAsync().catch(() => {});
     }
   }, [fontsReady, ready]);
@@ -193,16 +196,25 @@ function AppRoot() {
     screen = <ResetPasswordScreen token={resetToken} onBack={() => setAuthFlow('login')} />;
   }
 
+  const statusBarStyle =
+    authFlow === 'splash' ||
+    authFlow === 'welcome' ||
+    authFlow === 'login' ||
+    authFlow === 'forgot' ||
+    authFlow === 'reset'
+      ? 'dark'
+      : 'light';
+
   return (
     <View style={styles.authRoot}>
       {screen}
-      <StatusBar style="light" />
+      <StatusBar style={statusBarStyle} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  authRoot: { flex: 1, backgroundColor: colors.primary },
+  authRoot: { flex: 1, backgroundColor: colors.surfaceWarm },
   boot: {
     flex: 1,
   },

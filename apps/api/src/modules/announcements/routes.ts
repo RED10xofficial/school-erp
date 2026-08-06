@@ -4,7 +4,13 @@ import type { Env } from '../../env';
 import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
-import { findLinkedContactByUserId, hasLinkedStudentsForContact, selectableStudentIdsForContact } from '../roster/roster-store';
+import {
+  findLinkedContactByUserId,
+  getStudent,
+  hasLinkedStudentsForContact,
+  selectableStudentIdsForContact,
+} from '../roster/roster-store';
+import { listVisibleAdminAnnouncements } from './admin-announce-store';
 import {
   createTeacherAnnouncement,
   listLinkedContactAnnouncements,
@@ -127,11 +133,35 @@ export async function getLinkedContactAnnouncementsRoute(
     return c.json(err('FORBIDDEN', 'Not linked to this student'), 403);
   }
 
-  logFeatureSuccess(c, FEATURE, 'list_parent', { count: result.data.length });
+  const student = await getStudent(c.env.KV, activeStudentId);
+  const adminRows = student
+    ? await listVisibleAdminAnnouncements(c.env.KV, {
+        id: student.id,
+        class_id: student.class_id,
+        division_id: student.division_id,
+      })
+    : [];
+
+  const teacherItems = result.data.map(toAnnouncementSummary);
+  const adminItems = adminRows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    published_at: row.published_at,
+    scope: 'class_division' as const,
+    class_id: student?.class_id ?? '',
+    division_id: student?.division_id ?? '',
+    author_display_name: row.author_display_name,
+  }));
+  const data = [...teacherItems, ...adminItems].sort((a, b) =>
+    b.published_at.localeCompare(a.published_at),
+  );
+
+  logFeatureSuccess(c, FEATURE, 'list_parent', { count: data.length });
 
   return c.json({
     student: result.student,
-    data: result.data.map(toAnnouncementSummary),
+    data,
     next_cursor: null,
   });
 }

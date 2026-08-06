@@ -54,6 +54,8 @@ This first-rejection gate preserves the decision for future sessions. The counte
 
 **Alfred:** Receipt `Blocker: intent debt — spec reconcile required`. Do not patch code until PRD/OpenAPI/TRACEABILITY align with Bruce's rejection notes.
 
+**At 2nd rejection (`count >= 2`, before 3×):** Alfred offers Bruce a fork — reconcile touched docs **or** restate acceptance criteria from scratch (PRD rewrite draft). Receipt names both options (`workflow-calibration.md` §16).
+
 **Escalation at 3rd rejection (`FN-rejections.json → count >= 3`):** `--reconcile` alone has already failed to close the gap twice — repeating it a third time is not a fix, it's a loop. Alfred stops proposing spec patches and instead:
 
 1. Sets `features[FN].status: escalated` and Receipt: `Blocker: 3x demo rejection — escalating, not re-patching`.
@@ -397,6 +399,106 @@ Set `architecture.prd_conflicts_checked: true` in yaml. Gate blocks `cave_inspec
 
 ---
 
+## 8.1. Capacity profile gate (discovery → architecture)
+
+**When:** FEATURE_LIST or PRD corpus matches live/realtime/broadcast/chat/commentary/WebSocket/fan-out (Fox `REALTIME_ARCH` scan).
+
+| Check | Rule |
+|-------|------|
+| NFR ## Capacity profile | Section exists with normal + event spike rows |
+| Peak concurrent | Non-blank; not `[answer]` / TBD |
+| Hot-path write rate | Stated in NFR Scale or Capacity table |
+| Discovery signals | FEATURE_LIST ## Feature architecture signals lists each hot F-id |
+
+**Alfred:** use `AskQuestion` for `peak_concurrent` and `hot_write_rate` when UNKNOWN (`adaptive-interview.md`).
+
+Gatekeeper FAIL at `--clarify` (pre-PRD) and `--cave` when hot features exist and capacity profile incomplete.
+
+Set `phases.discovery.architecture_signals: done` when signals section complete or Fox confirms no hot features.
+
+**Small-scale defer (`workflow-calibration.md` §8):** when Bruce explicitly caps scale (e.g. ≤50 concurrent, internal-only), Alfred may defer fan-out registry spike to `OPEN_QUESTIONS.md` + ADR stub — capacity profile and write/read path documentation still required before cave PASS.
+
+---
+
+## 8.2. Feature architecture registry gate (architecture → cave)
+
+**When:** Any non-F1 PRD has `Architecture class: realtime` or `fan-out`.
+
+| Check | Rule |
+|-------|------|
+| ARCHITECTURE.md ## Feature architecture registry | Table exists; row per hot F-id |
+| Write path / Read path | Non-empty; not `TBD` unless spike scheduled |
+| Sync DB flood | Registry must not plan synchronous DB INSERT per message for fan-out or >20 msg/s — FAIL unless ADR justifies |
+| ADR | Each messaging/cache/worker decision has `adr/ADR-NNN-*.md` |
+| Load test stub | `tests/load/fN-*.js` or `.yml` referenced in registry Load test column |
+| INFRA-MANIFEST.yml | Exists when registry uses Redis, queue, worker tier, or message bus |
+| PRD sections | ## Architecture class + ## Non-functional filled for each hot feature |
+
+Optional: `gothamFiles/docs/features/FN-architecture.md` (≤1 page) per hot feature.
+
+Set `architecture.feature_registry: true` in yaml after PASS.
+
+Gatekeeper blocks `cave_inspection: pass` on FAIL.
+
+---
+
+## 8.3. Per-feature architecture grill (PRD phase — Alfred)
+
+**When:** Writing PRD for F-id with `architecture_class: realtime` or `fan-out`.
+
+After edge-case harvest (Category 9 included):
+
+1. Fill PRD ## Architecture class + ## Non-functional
+2. If write path unknown → `risk: high`, spike flag, OPEN_QUESTION
+3. Offer Barbara per-feature tower review once (`tower-review.md`)
+4. Receipt: architecture grill summary per hot feature
+
+Fox `--clarify` after PRD phase checks PRD architecture sections via `scanPrdArchitectureClassGaps`.
+
+---
+
+## 8.4. Data architecture gate (cave inspection — when project has a database)
+
+**When:** `project.stack.database` is set OR CONSTRAINTS mentions an ORM/DB AND `project.type` is not `cli` / `library` with no persistence.
+
+**Skip separate `DATABASE.md` checks when:** `project.ceremony_tier: lite` — data sections may live under `ARCHITECTURE.md` § Database; Fox validates the combined doc instead.
+
+| Check | Rule |
+|-------|------|
+| `DATABASE.md` (or lite: ARCHITECTURE § Database) | Entity list, relationships, migration tool, access patterns, index table, data design policy, integrity rules, denormalization register |
+| Index coverage | Every list-endpoint filter/sort column in access patterns has a row in the index table |
+| Denormalization | Any denormalized column listed in register with sync strategy — or register explicitly says *none* |
+| Pagination | `ARCHITECTURE.md` → API conventions declares cursor **or** offset (not mixed) |
+| Hot features | Registry write/read paths non-empty when `architecture_class: realtime` \| `fan-out` |
+| Multi-tenant | `tenant_id` + index on every tenant-owned table in DATABASE.md when `multi_tenant: true` |
+
+**Normalization / denormalization policy (Alfred writes in CONSTRAINTS or DATABASE.md):**
+
+```markdown
+## Data design policy
+- Default: normalized OLTP (entities + FKs) — not academic 3NF labels; avoid duplicate facts without reason
+- Optimize in order: indexes → query shape (no N+1) → cache/read path → denormalize with ADR
+- Denormalize only when: access pattern + NFR/capacity justify it; document in ## Denormalization register
+- Analytics/reporting read models: separate tables or materialized views — never silent OLTP denorm
+```
+
+**Decision tree (Alfred applies at architecture + CR/migration intake):**
+
+| Signal | Schema shape |
+|--------|----------------|
+| CRUD, modest scale | Normalized entities + FK indexes |
+| List/filter hot path | Composite index on (filter, sort) — stay normalized |
+| Feed / infinite scroll | Cursor pagination + composite index; denorm only if load test fails |
+| Dashboard aggregates | Materialized view / summary table + ADR |
+| Fan-out / >20 msg/s sustained | Async write path — not sync INSERT per recipient |
+| CR touching schema | Update DATABASE.md + PRD/OpenAPI **before** migration file |
+
+Gatekeeper blocks `cave_inspection: pass` on FAIL items from `validateDatabaseDocQuality` (standard/enterprise). Lite: CONCERNS if data sections thin, not FAIL if merged into ARCHITECTURE.
+
+Set `architecture.database_doc: true` when PASS.
+
+---
+
 ## 9. Database migration safety (sub-step 3 — before applying)
 
 **When:** Any sub-step 3 that includes a new migration file.
@@ -411,10 +513,48 @@ Alfred reviews the migration diff before running it against any non-empty databa
 | `RENAME COLUMN` | Breaks existing queries/code | Verify all callers updated in same PR |
 | Removing unique index | Silent data integrity loss | Flag to Bruce before applying |
 | Backfill of existing rows in migration | Can time out on large tables | Flag for staged approach |
+| `RENAME TABLE` | Breaks ORM mappings and queries | Verify all callers + DATABASE.md updated in same PR |
+| New list filter/sort column | Sequential scan on large tables | Add index in same migration; update DATABASE.md index table |
+| Denormalized column added | Sync drift risk | Require ADR + row in DATABASE.md denormalization register |
 
 **Fox action:** Alfred states the migration summary in one line. If any dangerous pattern found: stop, describe the risk, propose the safe alternative. Do not run migration until Bruce confirms.
 
 Set `features[FN].migration_reviewed: true` in yaml after safe review.
+
+---
+
+## 9.1. Query review gate (sub-step 3 — after backend implementation)
+
+**When:** Sub-step 3 complete AND project has a database.
+
+Alfred reviews FN hot-path queries before marking `backend: true`:
+
+| Check | Action |
+|-------|--------|
+| N+1 pattern | Flag — use join/batch/dataloader |
+| `SELECT *` on list endpoints | Flag — project columns |
+| Missing `LIMIT` / pagination wrapper | FAIL — ARCHITECTURE pagination strategy |
+| Filter column without index | FAIL — add migration + DATABASE.md row |
+| Multi-tenant entity without `tenant_id` filter | FAIL — SECURITY.md RLS rule |
+| Unbounded join depth (>3 tables on hot path) | CONCERNS — justify or denorm with ADR |
+
+**Optional evidence:** when dev DB available, run `EXPLAIN` on one hot query; log summary in receipt (not required for PASS).
+
+Set `features[FN].query_review: true` in yaml when checks pass or Bruce acknowledges CONCERNS.
+
+---
+
+## 9.2. Data decision ADR triggers (architecture + CR)
+
+Write `gothamFiles/docs/adr/ADR-NNN-*.md` when any of:
+
+- Denormalizing columns or dropping FK for performance
+- Materialized view, summary table, or event-sourced read model
+- Schema-per-tenant or DB-per-tenant isolation
+- Partitioning / sharding
+- Expand-contract migration spanning multiple releases
+
+ADR must state: decision, access pattern, consistency/sync strategy, rollback.
 
 ---
 
@@ -593,11 +733,15 @@ Checks: AC ids (`1.` or `AC-1`), `FN.execution.md` present, requirements_clarity
 
 Output: `gothamFiles/.gate/FN-requirements.json`
 
-### 14.7 Design gate (before demo — web-app only)
+### 14.7 Design gate (before demo — UI projects: web-app, mobile, desktop)
 
 `node scripts/alfred-fox.mjs --design-gate --feature FN`
 
-Checks: `DESIGN.md`, `FN-design-critique.json` (from `/impeccable critique`), `FN-impeccable-audit.json` (from `/impeccable audit` when `impeccable_required = true`, default), raw Tailwind slop patterns.
+**Demo evidence by platform:**
+- **web-app:** `rendered_quality_required` (default ON) — `FN-rendered-quality.json` from E2E/a11y/visual tooling
+- **mobile / desktop:** `ui_demo_evidence_required` (default ON) — `gothamFiles/.gate/demo-FN/smoke-checklist.json` with `platform: mobile|desktop` + screenshots
+
+Checks: `DESIGN.md` (References, Platform & surface, Foundation, Layout, Anti-slop, Quality, Pre-flight; § Motion when depth subtle/expressive), critique + audit stamps, slop scan (web Tailwind + RN StyleSheet/NativeWind), optional `motion` critique dimension.
 
 After Alfred runs `/impeccable audit <target>`:
 
@@ -615,7 +759,16 @@ Fox scans source for secret patterns; checks `.env.example`. Runs with sub-step 
 
 ### 14.9 Superpowers strict (default on for gotham/oracle)
 
-`superpowers_strict = true` (stub default) loads TDD + verification-before-completion on feature sub-steps 2–4.5. Fox also blocks backend sub-step 3 without red-green evidence. Turn off only for bat-signal/nano speed runs.
+`superpowers_strict = true` (stub default) loads TDD + verification-before-completion on feature sub-steps 2–4.5 when the **Cursor Superpowers plugin** is installed (Fox resolves absolute `SKILL.md` paths into preflight). Fox blocks backend sub-step 3 without **proven** red-green evidence:
+
+```bash
+# After red phase fails and green phase passes (Fox rejects bare --tdd):
+node scripts/alfred-fox.mjs --verify-evidence --feature F2 --claim tests --exit 0 \
+  --summary "red fail then green pass" --source script --tdd \
+  --tdd-red-exit 1 --tdd-green-exit 0
+```
+
+Turn off only for bat-signal/nano speed runs, or when Superpowers plugin is unavailable (`superpowers_strict = false` in `alfred.toml`).
 
 ### 14.10 FAIL layer triage (BMAD Quick Dev)
 
@@ -664,23 +817,29 @@ Set `features[FN].sast_clean: true` in yaml after FAIL findings fixed or no find
 
 ---
 
-## 16. Automated accessibility gate (sub-step 4 verify — web profiles only)
+## 16. Automated accessibility gate (sub-step 4 verify — UI projects)
 
-**When:** `project.type: web-app | mobile` AND `NFR.md WCAG != none` AND sub-step 4 (frontend) is complete.
+**When:** `project.type` is `web-app`, `mobile`, or `desktop` AND `NFR.md WCAG != none` AND sub-step 4 (frontend) is complete.
 
-**Tool:** axe-core via Playwright (`@axe-core/playwright`) or the standalone CLI (`axe` npm package). Install once at architecture if `workflow_profile` requires it — add to `TEST_STRATEGY.md`.
+### web-app / desktop (web shell)
 
-**Fox runs at `--verify` after sub-step 4 (frontend):**
+**Tool:** axe-core via Playwright (`@axe-core/playwright`) or standalone CLI against dev server routes.
 
 ```bash
-# Playwright + axe-core (add to existing e2e config)
-# axe().analyze() on each FN screen — violations returned as JSON
-
-# Standalone CLI (quick fallback against dev server)
 npx axe http://localhost:PORT/[FN-route] --reporter json > gothamFiles/.gate/a11y-FN.json
 ```
 
-| axe result | Verdict |
+### mobile (React Native / Expo)
+
+**Tool priority:** `@axe-core/react-native` or Maestro accessibility checks on FN screens. Detox + manual VoiceOver/TalkBack spot-check when automated tool unavailable.
+
+| Situation | Verdict |
+|-----------|---------|
+| axe/RN tool: Critical or Serious | FAIL |
+| Tool unavailable, manual checklist in smoke JSON with `a11y_manual: true` | CONCERNS — Bruce acknowledges |
+| Dev server / simulator not running | CONCERNS — note in receipt |
+
+### Shared verdict table (all platforms)
 |------------|---------|
 | Critical or Serious violations | FAIL — block `frontend: true` |
 | Moderate violations | CONCERNS — list to Alfred; Bruce decides |
@@ -844,3 +1003,45 @@ Alfred must confirm the following are documented before `post_ship`:
 - **PASS** if all items checked or explicitly deferred with Bruce acknowledgement.
 
 Set `phases.post_ship.legal_review: pass | concerns | fail` in yaml. Alfred does not draft legal documents; he records whether Bruce has handled them.
+
+---
+
+## 21. Cost impact review (when `devops_required: true`)
+
+**When:** Any architecture change, CR, load-test FAIL, or platform ops step that changes compute/DB/cache tier or adds billable resources.
+
+**Skip when:** `project.devops_required: false` (game-native, cli, library without deploy).
+
+| Check | Rule |
+|-------|------|
+| `COST-MODEL.md` exists | Component table + baseline/spike totals |
+| Budget posture | Matches `NFR.md` § Budget & cost posture |
+| Three-number brief | Alfred states current $/mo, projected $/mo, delta before change |
+| Ceiling | Delta above `NFR` ceiling → ADR + Bruce *proceed anyway* |
+| Approval threshold | Default `project.cost_approval_threshold_usd: 25` — changes above need Bruce confirm |
+| Client line | *"Client should afford $X–$Y/mo"* documented when `project.client_facing: true` |
+
+**Fox action:** CONCERNS if cost model missing when `devops_required`; FAIL if Alfred claims infra change without updating `COST-MODEL.md`.
+
+Set `project.platform_ops.cost_reviewed: true` after review.
+
+---
+
+## 22. Platform ops gate (when `devops_required: true`)
+
+**When:** `current_phase: platform_ops` OR Bruce requests production setup after Solstice.
+
+**Skip when:** `project.devops_required: false`.
+
+| Check | Rule |
+|-------|------|
+| `PLATFORM-OPS.md` | Environments, backup/DR, threshold matrix, rollback |
+| `COST-MODEL.md` | Linked; totals synced to `INFRA-MANIFEST.yml` |
+| Staging evidence | `.gate/PO-staging.json` pass OR Bruce *manual staging confirmed* in yaml |
+| Backup drill | `.gate/PO-backup-drill.json` pass before prod cutover |
+| MCP tier recorded | `project.platform_ops.mcp_tier: cloudflare \| aws \| manual` |
+| Prod cutover | `project.platform_ops.prod_approved: true` only after Bruce *proceed* |
+
+**Lite:** merged § Platform & cost in `ARCHITECTURE.md` — Fox validates combined sections.
+
+**Will not:** Execute prod deploy without gates; require platform ops for game-native/cli/library (no deploy).

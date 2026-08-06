@@ -95,7 +95,28 @@ A. gothamFiles/docs/ARCHITECTURE.md
    On SIGTERM: stop accepting new requests → drain in-flight (≤30s) → close DB connections → exit 0.
    **Skip for:** serverless (Cloudflare Workers, Vercel Edge, AWS Lambda), CLI tools, libraries — they have no SIGTERM lifecycle.
 
-11. Cost / budget estimate (skip for CLI, library, internal tools with no hosting bill):
+11. **Feature architecture registry** — mandatory when any PRD has `Architecture class: realtime` or `fan-out`:
+
+```markdown
+## Feature architecture registry
+| F-id | Class | Peak load | Write path | Read path | ADR | Load test |
+| F7 | realtime | 500 concurrent, 50 msg/s | Redis stream → worker → DB | cursor feed + SSE | ADR-004 | tests/load/f7-commentary.js |
+| F8 | fan-out | 50k recipients | job queue + push provider | poll status API | ADR-005 | tests/load/f8-broadcast.js |
+```
+
+Rules:
+- Every hot feature row must have non-empty Write path and Read path before cave PASS
+- Sync DB write on every message is **invalid** for fan-out or >20 msg/s sustained — use async pattern or ADR justification
+- Optional detail doc: `gothamFiles/docs/features/FN-architecture.md` (≤1 page) — link from registry Notes column
+- Hot features need matching ADR when introducing Redis, Kafka, NATS, dedicated WS gateway, or worker tier
+
+12. **INFRA-MANIFEST.yml** — after environment procurement, write `gothamFiles/docs/INFRA-MANIFEST.yml` from NFR capacity + registry (template: `templates/infra-manifest.yml.stub`):
+    - App tier replica count (dev/staging/prod)
+    - Worker / queue tier (if registry uses async)
+    - Redis / message bus (if declared)
+    - Staging parity: must simulate event spike row from NFR when `Staging must simulate: Y`
+
+13. Cost / budget estimate (skip for CLI, library, internal tools with no hosting bill):
     - Hosting: [provider + estimated monthly cost at 12-month scale]
     - Database: [plan + estimated cost]
     - Third-party services: [service → cost driver]
@@ -103,6 +124,8 @@ A. gothamFiles/docs/ARCHITECTURE.md
     - Cost control: [auto-sleep staging, usage limits, reserved instances]
 
     Alfred flags hosting choices that are significantly more expensive than the inferred budget from NFR.md.
+    Write `gothamFiles/docs/COST-MODEL.md` when `project.devops_required: true` (template: `templates/cost-model.md.stub`).
+    Skip cost model when `devops_required: false` (game-native, cli, library without deploy) — note in ARCHITECTURE § Cost: *N/A*.
 
 ────────────────────────────────────────
 B. gothamFiles/docs/DATABASE.md
@@ -111,8 +134,11 @@ B. gothamFiles/docs/DATABASE.md
 2. Relationships — FK, one-to-many, many-to-many (text-based ERD)
 3. Migration tool choice and strategy
 4. Seed data approach for dev and test environments
-5. Query access patterns — for each entity, list the expected WHERE / ORDER BY columns derived from FEATURE_LIST (e.g. "posts filtered by user_id, sorted by created_at DESC")
-6. Indexes — derived from access patterns; use this table:
+5. **Data design policy** — Alfred writes (see `engineering-gates.md` §8.4):
+   - Default normalized OLTP; denormalize only with ADR + register entry
+   - Optimization order: indexes → query shape → cache/read path → denorm
+6. Query access patterns — for each entity, list the expected WHERE / ORDER BY columns derived from FEATURE_LIST (e.g. "posts filtered by user_id, sorted by created_at DESC")
+7. Indexes — derived from access patterns; use this table:
 
    | Entity | Columns | Type | Reason |
    |--------|---------|------|--------|
@@ -126,6 +152,10 @@ B. gothamFiles/docs/DATABASE.md
    - Full-text search columns: use GIN (Postgres) / FULLTEXT (MySQL) — not a B-tree index
    - Unique constraints double as indexes — do not duplicate
    - **Do not index every column blindly** — only columns with known query patterns from FEATURE_LIST
+
+8. **Integrity rules** — FK on/off delete behavior, soft-delete columns, unique constraints, NOT NULL policy
+9. **Denormalization register** — table | columns | reason | sync strategy | ADR link — or *none documented*
+10. **Hot path query budget** (optional for lite) — max joins / max rows per endpoint on critical paths
 
 Alfred, flag any cross-module DB queries if arch_pattern = modular-monolith.
 Alfred, flag any entity not linked to a feature in FEATURE_LIST.

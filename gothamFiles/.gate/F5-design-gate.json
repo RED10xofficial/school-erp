@@ -1,7 +1,44 @@
 {
-  "verdict": "PASS",
-  "items": [],
+  "verdict": "FAIL",
+  "items": [
+    {
+      "level": "fail",
+      "message": "F5: design critique — report_hash missing — stamp Impeccable output with --report path or --report-hash"
+    },
+    {
+      "level": "fail",
+      "message": "F5: design critique — command missing — record the Impeccable/Fox command that produced the report"
+    },
+    {
+      "level": "fail",
+      "message": "F5: design critique — source_fingerprint missing"
+    },
+    {
+      "level": "fail",
+      "message": "F5: design critique — scores missing — require hierarchy, brand_signal, anti_slop, responsive, a11y, token_conformance, preflight each with PASS/FAIL + evidence"
+    },
+    {
+      "level": "fail",
+      "message": "F5: impeccable audit — report_hash missing — stamp Impeccable output with --report path or --report-hash"
+    },
+    {
+      "level": "fail",
+      "message": "F5: impeccable audit — command missing — record the Impeccable/Fox command that produced the report"
+    },
+    {
+      "level": "fail",
+      "message": "F5: impeccable audit — source_fingerprint missing"
+    },
+    {
+      "level": "fail",
+      "message": "F5: rendered quality — evidence missing"
+    }
+  ],
   "scope": "design",
   "feature": "F5",
-  "at": "2026-07-18T12:44:19.675Z"
+  "graph_id": "F5",
+  "run_id": "run-msg8xn1h-04zn1q",
+  "node_id": "F5:design-gate",
+  "node_kind": "deterministic",
+  "at": "2026-08-05T15:33:00.775Z"
 }

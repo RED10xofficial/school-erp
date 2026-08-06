@@ -40,6 +40,24 @@ As a [user type], I want [action] so that [value].
 - N. [edge case] <binary condition promoted to AC above>
 - [note] <cosmetic or framework-guarded case — not an AC>
 
+## Architecture class
+- Class: [crud | realtime | fan-out] — from FEATURE_LIST ## Feature architecture signals
+- Peak load (this feature): [concurrent users + write rate — copy from NFR capacity row or state unknown]
+- Write path (planned): [sync DB | async queue | pub/sub | TBD — spike required]
+- Read path (planned): [REST poll | SSE | WebSocket | cursor feed]
+- ADR required: [Y/N — Y when class ≠ crud and write path chosen]
+
+(Omit section body when class is crud — heading with `Class: crud` only.)
+
+## Non-functional (this feature)
+> Required when Architecture class is realtime or fan-out.
+
+- p95 latency target: [< X ms for hot path]
+- Sustained write rate: [< Y msg/s without error]
+- Fan-out ceiling: [recipients per broadcast — fan-out only]
+- Degradation: [what happens when rate exceeded — throttle / queue / drop with metric]
+- Load test stub: [tests/load/fN-[slug].js — path TBD at architecture]
+
 ## Security
 - [ ] Auth required: [Y / N — if Y: role]
 - [ ] Auth scope: [user owns resource / admin only / public]
@@ -105,7 +123,14 @@ Fill ## Edge Cases & Error States with the full list.
 If gothamFiles/docs/EDGE_CASES.md exists (from discovery grill), load it and apply relevant items first.
 Receipt one line per feature: "Edge case harvest: FN — N ACs promoted."
 
-Done when one file per F-id exists, security section filled, edge cases harvested.
+**Feature architecture grill (mandatory when architecture_class ≠ crud):**
+After edge-case harvest, for each realtime/fan-out feature:
+1. Fill ## Architecture class and ## Non-functional from FEATURE_LIST signals + NFR capacity profile
+2. If write path is TBD → set `risk: high` and flag spike in FEATURE_LIST
+3. Offer Barbara **technical** tower review once per hot feature (`tower-review.md` — per-feature mode)
+4. Receipt: "Architecture grill: FN — class realtime, write path [X], spike [Y/N]"
+
+Done when one file per F-id exists, security section filled, edge cases harvested, architecture sections filled for hot features.
 Update project-status.yml prd.features_covered list.
 ```
 

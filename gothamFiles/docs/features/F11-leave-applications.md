@@ -34,6 +34,12 @@ As a LinkedContact, I want to apply for leave for my child, and as ClassTeacher/
 - [x] OWASP relevance: IDOR
 - [x] Concurrent access risk: Y — overlapping applications; unique constraint/transaction
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

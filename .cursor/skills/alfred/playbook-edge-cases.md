@@ -28,6 +28,7 @@ Edge cases that are UX cosmetic or obviously guarded by the framework → **note
 | 6 | **Data integrity** | Missing FK? Orphaned record after parent delete? Cascade side-effects? Race between two writes? |
 | 7 | **UX states** | Zero-data empty state? Loading / skeleton? Error message — what does it say and where? Multi-step flow interrupted midway? **Text overflow** — any field with maxlength > ~40 or free-form user content: does the display container handle the maximum-length value without breaking layout? |
 | 8 | **Volume / performance** | Response at realistic row count (from NFR.md scale)? N+1 query risk? Payload too large for client? |
+| 9 | **Architecture & throughput** | Hot path write rate from NFR/PRD? Sync DB on every event viable? Fan-out count? Backpressure/throttle? Message loss acceptable? Need queue/pub/sub/WS gateway? |
 
 ---
 
@@ -38,7 +39,7 @@ For each feature being written:
 ```
 1. Read the feature's User Story and happy-path ACs.
 2. Read SECURITY.md trust boundaries, NFR.md scale, and any external APIs named in ARCHITECTURE.md.
-3. For each of the 8 categories, ask the probe question against THIS feature.
+3. For each of the **9** categories, ask the probe question against THIS feature.
    - Skip categories with zero relevance (e.g. External failures when no external call exists).
 4. List all triggered edge cases in a scratch block (not yet ACs).
 5. Apply the AC promotion rule:
@@ -111,7 +112,8 @@ Then continues to the next PRD or sub-step without asking for confirmation unles
 | **Entire harvest** | Feature is `type: foundation` (F1) — scaffold ACs are stack-specific, not domain edge cases |
 | External failures | Feature has no external API calls and no queue |
 | Auth & permissions | Feature is fully public (NFR.md: Authentication: none) |
-| Volume / performance | NFR.md scale < 1 000 users and no numeric p95 target |
+| Volume / performance | NFR.md scale < 1 000 users and no numeric p95 target **and** Architecture class is crud |
+| **Architecture & throughput** | Architecture class is crud and no live/chat/broadcast/WebSocket in feature |
 | UX states | Feature is API-only (project.type: api, no frontend) |
 | Boundary conditions | Feature has no lists, no limits, no pagination |
 

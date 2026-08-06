@@ -30,6 +30,20 @@ As a ClassTeacher, I want to announce information to my main class only so that 
 - [x] OWASP relevance: IDOR, XSS
 - [x] Concurrent access risk: N
 
+## Architecture class
+- Class: fan-out
+- Peak load (this feature): class/division LinkedContacts; ~10 announce events/min spike
+- Write path (planned): KV announcement put + class list; query-time audience (not per-recipient insert)
+- Read path (planned): REST teacher history + parent feed poll
+- ADR required: N — query-time fan-out; ADR-001
+
+## Non-functional
+- p95 latency target: < 400 ms create/list
+- Sustained write rate: < 10 announce events/min
+- Fan-out ceiling: main class/division LinkedContacts
+- Degradation: skip frozen; return skipped count
+- Load test stub: none at school scale
+
 ## Feature flag
 - Required: N
 

@@ -1,0 +1,20 @@
+---
+description: API routes and contracts — OpenAPI-first, validation at boundaries
+globs:
+  - "**/routes/**"
+  - "**/controllers/**"
+  - "**/handlers/**"
+  - "**/api/**"
+  - "gothamFiles/openapi/**"
+alwaysApply: false
+---
+
+# API contracts
+
+- Contract source: `gothamFiles/openapi/` or stack-declared schema — implement to spec, do not drift silently
+- Validate input at trust boundaries; map domain errors to consistent HTTP responses
+- Auth and authorization checks before business logic — never trust client-only guards
+- Idempotent mutations where the spec requires it; document breaking changes in ADR
+- Observability: structured logs at route entry for errors — no secrets in logs
+
+Stack detail: Robin backend briefs in `.cursor/skills/alfred/robins.md`.

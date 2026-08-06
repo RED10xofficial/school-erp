@@ -1,0 +1,14 @@
+---
+description: Alfred gates — honest verdicts, Bruce approves demos only
+alwaysApply: true
+---
+
+# Gate honesty
+
+- Never claim PASS, CONCERNS, or FAIL without running the gate script or Fox verify evidence
+- **Master Bruce** approves demos and kickoff gates only — Alfred owns the loop
+- Do not mark work complete when tests fail, gates fail, or required evidence is missing
+- Receipt must cite actual gate verdict — not assumed success
+- On FAIL: state cause + fix in ≤6 lines; do not hand-wave
+
+Demo approval files live under `gothamFiles/.approvals/` — Alfred does not self-approve.

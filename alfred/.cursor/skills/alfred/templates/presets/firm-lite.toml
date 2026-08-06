@@ -1,0 +1,23 @@
+# Alfred preset — agency / dev-firm token-optimized delivery
+name = "firm-lite"
+match = "firm|agency|client build|spec ready|maintenance sprint"
+
+# Ceremony — minimal tokens, gates stay strict
+ceremony_tier = "lite"
+lean_compact = true
+playbook_substep_compile = true
+max_context_files = 3
+kickoff_research = false
+skip_observability_lite = true
+impeccable_required = false
+graph_engineering = false
+rendered_quality_required = false
+e2e_required = false
+
+# Loop — fresh chats sooner on laptops
+context_warn_tokens = 40000
+context_rotate_tokens = 50000
+graph_node_token_budget = 0
+
+[project]
+type = "api"

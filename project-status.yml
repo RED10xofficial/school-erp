@@ -10,7 +10,18 @@ project:
   complexity: enterprise
   ceremony_tier: enterprise
   workflow_profile: saas-web
+  engagement_mode: greenfield
+  engagement_confirmed: true
+  devops_required: true
+  cost_approval_threshold_usd: 25
+  client_facing: false
   multi_tenant: false
+  platform_ops:
+    cost_model: false
+    platform_ops_doc: false
+    cost_reviewed: false
+    prod_approved: false
+    mcp_tier: cloudflare
   fox:
     context_generated: false
   arch_pattern: "modular-monolith"
@@ -24,7 +35,7 @@ project:
     hosting: "Cloudflare"
     cicd: "GitHub Actions + Wrangler"
   created_at: "2026-07-16"
-  last_updated: "2026-07-28"
+  last_updated: "2026-08-05"
 
 phases:
   kickoff:
@@ -47,10 +58,11 @@ phases:
     surface_pass: done
     role_action_pass: done
     domain_completeness_pass: done
+    architecture_signals: done
 
   prd:
     status: done
-    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22]
+    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21]
 
   architecture:
     status: done
@@ -68,6 +80,7 @@ phases:
     skill_manifest: true
     environment_manifest: true
     project_skill: true
+    feature_registry: true
 
   design_system:
     status: done
@@ -76,7 +89,18 @@ phases:
     interview: true
     wcag_validated: true
     skills_loaded: true
-    revision: 2
+    adopt_existing: false
+    motion_depth: subtle
+    motion_doc: false
+    motion_plan: false
+    audit_complete: false
+    audit_path: ""
+    revision: 3
+
+  done:
+    status: pending
+    dependency_audit: pending
+    shipped_at: ""
 
   production_readiness:
     status: pending
@@ -85,8 +109,16 @@ phases:
     risk_accepted: false
     overall_score: null
 
+  platform_ops:
+    status: pending
+    cost_model: false
+    platform_ops_doc: false
+    cost_reviewed: false
+    prod_approved: false
+    mcp_tier: cloudflare
+
 current_phase: feature_loop
-current_feature: F9
+current_feature: F10
 
 milestones:
   - id: M0
@@ -98,7 +130,7 @@ milestones:
     features: [F2, F3, F4, F5, F6, F7, F8, F9]
   - id: M2
     name: School ops
-    features: [F10, F11, F12, F13, F17, F18, F19, F20, F21, F22]
+    features: [F10, F11, F12, F13, F17, F18, F19, F20, F21]
   - id: M3
     name: Fees and bus
     features: [F14, F15]
@@ -278,13 +310,27 @@ features:
       - "sub-3.5: marks INFO/WARN/ERROR + marks.publish audit/deny"
       - "sub-4: Teacher Marks More→roster/overview + Parent Marks + Home average"
       - "sub-4.5: inline review PASS (subagents usage-limited); roster error UX fixed"
+    git_committed: true
   - id: F10
     name: Admin announcements
     type: product
     status: pending
     risk: low
     milestone: M2
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    observability: true
     demo_approved: false
+    notes:
+      - "sub-0: Bruce proceed 2026-08-05 — intent lock; screen map + execution packet"
+      - "sub-1: OpenAPI f10.yaml — admin create/list + parent feed extend; swagger-cli valid"
+      - "sub-2: AC tests red — f10-admin-announce.test.ts (auth + AC1–7)"
+      - "sub-3: admin create/list + parent feed scopes; 8/8 AC + 85 API tests green"
+      - "sub-3.5: INFO/ERROR + admin_announce.create / create_denied audit"
   - id: F11
     name: Leave applications
     type: product
@@ -363,14 +409,8 @@ features:
     status: pending
     risk: medium
     milestone: M2
-    demo_approved: false
-  - id: F22
-    name: Mobile liquid-glass layout redesign
-    type: product
-    status: pending
-    risk: medium
-    milestone: M2
-    demo_approved: false
+    demo_approved: true
+    git_committed: true
 
 parallel: []
 roadmap:
@@ -386,7 +426,18 @@ notes:
   - "2026-07-16: FEATURE_LIST F1–F16 drafted (16 features >8); 3 open questions block PRD"
   - "2026-07-26: Mobile dark hill glass documented; F17 appearance (light/dark) switcher added to FEATURE_LIST (M2)"
   - "2026-07-29: P001 pivot — mobile light liquid-glass redesign (F22); dark hill deprecated as default; ClassSync brand; school display-name later"
+  - "2026-08-05: P002 drop F22 — design/layout change is not a product feature (no API); visual work stays in design system / screens"
+  - "2026-08-05: Bruce — keep current mobile liquid-glass design as-is; do not revert UI residue"
+  - "2026-08-05: L3 mobile glass sweep proposed — 4 refs (splash/login/child-select/home); F10.4 paused until direction lock"
 decisions:
+  - date: "2026-08-05"
+    decision: "L3 mobile glass sweep — splash cartoon art adapted in-house; wordmark ClassSync not ClassLink; admin web unchanged"
+    reason: "Bruce illustration lock during sweep proposal"
+    adr: ""
+  - date: "2026-08-05"
+    decision: "Drop F22 from FEATURE_LIST — design change has no API and is not a product F-id; visual work belongs in design system / existing screens"
+    reason: "Bruce — accidental feature for design change; not current flow"
+    adr: ""
   - date: "2026-07-29"
     decision: "Mobile default appearance = light tactile/liquid-glass realism (splash sample); ClassSync name; school display-name deferred; admin unchanged; tracked as F22"
     reason: "Bruce + team — school-warm premium over dark hill; entire mobile layout may change (P001)"
@@ -481,13 +532,31 @@ environment_manifest:
   status: approved
   manifest_file: gothamFiles/docs/ENVIRONMENT-MANIFEST.yml
 
+design_sweep:
+  status: active
+  path: gothamFiles/.gate/design-sweep.json
+  stage: direction_demo
+
 design_sources:
-  status: none
+  status: provided
   resolved: true
   figma: []
   web: []
+  images:
+    - path: gothamFiles/design/refs/mobile-splash-glass.png
+      platform: mobile
+      screen: splash
+    - path: gothamFiles/design/refs/mobile-login-glass.png
+      platform: mobile
+      screen: login
+    - path: gothamFiles/design/refs/mobile-child-select-glass.png
+      platform: mobile
+      screen: child-select
+    - path: gothamFiles/design/refs/mobile-parent-home-glass.png
+      platform: mobile
+      screen: parent-home
   xd: []
-  notes: "No Figma; ship against existing ClassSync RN + web UI and gothamFiles design tokens (Bruce 2026-07-28)."
+  notes: "2026-08-05 L3 glass sweep refs; ClassLink sample copy is not product copy. Admin web unchanged."
 
 schedule:
   production_target: null

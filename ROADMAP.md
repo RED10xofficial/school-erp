@@ -6,7 +6,7 @@
 |-----------|----------|---------|
 | **M0** ✅ | F1 | Scaffold ready (RN + React admin + Hono/CF) |
 | **M1** | F2–F9 | Parents/teachers can trust roster, chat by subject, see attendance & published marks |
-| **M2** | F10–F13, F17–F22 | School ops + **mobile liquid-glass (F22)** + parent home (F18–F21) + theme (F17) |
+| **M2** | F10–F13, F17–F21 | School ops + parent home (F18–F21) + theme (F17) |
 | **M3** | F14–F15 | Fees + bus requests (no GPS) |
 | **M4** | F16 | On-demand AI with DPDP guardrails |
 
@@ -23,8 +23,12 @@
 
 - [x] **F9** Marks & reports publish — demo approved 2026-07-29
 
+## Out of scope
+
+- [ ] ~~**F22** Mobile liquid-glass layout redesign~~ — dropped 2026-08-05 (design change ≠ product feature)
+
 ## In progress
 
-- [ ] **F22** Mobile liquid-glass layout redesign
+- [ ] **F10** Admin announcements
 
 PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.

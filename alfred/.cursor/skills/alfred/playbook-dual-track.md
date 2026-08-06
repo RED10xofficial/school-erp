@@ -29,6 +29,8 @@ Ship a frozen slice while parking true unknowns as `[discovery-backlog]`. After 
 | **Discover** | Answers → CONSTRAINTS / NFR / PROPOSED; deferrals → `[discovery-backlog]` in OPEN_QUESTIONS |
 | **Freeze offer** | After first `demo_approved`, Fox sets `dual_track_freeze_offer` — Alfred asks *Freeze M[n] scope?* |
 | **Freeze ladder** | 1 ship without freeze → CONCERNS; **2 ships without freeze → FAIL** until `milestones[].frozen: true` |
+
+**When Fox blocks:** Alfred Receipt cites `workflow-calibration.md` §7 — *why* (freeze ladder), *Bruce action* (*Freeze M[n] scope?* or CR), and `orientation.json → dual_track_freeze_offer`.
 | **New F-ids** | After first ship: F-ids in `features[]` but **not** on any milestone → treat as silent expand → **CR required** (or freeze then CR). Planned milestone members may finish. |
 | **Backlog budget** | \>8 `[discovery-backlog]` items → CONCERNS — freeze or resolve before more discovery turns |
 | **Discovery cap** | `loop_max_discovery_turns` applies only while `current_phase: discovery` |

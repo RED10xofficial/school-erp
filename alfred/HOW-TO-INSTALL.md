@@ -46,7 +46,7 @@ Copy the `alfred/` folder into any project root, run deploy once, reload Cursor 
 
 ### What install wires up
 
-- Ponytail + Tailwind v4 + code-structure rules → `.cursor/rules/`
+- **Rule harness** → `.cursor/rules/` — always-on (Ponytail, Alfred voice, code-structure, secrets, gate-honesty, generated alfred-project) + stack-conditional (Tailwind, React, API, Graphify when detected)
 - Session hooks → `.cursor/hooks.json` + `.cursor/hooks/`
 - Bat-computer scripts → `scripts/alfred-*.mjs`
 - `gothamFiles/` directory tree (if missing)
@@ -87,7 +87,7 @@ node deploy.mjs --target /path/to/other-project
 | `.cursor/skills/impeccable/` | Slop detector + pre-edit hook |
 | `.cursor/skills/production-readiness/` | Solstice production-readiness skill |
 | `.agents/skills/caveman/` | Token-efficient communication mode |
-| `.cursor/rules/` | Ponytail + Tailwind design + code-structure rules |
+| `.cursor/rules/` | Rule harness — always-on + stack-conditional (see COOKBOOK §5) |
 | `.cursor/hooks/` | Session hooks |
 | `scripts/alfred-*.mjs` | Bat-computer, Fox, gates |
 | `gothamFiles/` | Docs, gates, approvals |
@@ -124,4 +124,4 @@ node scripts/alfred-build-bundle.mjs
 - [README.md](./README.md) — bundle overview
 - `.cursor/skills/alfred/INSTALL.md` — install reference (after deploy)
 - `.cursor/skills/alfred/HOW-TO-USE.md` — day-to-day guide (after deploy)
-- `.cursor/skills/alfred/COOKBOOK.md` — full cookbook: cast, greenfield, brownfield, Bat-Loop (after deploy)
+- `.cursor/skills/alfred/COOKBOOK.md` — full cookbook: cast, greenfield, brownfield, Bat-Loop, design sample prompts §18.16b (after deploy)

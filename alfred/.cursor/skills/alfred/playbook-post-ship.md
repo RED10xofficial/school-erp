@@ -227,11 +227,36 @@ Ask Bruce: proceed to post_ship, schedule fixes, or hold launch.
 
 ---
 
+## PHASE: platform_ops
+
+> **Skip when** `project.devops_required: false` (game-native, cli, library without deploy). Set `phases.platform_ops.status: skip`.
+
+*"Master Bruce — before we cut over to production, I shall either configure the environment or leave you a precise operations ledger."*
+
+**When:** After Solstice debrief OR Bruce asks *platform ops* / *set up production*.
+
+**Playbook:** `playbook-platform-ops.md` · Rules: `platform-ops.md`
+
+```
+1. Read @gothamFiles/docs/NFR.md @gothamFiles/docs/ARCHITECTURE.md @gothamFiles/docs/CICD.md
+   @gothamFiles/docs/OBSERVABILITY.md @gothamFiles/docs/INFRA-MANIFEST.yml @project-status.yml
+2. Write or refresh COST-MODEL.md + PLATFORM-OPS.md (templates in templates/)
+3. If Cloudflare/AWS MCP detected — execute staging steps per platform-ops.md; else manual instructions
+4. Before any tier change — three-number cost brief to Bruce; wait for proceed if above threshold
+5. Gates: PO-staging.json, PO-backup-drill.json before prod_approved
+6. Demo: cost summary + staging evidence → Bruce *I approve*
+7. Set phases.platform_ops.status: done; project.platform_ops.* flags
+```
+
+**Then** run post_ship checklist below.
+
+---
+
 ## PHASE: post_ship
 
 *"The cape is hung, Master Bruce. But Gotham does not sleep, and neither should our vigilance."*
 
-*Run after **production_readiness** debrief — Solstice has cleared or Bruce has accepted noted risks.*
+*Run after **production_readiness** debrief — and **platform_ops** when `devops_required: true`.*
 
 ```
 Alfred, read @project-status.yml @gothamFiles/docs/NFR.md @gothamFiles/docs/OBSERVABILITY.md
@@ -260,6 +285,7 @@ Post-ship checklist:
    - Review gothamFiles/docs/PROPOSED.md and existing milestones
    - Propose M[N+1] scope from PROPOSED.md backlog
    - Ask: "Shall I draft the next milestone plan, Master Bruce?"
+   - If Bruce declines next milestone now → offer BAU maintenance (`workflow-calibration.md` §20)
 
 6. Hypercare offer (once)
    - Ask: "Shall I open a hypercare window (go-live support), Master Bruce — or hand straight to BAU?"

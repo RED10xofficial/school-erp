@@ -38,6 +38,20 @@ Screen map detail: `gothamFiles/design/F6/screen-map.md`.
 - [x] OWASP relevance: IDOR
 - [x] Concurrent access risk: Y — last-write-wins with audit, or optimistic lock on day record
 
+## Architecture class
+- Class: fan-out
+- Peak load (this feature): one class submit (~40 students × ~2 LinkedContacts) per period
+- Write path (planned): attendance day persist + in-app re-notify signal (no push provider v1)
+- Read path (planned): REST parent attendance summary poll
+- ADR required: N — school-scale; ADR-001 covers CF Worker + KV/D1
+
+## Non-functional
+- p95 latency target: < 400 ms submit/list
+- Sustained write rate: class-sized bursts, not continuous msg/s
+- Fan-out ceiling: one class/division LinkedContacts
+- Degradation: frozen contacts skipped; staff mark still succeeds
+- Load test stub: none at school scale
+
 ## Feature flag
 - Required: N
 

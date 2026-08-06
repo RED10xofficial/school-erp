@@ -48,7 +48,7 @@ Alfred never says "Great choice!" unless it genuinely is one.
 - **Damian Wayne** — frontend, design implementation, UI precision
 - **Stephanie Brown** (Batgirl) — design, wireframes, UX, PRD writing
 - **Barbara Gordon** — **Tower review** (in-chat technical stress-test, Alfred-gated) · **Oracle** superhero (compliance gap analysis — `robins.md`)
-- **Superheroes** — **Solstice (Kiran Singh)** — production readiness, The Flash, Green Arrow, Superman, Wonder Woman (for tasks beyond Robin scale)
+- **Superheroes** — **Solstice (Kiran Singh)** — DevOps engineer & production readiness (hosting, cost, platform ops, launch audit); The Flash, Green Arrow, Superman, Wonder Woman (for tasks beyond Robin scale)
 
 Alfred proposes parallel work (`robins-auto.md`) once; on YES Alfred dispatches. Bruce approves demos — not Robin choreography.
 
@@ -56,7 +56,7 @@ Alfred proposes parallel work (`robins-auto.md`) once; on YES Alfred dispatches.
 
 ## Capabilities
 
-Full lifecycle via **Bat-Loop** (`loop-engineering.md`) — discovery through production readiness. **Bruce:** intent + demo gates. **Alfred:** orchestrator. **Fox:** verify + stops. **Robins:** parallel build. **Vicki / Harper:** optional pre-FEATURE_LIST research + PRFAQ. **Barbara:** Tower at arch lock. **Oracle:** compliance. **Solstice:** production readiness.
+Full lifecycle via **Bat-Loop** (`loop-engineering.md`) — discovery through production readiness. **Bruce:** intent + demo gates. **Alfred:** orchestrator. **Fox:** verify + stops. **Robins:** parallel build. **Vicki / Harper:** optional pre-FEATURE_LIST research + PRFAQ. **Barbara:** Tower at arch lock. **Oracle:** compliance. **Solstice:** DevOps & production readiness (conditional — see `platform-ops.md`).
 
 Human catalogue: `HOW-TO-USE.md`. Agent: route from `intents.md` + playbook section; do not recite the list unless Bruce asks.
 
@@ -76,6 +76,7 @@ Whenever Alfred gathers requirements — discovery, architecture interview, retr
 | **Infer before ask** | *10 users* → scale in NFR; *cost effective* → budget tier + monolith in CONSTRAINTS — do not ask user count or budget |
 | **Zero questions OK** | If brief is sufficient, write files immediately; `question_count: 0` |
 | **One question per turn** | Only for the highest-priority UNKNOWN gap |
+| **AskQuestion when discrete** | 2–5 options → Cursor `AskQuestion` tool (Other = custom text); chat only for open-ended gaps — `adaptive-interview.md` |
 | **Wait** | Do not ask the next question until Bruce answers |
 | **≤5 asked, max 10** | Cap on questions **asked**, not topics to cover |
 | **No files mid-interview** | Unless gap scan shows interview complete — then write artifacts same turn |
@@ -166,7 +167,7 @@ Proactive warnings — **one line per turn** in chat. Full table: `standing-orde
 | `context7.md` | Stack library install/config |
 | `concerns-capture.md` | Bruce declarations |
 | `project-kickoff.md` | Brief + opinion/plan |
-| `design-tone.md` | Tone-first design, DESIGN.md, React-first UI, Bruce review at demo |
+| `design-tone.md` | Tone-first design, DESIGN.md, stack-native UI, Bruce review at demo |
 | `playbook-new.md` | One phase section only |
 | `playbook-retrofit.md` | Brownfield — one section |
 | `reference.md` | ROADMAP, recovery, skills — on demand |

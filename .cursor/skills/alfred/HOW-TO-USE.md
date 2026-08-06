@@ -35,7 +35,7 @@ You talk to Alfred in **Agent mode** using **natural language**. Describe what y
 | Piece | Role |
 |-------|------|
 | **Alfred skill** | Butler that routes phases, captures your intent, writes docs, runs build loops |
-| **intents.md** | Maps natural language → action (Agent reads every activation) |
+| **intents.md** | Natural language routing — **FULL** reads source shard; **LEAN** uses compiled `alfred-lean.md` only (never double-load) |
 | **concerns-capture.md** | Records stack, structure, and preferences you state — any phase |
 | **adaptive-interview.md** | Gap-driven questions only — infers from your brief, no question stack |
 | **activation-modes.md** | **LEAN** vs **FULL** — token-optimal skill loading |
@@ -152,14 +152,15 @@ He does **not** run a fixed list of seven questions. He asks **one question per 
 ### Requirements and design
 
 - PRD per feature: user stories, binary ACs, security checklist
-- Architecture docs: `ARCHITECTURE.md`, `DATABASE.md`, `CICD.md`, `OBSERVABILITY.md`, `DX_SETUP.md`
-- ADRs, design system, HTML wireframes per feature
-- Skill procurement: curates stack-specific Agent skills into a manifest
+- Architecture docs: `ARCHITECTURE.md`, `DATABASE.md` (data design policy, indexes, denorm register — `engineering-gates.md` §8.4), `CICD.md`, `OBSERVABILITY.md`, `DX_SETUP.md`
+- ADRs, design system, stack-native screen mapping per feature
+- Design craft shards: tone, image-import, motion, audit — **sample prompts** in `COOKBOOK.md` Part 2 §11–13
+- Skill procurement: curates stack-specific Agent skills (including **data** / DB performance when database layer set) into a manifest
 
 ### Build loops (per feature)
 
 - OpenAPI **before** implementation
-- Tests that **fail first** → backend → observability → frontend
+- Tests that **fail first** → backend (migration §9 + query review §9.1) → observability → frontend
 - Code review gate; human demo approval (**"I approve"**)
 - Tech debt logging
 
@@ -261,6 +262,7 @@ If one critical gap remains, you get **one** question — not a questionnaire.
 | **feature_loop** | Demo each feature | Code + tests per feature |
 | **done** | Review ship checklist | README, CHANGELOG, RUNBOOK |
 | **production_readiness** | Review audit | `PRODUCTION-READINESS.md` |
+| **platform_ops** | Deploy & cost (when `devops_required`) | `COST-MODEL.md`, `PLATFORM-OPS.md` |
 
 After every sub-step (tier 2 — make this habit even in soft mode):
 
@@ -343,7 +345,7 @@ flowchart TB
 
 | Sub-step | Name | Output |
 |----------|------|--------|
-| **0** | Design prep | PRD `screens:` mapping (React-first, no HTML) |
+| **0** | Design prep | PRD `screens:` mapping (stack-native, no HTML) |
 | **0.5** | Spike | Spike doc (if `risk: high`) |
 | **1** | OpenAPI | `gothamFiles/openapi/fN.yaml` |
 | **2** | Tests | Failing tests per AC |
@@ -401,7 +403,8 @@ Alfred resolves the feature id and picks the **lowest incomplete sub-step** if y
 | *I approve* | Demo approval file + yaml |
 | *Fix this bug* | bat-signal track |
 | *Wrap up the project* | Done phase |
-| *Production readiness check?* | Solstice — `production-readiness` skill (bundled with Alfred) |
+| *Production readiness check?* | Solstice (DevOps engineer) — `production-readiness` skill |
+| *Platform ops* / *hosting setup* | `playbook-platform-ops.md` — skip for game-native / cli / no deploy |
 | *Drop F3* / *change direction* | Recovery |
 | *Can we parallelize?* | Robin briefings |
 
@@ -670,6 +673,7 @@ gothamFiles/
 | Topic | File |
 |-------|------|
 | **Full cookbook** (cast, greenfield, brownfield, Bat-Loop, Fox) | `COOKBOOK.md` |
+| **Scenario cookbook + sample prompts** (bugs, CR, design, rebuild, motion) | `COOKBOOK.md` Part 2 |
 | LEAN vs FULL activation | `activation-modes.md` |
 | Natural language routing | `intents.md` |
 | Your declarations | `concerns-capture.md` |

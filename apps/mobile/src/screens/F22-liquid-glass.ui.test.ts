@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import * as tokens from '../theme/tokens';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function readScreen(fileName: string) {
+  return readFileSync(path.join(__dirname, fileName), 'utf8');
+}
+
+describe('F22 — liquid-glass splash + welcome + login (AC 1–3)', () => {
+  it('exposes light-glass tokens (P001)', () => {
+    expect(tokens.colors.primaryAccent).toBe('#00756E');
+    expect(tokens.colors.surfaceWarm).toBe('#F7F4EF');
+
+    expect(tokens.glassLight).toBeDefined();
+    expect(tokens.glassLight.chromeBorder).toBe('rgba(0, 117, 110, 0.12)');
+    expect(tokens.glassLight.sheetFill).toBe('rgba(255, 255, 255, 0.62)');
+  });
+
+  it('SplashScreen uses classroom liquid-glass base + ClassSync mark', () => {
+    const source = readScreen('SplashScreen.tsx');
+    expect(source).toContain('LiquidGlassSplashBase');
+    expect(source).toContain('ClassSyncMark');
+    expect(source).toContain('ActivityIndicator');
+  });
+
+  it('WelcomeScreen uses same base + welcome copy + CTA', () => {
+    const source = readScreen('WelcomeScreen.tsx');
+    expect(source).toContain('LiquidGlassSplashBase');
+    expect(source).toContain('ClassSyncMark');
+    expect(source).toContain('auth.mobile.welcome.title');
+    expect(source).toContain('auth.mobile.welcome.cta');
+    expect(source).toContain('GlassPrimaryButton');
+  });
+
+  it('LoginScreen uses splash base + form + show-password + language switcher', () => {
+    const source = readScreen('LoginScreen.tsx');
+    expect(source).toContain('LiquidGlassSplashBase');
+    expect(source).toContain('lift="form"');
+    expect(source).toContain('showLanguageSwitcher');
+    expect(source).toContain('auth.login.identifier');
+    expect(source).toContain('auth.login.password');
+    expect(source).toContain('auth.password.show');
+    expect(source).toContain('auth.login.forgot');
+    expect(source).toContain('auth.login.submit');
+    expect(source).toContain('accessibilityRole="checkbox"');
+  });
+
+  it('ParentSwitchScreen uses splash base + Whose day + light tiles', () => {
+    const source = readScreen('ParentSwitchScreen.tsx');
+    expect(source).toContain('LiquidGlassSplashBase');
+    expect(source).toContain('parent.switch.title');
+    expect(source).toContain('theme="light"');
+    expect(source).toContain('SearchChildTile');
+    expect(source).not.toContain('classSyncHeroSource');
+    expect(source).not.toContain('SwitchHero');
+  });
+
+  it('App sets StatusBar for light surfaces on splash/welcome/login', () => {
+    const appSource = readFileSync(path.join(__dirname, '..', '..', 'App.tsx'), 'utf8');
+
+    expect(appSource).toContain("authFlow === 'splash'");
+    expect(appSource).toContain("authFlow === 'welcome'");
+    expect(appSource).toContain("authFlow === 'login'");
+    expect(appSource).toContain('<StatusBar style={statusBarStyle} />');
+  });
+});

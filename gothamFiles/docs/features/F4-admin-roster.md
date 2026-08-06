@@ -37,6 +37,12 @@ As an Admin, I want to provision students, LinkedContacts, classes, subjects, Cl
 - [x] OWASP relevance: IDOR, SQLi
 - [x] Concurrent access risk: Y — PrimaryGuardian uniqueness; use transaction/constraint
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "status": "active",
+  "stage": "direction_demo",
+  "tier": "L3",
+  "brief": "Mobile glassmorphism reskin from Bruce refs (splash, login, child select, parent home) + teal/cream token system. Admin web unchanged. No new F-id. Pause F10.4 until direction lock.",
+  "from_revision": 2,
+  "to_revision": 3,
+  "features": ["F2", "F3", "F5", "F6", "F7", "F8", "F9", "F18", "F19", "F20", "F21"],
+  "reference_screen_ids": ["splash", "login", "parent-switch", "parent-home"],
+  "screens": [
+    {
+      "id": "glass-kit",
+      "route": "apps/mobile/src/components/Glass*",
+      "feature": "F2",
+      "kind": "shared",
+      "status": "done"
+    },
+    {
+      "id": "parent-shell",
+      "route": "ParentShell",
+      "feature": "F5",
+      "kind": "shared",
+      "status": "done"
+    },
+    {
+      "id": "teacher-shell",
+      "route": "TeacherShell",
+      "feature": "F6",
+      "kind": "shared",
+      "status": "done"
+    },
+    {
+      "id": "splash",
+      "route": "SplashScreen",
+      "feature": "F2",
+      "kind": "reference",
+      "status": "done"
+    },
+    {
+      "id": "login",
+      "route": "LoginScreen",
+      "feature": "F2",
+      "kind": "reference",
+      "status": "done"
+    },
+    {
+      "id": "parent-switch",
+      "route": "ParentSwitch",
+      "feature": "F5",
+      "kind": "reference",
+      "status": "done"
+    },
+    {
+      "id": "parent-home",
+      "route": "ParentHome",
+      "feature": "F18",
+      "kind": "reference",
+      "status": "done"
+    },
+    {
+      "id": "welcome",
+      "route": "WelcomeScreen",
+      "feature": "F2",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "forgot-password",
+      "route": "ForgotPasswordScreen",
+      "feature": "F2",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "reset-password",
+      "route": "ResetPasswordScreen",
+      "feature": "F2",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "mode-select",
+      "route": "ModeSelectScreen",
+      "feature": "F3",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "child-picker-sheet",
+      "route": "ChildPickerSheet",
+      "feature": "F5",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "parent-attendance",
+      "route": "ParentAttendance",
+      "feature": "F6",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "parent-marks",
+      "route": "ParentMarks",
+      "feature": "F9",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "parent-announcements",
+      "route": "ParentAnnouncements",
+      "feature": "F21",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "parent-more",
+      "route": "ParentMore",
+      "feature": "F5",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "teacher-attendance",
+      "route": "TeacherAttendance",
+      "feature": "F6",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "teacher-announce-list",
+      "route": "TeacherAnnounceList",
+      "feature": "F8",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "teacher-announce-compose",
+      "route": "TeacherAnnounceCompose",
+      "feature": "F8",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "teacher-marks",
+      "route": "TeacherMarks*",
+      "feature": "F9",
+      "kind": "unique",
+      "status": "pending"
+    },
+    {
+      "id": "teacher-more",
+      "route": "TeacherMore",
+      "feature": "F3",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "chat-list",
+      "route": "ChatList",
+      "feature": "F7",
+      "kind": "inherited",
+      "status": "pending"
+    },
+    {
+      "id": "chat-thread",
+      "route": "ChatThread",
+      "feature": "F7",
+      "kind": "unique",
+      "status": "pending"
+    }
+  ],
+  "checkpoint": {
+    "every": 3,
+    "completed_in_chunk": 0,
+    "total_done": 7,
+    "total_pending": 16
+  },
+  "bruce_next": "Review splash, login, child select, and parent home on device. Say I approve to propagate, or send patches.",
+  "updated_at": "2026-08-05T15:32:00.000Z",
+  "notes": [
+    "Refs stored at gothamFiles/design/refs/mobile-{splash,login,child-select,parent-home}-glass.png",
+    "Bruce glass skill + token sheet to land in DESIGN-TOKENS.md at direction_lock",
+    "Product name stays ClassSync; sample ClassLink copy is not product copy",
+    "Typography stays IBM Plex + Noto Malayalam (i18n) — not Inter/SF-only",
+    "Admin web out of sweep (P001)",
+    "Reference count 4 (Bruce mockups) vs alfred.toml default 2",
+    "F10.4 paused while sweep is active",
+    "2026-08-05 Bruce: splash cartoon art in — wordmark ClassSync (not ClassLink)",
+    "2026-08-05: DESIGN_SYSTEM §12 is the one-theme + iOS/Android rule card for propagate"
+  ]
+}

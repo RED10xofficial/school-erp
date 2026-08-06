@@ -108,7 +108,7 @@ features: []
 #   risk: low                  # low | medium | high — triggers spike sub-step
 #   prd_doc: false
 #   security_checklist: false
-#   design: false              # PRD screen mapping complete (React-first — no HTML mockups)
+#   design: false              # PRD screen mapping complete (stack-native — no HTML mockups)
 #   requirements_clarity: pending  # pending | pass — 5-bullet reflect-back at sub-step 0
 #   execution_doc: false        # gothamFiles/docs/features/FN-[name].execution.md
 #   spike: false               # gothamFiles/docs/spikes/FN-spike.md (only if risk: high)
@@ -117,6 +117,7 @@ features: []
 #   e2e: false               # E2E journey test written (sub-step 2.5 — only if TEST_STRATEGY E2E% > 0)
 #   backend: false
 #   migration_reviewed: false  # DB migration safety check (engineering-gates.md §9) — only if migration added
+#   query_review: false        # Hot-path query review (engineering-gates.md §9.1) — when backend + DB
 #   feature_flag: false        # Flag wired in backend + frontend (only if PRD feature_flag: Y)
 #   observability: false       # Sub-step 3.5 complete
 #   frontend: false
@@ -365,6 +366,14 @@ Note: Alfred sets project.i18n: true ONLY when Bruce names languages or says Y e
 ## Architecture Pattern
 - Chosen: [Monolith / Modular Monolith / Microservices]
 - Reason: [one sentence from interview answers]
+
+## Budget & cost posture
+> Skip when `project.devops_required: false` — note *N/A — no hosted infra*.
+
+- Monthly infra budget (target): [$X]
+- Monthly infra ceiling: [$Y]
+- Cost sensitivity: [high / medium / low]
+- Who pays: [client / internal / TBD]
 
 ## Open Questions
 - [anything Alfred could not determine from answers]
@@ -697,8 +706,11 @@ B. gothamFiles/docs/DATABASE.md
 2. Relationships — FK, one-to-many, many-to-many (text-based ERD)
 3. Migration tool choice and strategy
 4. Seed data approach for dev and test environments
-5. Query access patterns — for each entity, list the expected WHERE / ORDER BY columns derived from FEATURE_LIST (e.g. "posts filtered by user_id, sorted by created_at DESC")
-6. Indexes — derived from access patterns; use this table:
+5. **Data design policy** — Alfred writes (see `engineering-gates.md` §8.4):
+   - Default normalized OLTP; denormalize only with ADR + register entry
+   - Optimization order: indexes → query shape → cache/read path → denorm
+6. Query access patterns — for each entity, list the expected WHERE / ORDER BY columns derived from FEATURE_LIST (e.g. "posts filtered by user_id, sorted by created_at DESC")
+7. Indexes — derived from access patterns; use this table:
 
    | Entity | Columns | Type | Reason |
    |--------|---------|------|--------|
@@ -712,6 +724,10 @@ B. gothamFiles/docs/DATABASE.md
    - Full-text search columns: use GIN (Postgres) / FULLTEXT (MySQL) — not a B-tree index
    - Unique constraints double as indexes — do not duplicate
    - **Do not index every column blindly** — only columns with known query patterns from FEATURE_LIST
+
+8. **Integrity rules** — FK on/off delete behavior, soft-delete columns, unique constraints, NOT NULL policy
+9. **Denormalization register** — table | columns | reason | sync strategy | ADR link — or *none documented*
+10. **Hot path query budget** (optional for lite) — max joins / max rows per endpoint on critical paths
 
 Alfred, flag any cross-module DB queries if arch_pattern = modular-monolith.
 Alfred, flag any entity not linked to a feature in FEATURE_LIST.
@@ -1026,7 +1042,7 @@ Alfred checks `project-status.yml features[FN]` to determine where to begin.
 **Skills for this sub-step** (token-optimal):
 1. Always: `@.agents/skills/[project]/SKILL.md` (distilled index)
 2. Plus: layer `path` entries from `gothamFiles/docs/SKILL-MANIFEST.yml` → `sub_step_load["N"]` for this sub-step
-3. Sub-step 0 loads `design` + `design_craft` + `frontend` manifest paths — PRD screen mapping only (React-first, no HTML)
+3. Sub-step 0 loads `design` + `design_craft` + `frontend` manifest paths — PRD screen mapping only (stack-native, no HTML)
 4. Read those SKILL.md files **before** writing code — implementation must follow them
 5. Do not load the full manifest or re-run find-skills mid-loop
 
@@ -1116,7 +1132,7 @@ Shall I proceed?
 
 ---
 
-### Sub-step 0 — Design prep (React-first — no HTML)
+### Sub-step 0 — Design prep (stack-native — no HTML)
 
 *"The interface intent is decided before the foundation, Master Bruce. We build it once in React — not twice in HTML."*
 
@@ -1352,7 +1368,7 @@ Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/openapi/fN.yam
 Before implementing: read `context7.md` → query Context7 MCP for React, Tailwind v4, router, state lib, etc. if MCP available.
 Read `.cursor/rules/tailwind-design.mdc` — Tailwind v4 default, semantic tokens only.
 
-Implement FN frontend — **primary design surface** (React-first, no HTML mockups):
+Implement FN frontend — **primary design surface** (stack-native, no HTML mockups):
 - Screens and components for FN only — per PRD screens: mapping
 - **Follow CONSTRAINTS.md:** feature-sliced structure, state library, Tailwind v4 CSS-first + `@theme` tokens
 - Use DESIGN_SYSTEM components throughout — no one-off primitives per screen

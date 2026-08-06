@@ -63,6 +63,7 @@ Trust `preflight.json` → `activation` after orient.
 - Fox `--clarify` before PRD if `OPEN_QUESTIONS.md` or `open_questions[]` non-empty
 - STUCK / POOR / discovery cap → Receipt with `Blocker:` — stop, do not ask permission to continue
 - **LEAN compact** (`lean_compact = true`): `@alfred-lean.md` is distilled — identity + gates, not full essays
+- **Context profile** (`context_profile` in alfred.toml): Fox recompiles `alfred-lean.md` with frontier/standard/compact scaffolding — see `context-profiles.md`. Bruce picks Cursor model; Alfred adapts instruction weight only.
 - **Plan-check** before sub-step 3: every PRD AC must appear in `FN-tasks.json` (`Fox --plan-check`)
 - **Kickoff research** in discovery: `@kickoff-research.md` — parallel stack/product/arch/pitfalls when useful
 - **Gotham-lite express:** `skip_observability_lite = true` skips obs 3.5 by default; skill-find ceremony may skip when stack presets fill layers — remaining gates stay
@@ -89,7 +90,7 @@ project-status.yml → alfred-next.mjs → alfred-gate.mjs [--verify]
 → alfred-fox.mjs --verify-evidence (when claiming pass)
 ```
 
-When `orientation.json → superpowers_strict` and sub-step 2–3: load Superpowers `verification-before-completion` + `test-driven-development` skills.
+When `orientation.json → superpowers_strict` and sub-step 2–3: load Superpowers skills from `orientation.json → superpowers_skills[]` (absolute `SKILL.md` paths — Fox resolves the Cursor Superpowers plugin). If `superpowers_missing: true`, receipt one line: install Superpowers plugin or disable strict mode.
 
 No completion claims without Fox evidence in the same turn.
 

@@ -32,6 +32,12 @@ As a LinkedContact, I want to pick which child I am viewing (with search when I 
 - [x] OWASP relevance: IDOR
 - [x] Concurrent access risk: N
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

@@ -1,9 +1,29 @@
 {
   "failures": {
-    "fb0069832b81f723": {
-      "count": 16,
-      "message": "Fox Lock — Verify fingerprint stale vs patrol state",
-      "last": "2026-07-29T09:14:27.105Z"
+    "138825a13f4bdf8a": {
+      "count": 1,
+      "message": "F21: source changed since last verify — re-run Fox --verify",
+      "last": "2026-08-05T15:19:42.076Z"
+    },
+    "a8ebc1ac0c743595": {
+      "count": 211,
+      "message": "F1: source changed since last verify — re-run Fox --verify",
+      "last": "2026-08-06T01:33:48.224Z"
+    },
+    "ab8cf7117cf46c2c": {
+      "count": 118,
+      "message": "F2: source changed since last verify — re-run Fox --verify",
+      "last": "2026-08-06T01:33:48.227Z"
+    },
+    "de996e70b2f10d41": {
+      "count": 211,
+      "message": "F3: source changed since last verify — re-run Fox --verify",
+      "last": "2026-08-06T01:33:48.229Z"
+    },
+    "43fc1fa05375434c": {
+      "count": 93,
+      "message": "F4: source changed since last verify — re-run Fox --verify",
+      "last": "2026-08-05T17:35:51.268Z"
     }
   }
 }

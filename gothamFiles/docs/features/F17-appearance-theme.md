@@ -17,6 +17,12 @@ As a mobile user, I want to choose light or dark appearance so the app matches m
 ## Security
 - [x] Auth required: Y — preference is per-user device storage + optional profile sync later
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: N
 

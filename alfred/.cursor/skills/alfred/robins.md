@@ -33,7 +33,8 @@ Alfred checks for parallel opportunities at the **start of each phase** and **af
 | Architecture phase has all 6 sub-tasks | Dick → ARCHITECTURE.md + DATABASE.md · Jason → CICD.md + DX_SETUP.md + security · Tim → ADR research + OBSERVABILITY.md |
 | 2+ features at same milestone, OpenAPI ready | Dick → backend loop · Damian → frontend loop (different features) |
 | Observability sub-step 3.5 for multiple features | Dick → backend + observability loop · Jason → observability review |
-| Done phase wrap-up | Dick → project skill + README · Jason → dependency audit + RUNBOOK · Tim → observability check + CHANGELOG |
+| Done phase wrap-up | Dick → project skill + README · Jason → dependency audit + RUNBOOK + PLATFORM-OPS draft · Tim → observability check + CHANGELOG · Solstice path → cost model refresh |
+| Platform ops phase | Jason → CICD + PLATFORM-OPS + backup drill · Tim → COST-MODEL + INFRA-MANIFEST sync |
 | Spike needed, other features not blocked | Tim → spike · Damian → frontend loop for a green feature |
 | PRD complete for 3+ features simultaneously | Design prep sub-step 0 for all — **Stephanie** maps PRD screens (Damian implements at sub-step 4) |
 | `design_system` phase | **Stephanie** — `DESIGN.md` → tokens → `DESIGN_SYSTEM.md` per `design-tone.md` |
@@ -244,7 +245,7 @@ FILES: @.cursor/skills/alfred/design-tone.md @gothamFiles/docs/DESIGN.md @gotham
        @gothamFiles/docs/DESIGN-TOKENS.md @gothamFiles/docs/features/FN-[name].md
        SKILL-MANIFEST → design + design_craft layers
 
-MISSION: Design prep for FN — design-tone.md Step 5 (React-first, NO HTML).
+MISSION: Design prep for FN — design-tone.md Step 5 (stack-native, NO HTML).
          Map each screen to route + DESIGN_SYSTEM components + linked ACs in PRD screens: field.
          High visual risk only: optional dev preview route with real React + @theme tokens.
          Flag ACs with no matching screen element.

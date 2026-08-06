@@ -118,17 +118,17 @@ Base primitives: **shadcn/ui** styled with tokens above — no default theme unm
 
 ### 5.1 Mobile-only components (`apps/mobile` — not admin web)
 
-Liquid-glass, brand titles, and tactile press **must not** be copied into `apps/admin`. Admin auth stays **AuthLayout** + flat tokens (§11).
+Liquid-glass, brand titles, and tactile press **must not** be copied into `apps/admin`. Admin auth stays **AuthLayout** + flat tokens (§11). **§12 is the implementation rule card** for every mobile screen.
 
 | Component | Variants | Notes |
 |-----------|----------|-------|
-| **Auth / welcome shell** | frosted slab over warm ambient | F2 — **F22 replaces** dark `AuthHeroLayout` + `HillCap` composition |
-| **BrandTitles** (evolve `HillHeroTitles`) | brand + large title | Splash, welcome, auth, child switcher — ClassSync via i18n |
-| **AuthField / AuthPasswordField** | labeled inset fields on light glass | F2 mobile |
-| **GlassSurface / GlassPressable / GlassPrimaryButton** | liquid glass + tactile press | **Reuse** — remint light fills / blur tint in F22 |
-| **GlassPanel / GlassChromeBar / GlassShellFrame** | dashboard shell | **Reuse** — remint; layout may change |
-| **ChildSwitcher** (`ParentSwitchScreen`) | grid + browse search | F5 behavior; **F22 rebuilds** light glass layout |
-| **SplashScreen** | frosted slab + emblem + loader | F22 art pass; ClassSync only |
+| **ClassSyncMark** | badge + wordmark ± tagline / compact | Splash, auth, child-select — i18n ClassSync only |
+| **GlassSurface / GlassPressable / GlassPrimaryButton / GlassPanel** | panel · chrome · field · chip | Shared kit — iOS/Android fills live inside these |
+| **GlassChromeBar / GlassShellFrame** + tab bars | floating glass dock | Parent + teacher shells |
+| **MobileAmbientBackground / LiquidGlassSplashBase** | cream atmosphere | Auth + splash; not admin |
+| **AuthField / AuthPasswordField** | labeled inset glass fields | Leading icon; 44pt eye |
+| **ChildSelectCarousel + ChildAvatarTile** | 3-up + selected glow | Select then Continue; browse/search when many |
+| **SplashScreen / LoginScreen / ParentHome** | reference screens (rev 3) | Direction lock — propagate with same kit |
 
 ## 6. Patterns
 
@@ -172,7 +172,7 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | Client | Adaptation |
 |--------|------------|
 | Admin web | DataTable density, keyboard nav — **light flat UI only** (§11) |
-| Mobile RN (`apps/mobile`) | Light liquid-glass (P001/F22); tactile press — **DESIGN.md mobile + §12**; F17 dark remap |
+| Mobile RN (`apps/mobile`) | Light liquid-glass rev 3 — **§12 on every screen**; F17 dark remaps same kit |
 | Bilingual | Same tokens; copy from `packages/i18n` — no hardcoded strings in components |
 
 ## 10. Screen shells (PRD mapping preview)
@@ -185,6 +185,7 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 | `/forgot-password` | Admin web | AuthLayout | F2 |
 | `/reset-password` | Admin web | AuthLayout | F2 |
 | `/admin/*` | Admin web | AppShell admin-sidebar | F4+ |
+| `/admin/announcements` | Admin web | AppShell + PageLayout list/compose | F10 |
 | `/login` … AuthStack | Mobile | Frosted auth panel over warm ambient (F22) | F2, F22 |
 | `/welcome` | Mobile | Same glass title pattern; CTA panel | F2, F22 |
 | `/mode` | Mobile | Full-screen ModeSelect on light ambient | F3, F22 |
@@ -226,6 +227,18 @@ Lucide — 20px inline, 24px nav. Names: `User`, `MessageSquare`, `Calendar`, `B
 **UX shape:** Admin roster is a four-screen CRUD shell under existing AppShell — no new layout primitives. Student create is a single transactional form: student fields + mandatory PrimaryGuardian selector (existing contact or inline create). Freeze/revoke states use `warning-muted` Badge + ConfirmDialog with plain-language DPDP copy (EN/ML via i18n). DataTable density per §9 admin rules; destructive actions always confirm.
 
 Tone: calm institutional trust — school name + logo as brand anchor; no marketing hero; bilingual EN/ML copy from `packages/i18n`.
+
+### F10 — Admin announcements (sub-step 0)
+
+| Screen | Route | Platform | Components | AC |
+|--------|-------|----------|------------|----|
+| Admin announce list + compose | `/admin/announcements` | Admin web | AppShell, PageLayout, DataTable, SidePanel (title/body + audience FieldSelect + class/division/student pickers), Badge (skipped), Toast, ErrorState | 1, 3–4, 6–7 |
+| Admin correction | same route · SidePanel | Admin web | Follow-up create linked to original; no silent rewrite | 7 |
+| Parent announce feed | `/parent/announcements` | Mobile | F8 `ParentAnnouncementsScreen` (F21 inbox later) | 2, 5 |
+
+**UX shape:** Admin notice board under existing AppShell — no new layout primitives. Audience is a single FieldSelect plus scoped pickers (not a free-text blast). Post-send Toast shows delivered + skipped (frozen). Correction is a new announcement row linked to the original. Parent read reuses F8 feed; F21 owns search/chips.
+
+Screen map: `gothamFiles/design/F10/screen-map.md`.
 
 ## 11. Admin web — implementation rules
 
@@ -305,40 +318,90 @@ Import `Button` from `@/components/ui/button` or `@/components/Button` (re-expor
 - [ ] Uppercase tracked section kickers in sidebar or page body
 - [ ] Hardcoded colors or arbitrary Tailwind values (`bg-red-500`, `pt-[10px]`)
 
-## 12. Mobile RN only — implementation rules (`apps/mobile`)
+## 12. Mobile RN — one theme, both platforms (`apps/mobile`)
 
-> **Admin web:** §11 only — do not import mobile glass components into admin.
-> Source of truth after F22: `apps/mobile/src/theme/tokens.ts`, `apps/mobile/src/components/{Glass*,Auth*}`, brand title stack.
-> **P001:** dark hill composition is **deprecated as default**; migrate under **F22**.
+> **Admin web:** §11 only — never import `Glass*` / ambient / `ClassSyncMark` into admin.
+> **SoT:** `apps/mobile/src/theme/tokens.ts` ↔ `DESIGN-TOKENS.md` § Mobile (rev 3). Screens use tokens + shared kit — no one-off hex.
+> **Scope:** splash → auth → child-select → parent/teacher shells → every inherited screen on propagate. Same look on **iOS and Android**.
 
-### Component layers
+### 12.1 One theme (every mobile screen)
 
-| Layer | Path | F22 fate |
-|-------|------|----------|
-| Tokens | `theme/tokens.ts` | **Rewrite** light glass + `#00756E` + warm ambient |
-| Tactile | `theme/tactile.ts` | **Reuse** |
-| Glass fills | `GlassSurface`, `GlassPressable`, `GlassPrimaryButton` | **Reuse** — remint light |
-| Shell chrome | `GlassPanel`, `GlassChromeBar`, `GlassShellFrame`, tab bars | **Reuse + layout pass** |
-| Auth shell | `AuthHeroLayout`, `HillCap` | **Replace / heavily redesign** |
-| Titles | `HillHeroTitles` | **Evolve or replace** (keep one shared pattern) |
-| Ambient | `MobileAmbientBackground` | **Rewrite** warm light atmosphere |
-| Splash | `SplashScreen` + assets | **Replace** art + composition |
-| Switcher | `ParentSwitchScreen` | **Rebuild layout**; keep grid/search rules |
+| Must | How |
+|------|-----|
+| Cream liquid-glass | `MobileAmbientBackground` / splash base + `glass.ambient*` |
+| Frosted surfaces | `GlassSurface` / `GlassPanel` (blur + teal tint + white edge + shadow) |
+| Primary actions | `GlassPrimaryButton` (CTA gradient `#10BCA0 → #38D9BC → #0EA88F`) |
+| Press | `GlassPressable` + `theme/tactile.ts` |
+| Brand | `ClassSyncMark` + i18n `app.name` — never ClassLink / sample school name |
+| Type | IBM Plex Sans + Noto Sans Malayalam — not Inter-only |
+| Ink | `primaryBrand` `#0A7F6B` wordmark/icons; `text` / `textMuted` on frost |
+| Dock | Floating glass tab chrome — not opaque platform tab bars |
+| New token | Write `DESIGN-TOKENS.md` + `tokens.ts` first, then use |
 
-### Patterns
+**Do not** invent Timetable / Homework / Fee as live product modules. Mock dock chrome stays chrome-only until those F-ids exist.
 
-- Brand/title: one shared stack — ClassSync via i18n; no ClassLink; no sample tagline.
-- Auth forms: vertically balanced inside frosted panel; visible labels + placeholders.
-- Fields: `glass.fieldFill` / borders on **light** glass.
-- Press: `GlassPressable` / primary scale+opacity; optional light haptic.
-- Tokens first: new visual need → `DESIGN-TOKENS.md` + `tokens.ts`, then use.
-- Parent home (F18): briefing cards as glass panels; deep-link taps; no hollow placeholders.
+**F17 dark:** remap the **same** components (`glassDark`) — do not revive navy-hill marketing chrome as the light default.
 
-### Anti-patterns (mobile)
+### 12.2 Shared kit (reuse — do not fork per screen)
 
-- [ ] Dark navy hill as default shell after P001
-- [ ] ClassLink / sample tagline as product copy
-- [ ] Hardcoded rgba/hex in screens (use tokens)
-- [ ] Flat white cards pretending to be liquid glass (missing blur/specular/tactile)
-- [ ] Divergent splash vs welcome vs login vs switcher brand treatment
-- [ ] Porting glass stack to admin web
+| Layer | Path |
+|-------|------|
+| Tokens / touch / radius | `theme/tokens.ts` |
+| Tactile + Reduce Motion | `theme/tactile.ts` |
+| Scroll vs floating chrome | `theme/glassInsets.ts` → `glassScrollInsets` |
+| Glass | `GlassSurface`, `GlassPanel`, `GlassPressable`, `GlassPrimaryButton` |
+| Shell | `ParentShell` / `TeacherShell` + `ParentTabBar` / `TeacherTabBar` |
+| Child select | `ChildSelectCarousel`, `ChildAvatarTile`, browse/search when many |
+| Auth fields | `AuthField`, `AuthPasswordField` |
+
+If a screen needs a new frost variant, extend `GlassSurface` — do not copy `BlurView` into the screen.
+
+### 12.3 iOS + Android — must follow
+
+**Both platforms**
+
+- Safe-area insets on every full screen (status bar / notch / home indicator). Content may scroll **under** glass chrome; use `glassScrollInsets` + `useSafeAreaInsets`.
+- Touch targets **≥ 44×44** (`touch.min`) — dock pills, chevrons, show-password, list rows, icon-only buttons.
+- Keyboard must not cover the primary CTA. iOS: `KeyboardAvoidingView` `behavior="padding"`. Android: keep window/soft-input from clipping submit; test with Gboard.
+- WCAG **AA** on frost — teal on cream; white on CTA; status is icon **and** text (not color-only).
+- **Reduce Motion:** skip press scale/opacity (`tactilePressStyle`); no bounce / parallax.
+- Haptics are optional feedback — action must succeed if haptics unavailable (simulator / some Android).
+- Malayalam: wrap CTAs; no fixed-width primary buttons.
+- Placeholders and captions stay readable (do not use ultra-low opacity text).
+- Body/label weight ≥ regular / medium — no ultra-thin weights.
+- Light status bar on cream ambient (dark icons / default content).
+
+**iOS**
+
+- Blur via `GlassSurface` iOS branch (`BlurView` + `glass.blurTint` + token intensity).
+- Chrome fill: `glass.chromeFill`.
+- Large-title / system nav chrome: prefer in-app glass bars over opaque UINavigation defaults when inside ClassSync shells.
+
+**Android**
+
+- Chrome fill: `glass.chromeFillAndroid` (more opaque — OEM blur is weaker). `GlassSurface` already switches on `Platform.OS`.
+- Android blur: higher intensity + `experimentalBlurMethod="dimezisBlurView"` inside `GlassSurface` — do not bypass.
+- Do not rely on hairline-only borders or ghost placeholders (they vanish on some OEMs).
+- Dev-only: emulator API host `10.0.2.2` — not a visual token.
+
+### 12.4 Screen done checklist (sweep + new UI)
+
+- [ ] Shared kit + tokens only (no hex in the screen)
+- [ ] Safe area + 44pt targets
+- [ ] Loading / empty / error on async surfaces
+- [ ] Copy via `@classsync/i18n` (EN + ML)
+- [ ] Keyboard does not cover submit
+- [ ] Reduce Motion safe
+- [ ] No ClassLink / sample school name / hollow fee-timetable modules
+- [ ] Blur + type readable on **iOS and Android** (Expo Go both, or device + emulator)
+
+### 12.5 Anti-patterns (mobile)
+
+- [ ] Dark navy hill (`#1e2736`) as default light shell
+- [ ] ClassLink / sample tagline / hardcoded school name
+- [ ] Hardcoded rgba/hex in screens
+- [ ] Flat white cards pretending to be glass (no blur / tint / edge / press)
+- [ ] One-off `BlurView` that skips `GlassSurface` platform branches
+- [ ] Nested blur-per-chip in a stats row (group into one glass card)
+- [ ] Divergent splash vs welcome vs login vs switcher vs home language
+- [ ] Porting the glass stack to admin web

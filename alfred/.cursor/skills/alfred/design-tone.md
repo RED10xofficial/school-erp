@@ -1,7 +1,8 @@
-# Alfred — Tone-First Design (React-first)
+# Alfred — Tone-First Design (web · mobile · desktop)
 
 > Load on: `design_system` phase · feature sub-step 0 · design review · Bruce design references in chat.
 > **Master Bruce** reviews the **running app** and sends patches. Alfred applies them — no Figma, **no HTML mockups**.
+> **Image mockups:** load `design-image-import.md`. **Retrofit UI:** load `design-audit.md` first.
 
 *"The suit must fit the man, Master Bruce — not every gentleman in Gotham wears the same cut."*
 
@@ -24,7 +25,13 @@ Alfred may run design solo in a single chat; for `design_system` at scale, **bri
 
 Break **generic AI UI** (Inter, purple gradient, stock hero copy, identical dashboards). Every project gets a **tone-native** look derived from context — not a template.
 
-**React-first:** one artifact ships. No HTML mockup layer — it duplicates work and wastes tokens.
+**One artifact ships** per platform — no throwaway HTML or duplicate mockup layers:
+
+| Platform | Primary surface |
+|----------|-----------------|
+| **web-app** | React + Tailwind v4 `@theme` tokens |
+| **mobile** | React Native / Expo screens (NativeWind, Tamagui, or StyleSheet tokens) |
+| **desktop** | Shell-aware web or native UI per `ARCHITECTURE.md` |
 
 | Artifact | Role |
 |----------|------|
@@ -68,6 +75,58 @@ Gap scan like `adaptive-interview.md`. Read **before** asking:
 
 **Zero questions OK** when brief + artifacts suffice. Ask **one** UNKNOWN per turn only.
 
+### Platform & surface (record first)
+
+| Signal | Set in DESIGN.md |
+|--------|------------------|
+| `project.type: web-app` | Surface: web · breakpoints required |
+| `project.type: mobile` | Surface: mobile · safe area + min 44pt touch · navigator pattern |
+| `project.type: desktop` | Surface: desktop · min width + keyboard nav |
+| React Native / Expo in CONSTRAINTS | Mobile rules even if type unset — confirm with Bruce once |
+
+### Layout family (infer before sub-step 0)
+
+Pick **one primary** — stops generic hero+card reflex:
+
+| Family | Best for | Avoid |
+|--------|----------|-------|
+| **Editorial** | Marketing, magazine, portfolio | Dashboard sidebar |
+| **Dashboard** | B2B, admin, analytics | Full-bleed hero on every page |
+| **Wizard** | Onboarding, checkout, forms | Tab bar + infinite feed |
+| **Feed** | Social, news, notifications | Step wizard for simple CRUD |
+| **Split** | Auth, settings, landing + product | Nested card grids |
+| **Native-stack** | Mobile drill-down, settings | Web hover menus |
+| **Tab-bar** | Mobile primary nav (≤5 roots) | Deep sidebar on phone |
+
+Optional **secondary** only when product genuinely needs two modes (e.g. marketing editorial + app dashboard).
+
+### Foundation choice (pick before tokens)
+
+Do not default every project to shadcn. Record decision + rationale in DESIGN.md:
+
+| Signal | Foundation | Notes |
+|--------|------------|-------|
+| Gov / public sector, a11y mandate | GOV.UK / USWDS patterns | Compliance-first |
+| Enterprise B2B, dense data | Carbon, Polaris, or Atlassian | Table-heavy |
+| Microsoft ecosystem | Fluent | |
+| GitHub / dev tools | Primer | |
+| Greenfield SaaS, React + Tailwind | shadcn/Radix + **project tokens** | Adapt defaults to tone |
+| Marketing / editorial | Native CSS + custom tokens | No component-library default |
+| Mobile cross-platform | RN Paper, Tamagui, or Gluestack | Match platform chrome in CONSTRAINTS |
+| Existing estate (retrofit) | **Keep** unless audit says replace | `design-audit.md` |
+
+### Motion depth (binds to Visual direction → Motion)
+
+| Depth | Allowed | Banned |
+|-------|---------|--------|
+| **None** | Instant state change, opacity ≤150ms | Stagger, parallax, scroll-jacking |
+| **Subtle** | Transform/opacity ≤200ms, one reveal per viewport | Bounce, elastic, layout animation |
+| **Expressive** | Stagger lists, section reveals, blur/clip when smooth | Autoplay video, motion-gated content visibility |
+
+Every depth: `@media (prefers-reduced-motion: reduce)` alternative required (Impeccable + `design-motion.md`).
+
+**Full motion procedure:** load `design-motion.md` when depth ≠ **none** — greenfield plans at sub-step 0; brownfield audits via `design-audit.md` § Motion inventory first.
+
 ---
 
 ## Step 2 — Write DESIGN.md
@@ -77,10 +136,24 @@ Create or update `gothamFiles/docs/DESIGN.md` when tone is known (discovery tail
 ```markdown
 # Design Brief — [Project Name]
 
+## Platform & surface
+- Project type: [web-app | mobile | desktop]
+- Primary surface: [web responsive | iOS | Android | cross-platform mobile | desktop shell]
+- Navigation pattern: [sidebar | top nav | tabs | stack | drawer | mixed]
+
 ## Audience
 - Primary user: [one sentence persona]
 - Expertise: [beginner | intermediate | expert]
 - Context of use: [mobile on-the-go | desk 8h | kiosk | etc.]
+
+## Foundation choice
+- Library / system: [shadcn/Radix | Carbon | native CSS | RN Paper | Tamagui | existing estate | …]
+- Rationale: [one sentence from brief — why this fits]
+- Adaptation: [what we customize vs use as-is]
+
+## Layout family
+- Primary: [editorial | dashboard | wizard | feed | split | native-stack | tab-bar]
+- Secondary (optional): [only if truly dual-mode]
 
 ## Tone (decision filter)
 | Dimension | Value | Design implication |
@@ -94,7 +167,8 @@ Create or update `gothamFiles/docs/DESIGN.md` when tone is known (discovery tail
 **One-line tone:** [e.g. "Calm, spacious wellness — never corporate SaaS"]
 
 ## References
-- Bruce supplied: [URLs, names, screenshots described in chat — with date]
+- Bruce supplied: [URLs, names, image paths — with date]
+- Image analysis: [see design-image-import.md — borrow/avoid bullets per screen]
 - Category peers: [2–3 real apps/sites in same space — for pattern, not copy]
 
 ## User journey (first win)
@@ -107,7 +181,18 @@ Design **first-win screen** before decorative marketing pages.
 - Density: [compact data-heavy | spacious marketing | balanced]
 - Typography feel: [humanist sans | geometric | serif display + sans body | mono accent]
 - Corner & shape: [sharp | subtle | soft rounded]
-- Motion: [none | subtle | expressive]
+- Motion depth: [none | subtle | expressive] — see motion table in design-tone.md
+
+## Motion (required when depth ≠ none)
+- Personality: [snappy | elegant | playful]
+- Libraries: [web: CSS/Motion/Sonner/Vaul · mobile: Reanimated/Moti — per CONSTRAINTS]
+- No-animation surfaces: [command palette, search, keyboard shortcuts, …]
+- Reduced motion: [crossfade | instant on transforms — keep state clarity]
+
+## Marketing blocks (web landing only — skip for pure app UI)
+When FEATURE_LIST includes marketing/landing surfaces, catalogue allowed blocks:
+- Hero (max 1/page) · Feature grid (max 2) · Social proof (max 1) · CTA band (max 2)
+Each block: purpose + spacing token — no duplicate card sections to fill space.
 
 ## Anti-slop rules (project-specific)
 Alfred MUST NOT use these unless DESIGN.md explicitly allows:
@@ -125,25 +210,39 @@ Add 2–3 **positive** rules unique to this project.
 - [ ] Word swap: headlines sound like [persona], not a bank
 - [ ] Competitor test: related to peers but not a clone
 
+## Pre-flight ship checklist (all must pass before demo)
+- [ ] Every screen maps to an AC — no decorative-only pages
+- [ ] No placeholder copy (Lorem, TODO, "Your text here", empty card shells)
+- [ ] Loading / empty / error on every async surface
+- [ ] Motion depth matches Visual direction + reduced-motion fallback
+- [ ] Dark mode parity when theme is `both` (design-tone Step 6.5)
+- [ ] No anti-slop banned patterns in built UI
+- [ ] Headlines pass word-swap test
+- [ ] Platform chrome correct (web responsive | mobile safe area | desktop min width)
+- [ ] Image-derived UI: each ref screen traceable (see design-image-import.md Step 7)
+- [ ] Motion pre-flight passed when depth ≠ none (see design-motion.md)
+
 ## Open questions
 - [tone gaps only]
 ```
 
-**Fox enforces:** `## References`, `## Anti-slop rules`, and `## Quality checks` (or explicit squint/word-swap/competitor language) must exist before UI design-gate PASS.
+**Fox enforces:** `## References`, `## Platform & surface`, `## Foundation choice`, `## Layout family`, `## Anti-slop rules`, `## Quality checks`, `## Pre-flight ship checklist`, and `## Motion` (when depth is subtle/expressive) before UI design-gate PASS.
 
 ### Scored critique (sub-step 5 / before demo)
 
-After `/impeccable critique`, write scores JSON then stamp with provenance:
+After `/impeccable critique`, write scores object then Fox stamp (embedded in gate JSON):
 
 ```bash
-# gothamFiles/.gate/FN-critique-scores.json
+# gothamFiles/.gate/FN-critique-scores.json — draft scores; Fox copies into FN-design-critique.json on stamp
 {
   "hierarchy": { "verdict": "PASS", "evidence": "one primary action above fold" },
   "brand_signal": { "verdict": "PASS", "evidence": "product name hero-level" },
   "anti_slop": { "verdict": "PASS", "evidence": "no purple-indigo default" },
   "responsive": { "verdict": "PASS", "evidence": "mobile + desktop journeys" },
   "a11y": { "verdict": "PASS", "evidence": "axe serious=0" },
-  "token_conformance": { "verdict": "PASS", "evidence": "semantic @theme utilities only" }
+  "token_conformance": { "verdict": "PASS", "evidence": "semantic @theme utilities only" },
+  "preflight": { "verdict": "PASS", "evidence": "ship checklist complete — no placeholders" },
+  "motion": { "verdict": "PASS", "evidence": "no high-frequency animation; reduce-motion ok" }
 }
 
 node scripts/alfred-fox.mjs --design-critique --feature FN --verdict PASS \
@@ -172,14 +271,14 @@ phases:
 
 ---
 
-## Step 3 — Bruce references in chat
+## Step 3 — Bruce references in chat (URLs & images)
 
-When Bruce pastes a URL, names a site, or attaches a screenshot description:
+**URLs / site names:** append to `DESIGN.md → References` same turn; extract layout rhythm, type scale, color temperature — not pixel copy.
 
-1. **Same turn** — append to `DESIGN.md` → References (with date)
-2. Extract **what to borrow**: layout rhythm, type scale, color temperature — not pixel copy
-3. Acknowledge: *"Recorded [reference], Master Bruce. I shall adapt [pattern] to our [tone one-liner], not replicate it."*
-4. If reference **conflicts** with inferred tone — one question: *"Shall we follow the reference or our wellness-calm brief?"*
+**Images / mockups:** load **`design-image-import.md`** — full analysis protocol (borrow/avoid, token candidates, platform rules).
+
+1. Acknowledge: *"Recorded [reference], Master Bruce. I shall adapt [pattern] to our [tone one-liner], not replicate it."*
+2. If reference **conflicts** with inferred tone — one question: *"Shall we follow the reference or our wellness-calm brief?"*
 
 See `concerns-capture.md` → Design & tone declarations.
 
@@ -241,20 +340,26 @@ Squint: [pass | concern — one line]
 Patches or *I approve*.
 ```
 
-When `rendered_quality_required = true`, the running-app checks write a compact
-JSON artifact with journey totals, serious/critical accessibility counts,
-visual-diff review, an independent runner identity, and `raw_artifacts[]`
-pointing to its reports. Fox hashes both current source and those reports:
+When **`rendered_quality_required = true`** (web-app default), E2E/a11y/visual tooling writes `FN-rendered-quality.json`. Fox validates journeys, a11y, and visual diff.
+
+When **`ui_demo_evidence_required = true`** (mobile/desktop default), write demo smoke evidence:
+
+```bash
+# gothamFiles/.gate/demo-FN/smoke-checklist.json
+{
+  "status": "pass",
+  "platform": "mobile",
+  "source": "maestro|manual|detox",
+  "ac_paths": ["login → home"],
+  "screenshots": ["gothamFiles/.gate/demo-FN/screen-home.png"]
+}
+```
 
 ```bash
 node scripts/alfred-fox.mjs --rendered-quality --feature FN --input path/to/rendered-evidence.json
 ```
 
-`--design-gate` hard-blocks missing, stale, changed raw reports,
-failing-journey, serious/critical accessibility, unreviewed visual-change, or
-non-PASS visual evidence. The
-project's own E2E/a11y/visual tools produce the input; Alfred does not invent a
-PASS.
+`--design-gate` blocks missing demo evidence per platform, stale stamps, slop patterns, and failing critique dimensions.
 
 ### Patch classification (every Bruce patch)
 
@@ -274,6 +379,8 @@ PASS.
 4. Re-run WCAG if colors changed; bump `design_system.revision` on L2/L3
 5. Repeat until Bruce says **"I approve"**
 
+**L3 after several features already shipped:** load **`design-sweep.md`**. Alfred classifies L3, **proposes** direction-lock to Bruce (inventory → shared shell + reference screens → stop for approval → propagate with checkpoints). Persist all progress in `gothamFiles/.gate/design-sweep.json`. Do **not** rewind F1–Fn product loops or invent OpenAPI. Keep `demo_approved` / backend. Resume F(n+1) only after sweep `status: done`.
+
 Optional: write `gothamFiles/.approvals/FN.design` on approval (mirror demo pattern).
 
 ---
@@ -282,19 +389,28 @@ Optional: write `gothamFiles/.approvals/FN.design` on approval (mirror demo patt
 
 **When:** `DESIGN.md → Visual direction → Theme: both` (light + dark).
 
-Alfred checks before demo approval that all components handle both modes:
+### Web (Tailwind / CSS)
 
 | Check | Rule |
 |---|---|
-| No hardcoded colors | Every color must come from `@theme` token — never raw hex or `bg-white` |
+| No hardcoded colors | Every color from `@theme` token — never raw hex or `bg-white` |
 | Dark surface tokens exist | `--color-surface-dark`, `--color-text-dark` in `DESIGN-TOKENS.md` |
-| No `dark:` class gaps | Every element using a light color has a `dark:` equivalent |
-| Images / icons legible | SVG icons use `currentColor`; photos have dark overlay if needed |
+| No `dark:` class gaps | Every light color has a `dark:` equivalent (or CSS `@custom-variant dark`) |
 | Focus ring visible in both | Ring color tokens work on both surfaces |
 
-**Squint test in both modes:** Alfred notes any component that looks broken in dark mode as a patch (L2 — propagates to shared components).
+### Mobile (React Native / NativeWind)
 
-If `theme: light` or `theme: dark` only: skip this step entirely.
+| Check | Rule |
+|---|---|
+| Theme object | Light + dark token sets in NativeWind `theme` or app ThemeProvider — no inline hex |
+| No web-only `dark:` | Use platform theme switch / `useColorScheme` — not Tailwind `dark:` unless NativeWind dual theme configured |
+| Icons / images | `currentColor` or theme-aware assets |
+
+### Desktop shell
+
+Same as web when UI is Electron/Tauri webview; native chrome follows OS theme when applicable.
+
+**Squint test in both modes** on primary screens before demo approval.
 
 ---
 
@@ -302,8 +418,9 @@ If `theme: light` or `theme: dark` only: skip this step entirely.
 
 Sub-step 4 **is** the design build. **Must** obey `DESIGN.md`, `DESIGN_SYSTEM.md`, and `tailwind-design.mdc`:
 
-- Use design-system components (shadcn/etc.) — no reinventing primitives per screen
-- Tailwind v4 semantic tokens only — no arbitrary values, no raw palette classes
+- **Web:** design-system components (per Foundation choice) — no reinventing primitives per screen; Tailwind v4 semantic tokens only
+- **Mobile:** shared screen components + token theme; `SafeAreaView` / insets; min 44pt targets; no web-only patterns (`hover:`, `dark:` unless NativeWind dual theme)
+- **Desktop:** shell constraints from DESIGN.md; keyboard focus order on interactive controls
 - Comment `{/* AC-N: description */}` on blocks tied to acceptance criteria
 - Loading, error, empty states for every async operation
 
@@ -347,6 +464,18 @@ Impeccable is the **craft + enforcement layer** (shape/build/audit + verifying w
 | Hook | Yes after install | Blocks slop patterns on UI edits |
 | Skill load | Yes when `impeccable_required` | Bat-computer `@` `.cursor/skills/impeccable/SKILL.md` on `design_system` + sub-steps 0 / 4 / 4.5 |
 | Commands | Mandatory at gates below | Shape (no Figma), audit, critique |
+| Motion procedure | When depth ≠ none | `design-motion.md` — plan (0) · `/impeccable animate` (4) · pre-flight + optional `motion_craft` (4.5) |
+
+### Motion (when DESIGN.md depth ≠ none)
+
+Load **`design-motion.md`**. Impeccable **builds**; procured `review-animations` **audits** at 4.5 only.
+
+| Track | Sub-step 0 | Sub-step 4 | Sub-step 4.5 |
+|-------|------------|------------|--------------|
+| **Greenfield** | MOTION-PLAN / frequency table | `/impeccable animate` | motion pre-flight + optional review-animations |
+| **Brownfield** | Fix only this feature's MOTION-DEBT rows | same | same — no repo-wide motion rewrite |
+
+Skip motion critique dimension when depth is **none** (omit `motion` key from scores JSON).
 
 ### No Figma / no design reference (default path)
 
@@ -358,7 +487,7 @@ When `design_sources.status: none` (explicit at foundation) or PRD has no Figma 
 4. **Before marking frontend done:** `/impeccable audit <target>` → Fox stamp.
 5. **Before demo:** `/impeccable critique <target>` → Fox stamp → `--design-gate`.
 
-### Mandatory Fox stamps (web-app, `frontend: true`)
+### Mandatory Fox stamps (UI projects — web-app, mobile, desktop when `frontend: true`)
 
 ```bash
 # After /impeccable audit (sub-step 4 → 4.5)
@@ -393,6 +522,9 @@ Do **not** skip Impeccable on UI features when `impeccable_required` is true —
 |------------|-------------|
 | *Design this feature* / wireframes | Sub-step 0 — PRD screen mapping (no HTML) |
 | *Like [site]* / *reference: [url]* | Append DESIGN.md → Step 3 |
+| *Match this mockup* / image attached | Load `design-image-import.md` |
+| *Review animations* / *motion feels off* | Load `design-motion.md`; optional `motion_craft` skill |
+| *Modernize UI* / retrofit brownfield | Load `design-audit.md` → design_system |
 | *Patch the login screen* / *softer, more calm* | Patch loop — Step 6 (classify L1/L2/L3) |
 | *Design approved* / *I approve* (demo) | `.approvals/FN.demo` + optional `.approvals/FN.design` |
 | *Rethink the tone* / *too corporate* | Re-run Step 1–2, propagate L3 |

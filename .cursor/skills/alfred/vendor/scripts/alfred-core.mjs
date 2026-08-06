@@ -442,6 +442,40 @@ export function validateSecurityDocQuality(securityPath, opts = {}) {
   return { ok: issues.length === 0, issues };
 }
 
+/** DATABASE.md / merged ARCHITECTURE data sections — engineering-gates §8.4 */
+export function validateDatabaseDocQuality(dbPath, opts = {}) {
+  const lite = opts.ceremonyTier === 'lite';
+  if (!dbPath || !existsSync(dbPath)) {
+    return { ok: false, issues: [lite ? 'Data architecture section missing (DATABASE.md or ARCHITECTURE § Database)' : 'DATABASE.md missing'] };
+  }
+  const text = readFileSync(dbPath, 'utf8');
+  const issues = [];
+  if (text.trim().length < 80) issues.push('Database doc too short — fill entities and access patterns');
+
+  const sectionChecks = [
+    [/##?\s*(Entity|Entities)/i, 'Entity list'],
+    [/##?\s*(Relationship|Relationships|ERD)/i, 'Relationships'],
+    [/##?\s*(Migration|Migration tool)/i, 'Migration strategy'],
+    [/##?\s*(Access pattern|Query access)/i, 'Query access patterns'],
+    [/##?\s*Index/i, 'Indexes table'],
+    [/##?\s*(Data design policy|Normalization|Data design)/i, 'Data design policy'],
+    [/##?\s*(Integrity|Data integrity)/i, 'Integrity rules'],
+    [/##?\s*(Denormalization|Denormalisation)/i, 'Denormalization register'],
+  ];
+  for (const [re, label] of sectionChecks) {
+    if (!re.test(text)) issues.push(`Missing ${label} section`);
+  }
+
+  const placeholders = (text.match(/\bTBD\b|\bTODO\b|\[fill/gi) ?? []).length;
+  if (placeholders > 3) issues.push('Too many TBD/TODO placeholders in database doc');
+
+  if (opts.multiTenant && !/\btenant_id\b/i.test(text)) {
+    issues.push('multi_tenant project but no tenant_id documented on tenant-owned tables');
+  }
+
+  return { ok: issues.length === 0, issues };
+}
+
 export function suggestGothamLiteTrack(projectRoot, statusText, featureCount = 0) {
   const reasons = [];
   const nfr = join(projectRoot, 'gothamFiles/docs/NFR.md');
@@ -475,10 +509,38 @@ export function featureLoopGateMandatory(config, phase) {
   return true;
 }
 
+/**
+ * Concurrent Task/Robin fan-out cap.
+ * 0 = unlimited (existing collaboration rules). 1 = sequential main-thread only.
+ * Explicit `max_parallel_tasks` wins. Else explicit `laptop_mode=true` → 1.
+ * Unset config → 0 (do not imply sequential from laptop_mode's default-true).
+ */
+export function maxParallelTasks(config) {
+  const raw = config?.max_parallel_tasks;
+  if (raw !== undefined && raw !== '') {
+    const n = parseInt(String(raw), 10);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.floor(n);
+  }
+  if (config?.laptop_mode !== undefined && configFlag(config, 'laptop_mode', false)) {
+    return 1;
+  }
+  return 0;
+}
+
+/** True when Alfred must stay single-threaded (no Wave/Robin Task fan-out). */
+export function sequentialDispatchRequired(config) {
+  const max = maxParallelTasks(config);
+  return max === 1;
+}
+
 export function parallelDispatchEnabled(config, complexity = 'standard', teamState) {
   // ponytail: callers without team state retain legacy behavior; orient passes
   // confirmed state so consumer dispatch cannot outrun the collaboration plan.
   void complexity;
+  if (sequentialDispatchRequired(config)) {
+    return { robin: false, wave: false };
+  }
   const collaborationAllows =
     teamState === undefined ||
     (teamState?.confirmed === true &&
@@ -509,6 +571,133 @@ export function detectExistingFoundation(projectRoot) {
   if (hasWorkspaces) reasons.push('monorepo layout');
   const ready = hasLint && hasTest && (hasWorkspaces || existsSync(join(projectRoot, 'src')));
   return { ready, reasons };
+}
+
+/** Infer whether hosted DevOps / platform ops apply — see platform-ops.md */
+export function inferDevOpsRequired(opts = {}) {
+  const statusText = opts.statusText ?? '';
+  const constraints = (opts.constraints ?? '').toLowerCase();
+  const nfr = (opts.nfr ?? '').toLowerCase();
+  const corpus = `${statusText}\n${constraints}\n${nfr}`.toLowerCase();
+
+  const explicit = statusText.match(/^\s+devops_required:\s*(true|false)/m)?.[1];
+  if (explicit === 'true') return { required: true, reason: 'explicit yaml devops_required: true' };
+  if (explicit === 'false') return { required: false, reason: 'explicit yaml devops_required: false' };
+
+  if (/\bdevops_required:\s*false\b/i.test(statusText)) {
+    return { required: false, reason: 'yaml devops_required: false' };
+  }
+  if (/\b(no devops|no hosting|local only|offline only|no deploy|no cloud)\b/i.test(corpus)) {
+    return { required: false, reason: 'brief excludes hosting/deploy' };
+  }
+
+  const projectType = statusText.match(/^\s+type:\s*(\S+)/m)?.[1] ?? '';
+  const profile = statusText.match(/^\s+workflow_profile:\s*(\S+)/m)?.[1] ?? '';
+
+  if (projectType === 'cli' || projectType === 'library' || profile === 'cli' || profile === 'library') {
+    if (!/\b(deploy|hosting|docker|kubernetes|cloud|aws|fly\.io|railway|render)\b/i.test(corpus)) {
+      return { required: false, reason: 'cli/library without deploy signal' };
+    }
+  }
+
+  if (
+    profile === 'game-native' ||
+    /\b(unity|unreal engine|godot|offline game|single.?player game|native game)\b/i.test(corpus)
+  ) {
+    if (!/\b(live backend|multiplayer server|game server|hosting|aws|cloud deploy)\b/i.test(corpus)) {
+      return { required: false, reason: 'game-native / offline — no hosted backend' };
+    }
+  }
+
+  if (/\b(client.?only|store build only|app store only|no backend|no server)\b/i.test(corpus)) {
+    return { required: false, reason: 'client-only — no backend/hosting' };
+  }
+
+  const engagement = statusText.match(/^\s+engagement_mode:\s*(\S+)/m)?.[1] ?? '';
+  if (['migrate', 'hypercare', 'incident'].includes(engagement)) {
+    return { required: true, reason: `engagement_mode: ${engagement}` };
+  }
+
+  const deployTypes = new Set(['web-app', 'api', 'mobile-backend', 'data-platform', 'integration']);
+  if (deployTypes.has(projectType)) {
+    return { required: true, reason: `project.type: ${projectType}` };
+  }
+
+  if (/\b(saas|web app|api|backend service|hosting|deploy|docker|kubernetes|cloudflare|aws|ecs|lambda)\b/i.test(corpus)) {
+    return { required: true, reason: 'deploy/hosting signal in brief or constraints' };
+  }
+
+  const hosting = statusText.match(/^\s+hosting:\s*"?([^"\n#]*)/m)?.[1]?.trim();
+  if (hosting && hosting !== '""' && hosting.toLowerCase() !== 'none') {
+    return { required: true, reason: 'project.stack.hosting set' };
+  }
+
+  return { required: false, reason: 'no deploy/hosting signal — default skip platform ops' };
+}
+
+/** COST-MODEL.md — engineering-gates §21 */
+export function validateCostModelQuality(costPath, opts = {}) {
+  if (opts.devopsRequired === false) return { ok: true, issues: [], skipped: true };
+  if (!costPath || !existsSync(costPath)) {
+    return { ok: false, issues: ['COST-MODEL.md missing — required when devops_required'] };
+  }
+  const text = readFileSync(costPath, 'utf8');
+  const issues = [];
+  if (text.trim().length < 80) issues.push('COST-MODEL.md too short');
+  if (!/##?\s*Budget posture/i.test(text)) issues.push('Missing ## Budget posture');
+  if (!/##?\s*Monthly estimate/i.test(text)) issues.push('Missing ## Monthly estimate table');
+  if (!/##?\s*Threshold/i.test(text)) issues.push('Missing threshold → action section');
+  if (!/\|\s*Total\s*\|/i.test(text) && !/\*\*Total\*\*/i.test(text)) {
+    issues.push('Missing total row in cost table');
+  }
+  if (!/\$\s*\d/.test(text)) issues.push('Cost table missing numeric USD estimates');
+  if (!/##?\s*Assumptions/i.test(text)) issues.push('Missing ## Assumptions (region, load, pricing source)');
+  const placeholders = (text.match(/\bTBD\b|\bTODO\b|\{\{[A-Z_]+\}\}/g) ?? []).length;
+  if (placeholders > 4) issues.push('Too many unfilled placeholders in COST-MODEL.md');
+  return { ok: issues.length === 0, issues };
+}
+
+/** INFRA-MANIFEST cost block vs COST-MODEL totals — CONCERNS when drift */
+export function validateCostInfraSync(projectRoot, opts = {}) {
+  if (opts.devopsRequired === false) return { ok: true, issues: [], skipped: true };
+  const costPath = join(projectRoot, 'gothamFiles/docs/COST-MODEL.md');
+  const infraPath = join(projectRoot, 'gothamFiles/docs/INFRA-MANIFEST.yml');
+  if (!existsSync(costPath) || !existsSync(infraPath)) {
+    return { ok: true, issues: [], skipped: true };
+  }
+  const costText = readFileSync(costPath, 'utf8');
+  const infraText = readFileSync(infraPath, 'utf8');
+  const issues = [];
+  const baselineFromCost = costText.match(/\|\s*\*\*Total\*\*\s*\|[^|]*\|\s*\*\*\$\s*([\d.,]+)/i)?.[1];
+  const baselineFromInfra = infraText.match(/monthly_estimate_baseline_usd:\s*([\d.]+)/)?.[1];
+  if (baselineFromCost && baselineFromInfra && baselineFromCost.replace(/,/g, '') !== baselineFromInfra) {
+    issues.push('COST-MODEL baseline total does not match INFRA-MANIFEST monthly_estimate_baseline_usd');
+  }
+  if (/monthly_estimate_baseline_usd:\s*null/i.test(infraText) && baselineFromCost) {
+    issues.push('INFRA-MANIFEST monthly_estimate_baseline_usd still null — sync from COST-MODEL');
+  }
+  if (opts.clientFacing && !/Client should afford/i.test(costText)) {
+    issues.push('client_facing project but COST-MODEL missing client budget line');
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+/** PLATFORM-OPS.md — engineering-gates §22 */
+export function validatePlatformOpsQuality(opsPath, opts = {}) {
+  if (opts.devopsRequired === false) return { ok: true, issues: [], skipped: true };
+  if (!opsPath || !existsSync(opsPath)) {
+    return { ok: false, issues: ['PLATFORM-OPS.md missing — required when devops_required'] };
+  }
+  const text = readFileSync(opsPath, 'utf8');
+  const issues = [];
+  if (text.trim().length < 80) issues.push('PLATFORM-OPS.md too short');
+  if (!/##?\s*Environments/i.test(text)) issues.push('Missing ## Environments');
+  if (!/##?\s*Backup/i.test(text)) issues.push('Missing backup & DR section');
+  if (!/##?\s*Threshold/i.test(text)) issues.push('Missing threshold → action section');
+  if (!/##?\s*Rollback/i.test(text)) issues.push('Missing ## Rollback');
+  const placeholders = (text.match(/\bTBD\b|\bTODO\b|\{\{[A-Z_]+\}\}/g) ?? []).length;
+  if (placeholders > 5) issues.push('Too many unfilled placeholders in PLATFORM-OPS.md');
+  return { ok: issues.length === 0, issues };
 }
 
 function configFlag(config, key, defaultTrue = false) {

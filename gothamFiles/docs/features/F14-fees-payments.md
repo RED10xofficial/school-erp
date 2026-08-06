@@ -32,6 +32,12 @@ As a LinkedContact, I want to see dues/fines and pay school fees (Razorpay or of
 - [x] OWASP relevance: IDOR, payment webhook forgery
 - [x] Concurrent access risk: Y — due status transitions must be atomic
 
+## Architecture class
+- Class: crud
+
+## Non-functional
+- N/A — crud path at school scale; no realtime/fan-out write path on this feature
+
 ## Feature flag
 - Required: Y
 - Flag key: `ff_fees_razorpay`

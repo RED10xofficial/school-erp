@@ -1,0 +1,20 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F22 Mobile liquid-glass layout redesign
+  version: 0.1.0
+  description: >
+    UI-only change for pre-auth mobile splash + welcome screens.
+    No backend routes added/changed in this sub-step.
+paths:
+  /v1/mobile/ui/f22-liquid-glass:
+    get:
+      summary: Pre-auth UI config placeholder (no backend impact in this sub-step)
+      operationId: getF22LiquidGlassUiPlaceholder
+      x-ac-ids: ['1', '2', '3', '4', '5', '6', '7']
+      tags: [mobile, ui]
+      security: []
+      responses:
+        '200':
+          description: OK (placeholder)
+components:
+

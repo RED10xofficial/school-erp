@@ -19,6 +19,8 @@
 
 1. **Declare** — set `project.engagement_mode: incident`, `incident.sev`, `incident.started_at`, and **`incident.prior_engagement`** (current mode before SEV — Fox CONCERNS if missing). Freeze non-incident feature work (Alfred will not advance other F-ids).
 2. **Stabilize** — bat-signal: repro → failing test or probe → minimal fix → Fox verify.
+   - Read `gothamFiles/docs/PLATFORM-OPS.md` § First 5 minutes + threshold matrix when `devops_required`
+   - Read `gothamFiles/docs/RUNBOOK.md` + `COST-MODEL.md` if scaling/mitigation changes bill (inform Bruce)
 3. **Communicate** — one status line each Receipt: impact, ETA if known, next action. No blame.
 4. **Resolve** — Bruce *I approve* on fix evidence (or SEV4 → BAU queue). Set `incident.resolved_at` (ISO).
 5. **Postmortem** (SEV1–SEV2 mandatory within 48h of resolve):

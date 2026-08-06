@@ -59,7 +59,7 @@ For each declaration, map to artifacts:
 | Database | `project.stack.database` | `CONSTRAINTS.md`, later `DATABASE.md` | if significant |
 | Styling / UI | — | `CONSTRAINTS.md` (Tailwind, component lib) | rarely |
 | Design tone / references | `phases.design_system.tone_doc` when DESIGN.md written | `DESIGN.md` → Tone, References, Anti-slop | rarely |
-| **Design sources (URLs)** | `design_sources.*`, `phases.discovery.design_sources` | `DESIGN.md` → References (stub); PRD `screens:` may cite Figma later | no |
+| **Design sources (URLs / images)** | `design_sources.*`, `phases.discovery.design_sources` | `DESIGN.md` → References (stub); image paths → `design_sources.images[]`; PRD `screens:` may cite refs later | no |
 | State management | — | `CONSTRAINTS.md` (e.g. Zustand — not Redux) | if non-obvious |
 | Arch pattern | `project.arch_pattern` | `CONSTRAINTS.md`, `ARCHITECTURE.md` when exists | **yes** for modular-monolith vs microservices |
 | Repo layout | — | `CONSTRAINTS.md` + `ARCHITECTURE.md` (monorepo: apps/, packages/) | **yes** for monorepo tool choice |

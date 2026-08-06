@@ -231,3 +231,16 @@ license_policy_warn = ["LGPL-2.1", "LGPL-3.0", "MPL-2.0", "CDDL-1.0"]
 # perf_regression_bundle_fail_pct = 40
 # perf_regression_latency_concerns_pct = 25
 # perf_regression_latency_fail_pct = 100
+
+# Merged from alfred.toml.stub on install
+ui_demo_evidence_required = true
+design_sweep_reference_screens = 4
+design_sweep_checkpoint_every = 3
+delivery_mode = "auto"
+context_profile = "auto"
+playbook_substep_compile = true
+graphify_auto_offer = true
+graphify_offer_threshold_files = 200
+graphify_code_only = true
+graphify_enabled = false
+max_parallel_tasks = 1

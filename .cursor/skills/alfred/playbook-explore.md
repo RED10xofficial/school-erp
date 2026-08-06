@@ -27,6 +27,8 @@
    - What Alfred would do if Bruce says *proceed*
 5. End with: *When you're ready, describe what to build — I'll proceed.*
 
+**Durable notes (optional):** append to `gothamFiles/.gate/explore-notes.md` (≤40 lines) when Bruce spans sessions — options, recommendation, open questions. On promote → read notes; do not re-ask decided items (`workflow-calibration.md` §4).
+
 ---
 
 ## Rules
@@ -44,4 +46,4 @@
 
 When Bruce gives a **commitment brief** (*let's build…*, *proceed with option 2*, rich feature description):
 
-→ Leave explore → `project-kickoff.md` or discovery per `autonomy.md` track inference.
+→ Read `gothamFiles/.gate/explore-notes.md` if present → leave explore → set `project.track` off `explore` → `project-kickoff.md` or discovery per `autonomy.md` track inference.

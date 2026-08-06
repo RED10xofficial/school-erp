@@ -24,7 +24,13 @@ Creates `gothamFiles/changes/CR-NNN-slug/` with `proposal.md` · `impact.md` · 
 
 2. Set `project.engagement_mode: cr` and `project.current_cr: CR-NNN` in yaml.
 3. Fill impact/estimate/delta in the same turn (token-light: bullets only).
-4. One line to Bruce: *"CR-003 touches F2 auth — estimate M. Proceed?"*
+4. **When CR touches schema:** fill `impact.md` Data section (entities, columns, indexes, backfill, downtime); update `DATABASE.md` + PRD/OpenAPI in delta **before** migration code (`engineering-gates.md` §8.4, §9.2).
+5. **When CR touches infra** (compute tier, new DB/cache, scale NFR, hosting change) **and** `devops_required: true`:
+   - Update `impact.md` § Infra with before/after platform choice
+   - Refresh `COST-MODEL.md` — three-number delta for Bruce
+   - If Δ monthly > `project.cost_approval_threshold_usd` → wait for Bruce *proceed* before code
+   - Update `PLATFORM-OPS.md` threshold matrix if monitoring triggers change
+6. One line to Bruce: *"CR-003 touches F2 auth — estimate M. Proceed?"*
 
 ---
 
@@ -48,7 +54,7 @@ node scripts/alfred-fox.mjs --cr-approve --cr CR-NNN
 
 → `gothamFiles/.approvals/CR-NNN.cr`
 
-2. Spec freeze — if PRD/ACs change, update SoT **before** code.
+2. Spec freeze — if PRD/ACs change, update SoT **before** code (including `DATABASE.md` for schema deltas).
 3. Demo — *I approve* as usual; internal-only CR: Fox verify + *I approve* on impact checklist.
 4. Archive after ship:
 

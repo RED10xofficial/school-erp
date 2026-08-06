@@ -41,6 +41,18 @@ items:
     notes: "Required when smoke_required = true (default)"
 
   # Add rows Alfred/Fox infer — examples:
+  # - id: mcp.cloudflare
+  #   category: mcp
+  #   name: Cloudflare MCP — Workers/Pages/D1/R2 deploy
+  #   required: false
+  #   install: bruce_manual
+  #   notes: "When project.devops_required and stack.hosting is cloudflare"
+  # - id: mcp.aws
+  #   category: mcp
+  #   name: AWS MCP — RDS/ECS/Lambda/CloudWatch
+  #   required: false
+  #   install: bruce_manual
+  #   notes: "When project.devops_required and stack.hosting is aws"
   # - id: mcp.gitlab
   #   category: mcp
   #   name: GitLab MCP
@@ -90,6 +102,15 @@ items:
     install: alfred
     status: pending
     notes: ""
+
+  # --- Optional tooling (Fox offers on large / retrofit estates) ---
+  # - id: tooling.graphify
+  #   category: tooling
+  #   name: Graphify — codebase knowledge graph
+  #   required: false
+  #   install: alfred
+  #   status: skipped
+  #   notes: "Fox --graphify-install after Bruce proceed; reload Cursor"
 
 skipped: []
 # - id: mcp.figma

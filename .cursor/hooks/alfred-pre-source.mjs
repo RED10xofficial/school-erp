@@ -2,7 +2,8 @@
 /**
  * preToolUse — Fox Lock: PRD required before code; sub-step from nextFeatureSubStep (not yaml lies).
  * Blocks Write/StrReplace/EditNotebook + scaffold Shell commands during planning.
- * bat-signal / nano / benchmark-smoke bypass. Malformed stdin → allow (fail open).
+ * bat-signal / nano / benchmark-smoke bypass.
+ * Fail-closed when Alfred runtime is installed: empty/malformed stdin → deny protected ops.
  */
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
@@ -31,6 +32,13 @@ function debugLog(message) {
   if (process.env.ALFRED_HOOK_DEBUG === '1') console.error(`[alfred-pre-source] ${message}`);
 }
 
+function alfredRuntimeInstalled() {
+  return (
+    existsSync(join(process.cwd(), 'scripts/alfred-lib.mjs')) ||
+    existsSync(join(process.cwd(), 'project-status.yml'))
+  );
+}
+
 function isBenchmarkSmokeProject() {
   return (
     existsSync(join(process.cwd(), 'PROMPT-RUN.md')) && existsSync(join(process.cwd(), 'BRIEF.md'))
@@ -47,6 +55,44 @@ function extractCommand(input) {
   return String(ti.command ?? ti.cmd ?? ti.script ?? '');
 }
 
+function looksProtected(tool, path, command) {
+  const isShell = /shell|terminal|run_terminal|bash|powershell/i.test(String(tool));
+  const isEdit = /write|strreplace|editnotebook|applypatch|apply_patch/i.test(String(tool));
+  if (!isShell && !isEdit) return false;
+  const product =
+    /^(src|apps|packages|lib|server|api|cmd|internal)\//.test(path) ||
+    /package\.json$/.test(path) ||
+    /\.(ts|tsx|js|jsx|py|go|rs|vue|svelte|java|cs|php)$/.test(path);
+  const test = /\.(test|spec)\./i.test(path) || /^(tests|test|__tests__|e2e)\//.test(path);
+  const scaffoldShell =
+    isShell &&
+    /\b(npm\s+create|npx\s+create-|yarn\s+create|alfred-scaffold|mkdir[^\n]*(apps|src))\b/i.test(
+      String(command)
+    );
+  const sourceShell =
+    isShell &&
+    /(?:^|[\s"'`])(?:src|apps|packages|lib|server|api|cmd|internal|tests?|__tests__)[\\/]|package\.json|\.(?:ts|tsx|js|jsx|py|go|rs|vue|svelte)\b/i.test(
+      String(command)
+    ) &&
+    /(?:^|\s)(?:rm|del|erase|mv|move|cp|copy|mkdir|ni|new-item|set-content|add-content|out-file|tee)\b|>>?|&&|\|\s*(?:tee|set-content|out-file)\b/i.test(
+      String(command)
+    );
+  const infraPath =
+    /^(?:\.\/)?(?:\.cursor\/(?:skills\/(?:alfred|impeccable|production-readiness)|hooks(?:\.json)?|rules)|\.agents\/skills\/caveman|scripts\/alfred-|alfred\/)/i;
+  const infraShellMutate =
+    isShell &&
+    infraPath.test(String(command)) &&
+    /(?:>>?|\b(?:rm|del|erase|mv|move|cp|copy|set-content|add-content|out-file|tee|echo|printf)\b)/i.test(
+      String(command)
+    );
+  return product || test || scaffoldShell || sourceShell || (isEdit && infraPath.test(path)) || infraShellMutate;
+}
+
+function failClosedDeny(reason) {
+  if (!alfredRuntimeInstalled() || isBenchmarkSmokeProject()) return allow();
+  return deny(reason);
+}
+
 function readStatusFallback() {
   const statusPath = join(process.cwd(), 'project-status.yml');
   if (!existsSync(statusPath)) return null;
@@ -60,11 +106,28 @@ function readStatusFallback() {
 
 /** Minimal deny when alfred-lib unavailable — planning phases + obvious product paths. */
 function fallbackLock(tool, path, command, status) {
-  if (isBenchmarkSmokeProject()) return { permission: 'allow' };
-
   const isShell = /shell|terminal|run_terminal|bash|powershell/i.test(String(tool));
   const isEdit = /write|strreplace|editnotebook|applypatch|apply_patch/i.test(String(tool));
   if (!isShell && !isEdit) return { permission: 'allow' };
+
+  const infraPath =
+    /^(?:\.\/)?(?:\.cursor\/(?:skills\/(?:alfred|impeccable|production-readiness)|hooks(?:\.json)?|rules)|\.agents\/skills\/caveman|scripts\/alfred-|alfred\/)/i;
+  const infraShellMutate =
+    isShell &&
+    infraPath.test(String(command)) &&
+    /(?:>>?|\b(?:rm|del|erase|mv|move|cp|copy|set-content|add-content|out-file|tee|echo|printf)\b)/i.test(
+      String(command)
+    ) &&
+    !/^\s*(?:node|yarn|npm|npx|pnpm)\s+[^\n]*scripts\/alfred-[a-z0-9.-]+\.mjs\b/i.test(String(command));
+  if ((isEdit && infraPath.test(path)) || infraShellMutate) {
+    return {
+      permission: 'deny',
+      reason:
+        'Fox Lock — Alfred infrastructure is read-only. Edit alfred.toml, project-status.yml, or gothamFiles/ — never skills/hooks/scripts/alfred-*.',
+    };
+  }
+
+  if (isBenchmarkSmokeProject()) return { permission: 'allow' };
 
   const planning = ['discovery', 'prd', 'architecture', 'design_system'];
   const product =
@@ -122,19 +185,22 @@ async function loadLib() {
 
 async function main() {
   const raw = readStdinSync().trim();
-  if (!raw) return allow();
+  if (!raw) {
+    debugLog('empty stdin — fail-closed when Alfred installed');
+    return failClosedDeny('Fox Lock — empty hook stdin (fail-closed). Retry the edit.');
+  }
 
   let parsed;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    debugLog('stdin parse failed');
-    return allow();
+    debugLog('stdin parse failed — fail-closed');
+    return failClosedDeny('Fox Lock — malformed hook stdin (fail-closed). Retry the edit.');
   }
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    debugLog('stdin not a plain object');
-    return allow();
+    debugLog('stdin not a plain object — fail-closed');
+    return failClosedDeny('Fox Lock — invalid hook event (fail-closed). Retry the edit.');
   }
 
   const lib = await loadLib();
@@ -145,7 +211,13 @@ async function main() {
   if (lib?.normalizeCursorPreToolEvent) {
     const normalized = lib.normalizeCursorPreToolEvent(parsed, process.cwd());
     if (!normalized) {
-      debugLog('normalize failed');
+      debugLog('normalize failed — fail-closed for protected shapes');
+      tool = String(parsed.tool_name ?? parsed.tool ?? parsed.name ?? '');
+      path = extractPath(parsed);
+      command = extractCommand(parsed);
+      if (looksProtected(tool, path, command)) {
+        return deny('Fox Lock — could not normalize tool event (fail-closed). Retry or say Alfred ready.');
+      }
       return allow();
     }
     tool = normalized.tool_name;
@@ -168,9 +240,14 @@ async function main() {
   let result;
   try {
     result = evaluate({ tool, path, command });
-  } catch {
+  } catch (err) {
+    debugLog(`evaluate threw: ${err?.message ?? err}`);
     const fallback = fallbackLock(tool, path, command, readStatusFallback());
     if (fallback.permission === 'deny') deny(fallback.reason);
+    // Evaluator crashed — fail-closed on protected paths
+    if (looksProtected(tool, path, command)) {
+      return deny('Fox Lock — evaluator error (fail-closed). Fix Alfred scripts or retry.');
+    }
     return allow();
   }
 
@@ -178,4 +255,11 @@ async function main() {
   return allow();
 }
 
-main().catch(() => allow());
+main().catch((err) => {
+  debugLog(`main catch: ${err?.message ?? err}`);
+  if (alfredRuntimeInstalled() && !isBenchmarkSmokeProject()) {
+    deny('Fox Lock — hook failure (fail-closed). Retry the edit.');
+    return;
+  }
+  allow();
+});

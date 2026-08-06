@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "status": "active",
+  "stage": "proposed",
+  "tier": "L3",
+  "brief": "",
+  "from_revision": 1,
+  "to_revision": 2,
+  "features": [],
+  "reference_screen_ids": [],
+  "screens": [],
+  "checkpoint": {
+    "every": 3,
+    "completed_in_chunk": 0,
+    "total_done": 0,
+    "total_pending": 0
+  },
+  "bruce_next": "Say proceed to accept the L3 direction-lock plan, or describe what to change.",
+  "updated_at": "",
+  "notes": []
+}

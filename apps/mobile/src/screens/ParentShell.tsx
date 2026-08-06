@@ -19,7 +19,8 @@ import { ParentAttendanceScreen } from './ParentAttendanceScreen';
 import { ParentAnnouncementsScreen } from './ParentAnnouncementsScreen';
 import { ParentMarksScreen } from './ParentMarksScreen';
 import { ParentMoreScreen } from './ParentMoreScreen';
-import { ChildPickerSheet, ParentSwitchScreen } from './ParentSwitchScreen';
+import { ChildPickerSheet } from './ChildPickerSheet';
+import { ParentSwitchScreen } from './ParentSwitchScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
@@ -198,6 +199,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     body = (
       <ParentHomeScreen
         key={homeKey}
+        guardianName={user.display_name}
         multiChild={multiChild}
         onOpenAttendance={() => setScreen('attendance')}
         onOpenAnnouncements={() => setScreen('announcements')}

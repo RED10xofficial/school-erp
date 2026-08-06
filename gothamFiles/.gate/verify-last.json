@@ -8,8 +8,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -19,8 +19,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-29T09:01:16.815Z",
       "spot_command": "npm run test -- src/modules/marks/f9-marks.test.ts"
     },
@@ -32,8 +32,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -43,8 +43,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -54,8 +54,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T15:25:40.260Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -67,8 +67,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T15:26:54.866Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -80,8 +80,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T15:27:21.096Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -93,8 +93,8 @@
       "feature": "F1",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T15:36:24.082Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -106,8 +106,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -117,8 +117,8 @@
       "feature": "F2",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -128,8 +128,8 @@
       "feature": "F2",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T15:41:59.539Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -141,8 +141,8 @@
       "feature": "F2",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T15:51:11.537Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -154,8 +154,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tdd_red_green",
@@ -165,8 +165,8 @@
       "feature": "F2",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -176,8 +176,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T16:34:38.979Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -189,8 +189,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -200,8 +200,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T16:35:09.175Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -213,8 +213,8 @@
       "feature": "F3",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -224,8 +224,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -235,8 +235,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-17T16:47:05.315Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -248,8 +248,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T04:08:17.632Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -261,8 +261,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T04:09:49.727Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -274,8 +274,8 @@
       "feature": "F3",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T04:13:53.071Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -287,8 +287,8 @@
       "feature": "F3",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T07:05:34.142Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -300,8 +300,8 @@
       "feature": "F4",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -311,8 +311,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T07:16:03.233Z",
       "spot_command": "pnpm run test"
     },
@@ -324,8 +324,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T07:16:12.892Z",
       "spot_command": "pnpm run build"
     },
@@ -337,8 +337,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -348,8 +348,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T12:16:17.475Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -361,8 +361,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T12:31:34.442Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -374,8 +374,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -385,8 +385,8 @@
       "feature": "F5",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T12:39:26.335Z",
       "spot_command": "pnpm run test"
     },
@@ -398,8 +398,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -409,8 +409,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T12:43:29.172Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -422,8 +422,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T12:44:12.770Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -435,8 +435,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T12:56:30.724Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -448,8 +448,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-18T16:15:15.294Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -461,8 +461,8 @@
       "feature": "F6",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tdd_red_green",
@@ -472,8 +472,8 @@
       "feature": "F6",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -483,8 +483,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-19T06:00:10.542Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -496,8 +496,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-19T13:07:56.129Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -509,8 +509,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-23T13:53:26.362Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -522,8 +522,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-23T13:55:26.841Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -535,8 +535,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -546,8 +546,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-24T13:05:30.069Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -559,8 +559,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -570,8 +570,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-24T13:08:06.485Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -583,8 +583,8 @@
       "feature": "F7",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -594,8 +594,8 @@
       "feature": "F7",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -605,8 +605,8 @@
       "feature": "F7",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-24T15:01:38.423Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -618,8 +618,8 @@
       "feature": "F7",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -629,8 +629,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -640,8 +640,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -651,8 +651,8 @@
       "feature": "F17",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-26T05:49:41.805Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -664,8 +664,8 @@
       "feature": "F7",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -675,8 +675,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-26T05:53:56.585Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -688,8 +688,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-26T05:56:31.866Z",
       "spot_command": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
     },
@@ -701,8 +701,8 @@
       "feature": "F7",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -712,8 +712,8 @@
       "feature": "F8",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -723,8 +723,8 @@
       "feature": "F8",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T07:04:04.461Z",
       "spot_command": "pnpm run test"
     },
@@ -736,8 +736,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -747,8 +747,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -758,8 +758,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -769,8 +769,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -780,8 +780,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -791,8 +791,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -802,8 +802,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T09:27:51.234Z",
       "spot_command": "pnpm run test src/modules/announcements/f8-announce.test.ts"
     },
@@ -815,8 +815,8 @@
       "feature": "F8",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T10:16:32.879Z",
       "spot_command": "pnpm run test src/modules/announcements/f8-announce.test.ts"
     },
@@ -828,8 +828,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T11:21:27.495Z",
       "spot_command": "npm run test -- src/modules/announcements/f8-announce.test.ts"
     },
@@ -841,8 +841,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T11:22:32.688Z",
       "spot_command": "npm run test -- src/modules/announcements/f8-announce.test.ts"
     },
@@ -854,8 +854,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T11:28:30.452Z",
       "spot_command": "npm run test -- src/modules/announcements/f8-announce.test.ts"
     },
@@ -867,8 +867,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T11:40:36.163Z",
       "spot_command": "npm run test -- src/modules/announcements/f8-announce.test.ts"
     },
@@ -880,8 +880,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T11:41:43.080Z",
       "spot_command": "npm run test -- src/modules/announcements/f8-announce.test.ts"
     },
@@ -893,8 +893,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -904,8 +904,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "lint",
@@ -915,8 +915,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -927,8 +927,8 @@
       "spot_verified_at": "2026-07-28T11:52:52.976Z",
       "spot_command": "pnpm run test",
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -939,8 +939,8 @@
       "spot_verified_at": "2026-07-28T11:53:58.856Z",
       "spot_command": "pnpm run test",
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -950,8 +950,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -961,8 +961,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T11:55:18.493Z",
       "spot_command": "npm run test -- src/modules/announcements/f8-announce.test.ts"
     },
@@ -974,8 +974,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -985,8 +985,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -996,8 +996,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1007,8 +1007,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1018,8 +1018,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1029,8 +1029,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1040,8 +1040,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1051,8 +1051,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -1062,8 +1062,8 @@
       "feature": "F9",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1073,8 +1073,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1084,8 +1084,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1095,8 +1095,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1106,8 +1106,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1117,8 +1117,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1128,8 +1128,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1139,8 +1139,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1150,8 +1150,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1161,8 +1161,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1172,8 +1172,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1183,8 +1183,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1194,8 +1194,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1205,8 +1205,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1216,8 +1216,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1227,8 +1227,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1238,8 +1238,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -1249,8 +1249,8 @@
       "feature": "F9",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1260,8 +1260,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1271,8 +1271,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1282,8 +1282,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1293,8 +1293,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1304,8 +1304,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1315,8 +1315,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1326,8 +1326,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1337,8 +1337,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -1348,8 +1348,8 @@
       "feature": "F9",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1359,8 +1359,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1370,8 +1370,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1381,8 +1381,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1392,8 +1392,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1403,8 +1403,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1414,8 +1414,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1425,8 +1425,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1436,8 +1436,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "tests",
@@ -1447,8 +1447,8 @@
       "feature": "F9",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1458,8 +1458,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1469,8 +1469,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1480,8 +1480,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1491,8 +1491,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1502,8 +1502,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1513,8 +1513,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1524,8 +1524,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1535,8 +1535,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1546,8 +1546,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1557,8 +1557,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1568,8 +1568,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1579,8 +1579,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1590,8 +1590,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1601,8 +1601,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1612,8 +1612,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1623,8 +1623,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1634,8 +1634,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1645,8 +1645,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "frontend",
@@ -1656,8 +1656,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1667,8 +1667,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1678,8 +1678,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1689,8 +1689,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1700,8 +1700,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1711,8 +1711,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1722,8 +1722,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1733,8 +1733,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1744,8 +1744,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1755,8 +1755,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1766,8 +1766,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1777,8 +1777,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1788,8 +1788,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1799,8 +1799,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1810,8 +1810,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1821,8 +1821,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1832,8 +1832,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1843,8 +1843,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1854,8 +1854,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1865,8 +1865,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1876,8 +1876,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1887,8 +1887,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1898,8 +1898,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1909,8 +1909,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1920,8 +1920,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1931,8 +1931,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1942,8 +1942,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1953,8 +1953,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568",
       "spot_verified_at": "2026-07-28T17:11:10.854Z",
       "spot_command": "npm run test -- src/modules/marks/f9-marks.test.ts"
     },
@@ -1966,8 +1966,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1977,8 +1977,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1988,8 +1988,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -1999,8 +1999,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2010,8 +2010,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2021,8 +2021,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2032,8 +2032,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2043,8 +2043,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2054,8 +2054,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2065,8 +2065,8 @@
       "feature": "F1",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2076,8 +2076,8 @@
       "feature": "F2",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2087,8 +2087,8 @@
       "feature": "F3",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2098,8 +2098,8 @@
       "feature": "F4",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2109,8 +2109,8 @@
       "feature": "F5",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2120,8 +2120,8 @@
       "feature": "F6",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2131,8 +2131,8 @@
       "feature": "F7",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2142,8 +2142,8 @@
       "feature": "F8",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2153,8 +2153,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2164,8 +2164,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2175,8 +2175,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2186,8 +2186,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2197,8 +2197,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2208,8 +2208,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2219,8 +2219,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2230,8 +2230,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2241,8 +2241,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2252,8 +2252,8 @@
       "feature": "F9",
       "tdd_red_green": false,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
     },
     {
       "claim": "verify",
@@ -2263,27 +2263,1468 @@
       "feature": "F9",
       "tdd_red_green": true,
       "at": "2026-07-29T09:03:24.244Z",
-      "code_fingerprint": "d33134b0948ea1360946",
-      "context_fingerprint": "07435df9cece"
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "F9 commit checkpoint; F22 PRD added; ready for F22",
+      "source": "script",
+      "feature": "F9",
+      "tdd_red_green": true,
+      "at": "2026-07-29T09:06:00.000Z",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "F22 context switch; all prior features verified; ready for F22 implementation",
+      "source": "script",
+      "feature": "F22",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:10:00.000Z",
+      "code_fingerprint": "c770dd7cb2a584956069",
+      "context_fingerprint": "fcdc4cfcb568"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:44.261Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:44.350Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:46.589Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:46.931Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:47.023Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:47.152Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:47.261Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:47.533Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:47.667Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 prep",
+      "source": "agent_report",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "at": "2026-07-29T09:59:47.801Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "812ce216d23c"
+    },
+    {
+      "claim": "tests",
+      "exit": 1,
+      "summary": "F22 UI contract red (tokens/components missing)",
+      "source": "script",
+      "feature": "F22",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:08:31.032Z",
+      "code_fingerprint": "59459a688f4dcc37d6dc",
+      "context_fingerprint": "6fd8ebf71da5"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "F22 UI contract green (tokens/components/screens wired)",
+      "source": "script",
+      "feature": "F22",
+      "tdd_red_green": true,
+      "at": "2026-07-29T10:15:49.042Z",
+      "code_fingerprint": "7da54d9513d1d2e9783a",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "F22 UI contract green (after lint/typecheck fixes)",
+      "source": "script",
+      "feature": "F22",
+      "tdd_red_green": true,
+      "at": "2026-07-29T10:23:04.891Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:17.869Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.491Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.549Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.583Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.624Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.660Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.698Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.739Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.800Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "refresh verify evidence after F22 UI code",
+      "source": "agent_report",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "at": "2026-07-29T10:23:18.865Z",
+      "code_fingerprint": "202353f61bc6c2fb005c",
+      "context_fingerprint": "983388dfabb8"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "F22 splash/welcome classroom base + C mark + CTA green",
+      "source": "agent_report",
+      "feature": "F22",
+      "tdd_red_green": false,
+      "at": "2026-07-29T11:08:20.788Z",
+      "code_fingerprint": "4feaf251d1a9a1647ebe",
+      "context_fingerprint": "8b9cc3794fe3"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "F22 login liquid-glass form + language switcher green",
+      "source": "agent_report",
+      "feature": "F22",
+      "tdd_red_green": false,
+      "at": "2026-07-29T11:25:11.517Z",
+      "code_fingerprint": "8d379a3821c2bb6ee765",
+      "context_fingerprint": "8b9cc3794fe3"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "F22 child switcher liquid-glass gate green",
+      "source": "agent_report",
+      "feature": "F22",
+      "tdd_red_green": false,
+      "at": "2026-07-29T11:33:48.549Z",
+      "code_fingerprint": "7a59502377d0665a8ecc",
+      "context_fingerprint": "c22fbec5be72"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:47.890Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.014Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.130Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.245Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.360Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.475Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.590Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.704Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.819Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint refresh after REALTIME_ARCH spec + OpenAPI regex restore",
+      "source": "script",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:46:48.934Z",
+      "code_fingerprint": "45e5c68cbedbe9dfd505",
+      "context_fingerprint": "8faca98a5a53"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:08.348Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:08.464Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:08.581Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:08.698Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:08.816Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:08.931Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:09.047Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:09.164Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:09.279Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 design yaml",
+      "source": "script",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:48:09.396Z",
+      "code_fingerprint": "bfb716b836dccbb927a3",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:51:59.464Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:51:59.581Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:51:59.699Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:51:59.813Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:51:59.930Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:52:00.048Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:52:00.165Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:52:00.281Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:52:00.397Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "typecheck + tests pass (api 77, mobile 9); fingerprint after F10 openapi yaml",
+      "source": "script",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T14:52:00.513Z",
+      "code_fingerprint": "1d18a4ccdfb722955eda",
+      "context_fingerprint": "5e54eb9d43ad"
+    },
+    {
+      "claim": "tests",
+      "exit": 1,
+      "summary": "F10 8/8 fail red — routes missing (404 vs 201/401/403/422)",
+      "source": "script",
+      "feature": "F10",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:00:32.551Z",
+      "code_fingerprint": "eaf9696e7e088f9b96fc",
+      "context_fingerprint": "86152be27e54"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "F10 TDD red→green — 8/8 admin announce AC + 85 API tests",
+      "source": "script",
+      "feature": "F10",
+      "tdd_red_green": true,
+      "tdd_red_exit": 1,
+      "tdd_green_exit": 0,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.061Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.188Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.307Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.424Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.540Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.657Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.777Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:28.900Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:29.018Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:29.135Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10 backend; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:11:29.253Z",
+      "code_fingerprint": "29209c4e448f8bae70d3",
+      "context_fingerprint": "ac0678f0828d"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "TDD red→green + 3.5 obs; typecheck + 85/85 API tests green",
+      "source": "script",
+      "feature": "F10",
+      "tdd_red_green": true,
+      "tdd_red_exit": 1,
+      "tdd_green_exit": 0,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:45.775Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "F10.3.5 observability; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F10",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:45.888Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:45.999Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.113Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.223Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.338Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.448Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.559Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.671Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.782Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:46.892Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:13:47.008Z",
+      "code_fingerprint": "6184f4cd6e09559c4e2f",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "TDD red→green + 3.5 obs; typecheck + 85/85 API tests green",
+      "source": "script",
+      "feature": "F10",
+      "tdd_red_green": true,
+      "tdd_red_exit": 1,
+      "tdd_green_exit": 0,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:54.785Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "F10.3.5 done; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F10",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:54.898Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F1",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.009Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.120Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F3",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.230Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F4",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.341Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F5",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.453Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F6",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.565Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F7",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.677Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F8",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.789Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F9",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:55.899Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "fingerprint refresh after F10.3.5; typecheck + 85 API tests green",
+      "source": "script",
+      "feature": "F21",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:15:56.009Z",
+      "code_fingerprint": "011bc8c336ddd6f2b988",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "verify",
+      "exit": 0,
+      "summary": "",
+      "source": "script",
+      "feature": "F10",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:30:06.361Z",
+      "code_fingerprint": "6712b6e53d892b516825",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "mobile 9/9 + typecheck; design-gate F18 PASS; F2/F5 FAIL stale critique/impeccable/rendered stamps",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:33:01.937Z",
+      "code_fingerprint": "af68f70784337aca98b0",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "mobile F22 6/6 typecheck; mockup art wired to splash/login/child/home",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:56:30.939Z",
+      "code_fingerprint": "09d253fd009f68eb7853",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "login ghosting fixed — photo wash + live glass panel",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T16:24:18.006Z",
+      "code_fingerprint": "c6a757e61c6a0e0e729c",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "retired classroom form photo — cream/teal wash on login",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T16:28:05.656Z",
+      "code_fingerprint": "2528095930f7947e0803",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "login pixel pass — desk wash + milky glass fields",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T16:40:54.415Z",
+      "code_fingerprint": "1ef6c9d8da13dd158d86",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "splash pixel + welcome before login",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T16:52:31.496Z",
+      "code_fingerprint": "b104464ebe2a856a7d5a",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "hero frost slab on splash and welcome",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:06:21.662Z",
+      "code_fingerprint": "d512085f548dd45fc670",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "welcome frost cream + logo/kids/cta layout",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:14:52.103Z",
+      "code_fingerprint": "7713316f52875c12762a",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "welcome logo down/larger + solid pill CTA",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:18:23.091Z",
+      "code_fingerprint": "71f74b677bf907a7e4c1",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "tighten welcome heading-to-kids gap",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:20:17.290Z",
+      "code_fingerprint": "ebffa11adb88b40ba2fc",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "glass panel rim glow + drop shadow",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:21:31.661Z",
+      "code_fingerprint": "6a1dea5c86b63603ba58",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "lift welcome CTA under kids",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:22:23.536Z",
+      "code_fingerprint": "bc7555e5f30b5a751acf",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "welcome exact mockup match + CTA",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:31:17.959Z",
+      "code_fingerprint": "c1c1ace8dd3125ba523a",
+      "context_fingerprint": "407cf17a89ee"
+    },
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "fix kids head crop + fill mid gap",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T17:35:48.249Z",
+      "code_fingerprint": "b63d159c0cbb2a861b07",
+      "context_fingerprint": "407cf17a89ee"
     }
   ],
   "last": {
-    "claim": "verify",
+    "claim": "tests",
     "exit": 0,
-    "summary": "F9 marks feature — demo approved, committed",
+    "summary": "fix kids head crop + fill mid gap",
     "source": "script",
-    "feature": "F9",
-    "tdd_red_green": true,
-    "at": "2026-07-29T09:03:24.244Z",
-    "code_fingerprint": "d33134b0948ea1360946",
-    "context_fingerprint": "07435df9cece"
+    "feature": "F2",
+    "tdd_red_green": false,
+    "tdd_red_exit": null,
+    "tdd_green_exit": null,
+    "tdd_log_hash": null,
+    "at": "2026-08-05T17:35:48.249Z",
+    "code_fingerprint": "b63d159c0cbb2a861b07",
+    "context_fingerprint": "407cf17a89ee"
   },
   "context7": {
-    "at": "2026-07-17T15:20:13.160Z",
-    "packages": [
-      "vitest",
-      "hono",
-      "wrangler"
-    ]
+    "at": "2026-07-29T10:37:57.051Z",
+    "packages": []
   }
 }

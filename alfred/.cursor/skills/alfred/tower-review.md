@@ -28,8 +28,9 @@ In **explore**, offer only after Bruce commits to one option (not while still co
 |------|------|----------------|
 | **Idea review** | Bruce's product concept, problem, users, value prop — before PRD | Is this worth building? Who pays/suffers? Does it solve the real problem? What kills it? |
 | **Technical review** | Stack, architecture, framework, ADR | Is this design defensible? What breaks at scale? False assumptions? |
+| **Per-feature technical review** | PRD `Architecture class: realtime` or `fan-out` before registry lock | Does this feature's write path survive peak load? Wrong pattern (sync DB flood)? |
 
-Alfred picks mode from context. Bruce can say *stress-test the idea* vs *stress-test the stack* — default to **idea** in kickoff/discovery, **technical** in architecture.
+Alfred picks mode from context. Bruce can say *stress-test the idea* vs *stress-test the stack* vs *stress-test F7 architecture* — default to **idea** in kickoff/discovery, **technical** in architecture, **per-feature** when grilling hot PRDs.
 
 ---
 
@@ -66,6 +67,19 @@ Barbara **advises**. Alfred **decides execution** and updates artifacts. Bruce o
 - Libraries, frameworks, tools about to lock
 - Technical implementation strategy, ADR-worthy trade-offs
 - Bruce: *stress-test the architecture*, *poke holes in the stack*, *what kills this design*, *steel-man*, *tower review*
+- Per-feature: *stress-test F[N]*, *poke holes in the chat architecture*, *will commentary scale*
+
+## When to apply — per-feature technical review
+
+- PRD phase — after architecture grill for `realtime` / `fan-out` features
+- Architecture phase — before cave PASS when registry row still has TBD write path
+- Bruce names a feature id with scale concern
+
+Offer once per hot feature:
+
+*"Shall I ask Barbara to stress-test F[N]'s architecture before we lock the write path?"*
+
+Use **technical** protocol below with `## Decision` = that feature's write/read path from PRD + registry.
 
 ## When to skip
 

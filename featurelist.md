@@ -1,0 +1,140 @@
+# ClassSync — What the product does
+
+ClassSync helps one school stay in sync with families. Teachers and parents use the **mobile app**. The school office uses the **website (admin)**. Everything works in **English and Malayalam**.
+
+Parents in ClassSync are people the school has linked to a child (guardians, caregivers). We call that role **Parent** below.
+
+---
+
+## Things everyone uses
+
+These belong to every user — office staff, teachers, and parents.
+
+- **Sign in** with the account the school created for you
+- **Sign out** when you are done
+- **Forgot password** and **reset password** if you cannot get in
+- **Stay signed in securely** on your phone or computer
+- **Choose English or Malayalam**
+- **Light or dark look** on the phone (the website stays light and simple)
+- **Teachers who are also parents** pick which role they are using right now — Teacher mode or Parent mode — so school work and family view do not mix by accident
+
+---
+
+## For the school office (Admin)
+
+Office staff work mainly on the **website**.
+
+- **Set up the school roster** — students, classes, subjects, and which teacher is class teacher or subject teacher
+- **Create parent and teacher accounts** and link parents to the right children
+- **Name a primary guardian** when a student is added (required for privacy rules)
+- **Freeze family access** if that primary consent is withdrawn, until a new primary guardian is set
+- **Correct attendance** when needed (with a clear record of who changed what)
+- **Send school announcements** to the whole school, a class, a division, or one student
+- **Override leave decisions** when the office must step in
+- **Publish the school calendar** (official events families can see)
+- **Offer optional school services** (with capacity and waitlist); payment for those is handled offline / by the office
+- **Manage fees** — create what is owed, record cash paid at the office
+- **Manage buses** — routes and stops, and approve family requests to join or change a bus (no live GPS tracking)
+- **Name the year’s exams** so teachers publish marks against a shared list
+
+The office does **not** chat with parents pretending to be a teacher.
+
+---
+
+## For teachers
+
+Teachers work mainly on the **mobile app**.
+
+### Class teacher
+
+- **Mark today’s attendance** for your main class
+- **Fix a mistake** later — the change is logged and families can be notified again
+- **Send a class announcement** to your class only
+- **Approve or reject leave** requests from parents
+- **See an overview of marks** for your class
+
+### Subject teacher
+
+- **Chat with a parent** about one child in your subject (a thread per child per subject)
+- **Enter marks and reports as draft**, then **publish** when ready — parents see them only after publish
+- **Publish marks for a named school exam**, or a one-off set of marks that also shows up as a “Marks” announcement
+- **Keep private notes** for yourself — parents never see those
+
+Teachers cannot send whole-school announcements or invent the official exam names — that is office work.
+
+---
+
+## For parents
+
+Parents work on the **mobile app**. You only see children the school has linked to you. If access is frozen for a child, you cannot use that child’s information until the school restores it.
+
+- **Pick which child you are looking at** if you have more than one
+- **Home screen at a glance** — today’s attendance, recent exam marks total, and the latest few announcements, with taps that take you deeper
+- **Attendance calendar** for the month — present, leave, absent, or not marked yet; you can start a leave request from a future day
+- **Read announcements** in a full inbox, search them, and filter (all / general / marks)
+- **See marks and reports** only after the teacher publishes them; compare across exams and subjects
+- **Message the subject teacher** about your child
+- **Apply for leave** (including several days or planned future leave)
+- **See the official school calendar**
+- **Opt into optional school services** (and join a waitlist if full)
+- **See fees and pay online** (Razorpay); the office can also record cash paid at school
+- **If your child uses the bus** — see route, stop, and status, and request a bus or stop change for the office to approve (no live map tracking)
+- **Ask the AI helper for progress thoughts** when you choose to — only if the primary guardian has agreed; the child’s name is not sent to the AI provider
+
+Parents cannot mark attendance as a teacher, change school roster, or create official exams.
+
+---
+
+## What’s on the phone vs the website
+
+### On the phone (mobile app)
+
+Built for daily life — parents checking a child, teachers marking the day.
+
+- Welcome / splash and the new warm “glass” look of the app
+- Sign in and password help
+- Parent home, child picker, attendance calendar, announcement inbox, marks, chat, leave, calendar, services, fees, bus, AI helper
+- Teacher attendance, chat, class announcements, marks, leave approval, private notes
+- Light / dark appearance
+
+### On the website (admin)
+
+Built for the school office — lists, forms, and school-wide setup.
+
+- Sign in and password help
+- Full roster and account setup
+- Attendance override
+- School-wide announcements
+- Leave override
+- School calendar management
+- Optional services and offline payment recording
+- Fee ledger and cash payments
+- Bus routes and request approval
+- Official exam list for the year
+
+The website does **not** get the parent home screens or the phone’s glass visual redesign.
+
+---
+
+## How we are building it (in order)
+
+1. **Foundation** — the apps and systems exist and speak English + Malayalam  
+2. **Trust and daily habit** — sign-in, roles, roster, attendance, chat, class announcements, marks  
+3. **School operations and parent home** — office announcements, leave, calendar, services, theme, new phone look, parent home, attendance calendar, exams, announcement inbox  
+4. **Money and transport** — fees and bus  
+5. **AI helper** — after consent rules are locked in  
+
+---
+
+## A few words explained
+
+- **Parent** — an adult the school linked to a student (guardian or caregiver)
+- **Primary guardian** — the main consent holder for a child’s data
+- **Class teacher** — teacher responsible for that class’s attendance and class notices
+- **Subject teacher** — teacher assigned to teach a subject to that class
+- **Publish** — teacher makes marks or reports visible to parents
+- **Freeze** — parent access to that child is blocked until the school restores primary consent
+
+---
+
+*This is a friendly overview. Detailed product specs live with the project team.*

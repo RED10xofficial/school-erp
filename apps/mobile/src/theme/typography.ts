@@ -1,4 +1,4 @@
 export const fonts = {
-  regular: 'IBMPlexMono_400Regular',
-  semibold: 'IBMPlexMono_600SemiBold',
+  regular: 'IBMPlexSans_400Regular',
+  semibold: 'IBMPlexSans_600SemiBold',
 } as const;

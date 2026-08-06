@@ -35,8 +35,9 @@ export const formStyles = StyleSheet.create({
   },
   primaryButtonText: {
     color: colors.primaryForeground,
-    fontSize: typeScale.button,
+    fontSize: 17,
     fontFamily: fonts.semibold,
+    letterSpacing: 0.2,
   },
   primaryButtonPressed: { opacity: 0.9 },
   secondaryButtonPressed: { opacity: 0.85 },

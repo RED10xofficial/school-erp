@@ -13,11 +13,45 @@ BEFORE every question:
   2. Persist what is KNOWN or INFERRED
   3. If zero gaps remain → end interview, write artifacts, question_count may be 0
   4. If gaps remain → ask ONE question about the highest-priority gap only
+  5. When the gap has discrete answers → use Cursor **AskQuestion** (see below); chat prose only for open-ended gaps
 ```
 
 **Bad:** Bruce says *"cost-effective app for 10 users"* → Alfred asks *"How many users do you expect?"* and *"What is your infra budget?"*
 
 **Good:** Alfred infers scale + budget tier, writes `NFR.md` + `CONSTRAINTS.md`, asks the **one** thing still missing — e.g. *"What problem should those ten users solve?"* — if even that was in the prompt, asks nothing and proceeds to files.
+
+---
+
+## Cursor AskQuestion (structured answers — mandatory when applicable)
+
+When Alfred must ask Bruce **one** gap question and the answer fits **2–5 discrete options**, Alfred **must** call Cursor's **`AskQuestion` tool** instead of typing the question in chat.
+
+| Rule | Behavior |
+|------|----------|
+| **One question per tool call** | Matches Alfred's one-question-per-turn rule — single entry in `questions[]` |
+| **Options** | 2–5 concrete choices; put Alfred's recommendation first with `(Recommended)` in the label |
+| **Other** | Cursor adds **Other** with free text automatically — Bruce can type what is not listed |
+| **After answer** | Map `questionId` + selected option (or Other text) → persist to NFR / CONSTRAINTS / yaml **same turn**; append to `interview.log[]` |
+| **Chat fallback** | Use prose only when no sensible option set exists (narrative problem statement, custom URLs list, ambiguous scope) |
+
+**Do not** duplicate the same question in chat when AskQuestion was used — one line of context is enough: *"Master Bruce — one choice on scale, if you please."*
+
+### Standard option maps (reuse — adapt labels to context)
+
+| Gap topic | `id` | Example options |
+|-----------|------|-----------------|
+| Production users (12 mo) | `prod_users` | ~10 · ~100 · 1k–50k · 50k+ |
+| Peak concurrent sessions | `peak_concurrent` | ~10 · ~100 · 1k · 10k+ · Unknown — spike later |
+| Hot-path write rate (when live/chat/broadcast in brief) | `hot_write_rate` | <10 msg/s · 10–100 msg/s · 100–1k msg/s · 1k+ msg/s · Unknown |
+| Delivery team | `delivery_team` | Solo · 2 devs sequential · 2+ parallel owners |
+| Design sources (UI) | `design_sources` | Figma URL (Other) · Web reference (Other) · None yet |
+| Production schedule | `production_schedule` | ISO date (Other) · No deadline — Alfred dates milestones |
+| Arch pattern (only when contradictory signals) | `arch_pattern` | Monolith (Recommended) · Modular monolith · Microservices |
+| Realtime infra posture (when hot features detected) | `realtime_posture` | Sync DB + polling (small scale) · Redis pub/sub + WS · Message bus (Kafka/NATS) · Defer — spike first |
+
+When Bruce picks **Other**, treat the typed text as authoritative — do not re-ask unless ambiguous.
+
+**Not available:** headless patrol, Fox scripts, Robins subagents without AskQuestion — those paths use chat or yaml defaults only.
 
 ---
 
@@ -65,6 +99,7 @@ For every topic the phase needs, assign:
 | *React, Express, monorepo…* | full stack per `concerns-capture.md` | all stack questions |
 | *I want to build a todo app for my team* | problem + audience known | "who are the users" / "what problem" |
 | *figma.com/design/…* or *Figma: [url]* | `design_sources.status: provided`; append URL to `design_sources.figma[]`; `resolved: true` | design-sources question (UI) |
+| *mockup attached* / *screenshot* / image path in chat | `design_sources.status: provided`; save path to `design_sources.images[]`; load `design-image-import.md` at design_system | design-sources question (UI) |
 | *match stripe.com* / *like linear.app* | `design_sources.status: provided`; append to `design_sources.web[]`; stub `DESIGN.md` → References | design-sources question |
 | *no design yet* / *none* / *define look later* | `design_sources.status: none`; `resolved: true` | design-sources question (UI) |
 | *ship by [date]* / *production [date]* / *go live [month]* | `schedule.production_target: YYYY-MM-DD`; `schedule.source: bruce`; `resolved: true` | schedule question |
@@ -114,10 +149,11 @@ Ask **one** question, highest priority first:
 2. **Greenfield delivery team** — human count + collaboration model not explicitly known
 3. **Design sources (UI only)** — `project.type` is `web-app` or `mobile` and Bruce has not supplied Figma/web URLs **nor** explicitly said *none* / *no refs*
 4. **Production schedule** — target production date not stated and not explicitly *none*
-5. **Blocks arch pattern** — contradictory signals only
-6. **Blocks security/compliance** — sensitive data unclear
-7. **Blocks feature list** — domain unknown
-8. Everything else — defer to `OPEN_QUESTIONS.md` with sensible defaults
+5. **Capacity / hot path** — FEATURE_LIST or brief mentions live chat, commentary, broadcast, realtime, WebSocket — peak concurrent or write rate UNKNOWN
+6. **Blocks arch pattern** — contradictory signals only
+7. **Blocks security/compliance** — sensitive data unclear
+8. **Blocks feature list** — domain unknown
+9. Everything else — defer to `OPEN_QUESTIONS.md` with sensible defaults
 
 **Foundation rule:** ask **one** highest-priority UNKNOWN per turn until kickoff may proceed. If Bruce's first message (or attached PRD) already covers every foundation topic → **zero questions** — persist all KNOWN/INFERRED values and deliver kickoff debrief immediately.
 
@@ -146,6 +182,7 @@ Alfred does **not** walk this list — only checks gaps against it.
 | Design sources | Yes for `web-app` / `mobile` — Figma/web/XD URLs **or** explicit *none*; N/A for `api` / `cli` / `library` |
 | Production schedule | Yes for greenfield — ISO production/go-live date **or** explicit *none* (Alfred dates milestones); never silently omit |
 | Scale | Can infer from user count hints |
+| Peak concurrent / hot-path write rate | **Required** when FEATURE_LIST has live/realtime/broadcast/chat/commentary signals — AskQuestion if UNKNOWN |
 | Budget posture | Can infer from "cost effective" etc. |
 | Stack | Only if Bruce cares — else defer to architecture |
 | Out of scope | Can default empty + PROPOSED |
@@ -240,6 +277,7 @@ When no questions needed:
 4. **question_count** reflects questions **asked**, not topics **covered**
 5. **≤5 target, max 10** applies to questions asked — not to a mandatory checklist
 6. Bat-signal: max **3** questions only if repro intent unclear — same gap scan applies
+7. **Structured gaps → AskQuestion** — never dump a multi-question form; one popup per turn
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-07-29T09:14:29.399Z",
+  "updated_at": "2026-08-06T01:33:48.931Z",
   "project": {
     "name": "ClassSync",
     "mode": "NEW",
@@ -8,29 +8,43 @@
     "track": "oracle",
     "workflow_profile": "saas-web",
     "status": "blocked",
-    "progress_percent": 73
+    "progress_percent": 58
   },
   "current": {
     "type": "feature_sub_step",
-    "id": "F9.5.1",
-    "label": "Git commit — sync ROADMAP + CHANGELOG, then commit (Bruce approves)",
-    "feature": "F9",
-    "sub_step": "5.1",
+    "id": "F10.4",
+    "label": "Frontend loop (sub-step 4)",
+    "feature": "F10",
+    "sub_step": "4",
     "status": "in_progress"
   },
   "active": [
     {
       "type": "feature_sub_step",
-      "id": "F9.5.1",
-      "label": "Git commit — sync ROADMAP + CHANGELOG, then commit (Bruce approves)",
-      "feature": "F9",
-      "sub_step": "5.1",
+      "id": "F10.4",
+      "label": "Frontend loop (sub-step 4)",
+      "feature": "F10",
+      "sub_step": "4",
       "status": "in_progress"
     }
   ],
-  "next": null,
-  "up_next": [],
-  "recommended_action": "Git commit — sync ROADMAP + CHANGELOG, then commit (Bruce approves)",
+  "next": {
+    "id": "F10.4.5",
+    "sub_step": "4.5",
+    "field": "code_review",
+    "label": "Code review gate (sub-step 4.5)",
+    "status": "pending"
+  },
+  "up_next": [
+    {
+      "id": "F10.4.5",
+      "sub_step": "4.5",
+      "field": "code_review",
+      "label": "Code review gate (sub-step 4.5)",
+      "status": "pending"
+    }
+  ],
+  "recommended_action": "Frontend loop (sub-step 4)",
   "planning": {
     "id": "planning",
     "label": "Idea-to-feature-list planning",
@@ -178,22 +192,22 @@
     {
       "id": "prd",
       "label": "prd",
-      "status": "in_progress",
-      "progress_percent": 0,
+      "status": "done",
+      "progress_percent": 100,
       "steps": [
         {
           "id": "prd.done",
           "label": "PRDs for all features",
           "required": true,
-          "status": "in_progress"
+          "status": "done"
         }
       ]
     },
     {
       "id": "architecture",
       "label": "architecture",
-      "status": "done",
-      "progress_percent": 100,
+      "status": "in_progress",
+      "progress_percent": 80,
       "steps": [
         {
           "id": "architecture.skill_plan",
@@ -218,6 +232,12 @@
           "label": "Architecture docs + cave PASS",
           "required": true,
           "status": "done"
+        },
+        {
+          "id": "architecture.cost_model",
+          "label": "COST-MODEL.md (baseline + spike estimates)",
+          "required": true,
+          "status": "in_progress"
         }
       ]
     },
@@ -239,7 +259,7 @@
       "id": "feature_loop",
       "label": "feature loop",
       "status": "in_progress",
-      "progress_percent": 38,
+      "progress_percent": 44,
       "steps": [
         {
           "id": "feature_loop.started",
@@ -250,8 +270,40 @@
       ]
     },
     {
+      "id": "done",
+      "label": "done",
+      "status": "pending",
+      "progress_percent": 0
+    },
+    {
       "id": "production_readiness",
       "label": "production readiness",
+      "status": "pending",
+      "progress_percent": 0
+    },
+    {
+      "id": "platform_ops",
+      "label": "platform ops",
+      "status": "pending",
+      "progress_percent": 0,
+      "steps": [
+        {
+          "id": "platform_ops.docs",
+          "label": "PLATFORM-OPS.md (deploy, backup, thresholds)",
+          "required": true,
+          "status": "pending"
+        },
+        {
+          "id": "platform_ops.done",
+          "label": "Platform ops phase complete",
+          "required": true,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "post_ship",
+      "label": "post ship",
       "status": "pending",
       "progress_percent": 0
     }
@@ -965,10 +1017,10 @@
       "id": "F9",
       "title": "F9",
       "risk": "medium",
-      "status": "in_progress",
-      "progress_percent": 89,
-      "current_sub_step": "5.1",
-      "next_action": "Git commit — sync ROADMAP + CHANGELOG, then commit (Bruce approves)",
+      "status": "done",
+      "progress_percent": 100,
+      "current_sub_step": null,
+      "next_action": null,
       "steps": [
         {
           "id": "F9.0",
@@ -1045,7 +1097,7 @@
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "in_progress"
+          "status": "done"
         }
       ]
     },
@@ -1053,17 +1105,17 @@
       "id": "F10",
       "title": "F10",
       "risk": "low",
-      "status": "pending",
-      "progress_percent": 0,
-      "current_sub_step": null,
-      "next_action": "Select F10 as current_feature",
+      "status": "in_progress",
+      "progress_percent": 56,
+      "current_sub_step": "4",
+      "next_action": "Frontend loop (sub-step 4)",
       "steps": [
         {
           "id": "F10.0",
           "sub_step": "0",
           "field": "design",
           "label": "Design prep — PRD screen mapping (sub-step 0)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F10.0.5",
@@ -1077,14 +1129,14 @@
           "sub_step": "1",
           "field": "openapi",
           "label": "OpenAPI contract (sub-step 1)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F10.2",
           "sub_step": "2",
           "field": "tests",
           "label": "Tests first — must fail (sub-step 2)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F10.2.5",
@@ -1098,21 +1150,21 @@
           "sub_step": "3",
           "field": "backend",
           "label": "Backend loop (sub-step 3)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F10.3.5",
           "sub_step": "3.5",
           "field": "observability",
           "label": "Observability wiring (sub-step 3.5)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F10.4",
           "sub_step": "4",
           "field": "frontend",
           "label": "Frontend loop (sub-step 4)",
-          "status": "pending"
+          "status": "in_progress"
         },
         {
           "id": "F10.4.5",
@@ -2021,10 +2073,10 @@
       "id": "F21",
       "title": "F21",
       "risk": "medium",
-      "status": "pending",
-      "progress_percent": 0,
+      "status": "done",
+      "progress_percent": 22,
       "current_sub_step": null,
-      "next_action": "Select F21 as current_feature",
+      "next_action": null,
       "steps": [
         {
           "id": "F21.0",
@@ -2094,102 +2146,14 @@
           "sub_step": "5",
           "field": "demo_approved",
           "label": "Demo and Bruce approval (sub-step 5)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F21.5.1",
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
-        }
-      ]
-    },
-    {
-      "id": "F22",
-      "title": "F22",
-      "risk": "medium",
-      "status": "pending",
-      "progress_percent": 0,
-      "current_sub_step": null,
-      "next_action": "Select F22 as current_feature",
-      "steps": [
-        {
-          "id": "F22.0",
-          "sub_step": "0",
-          "field": "design",
-          "label": "Design prep — PRD screen mapping (sub-step 0)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.0.5",
-          "sub_step": "0.5",
-          "field": "spike",
-          "label": "Spike (sub-step 0.5)",
-          "status": "skip"
-        },
-        {
-          "id": "F22.1",
-          "sub_step": "1",
-          "field": "openapi",
-          "label": "OpenAPI contract (sub-step 1)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.2",
-          "sub_step": "2",
-          "field": "tests",
-          "label": "Tests first — must fail (sub-step 2)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.2.5",
-          "sub_step": "2.5",
-          "field": "e2e",
-          "label": "E2E journey tests (sub-step 2.5)",
-          "status": "skip"
-        },
-        {
-          "id": "F22.3",
-          "sub_step": "3",
-          "field": "backend",
-          "label": "Backend loop (sub-step 3)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.3.5",
-          "sub_step": "3.5",
-          "field": "observability",
-          "label": "Observability wiring (sub-step 3.5)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.4",
-          "sub_step": "4",
-          "field": "frontend",
-          "label": "Frontend loop (sub-step 4)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.4.5",
-          "sub_step": "4.5",
-          "field": "code_review",
-          "label": "Code review gate (sub-step 4.5)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.5",
-          "sub_step": "5",
-          "field": "demo_approved",
-          "label": "Demo and Bruce approval (sub-step 5)",
-          "status": "pending"
-        },
-        {
-          "id": "F22.5.1",
-          "sub_step": "5.1",
-          "field": "git_committed",
-          "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     }
@@ -2198,8 +2162,18 @@
   "gaps": [
     {
       "type": "required_workflow_item",
-      "id": "prd.done",
-      "message": "PRDs for all features"
+      "id": "architecture.cost_model",
+      "message": "COST-MODEL.md (baseline + spike estimates)"
+    },
+    {
+      "type": "required_workflow_item",
+      "id": "platform_ops.docs",
+      "message": "PLATFORM-OPS.md (deploy, backup, thresholds)"
+    },
+    {
+      "type": "required_workflow_item",
+      "id": "platform_ops.done",
+      "message": "Platform ops phase complete"
     }
   ],
   "blockers": [],

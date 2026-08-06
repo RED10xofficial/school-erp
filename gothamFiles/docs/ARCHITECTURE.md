@@ -217,6 +217,33 @@ Payment create and webhook handlers require `Idempotency-Key` header or Razorpay
 | F15 | bus | `/admin/bus`, `/parent/bus` | Bus |
 | F16 | ai | `/admin/ai-consent` | `/parent/ai` |
 
+## Feature architecture registry
+
+School-scale (≤2 000 users, ~100–200 concurrent). Query-time fan-out and REST poll — no Redis, Kafka, WS gateway, or job-queue tier in v1. Justification: single-school NFR capacity is far below the sync-DB flood threshold (>20 msg/s or mass push). Cloudflare Workers here are the request runtime (ADR-001), not a background worker fleet.
+
+| F-id | Class | Peak load | Write path | Read path | ADR | Load test |
+|------|-------|-----------|------------|-----------|-----|-----------|
+| F2 | crud | ~100 concurrent logins | KV session put + D1 user/password verify | REST `/v1/me` + cookie/bearer | ADR-001 | — |
+| F3 | crud | mode switch per session | KV session mode update | REST mode + capability checks | ADR-001 | — |
+| F4 | crud | roster CRUD | KV/D1 roster records | REST admin list/search | ADR-001 | — |
+| F5 | crud | child switcher | active-child context on session | REST linked students + dashboard shell | ADR-001 | — |
+| F6 | fan-out | one class/period (~40×2 contacts) | attendance day persist + in-app re-notify signal (no push provider) | REST parent attendance summary poll | ADR-001 | — |
+| F7 | realtime | ~100 concurrent; ~5 msg/s | KV chat message put (ceiling until D1) | REST thread list/messages poll | ADR-001 | — |
+| F8 | fan-out | class/division LinkedContacts | KV announcement put + class list; query-time audience | REST teacher history + parent feed poll | ADR-001 | — |
+| F9 | crud | marks publish | D1/KV marks draft→publish | REST published marks poll | ADR-001 | — |
+| F10 | fan-out | ≤2000 LinkedContacts school-wide | KV/D1 announcement put; audience resolve at read (not per-recipient insert) | REST admin list + parent feed/inbox poll | ADR-001 | — |
+| F11 | crud | leave apply/approve | leave record + attendance sync | REST leave list | ADR-001 | — |
+| F12 | crud | calendar events | calendar record put | REST calendar poll | ADR-001 | — |
+| F13 | crud | service opt-in | service + waitlist records | REST services poll | ADR-001 | — |
+| F14 | crud | fee pay | D1 payment + Razorpay webhook KV idempotency | REST fee status poll | ADR-001 | — |
+| F15 | crud | bus roster/request | bus enrolment + request records | REST bus status poll | ADR-001 | — |
+| F16 | crud | AI invoke (low QPS) | scrubbed provider call + local metadata | REST AI history | ADR-001 | — |
+| F17 | crud | theme pref | user preference put | REST/local theme read | ADR-001 | — |
+| F18 | crud | home compose | no dedicated write path — reads F6/F19/F20/F21 | REST home briefing compose | ADR-001 | — |
+| F19 | crud | calendar month view | none (reads F6/F11) | REST month attendance poll | ADR-001 | — |
+| F20 | fan-out | exam catalog + ad-hoc Marks announce | defined-exam CRUD + marks publish; auto Marks announce record | REST exam/marks + F21 inbox | ADR-001 | — |
+| F21 | fan-out | inbox read of F8/F10/F20 | none (writes owned by F8/F10/F20) | REST paginated inbox + search/chips | ADR-001 | — |
+
 ## Flags / notes
 
 - **Cross-module DB:** All modules share one D1 schema — acceptable for modular monolith; no cross-module raw SQL without going through shared repositories.

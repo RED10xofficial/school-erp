@@ -20,6 +20,7 @@
 | **bau** | Maintenance, LTS, triage queue | `playbook-bau.md` | nano / bat-signal / escalate |
 | **hypercare** | Go-live warranty / first 30 days | `playbook-hypercare.md` | bat-signal / nano |
 | **incident** | Production SEV / outage | `playbook-incident.md` | bat-signal (feature_loop frozen) |
+| **spec-ready** | Client spec/SOW/PRD on disk — skip discovery interview | `playbook-spec-ready.md` | gotham-lite when eligible |
 | **prototype** | Timeboxed PoC, may discard | `playbook-prototype.md` | explore → promote to gotham |
 
 ---
@@ -36,6 +37,7 @@
    - *hypercare* / *warranty* / *go-live support* / *first 30 days* → `hypercare`
    - *prototype* / *PoC* / *throwaway* → `prototype`
    - *maintenance* / *BAU* / *LTS* / *triage* → `bau`
+   - *spec ready* / *spec supplied* / *build from spec* / *PRD attached* → `spec-ready` (only when disk evidence passes; else greenfield + `spec_ready_intent`)
    - *brownfield* / *existing codebase* / *retrofit* → `retrofit`
    - *dual-track* / *requirements still changing* / *goalposts moving* / *scope keeps changing* / *client keeps changing* / *MVP isn't locked* / *build while discovering* → `dual-track`
    - `mode: RETROFIT` → `retrofit`

@@ -29,13 +29,15 @@ Alfred ready
 
 Alfred will install:
 
-- Ponytail rule (`.cursor/rules/ponytail.mdc`)
-- Tailwind v4 design rule (`.cursor/rules/tailwind-design.mdc`) — tokens only, no hardcoded values
+- **Rule harness** (always-on): Ponytail, Alfred voice, code-structure, secrets-safety, gate-honesty, generated `alfred-project.mdc`
+- **Stack rules** (when detected): Tailwind, React patterns, API contracts, Graphify — globs only; pruned if stack changes
 - Cursor hooks (tier 1 — soft reminders)
 - Bat-computer scripts (`scripts/alfred-*.mjs`)
 - `gothamFiles/` directory tree
 - Starter `project-status.yml` (if missing)
 - Removes leftover `alfred/` deploy bundle if present
+
+Refresh project rule after stack lock: `node scripts/alfred-fox.mjs --ide-rules`
 
 Then **reload Cursor** once (hooks need a fresh session).
 
