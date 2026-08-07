@@ -41,3 +41,6 @@ Thumbs.db
 
 # Turbo / cache
 .turbo/
+
+# Alfred CBM local binary (Fox --cbm-install)
+.cursor/bin/cbm/

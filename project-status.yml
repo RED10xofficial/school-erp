@@ -35,7 +35,7 @@ project:
     hosting: "Cloudflare"
     cicd: "GitHub Actions + Wrangler"
   created_at: "2026-07-16"
-  last_updated: "2026-08-05"
+  last_updated: "2026-08-07"
 
 phases:
   kickoff:
@@ -156,6 +156,7 @@ features:
     frontend: true
     code_review: true
     demo_approved: true
+    git_committed: true
   - id: F2
     name: Auth & sessions
     type: product
@@ -173,6 +174,7 @@ features:
     frontend: true
     code_review: true
     demo_approved: true
+    git_committed: true
   - id: F3
     name: RBAC & dual-role mode
     type: product
@@ -191,6 +193,7 @@ features:
     frontend: true
     code_review: true
     demo_approved: true
+    git_committed: true
   - id: F4
     name: Admin roster & linkage
     type: product
@@ -209,6 +212,7 @@ features:
     frontend: true
     code_review: true
     demo_approved: true
+    git_committed: true
   - id: F5
     name: LinkedContact child switcher & dashboard shell
     type: product
@@ -226,6 +230,7 @@ features:
     frontend: true
     code_review: true
     demo_approved: true
+    git_committed: true
   - id: F6
     name: Daily attendance
     type: product
@@ -243,6 +248,7 @@ features:
     frontend: true
     code_review: true
     demo_approved: true
+    git_committed: true
   - id: F7
     name: Subject chat
     type: product
@@ -421,6 +427,7 @@ tech_debt: []
 open_questions: []
 # Blocking gaps live in gothamFiles/docs/OPEN_QUESTIONS.md (yaml multi-item parse stops at line-end $)
 notes:
+  - "2026-08-07: Alfred upgrade backfill — stub keys already present; git_committed set F1–F6 from git SHAs + .approvals + existing Fox stamps (F7–F9, F21)"
   - "2026-07-16: Kickoff brief + Tower idea grill requested before FEATURE_LIST"
   - "2026-07-16: Alfred concern — parent-facing AI (Q16-C) elevates DPDP risk; consent/retention must be locked before FEATURE_LIST"
   - "2026-07-16: FEATURE_LIST F1–F16 drafted (16 features >8); 3 open questions block PRD"

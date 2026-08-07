@@ -1,0 +1,10 @@
+{
+  "at": "2026-07-19T13:11:43.000Z",
+  "feature": "F6",
+  "sha": "b652100",
+  "header": "chore(f6): ac 1 only the classteacher of a class division can submit that class ...",
+  "message": "chore(f6): ac 1 only the classteacher of a class division can submit that class ...",
+  "files": [],
+  "docs_validated": true,
+  "note": "upgrade backfill — last F6-tagged commit before F7; .approvals/F6.demo (2026-07-24)"
+}

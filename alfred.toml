@@ -244,3 +244,13 @@ graphify_offer_threshold_files = 200
 graphify_code_only = true
 graphify_enabled = false
 max_parallel_tasks = 1
+
+# Merged from alfred.toml.stub on install
+migration_review_required = true
+query_review_required = true
+external_api_resilience_required = true
+codebase_memory_auto_offer = true
+codebase_memory_enabled = true
+codebase_memory_skipped = false
+codebase_memory_query_first = true
+codebase_memory_strict = true

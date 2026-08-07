@@ -1,0 +1,10 @@
+{
+  "at": "2026-07-18T12:19:10.000Z",
+  "feature": "F4",
+  "sha": "ba90658",
+  "header": "feat(f2-f4): auth, RBAC, and admin roster with full gate evidence",
+  "message": "feat(f2-f4): auth, RBAC, and admin roster with full gate evidence",
+  "files": [],
+  "docs_validated": true,
+  "note": "upgrade backfill — shared F2–F4 commit; .approvals/F4.demo"
+}

@@ -1,0 +1,10 @@
+{
+  "at": "2026-07-17T15:30:31.000Z",
+  "feature": "F1",
+  "sha": "198ddb2",
+  "header": "chore(f1): clear foundation gate with smoke and verify evidence",
+  "message": "chore(f1): clear foundation gate with smoke and verify evidence",
+  "files": [],
+  "docs_validated": true,
+  "note": "upgrade backfill — inferred from git history + gothamFiles/.approvals/F1.demo"
+}

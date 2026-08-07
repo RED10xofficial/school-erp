@@ -1,0 +1,10 @@
+{
+  "at": "2026-07-18T12:59:04.000Z",
+  "feature": "F5",
+  "sha": "a1ccfbc",
+  "header": "chore(f5): close demo-approved feature and advance to F6",
+  "message": "chore(f5): close demo-approved feature and advance to F6",
+  "files": [],
+  "docs_validated": true,
+  "note": "upgrade backfill — inferred from git history + gothamFiles/.approvals/F5.demo"
+}

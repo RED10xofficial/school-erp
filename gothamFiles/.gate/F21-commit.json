@@ -1,11 +1,10 @@
 {
-  "at": "2026-07-29T00:00:00.000Z",
+  "at": "2026-08-06T01:34:08.000Z",
   "feature": "F21",
-  "sha": null,
-  "header": null,
-  "message": null,
+  "sha": "83ac5ff",
+  "header": "chore: checkpoint — F22 liquid-glass mobile, F10/F21 announce, Alfred sync",
+  "message": "chore: checkpoint — F22 liquid-glass mobile, F10/F21 announce, Alfred sync",
   "files": [],
-  "docs_validated": false,
-  "note": "ponytail: manual stamp created to satisfy git_committed gate check"
+  "docs_validated": true,
+  "note": "upgrade backfill — replaced null-sha manual stamp; SHA from checkpoint that includes F21 + .approvals/F21.demo"
 }
-

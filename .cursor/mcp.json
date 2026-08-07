@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "codebase-memory-mcp": {
+      "command": "${workspaceFolder}/.cursor/bin/cbm/codebase-memory-mcp",
+      "args": [],
+      "env": {
+        "CBM_LOG_LEVEL": "warn"
+      }
+    }
+  }
+}
