@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {
+      "claim": "tests",
+      "exit": 0,
+      "summary": "mobile 9/9 typecheck pass; lint clean ParentHome; design-gate F18 PASS F2/F5 critique stamps stale",
+      "source": "script",
+      "feature": "F2",
+      "tdd_red_green": false,
+      "tdd_red_exit": null,
+      "tdd_green_exit": null,
+      "tdd_log_hash": null,
+      "at": "2026-08-05T15:32:31.084Z",
+      "code_fingerprint": "e9e3fd93eaa13407ee1e",
+      "context_fingerprint": null
+    }
+  ],
+  "last": {
+    "claim": "tests",
+    "exit": 0,
+    "summary": "mobile 9/9 typecheck pass; lint clean ParentHome; design-gate F18 PASS F2/F5 critique stamps stale",
+    "source": "script",
+    "feature": "F2",
+    "tdd_red_green": false,
+    "tdd_red_exit": null,
+    "tdd_green_exit": null,
+    "tdd_log_hash": null,
+    "at": "2026-08-05T15:32:31.084Z",
+    "code_fingerprint": "e9e3fd93eaa13407ee1e",
+    "context_fingerprint": null
+  }
+}

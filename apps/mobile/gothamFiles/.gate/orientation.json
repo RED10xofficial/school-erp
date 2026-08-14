@@ -1,0 +1,30 @@
+{
+  "at": "2026-08-05T15:32:31.560Z",
+  "mode": "RETROFIT",
+  "engagement_mode": "retrofit",
+  "phase": null,
+  "feature": null,
+  "sub_step": null,
+  "track": "gotham",
+  "complexity": "standard",
+  "next": "retrofit survey",
+  "gate_verdict": "PASS",
+  "bruce_action": "none",
+  "bruce_next_action": "Nothing is required from Bruce now; Alfred owns the next workflow step.",
+  "fox_tasks": [
+    "orient",
+    "alfred-next"
+  ],
+  "config": {},
+  "context_profile": "standard",
+  "context_profile_source": "auto",
+  "scaffolding_level": "medium",
+  "instruction_hint": "Default Alfred lean — butler identity, Bat-Loop gates, distilled shards.",
+  "suggested_model_tier": "code",
+  "context_audit_due": true,
+  "workflow_checklist_path": "gothamFiles/.gate/workflow-checklist.md",
+  "workflow_checklist_summary": [],
+  "detail_path": "gothamFiles/.gate/orientation-detail.json",
+  "wave_payloads": null,
+  "robin_payloads": null
+}

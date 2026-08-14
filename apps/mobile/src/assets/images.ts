@@ -9,6 +9,13 @@ export const loginDeskWashSource = require('./login-desk-wash.png');
 
 export const liquidGlassSplashBaseSource = loginDeskWashSource;
 
-/** Splash cartoon students + faint school (Bruce lock: cartoons in). */
+/** Splash bottom row — chibi boy / school / girl from Duck-ai mock (cute-v3). */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-export const splashKidsSource = require('./splash-kids.png');
+export const splashBoySource = require('./splash-boy.png');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+export const splashSchoolSource = require('./splash-school.png');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+export const splashGirlSource = require('./splash-girl.png');
+
+/** @deprecated Use splashBoySource / splashSchoolSource / splashGirlSource. */
+export const splashKidsSource = splashBoySource;

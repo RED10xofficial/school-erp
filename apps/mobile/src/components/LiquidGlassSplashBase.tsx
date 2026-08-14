@@ -40,10 +40,23 @@ export function LiquidGlassSplashBase({
   const panel = (
     <View style={[styles.panelDrop, hero && styles.panelShadowHero]}>
       <View style={[styles.panelGlow, hero && styles.panelGlowHero]}>
-        <View
-          pointerEvents="none"
-          style={[styles.glowHalo, { borderRadius: radius.authPanel }]}
-        />
+        {hero ? (
+          <>
+            <View
+              pointerEvents="none"
+              style={[styles.glowHaloOuter, { borderRadius: radius.authPanel }]}
+            />
+            <View
+              pointerEvents="none"
+              style={[styles.glowHalo, { borderRadius: radius.authPanel }]}
+            />
+          </>
+        ) : (
+          <View
+            pointerEvents="none"
+            style={[styles.glowHalo, { borderRadius: radius.authPanel }]}
+          />
+        )}
         <GlassSurface
           variant="panel"
           borderRadius={radius.authPanel}
@@ -126,7 +139,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stageHero: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     justifyContent: 'flex-start',
   },
   kav: {
@@ -159,18 +172,30 @@ const styles = StyleSheet.create({
       ios: {
         shadowColor: '#FFFFFF',
         shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.7,
-        shadowRadius: 16,
+        shadowOpacity: 0.55,
+        shadowRadius: 22,
       },
     }),
   },
   panelGlowHero: {
     flex: 1,
+    ...Platform.select({
+      ios: {
+        shadowOpacity: 0.72,
+        shadowRadius: 26,
+      },
+    }),
+  },
+  glowHaloOuter: {
+    ...StyleSheet.absoluteFillObject,
+    margin: -5,
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.38)',
   },
   glowHalo: {
     ...StyleSheet.absoluteFillObject,
-    margin: -2,
-    borderWidth: 2,
+    margin: -1,
+    borderWidth: 1.5,
     borderColor: glass.rimGlow,
   },
   panelShadowHero: {
@@ -196,10 +221,10 @@ const styles = StyleSheet.create({
   },
   panelInnerHero: {
     flex: 1,
-    paddingHorizontal: 28,
+    paddingHorizontal: 26,
     paddingTop: 32,
-    paddingBottom: 28,
+    paddingBottom: 16,
     justifyContent: 'flex-start',
-    gap: 8,
+    gap: 6,
   },
 });

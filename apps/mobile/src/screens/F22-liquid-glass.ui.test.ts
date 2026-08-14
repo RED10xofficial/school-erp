@@ -22,20 +22,26 @@ describe('F22 — liquid-glass splash + welcome + login (AC 1–3)', () => {
     expect(tokens.glassLight.sheetFill).toBe('rgba(255, 255, 255, 0.62)');
   });
 
-  it('SplashScreen uses classroom liquid-glass base + ClassSync mark', () => {
+  it('SplashScreen uses shared splash welcome layout with Get started CTA', () => {
     const source = readScreen('SplashScreen.tsx');
-    expect(source).toContain('LiquidGlassSplashBase');
-    expect(source).toContain('ClassSyncMark');
-    expect(source).toContain('ActivityIndicator');
+    expect(source).toContain('MobileSplashWelcomeScreen');
+    const shared = readScreen('MobileSplashWelcomeScreen.tsx');
+    expect(shared).toContain('LiquidGlassSplashBase');
+    expect(shared).toContain('ClassSyncMark');
+    expect(shared).toContain('auth.mobile.wordmark');
+    expect(shared).toContain('GlassPrimaryButton');
+    expect(shared.indexOf('GlassPrimaryButton')).toBeLessThan(shared.indexOf('SplashKids'));
   });
 
-  it('WelcomeScreen uses same base + welcome copy + CTA', () => {
+  it('WelcomeScreen reuses splash welcome layout', () => {
     const source = readScreen('WelcomeScreen.tsx');
-    expect(source).toContain('LiquidGlassSplashBase');
-    expect(source).toContain('ClassSyncMark');
-    expect(source).toContain('auth.mobile.welcome.title');
-    expect(source).toContain('auth.mobile.welcome.cta');
-    expect(source).toContain('GlassPrimaryButton');
+    expect(source).toContain('MobileSplashWelcomeScreen');
+  });
+
+  it('LiquidGlassSplashBase hero has dual rim glow', () => {
+    const base = readFileSync(path.join(__dirname, '..', 'components', 'LiquidGlassSplashBase.tsx'), 'utf8');
+    expect(base).toContain('glowHaloOuter');
+    expect(base).toContain('glowHalo');
   });
 
   it('LoginScreen uses splash base + form + show-password + language switcher', () => {

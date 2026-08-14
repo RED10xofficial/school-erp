@@ -114,6 +114,7 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
       <TeacherMoreScreen
         onOpenAnnouncements={() => setMoreView('announce-list')}
         onOpenMarks={() => setMoreView('marks-assignments')}
+        onLogout={onLogout}
       />
     );
   }
@@ -130,18 +131,6 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
           )
         }
         footer={hideTabs ? undefined : <TeacherTabBar active={tab} onChange={handleTabChange} />}
-        footerAccessory={
-          hideHeader ? undefined : (
-            <Text
-              style={styles.logout}
-              onPress={onLogout}
-              accessibilityRole="button"
-              accessibilityLabel={t('auth.logout')}
-            >
-              {t('auth.logout')}
-            </Text>
-          )
-        }
       >
         {body}
       </GlassShellFrame>
@@ -167,12 +156,5 @@ const styles = StyleSheet.create({
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
     color: colors.profileSheetMuted,
-  },
-  logout: {
-    textAlign: 'center',
-    paddingVertical: spacing.sm,
-    fontSize: typeScale.link,
-    fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
   },
 });

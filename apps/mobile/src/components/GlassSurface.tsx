@@ -99,7 +99,9 @@ export function GlassSurface({
           { borderRadius },
         ]}
       />
-      {children ? <View style={[styles.content, contentStyle]}>{children}</View> : null}
+      {children ? (
+        <View style={[styles.content, contentStyle, styles.contentAboveChrome]}>{children}</View>
+      ) : null}
     </View>
   );
 }
@@ -141,6 +143,9 @@ const styles = StyleSheet.create({
     position: 'relative',
     alignSelf: 'stretch',
     width: '100%',
+  },
+  contentAboveChrome: {
+    zIndex: 2,
   },
   specularBand: {
     position: 'absolute',

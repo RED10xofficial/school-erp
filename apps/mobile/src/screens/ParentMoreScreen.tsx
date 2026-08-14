@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { formStyles } from '../theme/formStyles';
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
 import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, glass, radius, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -16,20 +17,20 @@ export function ParentMoreScreen({ onLogout }: ParentMoreScreenProps) {
   return (
     <View style={[styles.root, glassScrollInsets({ tabBar: true, logout: false })]}>
       <Text style={styles.title}>{t('parent.tab.more')}</Text>
-      <View style={styles.card}>
+      <GlassPanel style={styles.card}>
         <Text style={styles.hint}>{t('shell.page.comingSoon')}</Text>
-      </View>
-      <Pressable
-        style={({ pressed }) => [
-          formStyles.secondaryButton,
-          pressed && formStyles.secondaryButtonPressed,
-        ]}
+      </GlassPanel>
+      <View style={styles.spacer} />
+      <GlassPressable
+        haptic="medium"
         onPress={onLogout}
         accessibilityRole="button"
         accessibilityLabel={t('auth.logout')}
       >
-        <Text style={formStyles.secondaryButtonText}>{t('auth.logout')}</Text>
-      </Pressable>
+        <GlassPanel style={styles.row}>
+          <Text style={styles.logoutLabel}>{t('auth.logout')}</Text>
+        </GlassPanel>
+      </GlassPressable>
     </View>
   );
 }
@@ -39,6 +40,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.md,
   },
+  spacer: { flex: 1, minHeight: spacing.lg },
   title: {
     fontSize: typeScale.title,
     fontFamily: fonts.semibold,
@@ -49,11 +51,23 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: glass.chromeBorder,
-    backgroundColor: glass.panelFill,
   },
   hint: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
     color: colors.profileSheetMuted,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: glass.chromeBorder,
+  },
+  logoutLabel: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+    color: colors.errorOnDark,
   },
 });

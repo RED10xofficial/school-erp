@@ -1,8 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { colors, radius, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
+
+/** Glass mock artboard — 576×1024. */
+const MOCK_WIDTH = 576;
 
 type ClassSyncMarkProps = {
   name: string;
@@ -10,6 +13,8 @@ type ClassSyncMarkProps = {
   compact?: boolean;
   divider?: boolean;
   ring?: boolean;
+  /** Larger wordmark + badge for splash / welcome hero slab. */
+  hero?: boolean;
   badgeSize?: number;
 };
 
@@ -32,9 +37,11 @@ function BookHeartMark({ size }: { size: number }) {
   );
 }
 
-function PaperPlaneDoodle() {
+function PaperPlaneDoodle({ scale }: { scale: number }) {
+  const w = Math.round(36 * scale);
+  const h = Math.round(28 * scale);
   return (
-    <Svg width={36} height={28} viewBox="0 0 36 28" accessibilityElementsHidden>
+    <Svg width={w} height={h} viewBox="0 0 36 28" accessibilityElementsHidden>
       <Path
         d="M3 14 L33 4 L18 24 L16 16 Z"
         fill="none"
@@ -54,16 +61,37 @@ export function ClassSyncMark({
   compact = false,
   divider = false,
   ring = false,
+  hero = false,
   badgeSize,
 }: ClassSyncMarkProps) {
-  const badge = badgeSize ?? (compact ? 56 : 78);
+  const { width: screenW } = useWindowDimensions();
+  const mockScale = screenW / MOCK_WIDTH;
+  const badge =
+    badgeSize ??
+    (hero
+      ? Math.max(78, Math.round(typeScale.badgeHero * mockScale))
+      : compact
+        ? 56
+        : 64);
+  const wordmarkSize = hero
+    ? Math.max(32, Math.round(typeScale.wordmark * mockScale))
+    : undefined;
+  const taglineSize = hero ? Math.max(14, Math.round(17 * mockScale)) : undefined;
+  const taglineLine = hero ? Math.max(20, Math.round(24 * mockScale)) : undefined;
   const showDivider = divider || !!tagline;
+
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, hero && styles.wrapHero]}>
       <View style={styles.badgeStack}>
         {ring ? (
-          <View style={styles.plane} pointerEvents="none">
-            <PaperPlaneDoodle />
+          <View
+            style={[
+              styles.plane,
+              hero && { top: -6 * mockScale, right: -52 * mockScale },
+            ]}
+            pointerEvents="none"
+          >
+            <PaperPlaneDoodle scale={hero ? mockScale : 1} />
           </View>
         ) : null}
         <View
@@ -74,15 +102,34 @@ export function ClassSyncMark({
           <BookHeartMark size={Math.round(badge * 0.48)} />
         </View>
       </View>
-      <Text style={[styles.name, compact && styles.nameCompact]}>{name}</Text>
+      <Text
+        style={[
+          styles.name,
+          compact && styles.nameCompact,
+          hero && styles.nameHero,
+          hero && wordmarkSize ? { fontSize: wordmarkSize } : null,
+        ]}
+      >
+        {name}
+      </Text>
       {showDivider ? (
-        <View style={styles.dividerRow} accessibilityElementsHidden>
+        <View style={[styles.dividerRow, hero && styles.dividerRowHero]} accessibilityElementsHidden>
           <View style={styles.dividerLine} />
-          <Text style={styles.heart}>♥</Text>
+          <Text style={[styles.heart, hero && { fontSize: Math.round(12 * mockScale) }]}>♥</Text>
           <View style={styles.dividerLine} />
         </View>
       ) : null}
-      {tagline ? <Text style={styles.tagline}>{tagline}</Text> : null}
+      {tagline ? (
+        <Text
+          style={[
+            styles.tagline,
+            hero && styles.taglineHero,
+            hero && taglineSize ? { fontSize: taglineSize, lineHeight: taglineLine } : null,
+          ]}
+        >
+          {tagline}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -93,14 +140,20 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: 8,
   },
+  wrapHero: {
+    gap: 10,
+    marginTop: 0,
+    width: '100%',
+  },
   badgeStack: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   plane: {
     position: 'absolute',
-    top: -8,
-    right: -32,
+    top: -4,
+    right: -40,
+    opacity: 0.9,
   },
   badge: {
     borderRadius: radius.full,
@@ -114,18 +167,24 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   badgeRing: {
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.55)',
+    borderWidth: 2.5,
+    borderColor: 'rgba(255,255,255,0.78)',
   },
   name: {
     fontFamily: fonts.semibold,
-    fontSize: 32,
+    fontSize: typeScale.brand,
     color: colors.primaryBrand,
     textAlign: 'center',
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
   },
   nameCompact: {
     fontSize: typeScale.display,
+  },
+  nameHero: {
+    fontFamily: fonts.semibold,
+    fontSize: typeScale.wordmark,
+    letterSpacing: -0.9,
+    marginTop: 6,
   },
   dividerRow: {
     flexDirection: 'row',
@@ -133,6 +192,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     alignSelf: 'stretch',
     paddingHorizontal: spacing.md,
+    marginTop: 2,
+  },
+  dividerRowHero: {
+    paddingHorizontal: spacing.xl,
+    marginTop: 0,
   },
   dividerLine: {
     flex: 1,
@@ -147,9 +211,16 @@ const styles = StyleSheet.create({
   tagline: {
     fontFamily: fonts.regular,
     fontSize: 16,
-    color: colors.text,
+    color: colors.textMuted,
     textAlign: 'center',
     paddingHorizontal: spacing.sm,
     lineHeight: 24,
+  },
+  taglineHero: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.text,
+    paddingHorizontal: spacing.lg,
+    marginTop: 4,
   },
 });

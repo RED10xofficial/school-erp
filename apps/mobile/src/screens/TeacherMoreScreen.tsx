@@ -10,9 +10,14 @@ import { fonts } from '../theme/typography';
 type TeacherMoreScreenProps = {
   onOpenAnnouncements: () => void;
   onOpenMarks: () => void;
+  onLogout: () => void;
 };
 
-export function TeacherMoreScreen({ onOpenAnnouncements, onOpenMarks }: TeacherMoreScreenProps) {
+export function TeacherMoreScreen({
+  onOpenAnnouncements,
+  onOpenMarks,
+  onLogout,
+}: TeacherMoreScreenProps) {
   const { t } = useTranslation();
 
   return (
@@ -31,12 +36,24 @@ export function TeacherMoreScreen({ onOpenAnnouncements, onOpenMarks }: TeacherM
           <Text style={styles.chevron}>›</Text>
         </GlassPanel>
       </GlassPressable>
+      <View style={styles.spacer} />
+      <GlassPressable
+        haptic="medium"
+        onPress={onLogout}
+        accessibilityRole="button"
+        accessibilityLabel={t('auth.logout')}
+      >
+        <GlassPanel style={styles.row}>
+          <Text style={styles.logoutLabel}>{t('auth.logout')}</Text>
+        </GlassPanel>
+      </GlassPressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, gap: spacing.md },
+  spacer: { flex: 1, minHeight: spacing.lg },
   title: {
     fontSize: typeScale.title,
     fontFamily: fonts.semibold,
@@ -55,6 +72,11 @@ const styles = StyleSheet.create({
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
     color: colors.profileSheetText,
+  },
+  logoutLabel: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+    color: colors.errorOnDark,
   },
   chevron: {
     fontSize: typeScale.title,

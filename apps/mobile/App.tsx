@@ -111,7 +111,7 @@ function AppRoot() {
     }
   }, [fontsReady, ready]);
 
-  const finishBrandedSplash = useCallback(() => setAuthFlow('welcome'), []);
+  const finishBrandedSplash = useCallback(() => setAuthFlow('login'), []);
 
   async function handleLogout() {
     const token = await getSessionToken();
@@ -183,7 +183,7 @@ function AppRoot() {
 
   let screen = null;
   if (authFlow === 'splash') {
-    screen = <AppSplashScreen onFinish={finishBrandedSplash} />;
+    screen = <AppSplashScreen onContinue={finishBrandedSplash} />;
   } else if (authFlow === 'welcome') {
     screen = <WelcomeScreen onContinue={() => setAuthFlow('login')} />;
   } else if (authFlow === 'login') {

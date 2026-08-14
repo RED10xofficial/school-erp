@@ -1,29 +1,69 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { splashKidsSource } from '../assets/images';
+import { splashBoySource, splashGirlSource, splashSchoolSource } from '../assets/images';
 
-/** Cartoon students — full heads, fills mid-slab. */
+/** Boy + school + girl — three transparent PNGs, bottom of frost slab. */
 export function SplashKids() {
+  const { height } = useWindowDimensions();
+  const kidH = Math.round(height * 0.30);
+  const schoolH = Math.round(kidH * 0.78);
+
   return (
-    <View style={styles.wrap} accessibilityElementsHidden>
-      <Image source={splashKidsSource} style={styles.art} resizeMode="contain" />
+    <View style={styles.scene} accessibilityElementsHidden>
+      <View style={styles.side}>
+        <Image
+          source={splashBoySource}
+          style={[styles.kid, { height: kidH }]}
+          resizeMode="contain"
+        />
+      </View>
+      <View style={styles.center}>
+        <Image
+          source={splashSchoolSource}
+          style={[styles.school, { height: schoolH }]}
+          resizeMode="contain"
+        />
+      </View>
+      <View style={styles.side}>
+        <Image
+          source={splashGirlSource}
+          style={[styles.kid, { height: kidH }]}
+          resizeMode="contain"
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
+  scene: {
     alignSelf: 'stretch',
-    alignItems: 'center',
+    flexDirection: 'row',
+    alignItems: 'flex-end',
     justifyContent: 'center',
     flexGrow: 1,
     flexShrink: 0,
-    minHeight: 260,
-    backgroundColor: 'transparent',
+    minHeight: 140,
+    paddingBottom: 4,
+    gap: 0,
   },
-  art: {
+  side: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  center: {
+    flex: 1.15,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: 8,
+  },
+  kid: {
     width: '100%',
-    height: 280,
-    backgroundColor: 'transparent',
+    maxWidth: 175,
+  },
+  school: {
+    width: '100%',
+    maxWidth: 210,
   },
 });
