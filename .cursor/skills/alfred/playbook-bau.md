@@ -57,6 +57,18 @@ Triage fast; ceremony off by default. Escalate only when blast radius demands it
 
 ---
 
+## Fox gates (BAU)
+
+| Trigger | Fox |
+|---------|-----|
+| Any code change | `--verify-evidence --source script` (Fox executes runner) |
+| User-visible fix | `--smoke` + `--converge` before demo |
+| Security/CVE | `--dependency-audit` · `--secret-scan` |
+| a11y regression | `--a11y-stamp` + `--a11y-check` |
+| Skip observability/backend | `--skip-field --field observability --reason "…"` (artifact required) |
+
+---
+
 ## Will not
 
 - Run full discovery for a typo fix

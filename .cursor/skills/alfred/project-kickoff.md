@@ -57,7 +57,7 @@ Alfred's voice — formal, honest, **one sentence per section**. **No ASCII bann
 
 **Opinion** — sound bits + top concern + v1 scope cap in one breath.
 
-**Workflow** — infer profile from brief (`workflow-profiles.md`): state **Profile: [saas-web | api | …]**, phase chain for *this* project (not every project gets design_system), and baseline features Alfred will propose (auth, RBAC, etc.). When stack is known, name skill layers Alfred will procure at architecture (from `skill-procurement-plan.md` / preset). One line: *Barbara is offered once after the feature-list draft, before idea approval, and once at a commit-grade architecture/ADR lock; say stress-test anytime.* Fox maintains `gothamFiles/.gate/workflow-checklist.md` — Alfred follows it every turn.
+**Workflow** — infer profile from brief (`workflow-profiles.md`): state **Profile: [saas-web | api | …]**, phase chain for *this* project (not every project gets design_system), and baseline features Alfred will propose (auth, RBAC, etc.). When stack is known, name skill layers Alfred will procure at architecture (from `skill-procurement-plan.md` / preset). One line: *Tower review is offered once after the feature-list draft and once at architecture lock — restate, duo stress-test, kill criteria; say stress-test anytime.* Fox maintains `gothamFiles/.gate/workflow-checklist.md` — Alfred follows it every turn.
 
 **Enforcement** — Soft / Manual / Strict (one sentence).
 
@@ -77,7 +77,17 @@ When Bruce attaches, pastes, or lists features (Excel, spreadsheet, bullets, PRD
 
 ---
 
-## When the brief is complete
+## When Solution Forge completed (`PROPOSED-SOLUTION.md` on disk)
+
+When Bruce says *proceed* after Solution Forge:
+
+1. Read `PROPOSED-SOLUTION.md` §8 implied capabilities — seed FEATURE_LIST; do not re-run persona forge unless Bruce asks *re-forge*
+2. Deliver kickoff debrief (opinion + workflow + enforcement) referencing the proposal
+3. On second *proceed* → discovery per `session-flow.md` (`playbook-discovery.md` **Option G**)
+
+---
+
+## When the brief is complete (greenfield, no prior forge)
 
 If gap scan → **zero UNKNOWN** for discovery:
 

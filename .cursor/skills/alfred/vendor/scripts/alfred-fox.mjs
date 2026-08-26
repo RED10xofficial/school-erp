@@ -51,6 +51,7 @@
  *   node scripts/alfred-fox.mjs --reconcile [--feature F2] [--json]
  *   node scripts/alfred-fox.mjs --tasks-export [--feature F2] [--provider gitlab|github] [--json]
  *   node scripts/alfred-fox.mjs --feature-commit [--feature F1] [--description "..."] [--json]
+ *   node scripts/alfred-fox.mjs --demo-approve --feature F2 [--notes "..."] [--json]
  *   node scripts/alfred-fox.mjs --fix-approve --slug checkout-oauth [--summary "..."] [--repro "..."] [--json]
  *   node scripts/alfred-fox.mjs --fix-pending --slug checkout-oauth [--summary "..."] [--repro "..."] [--json]
  *   node scripts/alfred-fox.mjs --fix-commit --slug checkout-oauth [--description "..."] [--scope checkout] [--json]
@@ -63,15 +64,18 @@
  *   node scripts/alfred-fox.mjs --mr-body [--feature F2] [--provider gitlab|github] [--json]
  *   node scripts/alfred-fox.mjs --release-tag [--milestone M1] [--apply] [--tag v1.2.0] [--json]
  *   node scripts/alfred-fox.mjs --story-shard --feature F2 --task T1 [--json]
+ *   node scripts/alfred-fox.mjs --development-gate|--dev-gate [--feature F2] [--json]
  *   node scripts/alfred-fox.mjs --ide-rules [--json]
  *   node scripts/alfred-fox.mjs --environment-scan [--json]
- *   node scripts/alfred-fox.mjs --graphify-scan [--json]
- *   node scripts/alfred-fox.mjs --graphify-install [--json]
+ *   node scripts/alfred-fox.mjs --cbm-scan [--json]
+ *   node scripts/alfred-fox.mjs --cbm-install [--json] [--force]
  *   node scripts/alfred-fox.mjs --workflow-override --step vicki_research|harper_prfaq|grill|tower_review --value pending|done|skip [--json]
- *   node scripts/alfred-fox.mjs --context-audit [--force] [--json]
+ *   node scripts/alfred-fox.mjs --ram-safe [--check] [--json]
+ *   node scripts/alfred-fox.mjs --ram-safe-restore [--json]
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
+import { installAlfredRules } from './alfred-rules.mjs';
 import { spawnSync } from 'child_process';
 import {
   root,
@@ -135,6 +139,11 @@ import {
   runSastCheck,
   runLicenseCheck,
   runAccessibilityEvidenceCheck,
+  writeA11yEvidence,
+  writeSkipArtifact,
+  executeVerifyClaim,
+  taskPassRequiresVerify,
+  validateReceiptEvidence,
   runPerformanceRegressionCheck,
   runContradictionScan,
   runSkillVersionCheck,
@@ -152,6 +161,7 @@ import {
   parseFeatures,
   runAutoCommitForTask,
   runFeatureCommit,
+  recordDemoApproval,
   recordFixApproval,
   runFixCommit,
   writeFixPending,
@@ -173,8 +183,18 @@ import {
   scanEnvironmentProcurementGaps,
   inferEnvironmentProcurementPlan,
   detectWorkspaceMcps,
-  installGraphify,
-  scanGraphify,
+  detectMcpJsonServers,
+  detectInstalledCursorPlugins,
+  detectCursorAgents,
+  detectCursorCommands,
+  syncEnvironmentManifestDetection,
+  buildRobinReviewerTasks,
+  installCbm,
+  scanCbm,
+  setAlfredConfigKey,
+  inspectRamSafeConfig,
+  applyRamSafeConfig,
+  restoreRamSafeConfig,
   computeCodeFingerprint,
   hashEvidenceArtifacts,
   writeKickoffResearchBundle,
@@ -182,6 +202,7 @@ import {
   runPlanCheck,
   runAcTestCheck,
   runContractCheck,
+  runDevelopmentCompletionGate,
   generateMrBody,
   runReleaseTag,
   writeWorkflowOverride,
@@ -199,32 +220,226 @@ const getArg = (name) => {
 const jsonOut = flags.has('--json');
 const quiet = flags.has('--quiet');
 
+const FOX_OPTION_FLAGS = new Set([
+  'json',
+  'quiet',
+  'fix',
+  'force',
+  'apply',
+  'check',
+  'recompute',
+  'full-cave',
+  'tdd',
+  'feature',
+  'claim',
+  'exit',
+  'summary',
+  'source',
+  'command',
+  'tdd-red-exit',
+  'tdd-green-exit',
+  'tdd-log-hash',
+  'input',
+  'report',
+  'report-hash',
+  'scores',
+  'verdict',
+  'baseline',
+  'current',
+  'max-regression',
+  'new-declaration',
+  'pass',
+  'tokens',
+  'duration-ms',
+  'duration',
+  'sub-step',
+  'reason',
+  'artifacts',
+  'size',
+  'collaboration',
+  'name',
+  'email',
+  'files',
+  'robin',
+  'deliverable',
+  'slug',
+  'repro',
+  'description',
+  'scope',
+  'provider',
+  'milestone',
+  'tag',
+  'task',
+  'step',
+  'value',
+  'runner',
+  'serious',
+  'critical',
+  'evidence-hash',
+  'field',
+  'cr',
+  'notes',
+  'add',
+  'approved-by',
+  'packages',
+  'library-ids',
+  'query-hash',
+  'categories',
+  'category',
+  'sub_step',
+  'results-file',
+  'results',
+  'track',
+  'spec-verdict',
+  'quality-verdict',
+  'f',
+  'executor',
+  'text',
+  'message',
+  'overwrite',
+  'dry-run',
+  'strict',
+  'light',
+  'full',
+  'write-cave',
+  'json-out',
+]);
+
+const FOX_COMMAND_FLAGS = new Set([
+  'orient',
+  'context',
+  'doctor',
+  'verify-evidence',
+  'spot-verify',
+  'smoke',
+  'analyze',
+  'converge',
+  'graph-check',
+  'requirements',
+  'design-gate',
+  'design-critique',
+  'impeccable-audit',
+  'design-spot-verify',
+  'rendered-quality',
+  'robin-payloads',
+  'rework',
+  'docs-reconciled',
+  'confirm-team',
+  'who',
+  'team-status',
+  'reserve',
+  'release',
+  'conflict-check',
+  'handoffs',
+  'dependency-audit',
+  'secret-scan',
+  'sast',
+  'license-check',
+  'a11y-check',
+  'a11y',
+  'a11y-stamp',
+  'skip-field',
+  'perf-check',
+  'perf-regression',
+  'contradiction-scan',
+  'skill-versions',
+  'tasks',
+  'feature-commit',
+  'demo-approve',
+  'fix-approve',
+  'fix-commit',
+  'fix-pending',
+  'wave',
+  'wave-barrier',
+  'robin-barrier',
+  'discover-standards',
+  'demo-pack',
+  'change-init',
+  'change-archive',
+  'cr-init',
+  'cr-approve',
+  'cr-archive',
+  'client-accept',
+  'worktree-merge',
+  'map',
+  'reconcile',
+  'tasks-export',
+  'stuck',
+  'clarify',
+  'research',
+  'plan-check',
+  'ac-test-check',
+  'contract-check',
+  'mr-body',
+  'release-tag',
+  'development-gate',
+  'dev-gate',
+  'story-shard',
+  'ide-rules',
+  'context-bytes',
+  'headless',
+  'environment-scan',
+  'cbm-scan',
+  'cbm-install',
+  'ram-safe',
+  'ram-safe-restore',
+  'workflow-override',
+  'context-audit',
+  'stamp-context7',
+  'guardrails',
+]);
+
+function assertKnownFoxFlags() {
+  const unknown = [...flags].filter((f) => {
+    const name = f.slice(2).split('=')[0];
+    return !FOX_OPTION_FLAGS.has(name) && !FOX_COMMAND_FLAGS.has(name);
+  });
+  if (!unknown.length) return true;
+  const result = { ok: false, error: `unknown flag(s): ${unknown.join(' ')}` };
+  if (jsonOut) console.log(JSON.stringify(result, null, 2));
+  else log(`Fox: ${result.error}`);
+  process.exitCode = 1;
+  return false;
+}
+
 function log(...a) {
   if (!quiet && !jsonOut) console.log(...a);
 }
 
-function runNextQuiet() {
-  spawnSync(process.execPath, ['scripts/alfred-next.mjs', '--quiet'], {
+function runNextQuiet(extraArgs = []) {
+  spawnSync(process.execPath, ['scripts/alfred-next.mjs', '--quiet', ...extraArgs], {
     cwd: root,
     encoding: 'utf8',
-    timeout: 20000,
+    timeout: 60000,
   });
+}
+
+function readWrittenOrientation(fallback = null) {
+  const orientPath = join(root, 'gothamFiles/.gate/orientation.json');
+  if (!existsSync(orientPath)) return fallback;
+  try {
+    return JSON.parse(readFileSync(orientPath, 'utf8'));
+  } catch {
+    return fallback;
+  }
 }
 
 function orient() {
   if (!flags.has('--recompute')) {
     const cached = orientationCacheValid();
     if (cached) {
-      cached.fox_tasks = ['orient-cached'];
-      if (jsonOut) console.log(JSON.stringify(cached, null, 2));
-      else if (!quiet) log('Fox orient — Bat-computer snapshot (cached, yaml unchanged)');
-      return cached;
+      runNextQuiet(['--preflight-only']);
+      const refreshed = readWrittenOrientation(cached) ?? cached;
+      refreshed.fox_tasks = ['orient-cached', 'alfred-next'];
+      refreshed.preflight_refreshed = true;
+      if (jsonOut) console.log(JSON.stringify(refreshed, null, 2));
+      else if (!quiet) log('Fox orient — Bat-computer snapshot (cached yaml, preflight refreshed)');
+      return refreshed;
     }
   }
 
   runNextQuiet();
-  const status = readStatus();
-  const orientPayload = buildOrientation(status);
+  const orientPayload = readWrittenOrientation() ?? buildOrientation(readStatus());
   orientPayload.fox_tasks = ['orient', 'alfred-next'];
   writeOrientation(orientPayload);
   if (jsonOut) console.log(JSON.stringify(orientPayload, null, 2));
@@ -351,7 +566,7 @@ function doctor(fix) {
     fixActions.push({ install: r.status === 0 ? 'ok' : 'fail' });
   }
 
-  const ok = checks.every((c) => c.ok || c.id === 'status');
+  const ok = checks.every((c) => c.ok);
   const result = { ok, checks, fixActions, gate: gate.verdict };
   if (jsonOut) console.log(JSON.stringify(result, null, 2));
   else {
@@ -367,6 +582,27 @@ function verifyEvidence() {
   const summary = getArg('summary') ?? '';
   const source = getArg('source') ?? 'agent_report';
   const feature = getArg('feature') ?? readStatus()?.feature ?? null;
+  if (Number(exitCode) === 0 && !['script', 'fox_spot_verify', 'fox_script_verify'].includes(source)) {
+    const result = {
+      recorded: false,
+      error:
+        'PASS verify evidence requires --source script with a real terminal exit code this turn (or run Fox --spot-verify to upgrade existing evidence)',
+    };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(result.error);
+    process.exitCode = 1;
+    return result;
+  }
+  if (source === 'alfred_estimate') {
+    const result = {
+      recorded: false,
+      error: 'alfred_estimate cannot stamp verify evidence — run the command and pass --source script',
+    };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(result.error);
+    process.exitCode = 1;
+    return result;
+  }
   const wantsTdd = flags.has('--tdd');
   const tddRedExit = getArg('tdd-red-exit');
   const tddGreenExit = getArg('tdd-green-exit');
@@ -394,25 +630,49 @@ function verifyEvidence() {
     }
     tddRedGreen = true;
   }
+  let executed = null;
+  if (source === 'script' && Number(exitCode) === 0) {
+    executed = executeVerifyClaim(claim, feature, getArg('command'));
+    if (executed.error) {
+      const result = { recorded: false, error: executed.error };
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else log(result.error);
+      process.exitCode = 1;
+      return result;
+    }
+    if (Number(executed.actual) !== Number(exitCode)) {
+      const result = {
+        recorded: false,
+        error: `Fox executed ${executed.cmd ?? claim} — exit ${executed.actual}, not claimed ${exitCode}`,
+      };
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else log(result.error);
+      process.exitCode = 1;
+      return result;
+    }
+  }
   writeVerifyEvidence({
     claim,
     exit: exitCode,
     summary,
-    source,
+    source: executed?.source ?? source,
     feature,
     tdd_red_green: tddRedGreen,
     tdd_red_exit: tddRedExit != null ? Number(tddRedExit) : null,
     tdd_green_exit: tddGreenExit != null ? Number(tddGreenExit) : null,
     tdd_log_hash: getArg('tdd-log-hash') ?? null,
+    executed_command: executed?.cmd ?? getArg('command') ?? null,
+    script_executed_at: executed ? new Date().toISOString() : null,
   });
   const result = {
     recorded: true,
     claim,
     exit: exitCode,
     summary,
-    source,
+    source: executed?.source ?? source,
     feature,
     tdd_red_green: tddRedGreen,
+    executed_command: executed?.cmd ?? null,
   };
   if (jsonOut) console.log(JSON.stringify(result, null, 2));
   else log(`Fox evidence logged: ${claim} exit ${exitCode} — ${summary}`);
@@ -449,14 +709,38 @@ function smoke() {
     code_fingerprint: computeCodeFingerprint(root),
     smoke_required: config?.smoke_required === 'true' || config?.smoke_required === true,
     web_app: projectType === 'web-app',
+    platform: supplied.platform ?? (projectType === 'web-app' ? 'web' : projectType || null),
     agent: 'Use browser MCP: snapshot PRD critical paths, save screenshots here',
     paths: [`gothamFiles/.gate/demo-${fid}/`],
     status: supplied.status ?? 'pending',
     ac_paths: supplied.ac_paths ?? [],
     screenshots: supplied.screenshots ?? [],
     screenshot_artifacts: hashEvidenceArtifacts(supplied.screenshots ?? []),
+    reference_pairs: supplied.reference_pairs ?? [],
+    reference_pair_artifacts: hashEvidenceArtifacts(
+      (supplied.reference_pairs ?? []).flatMap((p) =>
+        [p?.built_screenshot, p?.ref_path].filter(Boolean)
+      )
+    ),
     source: supplied.source ?? (input ? input : 'pending'),
+    runner: getArg('runner') ?? supplied.runner ?? null,
   };
+  if (String(checklist.status).toLowerCase() === 'pass') {
+    if (!checklist.runner || String(checklist.runner).trim().length < 2) {
+      const result = { ok: false, error: 'pass --runner (browser-mcp|playwright|manual-smoke|…) when status is pass' };
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else log(result.error);
+      process.exitCode = 1;
+      return result;
+    }
+    if (!checklist.source || /^(alfred|agent|pending|estimate)/i.test(String(checklist.source))) {
+      const result = { ok: false, error: 'pass --source with independent smoke output (not agent_report)' };
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else log(result.error);
+      process.exitCode = 1;
+      return result;
+    }
+  }
   const prd = join(root, 'gothamFiles/docs/features');
   writeJsonAtomic(join(dir, 'smoke-checklist.json'), checklist);
   if (jsonOut) console.log(JSON.stringify(checklist, null, 2));
@@ -609,7 +893,15 @@ function designCritiqueStamp() {
     process.exitCode = 1;
     return result;
   }
-  const verdict = getArg('verdict') ?? 'PASS';
+  const verdictRaw = getArg('verdict');
+  if (!verdictRaw) {
+    const result = { ok: false, error: '--verdict PASS|FAIL|CONCERNS required (no default PASS)' };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(`Fox design critique: ${result.error}`);
+    process.exitCode = 1;
+    return result;
+  }
+  const verdict = verdictRaw;
   const payload = writeDesignCritique(fid, verdict, {
     summary: getArg('summary') ?? '',
     reportPath: getArg('report'),
@@ -632,7 +924,15 @@ function impeccableAuditStamp() {
     process.exitCode = 1;
     return result;
   }
-  const verdict = getArg('verdict') ?? 'PASS';
+  const verdictRaw = getArg('verdict');
+  if (!verdictRaw) {
+    const result = { ok: false, error: '--verdict PASS|FAIL|CONCERNS required (no default PASS)' };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(`Fox impeccable audit: ${result.error}`);
+    process.exitCode = 1;
+    return result;
+  }
+  const verdict = verdictRaw;
   const payload = writeImpeccableAudit(fid, verdict, {
     summary: getArg('summary') ?? '',
     reportPath: getArg('report'),
@@ -865,6 +1165,21 @@ function waveCmd() {
   return payload;
 }
 
+function demoApproveCmd() {
+  const fid = getArg('feature') || getArg('f') || readStatus()?.feature;
+  if (!fid || !isValidFeatureId(fid)) {
+    const result = { ok: false, error: 'pass --feature F2' };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(`Fox demo-approve failed: ${result.error}`);
+    return result;
+  }
+  const result = recordDemoApproval(fid, { notes: getArg('notes') || '', source: 'fox' });
+  if (jsonOut) console.log(JSON.stringify(result, null, 2));
+  else if (result.ok) log(`Fox demo-approve ${fid}: ${result.approval}`);
+  else log(`Fox demo-approve failed: ${result.error}`);
+  return result;
+}
+
 function featureCommitCmd() {
   const status = readStatus();
   const fid = getArg('feature') ?? status?.feature;
@@ -1006,7 +1321,27 @@ function tasksCmd() {
   if (passId) {
     const before = readFeatureTasks(fid);
     taskTitle = before?.tasks?.find((t) => t.id === passId)?.title ?? passId;
-    markFeatureTaskPass(fid, passId);
+    if (taskPassRequiresVerify(subStep)) {
+      const receipt = validateReceiptEvidence({ feature: fid });
+      if (!receipt.ok) {
+        const result = { ok: false, error: `task pass blocked — ${receipt.message}` };
+        if (jsonOut) console.log(JSON.stringify(result, null, 2));
+        else log(result.error);
+        process.exitCode = 1;
+        return result;
+      }
+    }
+    const marked = markFeatureTaskPass(fid, passId, {
+      require_verify: taskPassRequiresVerify(subStep),
+      feature: fid,
+    });
+    if (!marked.ok) {
+      const result = { ok: false, error: marked.error ?? 'task pass failed' };
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else log(result.error);
+      process.exitCode = 1;
+      return result;
+    }
     const tokensRaw = getArg('tokens');
     const durationRaw = getArg('duration-ms') ?? getArg('duration');
     recordGraphNodeTelemetry({
@@ -1230,10 +1565,21 @@ function robinBarrierCmd() {
     if (jsonOut) console.log(JSON.stringify(result, null, 2));
     return result;
   }
-  const spec = getArg('spec-verdict') ?? 'PASS';
-  const quality = getArg('quality-verdict') ?? 'PASS';
+  const spec = getArg('spec-verdict');
+  const quality = getArg('quality-verdict');
+  if (!spec || !quality) {
+    const result = {
+      ok: false,
+      error: 'pass --spec-verdict PASS|FAIL --quality-verdict PASS|FAIL (no defaults)',
+    };
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(`Fox robin-barrier: ${result.error}`);
+    process.exitCode = 1;
+    return result;
+  }
   const deliverable = getArg('deliverable');
-  const merged = flags.has('--merged') || spec === 'PASS' && quality === 'PASS';
+  const merged =
+    flags.has('--merged') && String(spec).toUpperCase() === 'PASS' && String(quality).toUpperCase() === 'PASS';
   const barrier = runRobinBarrier(fid, robin, {
     task: getArg('task'),
     deliverables: deliverable ? [deliverable] : [],
@@ -1268,13 +1614,18 @@ function worktreeMergeCmd() {
       duration_ms: Number(getArg('duration-ms') ?? getArg('duration') ?? 0),
       measured: getArg('tokens') != null || getArg('duration-ms') != null || getArg('duration') != null,
     });
-    runRobinBarrier(fid, robin, {
-      task: result.merged ?? deliverable,
-      deliverables: deliverable ? [deliverable] : result.merged ? [result.merged] : [],
-      merged: true,
-      reviewers: { spec: 'PASS', quality: 'PASS' },
-      verdict: 'PASS',
-    });
+    const spec = getArg('spec-verdict');
+    const quality = getArg('quality-verdict');
+    if (spec && quality) {
+      runRobinBarrier(fid, robin, {
+        task: result.merged ?? deliverable,
+        deliverables: deliverable ? [deliverable] : result.merged ? [result.merged] : [],
+        merged: true,
+        reviewers: { spec, quality },
+        verdict:
+          String(spec).toUpperCase() === 'PASS' && String(quality).toUpperCase() === 'PASS' ? 'PASS' : 'FAIL',
+      });
+    }
   }
   if (jsonOut) console.log(JSON.stringify(result, null, 2));
   else log(`Fox worktree merge: ${result.ok ? result.merged : result.reason}`);
@@ -1503,6 +1854,7 @@ function ideRulesCmd() {
 }
 
 function main() {
+  if (!assertKnownFoxFlags()) return;
   const suppliedFeature = getArg('feature');
   if (suppliedFeature && !isValidFeatureId(suppliedFeature)) {
     const result = { ok: false, error: 'invalid feature id — expected F followed by a positive integer' };
@@ -1638,6 +1990,39 @@ function main() {
     qualityToolCmd(runAccessibilityEvidenceCheck(getArg('feature') ?? readStatus()?.feature), 'accessibility');
     return;
   }
+  if (flags.has('--a11y-stamp')) {
+    const fid = getArg('feature') ?? readStatus()?.feature;
+    const input = getArg('input');
+    let supplied = {};
+    if (input && existsSync(join(root, input))) {
+      try {
+        supplied = JSON.parse(readFileSync(join(root, input), 'utf8'));
+      } catch {
+        supplied = {};
+      }
+    }
+    const result = writeA11yEvidence(fid, {
+      runner: getArg('runner') ?? supplied.runner,
+      source: getArg('source') ?? supplied.source,
+      serious: getArg('serious') ?? supplied.serious ?? 0,
+      critical: getArg('critical') ?? supplied.critical ?? 0,
+      evidence_hash: getArg('evidence-hash') ?? supplied.evidence_hash ?? null,
+    });
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(result.ok ? `Fox a11y evidence: ${result.path}` : result.error);
+    if (!result.ok) process.exitCode = 1;
+    return;
+  }
+  if (flags.has('--skip-field')) {
+    const fid = getArg('feature') ?? readStatus()?.feature;
+    const field = getArg('field');
+    const reason = getArg('reason') ?? getArg('summary') ?? '';
+    const result = writeSkipArtifact(fid, field, reason);
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else log(result.ok ? `Fox skip artifact: ${result.path}` : result.error);
+    if (!result.ok) process.exitCode = 1;
+    return;
+  }
   if (flags.has('--perf-check') || flags.has('--perf-regression')) {
     qualityToolCmd(
       runPerformanceRegressionCheck(
@@ -1663,6 +2048,11 @@ function main() {
   }
   if (flags.has('--feature-commit')) {
     featureCommitCmd();
+    return;
+  }
+  if (flags.has('--demo-approve')) {
+    const r = demoApproveCmd();
+    if (!r.ok) process.exitCode = 1;
     return;
   }
   if (flags.has('--fix-approve')) {
@@ -1775,9 +2165,15 @@ function main() {
     const status = readStatus();
     const plan = inferEnvironmentProcurementPlan(status?.text ?? '');
     const gaps = scanEnvironmentProcurementGaps(status?.text ?? '');
+    const manifestSync = syncEnvironmentManifestDetection(plan);
     const payload = {
       mcp_servers: detectWorkspaceMcps(),
       mcp_detected: plan.mcp_detected,
+      plugins_detected: plan.plugins_detected ?? {},
+      installed_cursor_plugins: plan.installed_cursor_plugins ?? [],
+      cursor_agents: plan.cursor_agents ?? [],
+      cursor_commands: plan.cursor_commands ?? [],
+      manifest_sync: manifestSync,
       ready: plan.ready,
       items: plan.items,
       gaps: gaps.gaps,
@@ -1789,24 +2185,77 @@ function main() {
     }
     return;
   }
-  if (flags.has('--graphify-scan')) {
+  if (flags.has('--cbm-scan')) {
     const status = readStatus();
-    const payload = scanGraphify({ statusText: status?.text ?? '' });
+    const payload = scanCbm(root, { statusText: status?.text ?? '' });
     if (jsonOut) console.log(JSON.stringify(payload, null, 2));
     else {
       log(
-        `Fox graphify: offer=${payload.offer.offer} estate=${payload.offer.estate_files ?? 0} installed=${payload.state.installed}`
+        `Fox CBM: offer=${payload.offer.offer} reason=${payload.offer.reason} ready=${payload.state.ready} binary_missing_local=${payload.state.binary_missing_local}`
       );
     }
     return;
   }
-  if (flags.has('--graphify-install')) {
-    const result = installGraphify({ codeOnly: !flags.has('--with-docs') });
+  if (flags.has('--cbm-install')) {
+    (async () => {
+      const result = await installCbm(root, { force: flags.has('--force') });
+      if (result.ok) {
+        setAlfredConfigKey('codebase_memory_enabled', true);
+        setAlfredConfigKey('codebase_memory_skipped', false);
+        const skillRoot = join(root, '.cursor/skills/alfred');
+        const vendorRoot = join(skillRoot, 'vendor');
+        if (existsSync(skillRoot)) {
+          installAlfredRules({ root, vendorRoot, skillRoot, prune: true });
+        }
+      }
+      // Never mutate alfred.toml on failure — team policy stays intact; Bruce retries or uses custom.user.toml.
+      if (jsonOut) console.log(JSON.stringify(result, null, 2));
+      else if (result.ok) {
+        log(`Fox CBM: ${result.message}`);
+        if (result.team_note) log(`  ${result.team_note}`);
+        if (result.commit_hint?.length) log(`  Commit: ${result.commit_hint.join(', ')} (not .cursor/bin/)`);
+      } else {
+        log(`Fox CBM: ${result.error} — ${result.message}`);
+        if (result.retry) log(`  Retry: ${result.retry}`);
+        if (result.team_note) log(`  ${result.team_note}`);
+      }
+      process.exit(result.ok ? 0 : 1);
+    })();
+    return;
+  }
+  if (flags.has('--ram-safe-restore')) {
+    const result = restoreRamSafeConfig();
     if (jsonOut) console.log(JSON.stringify(result, null, 2));
     else if (result.ok) {
-      log(`Fox graphify: installed (Python ${result.python}) — ${result.message}`);
+      log('Fox RAM profile: restored from backup');
+      for (const change of result.restored ?? []) log(`  ${change.file} · ${change.key}: ${change.from} → ${change.to}`);
+      if (result.orient?.action === 'cleared') log('  Orient cache cleared — run --orient or say Alfred ready');
     } else {
-      log(`Fox graphify: ${result.error} — ${result.message}`);
+      log(`Fox RAM restore: ${result.message ?? result.error}`);
+    }
+    process.exit(result.ok ? 0 : 1);
+    return;
+  }
+  if (flags.has('--ram-safe')) {
+    const result = flags.has('--check') ? inspectRamSafeConfig() : applyRamSafeConfig();
+    if (jsonOut) console.log(JSON.stringify(result, null, 2));
+    else if (flags.has('--check')) {
+      log(`Fox RAM profile: ${result.ok ? 'safe' : 'hanging risk'}`);
+      for (const issue of result.issues ?? []) log(`  ${issue}`);
+      for (const override of result.override_sources ?? []) {
+        log(`  ${override.file}: ${override.key}=${override.from} (want ${override.to})`);
+      }
+      if (!result.ok) log(`  Apply: ${result.apply}  ·  or say: system is hanging`);
+    } else {
+      log(`Fox RAM profile: ${result.ok ? 'applied' : 'still at risk'}`);
+      for (const change of result.changed ?? []) log(`  ${change.file} · ${change.key}: ${change.from} → ${change.to}`);
+      if (!(result.changed ?? []).length) log('  already RAM-safe');
+      if (result.blocking_files?.length) {
+        for (const file of result.blocking_files) log(`  Still at risk — inspect ${file}`);
+      }
+      if (result.orient?.action === 'cleared') log('  Orient cache cleared — run --orient or say Alfred ready');
+      log('  Explicit gate keys unchanged (coverage/smoke/converge/fox_lock).');
+      if ((result.changed ?? []).length) log(`  Restore prior: ${result.restore ?? 'node scripts/alfred-fox.mjs --ram-safe-restore'}`);
     }
     process.exit(result.ok ? 0 : 1);
     return;
@@ -1872,6 +2321,20 @@ function main() {
   if (flags.has('--contract-check')) {
     contractCheckCmd();
     return;
+  }
+  if (flags.has('--development-gate') || flags.has('--dev-gate')) {
+    const status = readStatus();
+    const fid = getArg('feature') ?? status?.feature;
+    if (!fid) {
+      if (jsonOut) console.log(JSON.stringify({ ok: false, issues: ['pass --feature F2'] }));
+      else log('Fox development-gate: need --feature F2');
+      process.exit(1);
+    }
+    const result = runDevelopmentCompletionGate(fid, status?.text ?? '');
+    writeGateArtifact('development', fid, result);
+    if (jsonOut) console.log(JSON.stringify({ feature: fid, ...result }, null, 2));
+    else log(`Fox development-gate ${fid}: ${result.verdict}`);
+    process.exit(result.verdict === 'PASS' ? 0 : 1);
   }
   if (flags.has('--story-shard')) {
     storyShardCmd();

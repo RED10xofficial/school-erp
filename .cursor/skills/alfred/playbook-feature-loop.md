@@ -18,8 +18,8 @@ Alfred must **not** write scaffold, folders, `package.json`, or product code unt
 | Discovery | `phases.discovery.status: done` · `FEATURE_LIST.md` exists · **F1 = foundation** |
 | Open questions | `OPEN_QUESTIONS.md` has zero unresolved items · `open_questions[]` empty in yaml |
 | **PRD (mandatory)** | `phases.prd.status: done` · **`gothamFiles/docs/features/F*.md` per feature** — Fox Lock blocks code/tests until every PRD exists |
-| Architecture | `phases.architecture.status: done` · `ARCHITECTURE.md`, `DATABASE.md`, `DX_SETUP.md`, `CICD.md`, `OBSERVABILITY.md`, `SECURITY.md`, `TEST_STRATEGY.md` |
-| Cave | `architecture.cave_inspection: pass` · skill manifest approved |
+| Architecture | `phases.architecture.status: done` · Fox `requiredArchitectureDocNames()` on disk (tier-aware — micro: `ARCHITECTURE.md` + `DX_SETUP.md`; lite: core set + DATABASE/CICD/OBSERVABILITY only when N/A flags absent; standard: full seven-doc set) |
+| Cave | `architecture.cave_inspection: pass` · skill/env manifests approved when `procurementGatesRequired()` (micro/nano/lite express may skip) |
 
 **Excel / spreadsheet input:** Bruce's rows become `FEATURE_LIST.md` in **discovery** — not a shortcut to sub-step 3. Same rule for any pasted or listed features.
 
@@ -72,8 +72,9 @@ Alfred checks for parallel opportunities at the start of each feature milestone 
 | Backend shell | Hono/Express/FastAPI app boots; modular route folders; env/config pattern |
 | Database | Drizzle/Prisma config; migration runner; empty or baseline migration |
 | Cloud bindings | `wrangler.toml` D1/R2/KV bindings (if Cloudflare); `.env.example` |
-| Frontend shell | React/Vue app boots; router stub; feature-folder layout per CONSTRAINTS |
-| Styling | **Derive from CONSTRAINTS.md `stack.frontend`:** Tailwind v4 (verify via Context7: `@import "tailwindcss"`, `@tailwindcss/vite`, tokens in `@theme { }` from DESIGN-TOKENS.md) / plain CSS custom properties if no Tailwind declared / CSS Modules / styled-components / UnoCSS -- follow CONSTRAINTS exactly; never impose Tailwind on a non-Tailwind stack |
+| Frontend shell | React/Vue app boots; router stub; feature-folder layout per CONSTRAINTS — when `web` in `delivery_surfaces` |
+| Mobile shell | Expo / RN app boots under `surface_paths.mobile` (e.g. `apps/mobile`) — when `mobile` in `delivery_surfaces`; skip if mobile-only sets `project.type: mobile` at repo root |
+| Styling | **Derive from CONSTRAINTS.md `stack.frontend`:** Tailwind v4 (verify via Context7: `@import "tailwindcss"`, `@tailwindcss/vite`, tokens in `@theme { }` from DESIGN-TOKENS.md) / NativeWind on RN / plain CSS custom properties if no Tailwind declared / CSS Modules / styled-components / UnoCSS -- follow CONSTRAINTS exactly; never impose Tailwind on a non-Tailwind stack |
 | DX | ESLint + Prettier (or stack equivalent); `yarn lint` / `yarn typecheck` scripts |
 | Git hooks | Husky + lint-staged (or lefthook) per `DX_SETUP.md`; pre-commit runs lint on staged files |
 | CI | Pipeline file stub runs lint + test (may be extended in CICD.md) |
@@ -98,28 +99,34 @@ Alfred checks for parallel opportunities at the start of each feature milestone 
 
 **F1 performance baseline (on demo_approved):**
 
-Fox captures baseline immediately after Bruce approves F1 and writes `gothamFiles/.gate/perf-baseline.json`:
+Fox captures baseline immediately after Bruce approves F1 and writes `gothamFiles/.gate/perf-baseline.json` — **fields depend on `delivery_surfaces`**:
 
 ```json
 {
   "captured_at": "ISO",
+  "surfaces": ["web", "api", "mobile"],
   "health_p50_ms": N,
   "health_p95_ms": N,
   "js_bundle_kb": N,
-  "css_bundle_kb": N
+  "css_bundle_kb": N,
+  "metro_bundle_kb": N,
+  "notes": "mobile binary size audited at production_readiness (Solstice)"
 }
 ```
 
-Commands (adapt per stack):
+Commands (adapt per stack / skip surfaces not present):
 ```bash
-# Health latency (curl 10 times, median)
+# API — health latency (when api in delivery_surfaces)
 for i in {1..10}; do curl -o /dev/null -s -w "%{time_total}\n" http://localhost:PORT/health; done
 
-# Bundle size
+# Web — bundle size (when web in delivery_surfaces)
 du -k dist/*.js dist/*.css 2>/dev/null || du -k .next/static/chunks/*.js 2>/dev/null
+
+# Mobile — Metro JS bundle proxy (when mobile in delivery_surfaces; APK/IPA at Solstice)
+# npx react-native bundle … or expo export — record metro_bundle_kb
 ```
 
-Sub-step 5.5 milestone perf gate compares against this baseline. If baseline capture fails (no server): log `perf-baseline: skipped` and continue.
+Converge §17 compares web/api baselines only. Mobile binary/cold-start ship checks run at **production_readiness**. If baseline capture fails (no server): log `perf-baseline: skipped` and continue.
 
 ---
 
@@ -140,14 +147,16 @@ Product features begin at F2. Next: F2 design prep (sub-step 0). Alfred proceeds
 
 *"The interface intent is decided before the foundation, Master Bruce. We build it once in React — not twice in HTML."*
 
-**Skip when:** `project.type: api / cli / library` OR PRD has no `## Screens` ACs (feature is backend-only with no user-facing surface). Set `features[FN].design: skipped` in yaml.
+**Skip when:** no UI delivery surface (`delivery_surfaces` lacks `web`/`mobile`/`desktop`, or type is api/cli/library-only) OR PRD has no `## Screens` ACs (feature is backend-only with no user-facing surface). Set `features[FN].design: skipped` in yaml.
 
 **Executor:** **Stephanie Brown** — briefing in `robins.md`. Alfred synthesises when she reports back.
 
 Read **`design-tone.md`** (Steps 5–6). **Do not** create HTML mockups. Map screens in PRD; visual approval happens at demo (sub-step 5).
 
+**When `design_sources.images[]` or refs exist under `gothamFiles/design/refs/`:** load **`design-image-import.md` first** — persist uploads → triage → fidelity ask → deep extract → write `gothamFiles/.gate/FN-image-map.json` → map PRD screens.
+
 ```
-Alfred, read @.cursor/skills/alfred/design-tone.md @gothamFiles/docs/DESIGN.md
+Alfred, read @.cursor/skills/alfred/design-tone.md @.cursor/skills/alfred/design-image-import.md @gothamFiles/docs/DESIGN.md
        @gothamFiles/docs/features/FN-[name].md @gothamFiles/docs/DESIGN_SYSTEM.md
        @.cursor/skills/impeccable/SKILL.md   # when impeccable_required (default)
 
@@ -163,9 +172,10 @@ Update project-status.yml features[FN].design: true when screen mapping is compl
 
 **Intent lock (before sub-step 1):**
 1. Five-bullet reflect-back to Bruce: what · who · done-when · out of scope · security touch
-2. Bruce *proceed* or one correction — then set `requirements_clarity: pass`
-3. Write `gothamFiles/docs/features/FN-[name].execution.md` from template (`templates/FN.execution.md.stub`) — LEAN loops `@` this instead of full PRD when present
-4. Set `execution_doc: true` in yaml
+2. Write `gothamFiles/docs/reflect-back/FN-reflect-back.md` (Fox gate requires disk file)
+3. Bruce *proceed* or one correction — then set `requirements_clarity: pass`
+4. Write `gothamFiles/docs/features/FN-[name].execution.md` from template (`templates/FN.execution.md.stub`) — LEAN loops `@` this instead of full PRD when present
+5. Set `execution_doc: true` in yaml
 
 Visual sign-off: demo sub-step 5 — Bruce patches via design-tone.md Step 6.
 Optional: gothamFiles/.approvals/FN.design after Bruce approves at demo.
@@ -288,11 +298,11 @@ Update project-status.yml features[FN].tests: true
 **Skip entirely when ANY of:**
 - `alfred.toml → e2e_required = false` (project-wide — Alfred sets this file, not scripts)
 - `TEST_STRATEGY.md → ## Pyramid → E2E: 0%` (api-only, CLI, library, headless)
-- `project.type` ≠ `web-app`
+- no `web` in `delivery_surfaces` (and type ≠ `web-app`)
 - `complexity: lite` (bat-signal track or gotham-lite)
 - No browser interaction in any feature AC
 
-**Run only when:** `project.type: web-app` AND `TEST_STRATEGY.md E2E% > 0` AND feature has a user-facing screen with a journey.
+**Run only when:** `web` in `delivery_surfaces` (or type `web-app`) AND `TEST_STRATEGY.md E2E% > 0` AND feature has a user-facing screen with a journey.
 
 ```
 Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/openapi/fN.yaml
@@ -352,6 +362,12 @@ Stop when: all FN tests pass and lint is clean.
 Max 5 iterations — then stop and report blockers. Do not continue.
 Branch: feature/fN-[name]
 
+**Fox gate (Alfred runs before `backend: true`):**
+```bash
+node scripts/alfred-fox.mjs --development-gate --feature FN
+```
+When a migration file is added: set `features[FN].migration_added: true` in yaml during sub-step 3, then after safety review set `migration_reviewed: true`. When project has a database: after query review set `query_review: true`. FAIL blocks `backend: true`.
+
 Update project-status.yml features[FN].backend: true when green.
 ```
 
@@ -392,7 +408,7 @@ Update project-status.yml features[FN].observability: true
 
 *"The interface is what Master Bruce shows the world. Make it count."*
 
-**Skip when:** `project.type: api / cli / library` OR this specific feature has no screen ACs (pure backend endpoint, background job, webhook handler). Set `features[FN].frontend: skipped` in yaml — not false.
+**Skip when:** no UI delivery surface OR this specific feature has no screen ACs (pure backend endpoint, background job, webhook handler). Set `features[FN].frontend: skipped` in yaml — not false. For multi-surface workspaces, implement the client(s) listed in the PRD (`web` and/or `mobile` paths).
 
 **Patrol mode** (same as sub-step 2): `sequential_dispatch: true` → implement pending frontend tasks in this chat one at a time (no Task fan-out); `Fox --tasks --pass Tn` after each. Else when `wave_opportunity` set → one fresh Task per pending entry → `--pass` → `--wave-barrier` (auto on last pass).
 
@@ -440,7 +456,7 @@ Update project-status.yml features[FN].frontend: true
 
 **Prefer maker ≠ checker.** Read `orientation.json → adversarial_review` first:
 
-- **`inline`** (laptop / `sequential_dispatch: true` / `max_parallel_tasks=1`) — **default on laptops.** Same-agent multi-persona review (independence reduced vs dual_task): voice Red Teamer, Security Auditor, Pragmatist as three full passes in this chat — not three sentences. Do **not** launch Bugbot/Security Task subagents. **Hard gate:** write `gothamFiles/.gate/FN-review.json` with `review_method: "inline_fallback"` and `findings_count` (number; 0 if clean) before setting `code_review: true`. Also log `review_method: inline_fallback` in verify-last.json.
+- **`inline`** (laptop / `sequential_dispatch: true` / `max_parallel_tasks=1`) — **default on laptops.** Same-agent multi-persona review (independence reduced vs dual_task): voice Red Teamer, Security Auditor, Pragmatist as three full passes in this chat — not three sentences. Do **not** launch Bugbot/Security Task subagents. **Dissent quota:** at least **two non-overlapping objections** across the three passes before PASS; if all three agree with no distinct risks → re-run Red Teamer once: *"Strongest reason this still fails in production — 100 words."* **Hard gate:** write `gothamFiles/.gate/FN-review.json` with `review_method: "inline_fallback"` and `findings_count` (number; 0 if clean) before setting `code_review: true`. Also log `review_method: inline_fallback` in verify-last.json.
 - **`dual_task`** — Fox dispatches two independent Task subagents (Bugbot + Security Review) in parallel. Alfred synthesises both reports. **Hard gate:** write `FN-review.json` with `bugbot_verdict`, `security_verdict`, `findings_count`, and `review_method: "dual_task"`.
 
 **Fox dispatch when `adversarial_review: dual_task` only:**
@@ -519,26 +535,26 @@ CODE QUALITY
 - [ ] Headlines pass word-swap test; no slop blocklist patterns (design-tone.md)
 - [ ] i18n (when `project.i18n: true`): zero hardcoded strings, RTL logical CSS, plural via library — per `engineering-gates.md` §11
 
-RESPONSIVE & PLATFORM (pick section by `project.type` in DESIGN.md)
+RESPONSIVE & PLATFORM (pick every section that matches `delivery_surfaces` — workspace may run more than one)
 
-**web-app** (when context ≠ desktop-only):
+**web** (`web` in `delivery_surfaces` or type `web-app`, when context ≠ desktop-only):
 - [ ] Layout at 375px, 768px, 1280px — no overflow or broken grid
 - [ ] Touch targets ≥ 44px at mobile viewport
 - [ ] Tables scroll or collapse on small screens
 
-**mobile** (`project.type: mobile`):
+**mobile** (`mobile` in `delivery_surfaces` or type `mobile`):
 - [ ] Safe area respected (notch, home indicator) on primary screens
 - [ ] Touch targets ≥ 44pt on all interactive elements
 - [ ] Tested on at least one physical device or accurate simulator frame
 - [ ] Tab bar / stack nav matches DESIGN.md navigation pattern
 - [ ] Demo evidence: `gothamFiles/.gate/demo-FN/smoke-checklist.json` with `platform: mobile` + screenshots
 
-**desktop** (`project.type: desktop`):
+**desktop** (`desktop` in `delivery_surfaces` or type `desktop`):
 - [ ] Min window width from DESIGN.md — layout does not clip
 - [ ] Keyboard focus order logical; primary actions reachable without mouse
 - [ ] Demo evidence: smoke checklist with `platform: desktop` + window screenshots
 
-**All UI types:**
+**All UI surfaces:**
 - [ ] No fixed-width containers that clip (`width: 347px` → `max-w-full` / flex)
 
 ACCESSIBILITY (when NFR.md WCAG ≠ none)
@@ -624,7 +640,9 @@ update docs → @theme/components → React, re-demo until approved.
 
 If `custom.toml → staging_demo = true`: Alfred confirms staging URL is live and smoke passes before accepting "I approve". Alfred asks Bruce for the staging URL on first feature if not in CICD.md.
 
-**Fox before demo (UI projects):** `--converge` → **`--graph-check`** before inviting Bruce. **Also:** `/impeccable audit` → `--impeccable-audit` → `/impeccable critique` → `--design-critique` (scores include `preflight`; add `motion` when depth ≠ none) → `--design-gate`. When `motion_craft` procured and depth ≠ none: run review-animations at 4.5 **before** critique stamp. Fix gaps; re-run until PASS.
+**Fox before demo (UI projects):** `/impeccable audit` → `--impeccable-audit` → `/impeccable critique` → `--design-critique` (scores include `preflight`; add `reference_match` when `FN-image-map.json` has High/Pixel fidelity; add `motion` when depth ≠ none) → `--design-gate` → **`--converge`** → **`--graph-check` only when `orientation.json → graph_engineering_effective: true`** before inviting Bruce. When `motion_craft` procured and depth ≠ none: run review-animations at 4.5 **before** critique stamp. Fix gaps; re-run until PASS.
+
+**Image-derived UI (High/Pixel):** capture built screenshots → write `reference_pairs[]` in `gothamFiles/.gate/demo-FN/smoke-checklist.json` (`ref_hash` + `built_hash` + `reference_match: PASS`) per `design-image-import.md` Step 10.
 
 **Graph block:** when `orientation.json → graph_pre_demo.pre_demo_ready: false`, Alfred Receipt `Blocker: graph — …` and repairs internally — do **not** ask Bruce to review until ready.
 
@@ -657,9 +675,9 @@ If issues found:
 
 *"Before we lock the feature away, Master Bruce — shall we confirm it also holds up in the staging cave?"*
 
-**Skip entirely when any of:** `project.type: api / cli / library`, `project.workflow_profile: internal-web`, no staging environment, or no external users.
+**Skip entirely when any of:** no UI delivery surface (api/cli/library-only), `project.workflow_profile: internal-web`, no staging environment, or no external users.
 
-**Run when:** `project.type: web-app` / `saas-web` AND (`custom.toml → staging_uat = true` OR Bruce explicitly requests it).
+**Run when:** UI surface present (`web` / `mobile` / `desktop`) AND (`custom.toml → staging_uat = true` OR Bruce explicitly requests it).
 
 ```
 Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/openapi/fN.yaml @gothamFiles/docs/CICD.md

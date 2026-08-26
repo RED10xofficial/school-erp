@@ -51,6 +51,18 @@
 
 ---
 
+## 4b — Solution Forge durable state
+
+**When:** `track: solution-forge` and Bruce spans sessions on a client/ops problem.
+
+**Alfred may write** (optional, ≤60 lines): `gothamFiles/.gate/solution-forge-notes.md` — partial persona rounds, unresolved tensions.
+
+**Deliverable (required each forge run):** `gothamFiles/docs/PROPOSED-SOLUTION.md` + append `gothamFiles/.gate/solution-forge.json`.
+
+**Promote to build:** Bruce *proceed* / *let's build from the proposal* → read `PROPOSED-SOLUTION.md` §8 + forge-notes → `project-kickoff.md` or discovery; set `project.track` off `solution-forge`; **do not** re-run persona rounds unless Bruce asks *re-forge*.
+
+---
+
 ## 5 — Figma handoff (when declared)
 
 **When:** `design_sources.status: provided` and `design_sources.figma[]` non-empty.
@@ -248,6 +260,7 @@ See **§5**. Sub-step 0 maps PRD screens; **0.5b** syncs Figma when URLs exist.
 - `intents.md` — track redirect (§1)
 - `scope-change.md` — add vs CR (§3)
 - `playbook-explore.md` — explore-notes (§4)
+- `playbook-solution-forge.md` — PROPOSED-SOLUTION + forge-notes (§4b)
 - `playbook-dual-track.md` — freeze ladder (§7)
 - `playbook-bau.md` — recurring maintenance (§18–20)
 - `loop-patrol.md` — executor block (§2)

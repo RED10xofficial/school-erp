@@ -57,7 +57,8 @@ function extractCommand(input) {
 
 function looksProtected(tool, path, command) {
   const isShell = /shell|terminal|run_terminal|bash|powershell/i.test(String(tool));
-  const isEdit = /write|strreplace|editnotebook|applypatch|apply_patch/i.test(String(tool));
+  const isEdit =
+    /write|strreplace|searchreplace|editnotebook|\bedit\b|multiedit|applypatch|apply_patch/i.test(String(tool));
   if (!isShell && !isEdit) return false;
   const product =
     /^(src|apps|packages|lib|server|api|cmd|internal)\//.test(path) ||
@@ -107,7 +108,8 @@ function readStatusFallback() {
 /** Minimal deny when alfred-lib unavailable — planning phases + obvious product paths. */
 function fallbackLock(tool, path, command, status) {
   const isShell = /shell|terminal|run_terminal|bash|powershell/i.test(String(tool));
-  const isEdit = /write|strreplace|editnotebook|applypatch|apply_patch/i.test(String(tool));
+  const isEdit =
+    /write|strreplace|searchreplace|editnotebook|\bedit\b|multiedit|applypatch|apply_patch/i.test(String(tool));
   if (!isShell && !isEdit) return { permission: 'allow' };
 
   const infraPath =
@@ -124,6 +126,24 @@ function fallbackLock(tool, path, command, status) {
       permission: 'deny',
       reason:
         'Fox Lock — Alfred infrastructure is read-only. Edit alfred.toml, project-status.yml, or gothamFiles/ — never skills/hooks/scripts/alfred-*.',
+    };
+  }
+
+  const approvalPath = /gothamFiles\/\.approvals\/(?:F\d+\.(?:demo|client)|CR-\d+\.cr|BS-[a-z0-9-]+\.fix)$/i.test(
+    String(path)
+  );
+  const approvalShell =
+    isShell &&
+    /gothamFiles\/\.approvals/i.test(String(command)) &&
+    /(?:>>?|\b(?:set-content|add-content|out-file|tee|echo|printf)\b)/i.test(String(command)) &&
+    !/scripts\/alfred-fox\.mjs\b[^\n]*--(?:demo-approve|client-accept|fix-approve|cr-approve|fix-pending)/i.test(
+      String(command)
+    );
+  if ((isEdit && approvalPath) || approvalShell) {
+    return {
+      permission: 'deny',
+      reason:
+        'Fox Lock — approval stamps are Fox-only. After Bruce says I approve, run node scripts/alfred-fox.mjs --demo-approve --feature FN.',
     };
   }
 
@@ -170,6 +190,14 @@ function fallbackLock(tool, path, command, status) {
     return { permission: 'deny', reason: 'Fox Lock — PRD and cave PASS required before code.' };
   }
 
+  if (protectedOperation && status.phase === 'feature_loop') {
+    return {
+      permission: 'deny',
+      reason:
+        'Fox Lock — evaluator unavailable; source and test edits are fail-closed until Alfred scripts load correctly.',
+    };
+  }
+
   return { permission: 'allow' };
 }
 
@@ -207,6 +235,7 @@ async function main() {
   let tool;
   let path;
   let command;
+  let pattern = '';
 
   if (lib?.normalizeCursorPreToolEvent) {
     const normalized = lib.normalizeCursorPreToolEvent(parsed, process.cwd());
@@ -223,10 +252,14 @@ async function main() {
     tool = normalized.tool_name;
     path = normalized.path;
     command = normalized.command;
+    pattern = normalized.pattern;
   } else {
     tool = String(parsed.tool_name ?? parsed.tool ?? parsed.name ?? '');
     path = extractPath(parsed);
     command = extractCommand(parsed);
+    pattern = String(
+      (parsed.tool_input ?? parsed.input ?? parsed.arguments ?? {})?.pattern ?? ''
+    );
   }
 
   const evaluate = lib?.evaluateFoxPreToolLock ?? null;
@@ -239,7 +272,7 @@ async function main() {
 
   let result;
   try {
-    result = evaluate({ tool, path, command });
+    result = evaluate({ tool, path, command, pattern });
   } catch (err) {
     debugLog(`evaluate threw: ${err?.message ?? err}`);
     const fallback = fallbackLock(tool, path, command, readStatusFallback());

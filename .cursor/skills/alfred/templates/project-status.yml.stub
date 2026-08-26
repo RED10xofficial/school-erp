@@ -10,6 +10,10 @@ project:
 
   type: ""
 
+  delivery_surfaces: []          # web | api | mobile | desktop | cli | library — see delivery-surfaces.md
+
+  surface_paths: {}              # e.g. web: apps/web · api: apps/api · mobile: apps/mobile
+
   workflow_profile: ""
 
   ceremony_tier: ""
@@ -198,6 +202,8 @@ phases:
 
     risk_accepted: false
 
+    surfaces_audited: []
+
     overall_score: null
 
 
@@ -309,6 +315,7 @@ design_sources:
   web: []                         # reference site URLs
 
   images: []                      # mockup paths — gothamFiles/design/refs/*.png (see design-image-import.md)
+                                  # per entry: path, ref_hash, platform, screen, triage, fidelity, feature
 
   xd: []                          # Adobe XD share/export notes or URLs
 

@@ -254,3 +254,6 @@ codebase_memory_enabled = true
 codebase_memory_skipped = false
 codebase_memory_query_first = true
 codebase_memory_strict = true
+
+# Merged from alfred.toml.stub on install
+engineering_gates_compile = true

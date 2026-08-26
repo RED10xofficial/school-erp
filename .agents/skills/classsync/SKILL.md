@@ -11,7 +11,7 @@ Teacher–parent communication for one Kerala school. React web admin + React Na
 
 - **Domain language:** LinkedContact (not Parent-as-entity), StudentLink, PrimaryGuardian, ClassTeacher, SubjectTeacher, TeachingAssignment — see `gothamFiles/docs/CONSTRAINTS.md`
 - **DPDP:** children’s data; PrimaryGuardian consent gates processing; freeze LinkedContact access when primary revoked; no child names in AI provider payloads
-- **Tenancy:** single-school deploy — no multi-tenant SaaS
+- **Tenancy:** single-school deploy. `multi_tenant: false`. Never add `tenant_id`, RLS tenancy, or multi-school routing.
 - **i18n:** English + Malayalam at launch
 - **Stack:** Hono on CF Workers · D1 (Drizzle schemas) · KV · R2 · React web · React Native
 - **Ponytail + Tailwind v4 tokens** — no arbitrary values; semantic tokens only

@@ -1,5 +1,6 @@
 # Alfred — Activation modes (token + speed)
 
+> **Normative loader:** `SKILL.md` Every activation + `preflight.json`. This shard is FULL / on-demand detail.
 > **LEAN:** read `alfred-lean.md` only (compiled from autonomy + voice-economy + intents) — never double-load those shards.
 > **FULL:** read `autonomy.md` + `voice-economy.md` + `intents.md` as source shards.
 
@@ -25,6 +26,7 @@ Opening line (optional, ≤2 lines): phase/feature · next · *awaiting approval
 |------|------|
 | **NANO** | ≤1 file, ≤2 ACs, no security touch — no yaml, no sub-steps, no preflight |
 | **EXPLORE** | Bruce thinking / not ready to build — no yaml, `playbook-explore.md` only |
+| **SOLUTION_FORGE** | Client/ops problem → polished proposal | `playbook-solution-forge.md` + `PROPOSED-SOLUTION.md` — no yaml until *proceed*; Fox `activation` stays **full** (same as kickoff) |
 | **LEAN** | bat-signal, feature_loop, design_system, *continue*, execution |
 | **FULL** | No yaml, kickoff, discovery/architecture gathering, Bruce *go deeper* |
 
@@ -50,7 +52,9 @@ Trust `preflight.json` → `activation` after orient.
 4. `skills[]` from preflight
 5. One playbook shard for current phase/sub-step — **not** `playbook-new.md`
 
-**Never in LEAN:** full playbooks, `fox.md` (unless Fox task active), `character.md` essay, `reference.md`, `workflow-track.json`, `orientation-detail.json`, `concerns-capture.md` (unless Bruce declares prefs this turn)
+**Never in LEAN:** full playbooks, `fox.md` (unless Fox task active), `character.md` essay, `reference.md`, `workflow-track.json`, `orientation-detail.json`, `concerns-capture.md` (unless Bruce declares prefs this turn), **`COOKBOOK.md`** (unless `preflight.json → cookbook_requested`)
+
+**Never in FULL unless tagged:** `COOKBOOK.md`, `playbook-new.md`, `reference.md`, `HOW-TO-USE.md` — tag via steering or intents (*cookbook*, *reference*, *yaml schema*)
 
 **Always in LEAN (via `alfred-lean.md`):** Alfred identity in `voice-economy.md` — butler to Master Bruce; no generic-AI drift.
 
@@ -91,6 +95,8 @@ project-status.yml → alfred-next.mjs → alfred-gate.mjs [--verify]
 ```
 
 When `orientation.json → superpowers_strict` and sub-step 2–3: load Superpowers skills from `orientation.json → superpowers_skills[]` (absolute `SKILL.md` paths — Fox resolves the Cursor Superpowers plugin). If `superpowers_missing: true`, receipt one line: install Superpowers plugin or disable strict mode.
+
+When `orientation.json → cursor_surfaces_missing: true`, receipt one line: run `install.mjs --install` for Robin agents + optional slash commands (natural language remains primary).
 
 No completion claims without Fox evidence in the same turn.
 

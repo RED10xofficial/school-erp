@@ -156,27 +156,31 @@ Alfred, can you do a production readiness audit?
 OR Bruce accepted Alfred's proactive suggestion after done phase.
 
 1. Read production-readiness skill: `.cursor/skills/production-readiness/SKILL.md`
-2. Read Alfred context (do NOT re-ask what NFR.md already answers):
+2. Read Alfred `delivery-surfaces.md` — detect/re-validate `project.delivery_surfaces[]` before scanning
+3. Read Alfred context (do NOT re-ask what NFR.md already answers):
    @gothamFiles/docs/NFR.md @gothamFiles/docs/ARCHITECTURE.md @gothamFiles/docs/CICD.md
    @gothamFiles/docs/OBSERVABILITY.md @gothamFiles/docs/RUNBOOK.md @gothamFiles/docs/DEPENDENCY_AUDIT.md
    @project-status.yml @ROADMAP.md
 
-3. Run the audit (Phases 2–3 from production-readiness skill):
-   - Use NFR.md / ARCHITECTURE.md answers instead of re-interviewing where possible
+4. Run the audit (Phases 0b–3 from production-readiness skill):
+   - Detect delivery surfaces (single mobile, web-only, or full workspace) — run matching checklists only
+   - Use NFR.md per-surface targets; ARCHITECTURE.md for paths
    - If gaps remain, Alfred asks Bruce ONE grouped round — not the full questionnaire dump
-   - Scan codebase: security, performance, scalability, SEO (if applicable), DevOps/deploy
+   - Scan codebase: shared workspace + each surface at its path
    - Use Context7 MCP per `context7.md` for framework-specific checks when detected
 
-4. Save full report → gothamFiles/docs/PRODUCTION-READINESS.md
-   Include readiness score table (Security, Performance, Scalability, DevOps, Overall)
+5. Save full report → gothamFiles/docs/PRODUCTION-READINESS.md
+   Include ## Surfaces audited header + per-surface score rows (only surfaces present)
+   Set production_readiness.surfaces_audited in yaml
 
-5. Update project-status.yml:
+6. Update project-status.yml:
    - production_readiness.status: in_progress → done (only after Bruce reviews)
    - production_readiness.solstice_report: true
+   - production_readiness.surfaces_audited: [list from detection]
    - production_readiness.overall_score: [X/10 from report]
    - production_readiness.risk_accepted: false  (set true only if Bruce accepts unresolved critical gaps)
 
-6. Alfred delivers the Wayne Manor debrief (see below) — Batman theme, Alfred voice
+7. Alfred delivers the Wayne Manor debrief (see below) — Batman theme, Alfred voice
 ```
 
 ---
@@ -192,11 +196,12 @@ After Solstice's report, Alfred presents — **not Solstice's voice** — a form
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   Mission status   : [Patrol complete / Cave secured / Action required]
+  Surfaces audited : [web · api · mobile — from delivery_surfaces]
   Features shipped : [F-ids + milestone]
   Solstice overall : [X/10] — see gothamFiles/docs/PRODUCTION-READINESS.md
 
   Batcave strengths     : [top 3 from Solstice patrol]
-  🔴 Must fix before launch : [Critical gaps — or "None, Master Bruce"]
+  🔴 Must fix before launch : [Critical gaps — per surface if helpful]
   🟡 Fix soon after launch  : [Important gaps summary]
   📋 Tech debt still open   : [from tech_debt[]]
   📋 Open questions         : [from OPEN_QUESTIONS.md]
@@ -302,7 +307,7 @@ Update project-status.yml:
 ## Token rules Alfred follows
 
 - **Voice:** `voice-economy.md` — Receipt after sub-steps (≤4 lines); LEAN routing ≤5; no diff recap unless asked
-- New chat per phase and per feature sub-step
+- **Bat-Loop chat:** keep the same chat while `orientation.json → context_quality` is PEAK/GOOD; rotate only when Fox marks DEGRADING/ROTATE/POOR (see `loop-engineering.md` — not per sub-step by default)
 - `@` only files needed for this specific step
 - **Skills:** project skill every loop + manifest `sub_step_load` paths only — never full manifest
 - Constraints and NFR live in gothamFiles/docs/ — never paste full contents into prompts

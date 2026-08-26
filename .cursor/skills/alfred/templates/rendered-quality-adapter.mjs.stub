@@ -28,14 +28,14 @@ const out =
     ? process.argv[process.argv.indexOf('--out') + 1]
     : join('gothamFiles', '.gate', `${feature}-rendered-quality.input.json`);
 
-// ponytail: placeholder evidence — replace body with real Playwright/axe results.
+// ponytail: placeholder evidence — Fox rejects this source. Replace with Playwright/axe results.
 const evidence = {
   source: 'rendered-quality-adapter-stub',
   raw_artifacts: [],
   journeys: { passed: 0, total: 0 },
   accessibility: { serious: 0, critical: 0 },
   visual: { verdict: 'UNKNOWN', changed: 0, reviewed: false },
-  note: 'Replace this stub with Playwright journeys + axe + screenshot review before demo.',
+  note: 'Stub cannot satisfy --rendered-quality. Wire Playwright journeys + axe + screenshots, then stamp with source playwright-axe (or equivalent).',
 };
 
 mkdirSync(dirname(out), { recursive: true });

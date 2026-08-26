@@ -1,13 +1,34 @@
 # Alfred — Graph engineering (Bat-Loop control layer)
 
 > **Loop engineering** runs one feedback cycle. **Graph engineering** wires many loops so they watch, constrain, and correct one another — Bruce never chooses; Alfred owns topology silently.
-> Load when `orientation.json → graph_engineering: true` (default) and phase is `feature_loop` or pre-demo.
+> Load when `orientation.json → graph_engineering: true` (opt-in; default false) and phase is `feature_loop` or pre-demo.
 
 ---
 
 ## Bruce's role (product owner)
 
 Bruce describes intent, approves demos, rejects with feedback. Alfred decides loop **and** graph. Bruce does not pick modes, metrics, or topology.
+
+---
+
+## Per-feature routing (`topology: loop | graph`)
+
+`alfred.toml → graph_engineering = true` means graph is **allowed**, not mandatory on every F-id.
+
+Fox stamps `topology` on each feature in `project-status.yml` (Alfred owns this — Bruce never picks):
+
+| Orient field | Meaning |
+|--------------|---------|
+| `feature_topology` | `loop` or `graph` for current F-id |
+| `graph_engineering_effective` | `true` only when global graph on **and** topology is `graph` |
+| `graph_topology_reasons` | Why Alfred chose this route |
+| `graph_repair_steps` | Ordered fix list when pre-demo graph FAILs |
+
+**Route to `graph`** when any signal matches: `risk: medium|high` · `architecture_class: realtime|fan-out` · prior demo rejection · multi-domain PRD (auth + schema + API) · explicit `topology: graph`.
+
+**Route to `loop`** (graph-check skipped — Bat-Loop gates only): `risk: low` + crud · `track: gotham-lite|bat-signal` · explicit `topology: loop`.
+
+Loop features avoid extra token cost and pre-demo graph soft-locks. Graph features get full counter-metrics at sub-steps 4.5/5.
 
 ---
 

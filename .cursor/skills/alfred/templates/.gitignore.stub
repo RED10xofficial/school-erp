@@ -22,3 +22,8 @@ Thumbs.db
 # Alfred — personal overrides (never commit)
 gothamFiles/.alfred/custom.user.toml
 .impeccable/config.local.json
+
+# Alfred CBM local binary (per developer — not in git)
+.cursor/bin/cbm/
+.cursor/bin/node-path.json
+.cursor/.cbm-install-tmp/

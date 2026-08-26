@@ -33,8 +33,19 @@ Missing evidence → Receipt `Blocker: spec incomplete — [gap]` · no build.
 
 1. Fox `--orient` → if evidence complete, fast-path yaml to `design_system` or `feature_loop` (profile-aware)
 2. **Skip** kickoff debrief, team/schedule interview, discovery/PRD/arch phases when `planning_ceremony_required: false`
-3. Sub-step 0 reflect-back → Bruce *proceed* (intent lock only)
+3. Sub-step 0 reflect-back → write `gothamFiles/docs/reflect-back/FN-reflect-back.md` → Bruce *proceed* (intent lock only)
 4. LEAN loop: `@preflight.json` + compiled `playbook-current.md` per sub-step
+
+---
+
+## Fox gates (spec-ready)
+
+| Gate | Requirement |
+|------|-------------|
+| Reflect-back | Disk file + `requirements_clarity: pass` |
+| Arch review | `ARCH-REVIEW.md` before `architecture` done |
+| Cave | `--cave --write-cave` — not yaml-only |
+| Verify | `--verify-evidence --source script` executes runner at stamp |
 
 ## Bruce says
 

@@ -1,6 +1,6 @@
 # Alfred — Engagement modes (Axis C)
 
-> Orthogonal to **track** (explore / bat-signal / gotham / oracle) and **workflow_profile** (saas-web / api / …).
+> Orthogonal to **track** (explore / **solution-forge** / bat-signal / gotham / oracle) and **workflow_profile** (saas-web / api / …).
 > Fox stores `project.engagement_mode` in `project-status.yml` and `orientation.json → engagement_mode`.
 > Bruce never picks from a menu — Alfred infers from language + estate, then states it once.
 

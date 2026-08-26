@@ -132,5 +132,5 @@ before demo.
 Bat-Loop is one operational loop. **Graph engineering** wires Fox, Barbara, Solstice, benchmark, and Bruce demo as supervisory loops with counter-metrics — so Fox-green cannot drift from what Bruce will reject.
 
 - Alfred owns topology; Bruce never picks loop vs graph
-- Before sub-step **5**: Fox `--graph-check` must PASS (`orientation.json → graph_pre_demo.pre_demo_ready`)
+- Before sub-step **5**: when `graph_engineering_effective: true`, Fox `--graph-check` must PASS (`orientation.json → graph_pre_demo.pre_demo_ready`)
 - Detail: `graph-engineering.md` (load on demand in FULL; Fox exposes hot summary in orient)

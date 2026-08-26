@@ -107,11 +107,23 @@ Follow **`adaptive-interview.md`** + Interview Protocol in `character.md`. **Not
 
 - Staging must simulate: [Y/N — which spike row]
 - Infra sizing source: `gothamFiles/docs/INFRA-MANIFEST.yml` (architecture phase)
+- Future scaling map: `gothamFiles/docs/SCALING-FORECAST.md` (architecture phase when `devops_required`; draft at discovery if scale complete)
 
 ## Performance
-- API p95 latency target: < [X] ms
-- Page LCP target: < 2.5 s
+
+> Subsections per `delivery-surfaces.md` — include only surfaces in `project.delivery_surfaces[]`.
+
+### API (when `api` in delivery_surfaces)
+- p95 latency target: < [X] ms
+
+### Web (when `web` in delivery_surfaces)
+- LCP target: < 2.5 s
 - JS bundle size limit: < [X] KB (set when frontend framework chosen)
+
+### Mobile (when `mobile` in delivery_surfaces)
+- Cold start (mid-range device): < [X] s
+- Release binary size: APK/AAB < [X] MB · IPA < [X] MB
+- Crash-free sessions: > [X]%
 
 ## Availability
 - Uptime target: [X]% ([best-effort / 99.5% / 99.9%])
@@ -251,7 +263,8 @@ Alfred, read @gothamFiles/docs/FEATURE_LIST.md @gothamFiles/docs/CONSTRAINTS.md 
    - discovery.nfr: true
    - discovery.domain_completeness_pass: done
    - Fill features array (with risk field from FEATURE_LIST)
-   - Set project.type: [web-app | api | cli | mobile | library] — infer from CONSTRAINTS.md / brief
+   - Set project.type: [web-app | api | cli | mobile | library] — infer from CONSTRAINTS.md / brief (primary UX)
+   - Detect and set project.delivery_surfaces + project.surface_paths per `delivery-surfaces.md`
    - Set current_phase: prd
 10. Tell me the next step, Alfred.
 ```
@@ -285,7 +298,7 @@ Alfred, Bruce supplied features (Excel / spreadsheet / pasted table / bullet lis
 
 **Never** jump to architecture or feature_loop from a feature list alone. Sequence: discovery (this) → resolve open questions → PRDs → architecture docs → cave PASS → F1 scaffold.
 
-**Optional — Barbara (idea review):** Before finalizing FEATURE_LIST, Alfred may offer once: *"Shall I ask Barbara to stress-test the idea?"* Bruce yes → `tower-review.md` idea mode → Alfred updates FEATURE_LIST / OUT_OF_SCOPE / OPEN_QUESTIONS. Skip → proceed to PRD phase.
+**Optional — Tower (idea review):** Before finalizing FEATURE_LIST, Alfred may offer once: *"Shall I ask Barbara to stress-test the idea?"* Bruce yes → `tower-review.md` idea mode (restate → duo → kill criteria + compromises) → Alfred updates FEATURE_LIST / OUT_OF_SCOPE / OPEN_QUESTIONS / `tower-review.json`. Genuine split → Bruce chooses before approval. Skip → proceed to PRD phase.
 ```
 
 ---
@@ -313,6 +326,24 @@ Alfred, here are my requirements / PRD / feature spec: [paste or @file]
 5. If insufficient: one UNKNOWN question per turn; optional steps only where gaps warrant; still produce FEATURE_LIST when Bruce says proceed
 
 **Never** skip FEATURE_LIST. **Never** require research or grill when Bruce's document is sufficient and Bruce says proceed.
+```
+
+---
+
+**Option G — Bruce supplied `PROPOSED-SOLUTION.md` from Solution Forge.**
+
+*"The operational stress-test is on disk, Master Bruce — I'll translate §8 into a feature ledger without re-forging personas."*
+
+```
+1. Read gothamFiles/docs/PROPOSED-SOLUTION.md (full) + solution-forge-notes.md if present
+2. Carry unresolved [ASSUMPTION] items from §6 into OPEN_QUESTIONS.md — do not re-ask resolved persona fights
+3. Parse §8 implied capabilities → FEATURE_LIST.md (F1 foundation + F2… product + domain completeness sections)
+4. Merge §5 NFR signals into NFR.md; §4 integrations into CONSTRAINTS.md where applicable
+5. Platform baseline pass + domain completeness passes (mandatory)
+6. Optional post-FEATURE_LIST Tower (idea mode) still offered once — Solution Forge Tower (Step 6) does not replace this lock checkpoint
+7. Stop with Receipt — FEATURE_LIST draft ready for approval
+
+**Never** re-run Solution Forge persona rounds unless Bruce says *re-forge*.
 ```
 
 ---

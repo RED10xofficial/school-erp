@@ -9,7 +9,7 @@
 
 *"Going straight to code without a blueprint, Master Bruce? Even the Batcave had schematics."*
 
-Read `engineering-gates.md` §2–§4 and §7 before writing.
+Read `@gothamFiles/.gate/engineering-gates-current.md` when in preflight `files[]` (Fox phase compile); else `engineering-gates.md` §2–§4 and §7 before writing.
 
 **Don gate (§2):** if stack not in `CONSTRAINTS.md` / `project.stack` → summon Don first; set `stack_decided: true`.
 
@@ -27,7 +27,7 @@ Read `engineering-gates.md` §2–§4 and §7 before writing.
 ---
 
 ```
-Alfred, read @gothamFiles/docs/FEATURE_LIST.md @gothamFiles/docs/CONSTRAINTS.md @gothamFiles/docs/NFR.md @.cursor/skills/alfred/engineering-gates.md and all @gothamFiles/docs/features/
+Alfred, read @gothamFiles/docs/FEATURE_LIST.md @gothamFiles/docs/CONSTRAINTS.md @gothamFiles/docs/NFR.md @gothamFiles/.gate/engineering-gates-current.md (or @.cursor/skills/alfred/engineering-gates.md if compile absent) and all @gothamFiles/docs/features/
 
 If stack not declared: run Don gate (engineering-gates.md §2) first.
 
@@ -115,6 +115,12 @@ Rules:
     - Worker / queue tier (if registry uses async)
     - Redis / message bus (if declared)
     - Staging parity: must simulate event spike row from NFR when `Staging must simulate: Y`
+
+12b. **SCALING-FORECAST.md** — when `devops_required: true`, write `gothamFiles/docs/SCALING-FORECAST.md` from NFR scale + registry (`scaling-forecast.md`, template: `templates/scaling-forecast.md.stub`):
+    - Phase 0 = small launch cohort (monolith, no bus)
+    - Threshold matrix: Lambda→ECS, Redis, queue, Kafka, monolith→service extraction — each with **Δ $/mo**
+    - Bruce alert calendar (when Alfred should warn before pain)
+    - Link from ARCHITECTURE § Platform and from future `PLATFORM-OPS.md`
 
 13. Cost / budget estimate (skip for CLI, library, internal tools with no hosting bill):
     - Hosting: [provider + estimated monthly cost at 12-month scale]
@@ -360,6 +366,18 @@ Alternatives: [what else was considered]
 Update project-status.yml architecture.adr_count.
 Add to project-status.yml decisions[] with adr: path.
 ```
+
+---
+
+## Tower review at architecture lock (optional — once)
+
+Before cave inspection, Alfred may offer once (`tower-review.md` **technical** mode):
+
+*"Shall I ask Barbara for a Tower review before we lock the architecture?"*
+
+Bruce yes → restate → Barbara + Tim duo → kill criteria + compromises on pattern, hot paths, and ADR-001 subject → persist to ADR `## Tower review` + `tower-review.json`. Split on irreversible pattern → Bruce decides before cave PASS. Skip → proceed to cave inspection.
+
+Per-feature hot paths should already have been grilled in PRD phase; do not re-run full Tower for every F-id here unless registry still has TBD write paths.
 
 ---
 

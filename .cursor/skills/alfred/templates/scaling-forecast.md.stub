@@ -1,0 +1,196 @@
+# Scaling forecast — {{PROJECT_NAME}}
+
+> Living document. Alfred refreshes when NFR scale, architecture, or cost posture changes.
+> Generated: {{GENERATED_DATE}} · Confidence: {{high | medium | low}} · Region: {{REGION}}
+
+---
+
+## Executive summary
+
+| | |
+|---|---|
+| **Current phase** | {{Phase N — name}} |
+| **12-month target** | {{prod_users_12mo}} users · {{peak_concurrent_spike}} peak concurrent |
+| **Starting posture** | {{Monolith on Lambda + RDS micro}} |
+| **Next milestone** | {{Phase N+1 — trigger summary}} |
+| **Est. monthly at 12 mo** | **${{FORECAST_12MO_BASELINE}}–${{FORECAST_12MO_SPIKE}}/mo** (see [Cost trajectory](#cost-trajectory)) |
+
+**Bruce — watch these first:**
+
+1. {{Top trigger #1 — e.g. DB connections >70% → add pooler}}
+2. {{Top trigger #2 — e.g. 1k MAU → Redis cache}}
+3. {{Top trigger #3 — e.g. Lambda bill >$80/mo → evaluate ECS}}
+
+---
+
+## Scale assumptions
+
+| Field | Value | Source |
+|-------|-------|--------|
+| Target prod users (12 mo) | {{}} | NFR.md |
+| Peak concurrent (normal) | {{}} | NFR capacity profile |
+| Peak concurrent (spike) | {{}} | NFR capacity profile |
+| Hot-path write rate | {{N/A or X msg/s}} | NFR |
+| Growth model | {{linear / step launch / viral event}} | {{inferred / Bruce confirmed}} |
+| Monthly budget target | ${{}} | NFR |
+| Monthly budget ceiling | ${{}} | NFR |
+| Team maintainers (backend) | {{}} | project-status |
+| Architecture at launch | {{Monolith / Modular monolith}} | NFR / ARCHITECTURE |
+
+**Pricing date:** {{PRICING_DATE}} · **Stack:** {{AWS / Cloudflare / VPS / …}}
+
+---
+
+## Phase roadmap
+
+### Phase 0 — Launch (now → {{user threshold}})
+
+**Profile:** {{e.g. ≤100 users, ≤25 concurrent, internal/beta}}
+
+| Layer | Choice | Rationale |
+|-------|--------|-----------|
+| Compute | {{}} | {{}} |
+| Database | {{}} | {{}} |
+| Cache | {{none}} | {{}} |
+| Queue / bus | {{none}} | {{}} |
+| Architecture | {{Monolith}} | {{Single deploy, small team}} |
+
+**Estimated cost:** **${{}}/mo** baseline · **${{}}/mo** spike
+
+---
+
+### Phase 1 — Traction ({{user range}})
+
+**Enter when:** {{trigger — e.g. MAU >100 OR p95 API >400ms under normal load}}
+
+| Change | Why | Δ $/mo | Effort |
+|--------|-----|--------|--------|
+| {{Add Redis}} | {{Session + hot reads}} | +${{}} | {{S — 1–2 days}} |
+| {{PgBouncer / pooler}} | {{Serverless connection churn}} | +${{}} | {{S}} |
+
+**Architecture:** Stay **monolith** — extract modules in-repo only.
+
+---
+
+### Phase 2 — Growth ({{user range}})
+
+**Enter when:** {{e.g. MAU >1,000 OR sustained >500k req/mo OR Lambda >$X/mo}}
+
+| Change | Why | Δ $/mo | Effort |
+|--------|-----|--------|--------|
+| {{Lambda → ECS Fargate / EC2 ASG}} | {{Predictable load, no cold start, cheaper at volume}} | {{+/- $}} | {{M — 1–2 weeks}} |
+| {{RDS → larger tier + read replica}} | {{Read-heavy dashboards}} | +${{}} | {{S}} |
+| {{Job queue — SQS / Bull / CF Queues}} | {{Async PDF, email, webhooks}} | +${{}} | {{S}} |
+
+**Architecture:** **Modular monolith** — bounded contexts in folders; one deploy.
+
+---
+
+### Phase 3 — Scale ({{user range}})
+
+**Enter when:** {{e.g. MAU >10k OR fan-out >3 consumer types OR >200 msg/s write}}
+
+| Change | Why | Δ $/mo | Effort |
+|--------|-----|--------|--------|
+| {{Extract realtime / billing service}} | {{Independent deploy cadence}} | +${{}} | {{L — 3–6 weeks}} |
+| {{Kafka / NATS / MSK}} | {{Ordered fan-out, replay, >3 consumers}} | +${{}} | {{L}} |
+| {{CDN + edge caching}} | {{Global users}} | +${{}} | {{M}} |
+
+**Architecture:** **Selective microservices** — only hot domains; core stays modular monolith until team ≥{{N}}.
+
+---
+
+### Phase 4 — Platform (optional stretch — {{user range}})
+
+> Include only when 12 mo target or Bruce ambition implies this tier.
+
+{{Multi-region, K8s, dedicated data platform — summary table}}
+
+---
+
+## Threshold matrix
+
+| Metric | Warning | Action | Δ $/mo | Within budget ceiling? | ADR |
+|--------|---------|--------|--------|------------------------|-----|
+| MAU | >{{}} | {{Phase 1 — Redis}} | +${{}} | Y/N | ADR-00X |
+| API p95 | >{{}}ms for 15m | {{Scale compute / optimize}} | +${{}} | Y/N | |
+| DB CPU | >70% sustained | {{Upsize / replica}} | +${{}} | Y/N | |
+| DB connections | >80% max | {{Pooler}} | +${{}} | Y/N | |
+| Lambda cost | >${{}}/mo | {{Evaluate ECS}} | {{±$}} | Y/N | ADR-00Y |
+| Write rate | >{{}} msg/s | {{Queue + worker tier}} | +${{}} | Y/N | |
+| Fan-out consumers | >3 types | {{Introduce Kafka/NATS}} | +${{}} | Y/N | ADR-00Z |
+| Monthly spend | >80% budget target | {{Review forecast + right-size}} | — | — | Bruce approval |
+
+---
+
+## Architecture evolution
+
+```mermaid
+flowchart LR
+  P0[Phase 0 Monolith] --> P1[Phase 1 + Cache/Pool]
+  P1 --> P2[Phase 2 Modular monolith + queue]
+  P2 --> P3[Phase 3 Extract hot services]
+  P3 --> P4[Phase 4 Event bus + selective µs]
+```
+
+### Monolith → microservices
+
+| Stay monolith while | Consider extraction when |
+|---------------------|--------------------------|
+| Team <{{4}} backend | Team ≥{{5}} AND one domain needs weekly deploys |
+| All features share auth/DB transactions | Hot path needs different scaling shape (websocket, batch) |
+| No independent SLO per domain | Compliance/isolation boundary (payments, PHI) |
+
+**Default Alfred recommendation for this project:** {{Stay modular monolith through Phase 2 — extract {{service}} first in Phase 3 if {{condition}}.}}
+
+### Messaging ladder
+
+| Need | Start with | Upgrade to |
+|------|------------|------------|
+| Async jobs, retries | In-process → {{SQS/Bull}} | — |
+| Fan-out notifications | Redis pub/sub or queue | NATS |
+| Ordered streams, replay, many consumers | — | Kafka / MSK / Redpanda |
+
+**Kafka for this project:** {{Not before Phase 3 / N/A — no fan-out features / Required at Phase 2 because {{reason}}}}
+
+---
+
+## Cost trajectory
+
+| Phase | Timeline (est.) | Baseline $/mo | Spike $/mo | Cumulative eng (one-time) |
+|-------|-----------------|---------------|------------|---------------------------|
+| 0 — Launch | Month 0–{{}} | ${{}} | ${{}} | — |
+| 1 — Traction | Month {{}}–{{}} | ${{}} | ${{}} | ~{{}} dev-days |
+| 2 — Growth | Month {{}}–{{}} | ${{}} | ${{}} | ~{{}} dev-days |
+| 3 — Scale | Month {{}}+ | ${{}} | ${{}} | ~{{}} dev-days |
+
+**Client should plan:** **${{}}/mo** at normal 12 mo load · **${{}}/mo** during spike events.
+
+Sync current month with `COST-MODEL.md`; this table is **forward-looking**.
+
+---
+
+## Alerts & review cadence
+
+| Event | Alfred action |
+|-------|---------------|
+| NFR scale fields change | Refresh this forecast |
+| Load test FAIL | Update threshold matrix + COST-MODEL |
+| Monthly spend >80% target | Notify Bruce; propose right-size |
+| New `architecture_class: realtime` feature | Re-evaluate Phase 2/3 timing |
+| Quarterly (platform_ops) | Reconcile forecast vs actual |
+
+---
+
+## Open risks
+
+- {{Risk if growth 2× faster than plan — e.g. DB becomes bottleneck month 3}}
+- {{Risk if team stays solo — defer microservices}}
+- {{Risk if spike event before Phase 1 complete — manual scale playbook}}
+
+---
+
+## Alfred notes
+
+- Forecast assumes {{growth model}}; viral growth requires emergency Phase skip review.
+- Re-run after MCP pricing query when `cost_confidence` was low at generation.

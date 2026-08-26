@@ -113,7 +113,7 @@ Alfred after CRITICAL: *"The dependency audit found [N] critical vulnerabilities
 
 *"The façade deserves the same honesty as the wiring, Master Bruce."*
 
-**When:** survey shows implemented screens/pages AND `project.type` is `web-app`, `mobile`, or `desktop`.
+**When:** survey shows implemented screens/pages AND UI delivery surface present (`web` / `mobile` / `desktop` in `delivery_surfaces`, or type `web-app` / `mobile` / `desktop`).
 
 **Skip when:** `api` / `cli` / `library` / `mobile-backend` — no UI surface.
 

@@ -25,4 +25,8 @@ When `orientation.json → codebase_memory.ready` or `alfred.toml → codebase_m
 
 Reload Cursor after Fox `--cbm-install`, then say **index this project** once.
 
-Skip: Bruce *skip mcp.codebase-memory* → `codebase_memory_skipped = true` in manifest.
+## New clone (teammate)
+
+Project may commit `alfred.toml`, `.cursor/mcp.json` (launcher entry), and this rule — **not** the binary. Run `node scripts/alfred-fox.mjs --cbm-install` on your machine once; mcp.json stays identical across OS.
+
+Skip: Bruce *skip mcp.codebase-memory* → `codebase_memory_skipped = true` in manifest. Personal opt-out only: `gothamFiles/.alfred/custom.user.toml` (gitignored).

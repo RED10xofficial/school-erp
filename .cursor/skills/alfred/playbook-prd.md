@@ -127,8 +127,8 @@ Receipt one line per feature: "Edge case harvest: FN — N ACs promoted."
 After edge-case harvest, for each realtime/fan-out feature:
 1. Fill ## Architecture class and ## Non-functional from FEATURE_LIST signals + NFR capacity profile
 2. If write path is TBD → set `risk: high` and flag spike in FEATURE_LIST
-3. Offer Barbara **technical** tower review once per hot feature (`tower-review.md` — per-feature mode)
-4. Receipt: "Architecture grill: FN — class realtime, write path [X], spike [Y/N]"
+3. Offer **technical** Tower review once per hot feature (`tower-review.md` — per-feature mode; Barbara + Jason duo, kill criteria on write path)
+4. Receipt: "Architecture grill: FN — class realtime, write path [X], spike [Y/N], tower [done|skip|split]"
 
 Done when one file per F-id exists, security section filled, edge cases harvested, architecture sections filled for hot features.
 Update project-status.yml prd.features_covered list.

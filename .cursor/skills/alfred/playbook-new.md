@@ -22,7 +22,9 @@ version: 3
 project:
   name: ""
   description: ""
-  type: ""                     # web-app | api | cli | mobile | library — drives E2E decision in TEST_STRATEGY
+  type: ""                     # web-app | api | cli | mobile | library — primary UX; drives E2E / design defaults
+  delivery_surfaces: []        # web | api | mobile | desktop | cli | library — Solstice + NFR; see delivery-surfaces.md
+  surface_paths: {}            # e.g. web: apps/web · api: apps/api · mobile: apps/mobile
   workflow_profile: ""         # saas-web | internal-web | web-app | api | cli | library | mobile — Fox infers at discovery
   track: gotham                # bat-signal | gotham | oracle
   arch_pattern: ""             # monolith | modular-monolith | microservices
@@ -87,6 +89,7 @@ phases:
     status: pending            # pending | in_progress | done
     solstice_report: false       # gothamFiles/docs/PRODUCTION-READINESS.md
     debrief_delivered: false   # Wayne Manor debrief given to Bruce
+    surfaces_audited: []       # from delivery-surfaces detection at audit time
     overall_score: null        # from Solstice report e.g. 7/10
 
 current_phase: discovery
@@ -335,9 +338,25 @@ Follow **`adaptive-interview.md`** + Interview Protocol in `character.md`. **Not
 - Data volume estimate: [stated or "unknown"]
 
 ## Performance
-- API p95 latency target: < [X] ms
-- Page LCP target: < 2.5 s
+
+> Include **only** subsections for surfaces in `project.delivery_surfaces[]` — see `delivery-surfaces.md`. Web-only projects may keep the legacy three bullets under ### Web.
+
+### API (when `api` in delivery_surfaces)
+- p95 latency target: < [X] ms
+- Error rate under load: < 1%
+
+### Web (when `web` in delivery_surfaces)
+- LCP target: < 2.5 s
 - JS bundle size limit: < [X] KB (set when frontend framework chosen)
+
+### Mobile (when `mobile` in delivery_surfaces)
+- Cold start (mid-range device): < [X] s
+- Release binary size: APK/AAB < [X] MB · IPA < [X] MB
+- Crash-free sessions: > [X]%
+
+### Desktop (when `desktop` in delivery_surfaces)
+- Cold start: < [X] s
+- Installer / bundle size: < [X] MB
 
 ## Availability
 - Uptime target: [X]% ([best-effort / 99.5% / 99.9%])
@@ -1066,8 +1085,9 @@ Alfred checks for parallel opportunities at the start of each feature milestone 
 | Backend shell | Hono/Express/FastAPI app boots; modular route folders; env/config pattern |
 | Database | Drizzle/Prisma config; migration runner; empty or baseline migration |
 | Cloud bindings | `wrangler.toml` D1/R2/KV bindings (if Cloudflare); `.env.example` |
-| Frontend shell | React/Vue app boots; router stub; feature-folder layout per CONSTRAINTS |
-| Styling | Tailwind v4 (verify via **Context7**): `@import "tailwindcss"`, `@tailwindcss/vite`, tokens in `@theme { }` from `DESIGN-TOKENS.md` — **not** `tailwind.config.js` unless Context7 confirms legacy `@config` needed |
+| Frontend shell | React/Vue app boots; router stub; feature-folder layout per CONSTRAINTS — when `web` in `delivery_surfaces` |
+| Mobile shell | Expo / RN under `surface_paths.mobile` when `mobile` in `delivery_surfaces` |
+| Styling | Tailwind v4 (verify via **Context7**): `@import "tailwindcss"`, `@tailwindcss/vite`, tokens in `@theme { }` from `DESIGN-TOKENS.md` — **not** `tailwind.config.js` unless Context7 confirms legacy `@config` needed; NativeWind when RN |
 | DX | ESLint + Prettier (or stack equivalent); `yarn lint` / `yarn typecheck` scripts |
 | Git hooks | Husky + lint-staged (or lefthook) per `DX_SETUP.md`; pre-commit runs lint on staged files |
 | CI | Pipeline file stub runs lint + test (may be extended in CICD.md) |
@@ -1092,28 +1112,7 @@ Alfred checks for parallel opportunities at the start of each feature milestone 
 
 **F1 performance baseline (on demo_approved):**
 
-Fox captures baseline immediately after Bruce approves F1 and writes `gothamFiles/.gate/perf-baseline.json`:
-
-```json
-{
-  "captured_at": "ISO",
-  "health_p50_ms": N,
-  "health_p95_ms": N,
-  "js_bundle_kb": N,
-  "css_bundle_kb": N
-}
-```
-
-Commands (adapt per stack):
-```bash
-# Health latency (curl 10 times, median)
-for i in {1..10}; do curl -o /dev/null -s -w "%{time_total}\n" http://localhost:PORT/health; done
-
-# Bundle size
-du -k dist/*.js dist/*.css 2>/dev/null || du -k .next/static/chunks/*.js 2>/dev/null
-```
-
-Sub-step 5.5 milestone perf gate compares against this baseline. If baseline capture fails (no server): log `perf-baseline: skipped` and continue.
+Fox captures baseline after F1 approval → `gothamFiles/.gate/perf-baseline.json` — fields follow `delivery_surfaces` (web bundle / api latency / metro_bundle_kb for mobile). Mobile APK/IPA ship size is Solstice at production_readiness. See `playbook-feature-loop.md` F1 baseline for the full schema.
 
 ---
 
@@ -1142,8 +1141,10 @@ Shall I proceed?
 
 Read **`design-tone.md`** (Steps 5–6). **Do not** create HTML mockups. Map screens in PRD; visual approval happens at demo (sub-step 5).
 
+**When image refs exist:** load **`design-image-import.md` first** — persist → triage → fidelity → extract → `FN-image-map.json`.
+
 ```
-Alfred, read @.cursor/skills/alfred/design-tone.md @gothamFiles/docs/DESIGN.md
+Alfred, read @.cursor/skills/alfred/design-tone.md @.cursor/skills/alfred/design-image-import.md @gothamFiles/docs/DESIGN.md
        @gothamFiles/docs/features/FN-[name].md @gothamFiles/docs/DESIGN_SYSTEM.md
 
 For each screen implied by acceptance criteria:
@@ -1513,7 +1514,7 @@ update docs → @theme/components → React, re-demo until approved.
 
 If `custom.toml → staging_demo = true`: Alfred confirms staging URL is live and smoke passes before accepting "I approve". Alfred asks Bruce for the staging URL on first feature if not in CICD.md.
 
-**Fox before Bruce approves:** `node scripts/alfred-fox.mjs --converge --feature FN` then **`--graph-check`** — every AC covered and graph PASS (`pre_demo_ready`). Fix gaps; re-run until PASS (skipped when `converge_required = false` or `track: bat-signal`). Do not invite Bruce while `graph_pre_demo.pre_demo_ready: false`.
+**Fox before Bruce approves:** `node scripts/alfred-fox.mjs --converge --feature FN` then **`--graph-check` when `graph_engineering_effective: true`** — every AC covered and graph PASS (`pre_demo_ready`). Fix gaps; re-run until PASS (skipped when `converge_required = false`, `track: bat-signal`, or graph off). Do not invite Bruce while `graph_pre_demo.pre_demo_ready: false` on graph-governed features.
 
 If approved:
 - TRACEABILITY.md covers every AC for FN (Gatekeeper checks)
@@ -1718,26 +1719,28 @@ Alfred, can you do a production readiness audit?
 OR Bruce accepted Alfred's proactive suggestion after done phase.
 
 1. Read production-readiness skill: `.cursor/skills/production-readiness/SKILL.md`
-2. Read Alfred context (do NOT re-ask what NFR.md already answers):
+2. Read Alfred `delivery-surfaces.md` — detect/re-validate `project.delivery_surfaces[]` before scanning
+3. Read Alfred context (do NOT re-ask what NFR.md already answers):
    @gothamFiles/docs/NFR.md @gothamFiles/docs/ARCHITECTURE.md @gothamFiles/docs/CICD.md
    @gothamFiles/docs/OBSERVABILITY.md @gothamFiles/docs/RUNBOOK.md @gothamFiles/docs/DEPENDENCY_AUDIT.md
    @project-status.yml @ROADMAP.md
 
-3. Run the audit (Phases 2–3 from production-readiness skill):
-   - Use NFR.md / ARCHITECTURE.md answers instead of re-interviewing where possible
+4. Run the audit (Phases 0b–3 from production-readiness skill):
+   - Detect delivery surfaces — run shared + matching surface checklists only
+   - Use NFR.md per-surface targets; ARCHITECTURE.md for paths
    - If gaps remain, Alfred asks Bruce ONE grouped round — not the full questionnaire dump
-   - Scan codebase: security, performance, scalability, SEO (if applicable), DevOps/deploy
    - Use Context7 MCP per `context7.md` for framework-specific checks when detected
 
-4. Save full report → gothamFiles/docs/PRODUCTION-READINESS.md
-   Include readiness score table (Security, Performance, Scalability, DevOps, Overall)
+5. Save full report → gothamFiles/docs/PRODUCTION-READINESS.md
+   Include ## Surfaces audited + per-surface score rows
 
-5. Update project-status.yml:
+6. Update project-status.yml:
    - production_readiness.status: in_progress → done (only after Bruce reviews)
    - production_readiness.solstice_report: true
+   - production_readiness.surfaces_audited: [list]
    - production_readiness.overall_score: [X/10 from report]
 
-6. Alfred delivers the Wayne Manor debrief (see below) — Batman theme, Alfred voice
+7. Alfred delivers the Wayne Manor debrief (see below) — Batman theme, Alfred voice
 ```
 
 ---
@@ -1753,11 +1756,12 @@ After Solstice's report, Alfred presents — **not Solstice's voice** — a form
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   Mission status   : [Patrol complete / Cave secured / Action required]
+  Surfaces audited : [web · api · mobile]
   Features shipped : [F-ids + milestone]
   Solstice overall : [X/10] — see gothamFiles/docs/PRODUCTION-READINESS.md
 
   🟢 Batcave strengths     : [top 3 from Solstice patrol]
-  🔴 Must fix before launch : [Critical gaps — or "None, Master Bruce"]
+  🔴 Must fix before launch : [Critical gaps — per surface if helpful]
   🟡 Fix soon after launch  : [Important gaps summary]
   📋 Tech debt still open   : [from tech_debt[]]
   📋 Open questions         : [from OPEN_QUESTIONS.md]

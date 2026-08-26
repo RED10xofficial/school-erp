@@ -2,7 +2,7 @@
 
 > Load on: `design_system` phase · feature sub-step 0 · design review · Bruce design references in chat.
 > **Master Bruce** reviews the **running app** and sends patches. Alfred applies them — no Figma, **no HTML mockups**.
-> **Image mockups:** load `design-image-import.md`. **Retrofit UI:** load `design-audit.md` first.
+> **Image mockups / convert image→screen:** load `design-image-import.md` (triage asset vs UI first). **Retrofit UI:** load `design-audit.md` first.
 
 *"The suit must fit the man, Master Bruce — not every gentleman in Gotham wears the same cut."*
 
@@ -79,9 +79,10 @@ Gap scan like `adaptive-interview.md`. Read **before** asking:
 
 | Signal | Set in DESIGN.md |
 |--------|------------------|
-| `project.type: web-app` | Surface: web · breakpoints required |
-| `project.type: mobile` | Surface: mobile · safe area + min 44pt touch · navigator pattern |
-| `project.type: desktop` | Surface: desktop · min width + keyboard nav |
+| `web` in `delivery_surfaces` (or type `web-app`) | Surface: web · breakpoints required |
+| `mobile` in `delivery_surfaces` (or type `mobile`) | Surface: mobile · safe area + min 44pt touch · navigator pattern |
+| `desktop` in `delivery_surfaces` (or type `desktop`) | Surface: desktop · min width + keyboard nav |
+| Multiple UI surfaces | Apply each row to the matching app path — do not force web layout on mobile |
 | React Native / Expo in CONSTRAINTS | Mobile rules even if type unset — confirm with Bruce once |
 
 ### Layout family (infer before sub-step 0)
@@ -168,7 +169,7 @@ Create or update `gothamFiles/docs/DESIGN.md` when tone is known (discovery tail
 
 ## References
 - Bruce supplied: [URLs, names, image paths — with date]
-- Image analysis: [see design-image-import.md — borrow/avoid bullets per screen]
+- Image analysis: [see design-image-import.md — triage class, fidelity, deep extract per screen]
 - Category peers: [2–3 real apps/sites in same space — for pattern, not copy]
 
 ## User journey (first win)
@@ -219,7 +220,7 @@ Add 2–3 **positive** rules unique to this project.
 - [ ] No anti-slop banned patterns in built UI
 - [ ] Headlines pass word-swap test
 - [ ] Platform chrome correct (web responsive | mobile safe area | desktop min width)
-- [ ] Image-derived UI: each ref screen traceable (see design-image-import.md Step 7)
+- [ ] Image-derived UI: triage + fidelity recorded; each ref screen traceable (see design-image-import.md Step 10)
 - [ ] Motion pre-flight passed when depth ≠ none (see design-motion.md)
 
 ## Open questions
@@ -242,6 +243,7 @@ After `/impeccable critique`, write scores object then Fox stamp (embedded in ga
   "a11y": { "verdict": "PASS", "evidence": "axe serious=0" },
   "token_conformance": { "verdict": "PASS", "evidence": "semantic @theme utilities only" },
   "preflight": { "verdict": "PASS", "evidence": "ship checklist complete — no placeholders" },
+  "reference_match": { "verdict": "PASS", "evidence": "High/Pixel refs — side-by-side layout/hierarchy match" },
   "motion": { "verdict": "PASS", "evidence": "no high-frequency animation; reduce-motion ok" }
 }
 
@@ -250,7 +252,7 @@ node scripts/alfred-fox.mjs --design-critique --feature FN --verdict PASS \
   --scores gothamFiles/.gate/FN-critique-scores.json
 ```
 
-**Write `PRODUCT.md` at project root** (impeccable context bridge — one write, read by the hook on every UI file edit):
+**Write `gothamFiles/docs/PRODUCT.md`** (impeccable context bridge — Fox writes this at `--design-gate` when missing; root `PRODUCT.md` from `/impeccable init` is also accepted. Do not run `/impeccable init` if `DESIGN.md` already exists):
 
 ```markdown
 # PRODUCT.md
@@ -275,7 +277,7 @@ phases:
 
 **URLs / site names:** append to `DESIGN.md → References` same turn; extract layout rhythm, type scale, color temperature — not pixel copy.
 
-**Images / mockups:** load **`design-image-import.md`** — full analysis protocol (borrow/avoid, token candidates, platform rules).
+**Images / mockups:** load **`design-image-import.md`** — triage (asset vs UI) → fidelity ask → deep extract → convert (token candidates, platform rules).
 
 1. Acknowledge: *"Recorded [reference], Master Bruce. I shall adapt [pattern] to our [tone one-liner], not replicate it."*
 2. If reference **conflicts** with inferred tone — one question: *"Shall we follow the reference or our wellness-calm brief?"*
@@ -340,7 +342,7 @@ Squint: [pass | concern — one line]
 Patches or *I approve*.
 ```
 
-When **`rendered_quality_required = true`** (web-app default), E2E/a11y/visual tooling writes `FN-rendered-quality.json`. Fox validates journeys, a11y, and visual diff.
+When **`rendered_quality_required = true`** (web-app default), E2E/a11y/visual tooling writes `FN-rendered-quality.json`. Fox validates journeys, a11y, and visual diff. The shipped `rendered-quality-adapter.mjs.stub` **cannot** satisfy the gate (`source: rendered-quality-adapter-stub` is rejected) — wire Playwright + axe (or equivalent) and stamp with that runner name.
 
 When **`ui_demo_evidence_required = true`** (mobile/desktop default), write demo smoke evidence:
 
@@ -481,7 +483,7 @@ Skip motion critique dimension when depth is **none** (omit `motion` key from sc
 
 When `design_sources.status: none` (explicit at foundation) or PRD has no Figma URL and `DESIGN.md` References are empty or sparse:
 
-1. **design_system / first UI work:** ensure `PRODUCT.md` at project root (Step 2). If missing → `/impeccable init` (or write PRODUCT.md from DESIGN.md).
+1. **design_system / first UI work:** ensure `gothamFiles/docs/PRODUCT.md` (Step 2). If missing, Fox writes it from DESIGN.md at `--design-gate`. Only run `/impeccable init` when DESIGN.md does not exist yet.
 2. **Sub-step 0:** load Impeccable skill → `/impeccable shape <feature>` when screens/IA are undefined — confirm brief before intent lock.
 3. **Sub-step 4:** build React UI under DESIGN.md + DESIGN_SYSTEM; follow Impeccable general rules + register reference (brand vs product).
 4. **Before marking frontend done:** `/impeccable audit <target>` → Fox stamp.
@@ -522,7 +524,7 @@ Do **not** skip Impeccable on UI features when `impeccable_required` is true —
 |------------|-------------|
 | *Design this feature* / wireframes | Sub-step 0 — PRD screen mapping (no HTML) |
 | *Like [site]* / *reference: [url]* | Append DESIGN.md → Step 3 |
-| *Match this mockup* / image attached | Load `design-image-import.md` |
+| *Match this mockup* / *convert this image* / image attached | Load `design-image-import.md` (triage first) |
 | *Review animations* / *motion feels off* | Load `design-motion.md`; optional `motion_craft` skill |
 | *Modernize UI* / retrofit brownfield | Load `design-audit.md` → design_system |
 | *Patch the login screen* / *softer, more calm* | Patch loop — Step 6 (classify L1/L2/L3) |

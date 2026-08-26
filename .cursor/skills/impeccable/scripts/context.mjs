@@ -6,7 +6,7 @@
  *
  * Path resolution (first match wins):
  *   1. Active project root, if PRODUCT.md or DESIGN.md is there
- *   2. Active project .agents/context/ then docs/
+ *   2. Active project .agents/context/ then docs/ then gothamFiles/docs/
  *   3. Monorepo root context, using the same order, as a per-file fallback
  *   4. $IMPECCABLE_CONTEXT_DIR (absolute or cwd-relative) — power-user
  *      escape hatch, only consulted when defaults are empty
@@ -24,7 +24,7 @@ import { parseTargetOptions } from './lib/target-args.mjs';
 
 const PRODUCT_NAMES = ['PRODUCT.md', 'Product.md', 'product.md'];
 const DESIGN_NAMES = ['DESIGN.md', 'Design.md', 'design.md'];
-const FALLBACK_DIRS = ['.agents/context', 'docs'];
+const FALLBACK_DIRS = ['.agents/context', 'docs', 'gothamFiles/docs'];
 const MONOREPO_MARKER_FILES = ['pnpm-workspace.yaml', 'turbo.json', 'nx.json', 'lerna.json'];
 const MONOREPO_FALLBACK_PROJECT_DIRS = ['apps', 'packages'];
 const WORKSPACE_DISCOVERY_IGNORED_DIRS = new Set([

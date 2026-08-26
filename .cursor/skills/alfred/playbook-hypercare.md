@@ -44,6 +44,17 @@ Stabilize production for a timebox (default **30 days** or Bruce's date). Triage
 
 ---
 
+## Fox gates (hypercare)
+
+| Trigger | Fox |
+|---------|-----|
+| Hotfix | `--verify-evidence --source script` before yaml advance |
+| Prod defect | `--smoke` when UI touched |
+| SEV1–2 | `--incident` routing — full incident playbook |
+| Monitoring gap | `--dependency-audit` if infra package changed |
+
+---
+
 ## Natural language
 
 Bruce: *hypercare* / *warranty* / *go-live support* / *first 30 days* → this playbook.  

@@ -1,7 +1,12 @@
+---
+load_scope: never-lean
+tag_load: on-demand
+ai_use: Tag-only — Bruce says *reference* / yaml schema / ROADMAP format / recovery, or steering `reference: yes`. Alfred loads preflight.tagged_loads. Human layout guide — not loop context.
+---
+
 # Alfred — Reference
 
-> Load this file only when needed. Do not include it in every loop chat.
-> Contents: file layout, ROADMAP format, milestone guide, skill commands, recovery prompts, token rules.
+> **load_scope: never-lean · tag_load: on-demand** — not in LEAN/FULL unless Bruce tags reference or `steering.md` has `reference: yes`. For normal work use orientation + playbook shards.
 
 *"Everything you need is in here, Master Bruce. I've kept it organised."*
 
@@ -47,11 +52,13 @@ gothamFiles/           ← all Alfred-managed project documents
     RUNBOOK.md
     TECH_DEBT.md        ← overflow for tech_debt[] entries if they need detail
     OPEN_QUESTIONS.md
-    PROPOSED.md
+    PROPOSED.md         ← backlog ideas not committed to v1 (ROADMAP 💡)
+    PROPOSED-SOLUTION.md ← Solution Forge system proposal (pre-build; seeds FEATURE_LIST §8)
     COMPLIANCE-GAP.md   ← Oracle mission output (only if compliance flag Y)
     SKILL-MANIFEST.yml  ← curated stack skills (architecture procurement)
     PRODUCTION-READINESS.md ← Solstice patrol (after done phase)
     COST-MODEL.md       ← monthly infra estimates (when devops_required)
+    SCALING-FORECAST.md ← forward phase roadmap: when to scale/switch stack; cost deltas (when devops_required)
     PLATFORM-OPS.md     ← deploy, backup, thresholds (when devops_required)
     PERF-M[N].md        ← Tim Drake performance gate output (per milestone)
     INFRA-MANIFEST.yml  ← capacity sizing: replicas, Redis, workers (architecture)
@@ -99,6 +106,8 @@ gothamFiles/           ← all Alfred-managed project documents
 ## 💡 Backlog (considering)
 
 Not committed. Sourced from `gothamFiles/docs/PROPOSED.md`.
+
+**Not** `PROPOSED-SOLUTION.md` — that file is a **Solution Forge** system design (workflows, personas, implied F-ids). On *proceed*, Alfred promotes §8 to `FEATURE_LIST.md`; it does not live in the ROADMAP backlog.
 
 - [ ] [Idea] — [why useful, why not committed yet]
 
@@ -458,7 +467,7 @@ After **done** phase, before **post_ship**. Bruce asks in plain English — no c
 
 **Triggers:** done phase complete (Alfred proactively suggests), `current_phase: production_readiness`, or Bruce says e.g. *"can you do a production readiness check?"*
 
-Alfred reads the skill, uses NFR / ARCHITECTURE / CICD / OBSERVABILITY context, runs the audit, delivers **Wayne Manor debrief**. See `intents.md` and `playbook-new.md` → PHASE production_readiness.
+Alfred reads the skill, detects **delivery surfaces** (`delivery-surfaces.md`), uses NFR / ARCHITECTURE / CICD / OBSERVABILITY context, runs a **dynamic** audit (shared + per-surface checklists), delivers **Wayne Manor debrief**. See `intents.md` and `playbook-post-ship.md` → PHASE production_readiness.
 
 ### Bundled / optional skills
 
@@ -508,7 +517,8 @@ Full rules: **`environment-procurement.md`**.
 | **When** | After `SKILL-MANIFEST.yml` approved, before cave / feature_loop |
 | **Alfred installs** | Ponytail, Tailwind rule, hooks, Bat-computer via `install.mjs --install` |
 | **Bruce installs** | MCP servers and Cursor marketplace plugins (Cursor Settings) |
-| **Scan** | `node scripts/alfred-fox.mjs --environment-scan --json` |
+| **Scan** | `node scripts/alfred-fox.mjs --environment-scan --json` — includes `manifest_sync` (update + append detected rows) |
+| **Cursor surfaces** | Orient exposes `cursor_agents`, `cursor_commands`, `cursor_surfaces_missing`; Robin payloads carry `reviewer_tasks` |
 
 ---
 
@@ -553,6 +563,14 @@ Read @project-status.yml @gothamFiles/docs/features/FN-[name].md
 
 Alfred, do not re-approve FN until Bruce says "I approve" after the fix is verified.
 ```
+
+### Machine hanging after Alfred upgrade
+
+```
+System is hanging — can you do the needful
+```
+
+Alfred inspects `alfred.toml` and pins RAM-safe scheduler keys (`max_parallel_tasks=1`, Wave/Robin off). Coverage/smoke/converge stay on. Inspect only: `Check my Alfred config after upgrade`.
 
 ---
 

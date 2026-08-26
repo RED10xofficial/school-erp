@@ -40,7 +40,25 @@ items:
     bruce_confirmed: false
     notes: "Required when smoke_required = true (default)"
 
-  # Add rows Alfred/Fox infer — examples:
+  - id: plugin.context7
+    category: plugin
+    name: "Context7 Cursor plugin"
+    required: false
+    install: bruce_manual
+    status: pending
+    bruce_steps: "Cursor marketplace → Context7 plugin (enables MCP server)"
+    bruce_confirmed: false
+    notes: ""
+
+  - id: plugin.superpowers
+    category: plugin
+    name: "Superpowers plugin — TDD + verification skills"
+    required: false
+    install: bruce_manual
+    status: pending
+    bruce_steps: "Cursor marketplace → Superpowers plugin"
+    bruce_confirmed: false
+    notes: "Recommended when superpowers_strict = true"
   # - id: mcp.cloudflare
   #   category: mcp
   #   name: Cloudflare MCP — Workers/Pages/D1/R2 deploy
@@ -103,14 +121,32 @@ items:
     status: pending
     notes: ""
 
-  # --- Optional tooling (Fox offers on large / retrofit estates) ---
-  # - id: tooling.graphify
-  #   category: tooling
-  #   name: Graphify — codebase knowledge graph
-  #   required: false
-  #   install: alfred
-  #   status: skipped
-  #   notes: "Fox --graphify-install after Bruce proceed; reload Cursor"
+  - id: commands.cursor_alfred
+    category: commands
+    name: "Alfred slash commands (.cursor/commands/alfred-*)"
+    required: false
+    install: alfred
+    status: pending
+    notes: "Optional — same intents as natural language; see cursor-surfaces.md"
+
+  - id: agents.robins
+    category: agents
+    name: "Alfred Robin Cursor agents (.cursor/agents/robin-*)"
+    required: false
+    install: alfred
+    status: pending
+    notes: "Task dispatch @-references when present — robins-auto.md"
+
+  # --- Codebase Memory MCP (recommended — all projects) ---
+  - id: mcp.codebase-memory
+    category: mcp
+    name: "Codebase Memory MCP — structural code intelligence"
+    required: false
+    install: alfred_on_approval
+    status: pending
+    bruce_steps: "Say *proceed* — Fox --cbm-install; reload Cursor; *index this project* once"
+    bruce_confirmed: false
+    notes: "Team policy when status=installed. Each developer runs --cbm-install locally after clone (binary gitignored). mcp.json uses scripts/alfred-cbm-launch.mjs — same on all OS. Skip: *skip mcp.codebase-memory*"
 
 skipped: []
 # - id: mcp.figma

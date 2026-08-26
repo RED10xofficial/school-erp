@@ -12,4 +12,4 @@ alwaysApply: true
 - **Stack:** **Frontend (web):** React
 - **Phase:** discovery — read CONSTRAINTS.md and preflight.json
 - **Tokens:** `@gothamFiles/.gate/preflight.json` + max 5 files from `files[]`; no `orientation-detail.json` unless phase requires it
-- **Graphify:** off — standard file reads
+- **Codebase Memory:** ready — use codebase-memory MCP (search_graph/trace_path) before broad grep

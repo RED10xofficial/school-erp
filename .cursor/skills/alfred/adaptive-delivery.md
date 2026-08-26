@@ -80,7 +80,7 @@ Existing `ceremony_tier: lite` rules + express skill/environment procurement. Se
 When tier is **standard** or **enterprise**, Fox enables (unless Bruce opted out in alfred.toml):
 
 - `rendered_quality_required` for web-app
-- `graph_engineering` + graph-check (CONCERNS at standard, required at enterprise)
+- **Per-feature graph routing** when `graph_engineering = true` — Alfred stamps `topology: loop|graph` per F-id; strict graph-check only on `graph` features (see `graph-engineering.md`)
 - Superpowers strict on gotham/oracle
 - Solstice before post_ship (required enterprise, recommended standard)
 - SAST when tool available (required enterprise)

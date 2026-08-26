@@ -192,16 +192,24 @@ He does **not** run a fixed list of seven questions. He asks **one question per 
 
 ### Step 1 — Add Alfred (pick one)
 
-**Easiest — copy + chat**
+**Recommended — portable bundle**
+
+1. Copy **`alfred/`** into the project root
+2. `cd alfred && node deploy.mjs` — wait a few seconds; `alfred/` should disappear (delete it from the project root if it remains)
+3. Reload Cursor, then say **`Alfred ready`**
+
+Upgrade an existing Alfred project the same way. If Cursor or Windows hangs (common after upgrade, or mid-loop with parallel tasks), say `System is hanging — can you do the needful`. Undo: *restore RAM-safe*. Status / *What's next?* is report-only — never edit `scripts/alfred-*`.
+
+**Or copy skill folder + chat**
 
 1. Copy **`.cursor/skills/alfred/`** into your project
 2. Open Agent and say: **`Alfred ready`**
 3. Reload Cursor once (hooks)
 
-**Or terminal**
+**Or terminal** (from the project root)
 
 ```bash
-node .cursor/skills/alfred/install.mjs --install
+node .cursor/skills/alfred/install.mjs --install --prune-bundle
 ```
 
 **Template repo shortcut**
@@ -244,6 +252,23 @@ Alfred will **capture declarations**, **gap-scan**, detect **planning lock** (so
 
 If your brief already covers everything, he may ask **zero** questions and propose starting discovery artifacts on approval.
 
+### Step 2b — Solution Forge (client / operational problem — before build)
+
+When your message is a **manual-process pain story** (paper handoffs, legacy devices, gate/weighing/audit gaps) and you want a **polished system proposal** — not code yet:
+
+```
+My client uses paper at the gate, then re-keys at the weighbridge — scale has no search.
+Solution forge — suggest a better system.
+```
+
+Alfred runs multi-persona stress-test (operational actors + Barbara/Tim/Stephanie) and Tower on the draft proposal, then writes **`gothamFiles/docs/PROPOSED-SOLUTION.md`**.
+
+Review that file, then say **proceed** — Alfred seeds `FEATURE_LIST` from §8 and continues kickoff/discovery. Say **re-forge** to run the forge again.
+
+**Not this:** *X vs Y* tech compare → explore · *forge the idea* → Harper PRFAQ · *stress-test the feature list* → Tower at discovery lock.
+
+See [playbook-solution-forge.md](./playbook-solution-forge.md) · COOKBOOK §6b.
+
 ### Step 3 — Answer only if there is a gap
 
 If your first message already covers users, budget, stack, and idea, Alfred may ask **nothing** and draft `FEATURE_LIST.md`, `NFR.md`, `CONSTRAINTS.md` directly.
@@ -256,13 +281,13 @@ If one critical gap remains, you get **one** question — not a questionnaire.
 |-------|--------|-----------------|
 | **discovery** | Review or fill gaps | `FEATURE_LIST`, `NFR`, `CONSTRAINTS`, `OUT_OF_SCOPE` |
 | **prd** | Review PRDs | `gothamFiles/docs/features/F1-*.md` |
-| **architecture** | Approve skill manifest (Alfred runs `npx skills find` per layer — React, backend, ORM, ui-ux-pro-max, impeccable, WCAG) | Arch docs, ADRs, `SKILL-MANIFEST.yml`, project skill |
+| **architecture** | Approve skill manifest (Alfred runs `npx skills find` per layer — React, backend, ORM, ui-ux-pro-max, impeccable, WCAG) | Arch docs, ADRs, `SKILL-MANIFEST.yml`, `INFRA-MANIFEST.yml`, `SCALING-FORECAST.md` (when hosted), project skill |
 | **cave inspection** | Fix FAIL items | Gatekeeper PASS |
 | **design_system** | Answer design interview (colours, theme, type); fix WCAG failures Alfred flags | `DESIGN-TOKENS.md`, `DESIGN_SYSTEM.md`, `PRODUCT.md` — Impeccable mandatory (`impeccable_required`, default on) |
 | **feature_loop** | Demo each feature | Code + tests per feature |
 | **done** | Review ship checklist | README, CHANGELOG, RUNBOOK |
 | **production_readiness** | Review audit | `PRODUCTION-READINESS.md` |
-| **platform_ops** | Deploy & cost (when `devops_required`) | `COST-MODEL.md`, `PLATFORM-OPS.md` |
+| **platform_ops** | Deploy & cost (when `devops_required`) | `COST-MODEL.md`, `SCALING-FORECAST.md`, `PLATFORM-OPS.md` |
 
 After every sub-step (tier 2 — make this habit even in soft mode):
 
@@ -301,7 +326,7 @@ Yes — can you do a production readiness check?
 Alfred
 ```
 
-Bat-computer detects **RETROFIT**. Alfred surveys code, backfills docs, gap-scans for planned work, and creates `project-status.yml` reflecting **reality**.
+Bat-computer detects **RETROFIT** when existing code is present (`src/`, Next.js `app/`, `backend/`, `frontend/`, `web/`, `mobile/`). Alfred surveys that codebase, backfills docs, gap-scans for planned work, and creates `project-status.yml` reflecting **reality** — not a blank-slate kickoff.
 
 Playbook: `.cursor/skills/alfred/playbook-retrofit.md`
 
@@ -405,6 +430,7 @@ Alfred resolves the feature id and picks the **lowest incomplete sub-step** if y
 | *Wrap up the project* | Done phase |
 | *Production readiness check?* | Solstice (DevOps engineer) — `production-readiness` skill |
 | *Platform ops* / *hosting setup* | `playbook-platform-ops.md` — skip for game-native / cli / no deploy |
+| *Scaling forecast* / *when Kafka* / *future infra* | refresh `SCALING-FORECAST.md` — skip when no deploy |
 | *Drop F3* / *change direction* | Recovery |
 | *Can we parallelize?* | Robin briefings |
 
@@ -423,6 +449,8 @@ Agent reference: `intents.md` · Declarations: `concerns-capture.md` · Intervie
 | `node scripts/alfred-gate.mjs --strict` | Exit 1 on CONCERNS or FAIL |
 | `node scripts/alfred-gate.mjs --verify --strict` | CI / tier 3 |
 | `node scripts/alfred-bootstrap.mjs` | Install Alfred into a repo |
+| `node scripts/alfred-fox.mjs --ram-safe` | Pin RAM-safe scheduler in all config layers (quality gates stay on); clears orient |
+| `node scripts/alfred-fox.mjs --ram-safe-restore` | Restore scheduler keys from last RAM-safe backup |
 | `node scripts/alfred-hooks.mjs install` | Tier 3 — pre-commit Gatekeeper |
 
 ---
@@ -467,7 +495,9 @@ If Context7 is not enabled, Alfred logs version risk in `notes[]` and uses offic
 
 ### Environment manifest (MCP, plugins, rules)
 
-After skill manifest approved, Alfred runs `environment-procurement.md` — presents MCP/plugin/rule checklist, auto-installs Alfred-owned items after Bruce *proceed*, records `gothamFiles/docs/ENVIRONMENT-MANIFEST.yml`. Fox: `node scripts/alfred-fox.mjs --environment-scan --json`.
+After skill manifest approved, Alfred runs `environment-procurement.md` — presents MCP/plugin/rule checklist, auto-installs Alfred-owned items after Bruce *proceed*, records `gothamFiles/docs/ENVIRONMENT-MANIFEST.yml`. Fox: `node scripts/alfred-fox.mjs --environment-scan --json` (syncs `status: detected` on manifest rows when MCP/plugins/agents are live).
+
+**Optional Cursor surfaces** (same Alfred flow as natural language): `install.mjs --install` copies `.cursor/agents/robin-*`, `.cursor/commands/alfred-*`. Slash commands: `/alfred-status`, `/alfred-proceed`, `/alfred-approve`, `/alfred-fix`, `/alfred-overnight`, `/alfred-environment`, `/alfred-ram-safe`. See `cursor-surfaces.md`.
 
 ### Gatekeeper (tier 2+)
 
@@ -664,6 +694,9 @@ gothamFiles/
 | Cannot commit | Fix Gatekeeper issues (only if tier 3 hooks installed) |
 | Cursor hooks not firing | Reload Cursor; check Settings → Hooks; verify `.cursor/hooks.json` exists |
 | Ponytail missing | `node scripts/alfred-bootstrap.mjs` |
+| Machine hanging / RAM during Alfred work | `System is hanging — can you do the needful` |
+| `alfred/` still there after deploy | Delete it from the project root. Delete leftover `scripts/alfred-build-bundle.mjs` if present (maker-only) |
+| Status / *What's next?* starts editing Fox scripts | Stop — status is report-only. Redeploy; do not patch `scripts/alfred-*` |
 | Agent skips gates repeatedly | Run Gatekeeper manually after every sub-step; then enable tier 3 hooks |
 
 ---
@@ -673,7 +706,7 @@ gothamFiles/
 | Topic | File |
 |-------|------|
 | **Full cookbook** (cast, greenfield, brownfield, Bat-Loop, Fox) | `COOKBOOK.md` |
-| **Scenario cookbook + sample prompts** (bugs, CR, design, rebuild, motion) | `COOKBOOK.md` Part 2 |
+| **Scenario cookbook + execute pack** (pasteable start + gates for each situation) | `COOKBOOK.md` Part 2 |
 | LEAN vs FULL activation | `activation-modes.md` |
 | Natural language routing | `intents.md` |
 | Your declarations | `concerns-capture.md` |

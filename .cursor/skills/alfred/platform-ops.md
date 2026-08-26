@@ -14,7 +14,8 @@
 | `engagement_mode: migrate` / `hypercare` / `incident` (prod estate) | **true** |
 | `cli`, `library` with no deploy | **false** |
 | **`game-native`** profile (Unity / Unreal / Godot / offline mobile game, no live backend) | **false** |
-| `desktop` / `mobile` **client-only** — no API, no hosting, store/build pipeline only | **false** |
+| `desktop` / `mobile` **client-only** — no API, no hosting, store/build pipeline only (`delivery_surfaces` ⊆ `{mobile, desktop, cli, library}`) | **false** |
+| `mobile` + `api` (or hosted `web`) in `delivery_surfaces` | **true** — API/web hosting; mobile store ship stays in Solstice, not platform ops |
 | `prototype` + explicit discard / no deploy | **false** |
 | Bruce: *no DevOps* / *no hosting* / *local only* | **false** (log in `notes[]`) |
 
@@ -29,6 +30,7 @@ Fox sets `orientation.json → devops_required` and `project.devops_required` in
 | File | Purpose |
 |------|---------|
 | `gothamFiles/docs/COST-MODEL.md` | Monthly estimates baseline + spike; assumptions; client budget |
+| `gothamFiles/docs/SCALING-FORECAST.md` | Forward-looking phase roadmap — when to switch compute/bus/arch; Δ $/mo; Bruce alert calendar |
 | `gothamFiles/docs/PLATFORM-OPS.md` | Deploy steps, backup/DR, threshold → action → cost matrix |
 | `INFRA-MANIFEST.yml` | Sizing + `monthly_estimate_*`, `cost_confidence` |
 | `.gate/PO-staging.json` | Staging dry-run (when MCP or manual) |
@@ -71,6 +73,7 @@ Write or update `COST-MODEL.md` and an ADR when platform choice changes (Lambda 
 ## Load
 
 - **Playbook:** `playbook-platform-ops.md`
+- **Scaling forecast:** `scaling-forecast.md` — write/refresh when NFR scale known; starts small, maps Lambda→ECS, monolith→µs, Kafka timing
 - **Cloud MCP:** `cloud-mcp.md` — mandatory when MCP detected (mirror `context7.md`)
 - **Solstice skill:** cost + DevOps sections in production-readiness audit
 - **Gates:** `engineering-gates.md` §21–§22

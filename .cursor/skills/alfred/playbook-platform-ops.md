@@ -38,6 +38,11 @@ Write or refresh `gothamFiles/docs/COST-MODEL.md` (template: `templates/cost-mod
 
 Update `ARCHITECTURE.md` § Cost / budget to point at `COST-MODEL.md`.
 
+**Phase 1b — Scaling forecast:** refresh `gothamFiles/docs/SCALING-FORECAST.md` (`scaling-forecast.md`):
+- Reconcile current phase totals with `COST-MODEL.md`
+- Extend horizon to 12 mo (and stretch if Bruce ambition requires)
+- Ensure threshold matrix covers Lambda→ECS, cache, queue, Kafka, microservice extraction
+
 ---
 
 ## Phase 2 — Platform ops doc

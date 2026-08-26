@@ -1,142 +1,222 @@
 ---
 load_scope: never-lean
-ai_use: Route via intents.md + preflight.json. Part 2 = Bruce sample prompts by scenario. Part 3 = gates, pipeline, Fox, config.
+tag_load: part2
+ai_use: Tag-only — Bruce says *cookbook* / *scenario prompts* OR steering `cookbook: part2`. Alfred loads preflight.tagged_loads (Part 2: pick-your-flow A–D first). Part 3 (*cookbook full*) on explicit tag only. Route via intents.md.
 ---
 
 # Alfred Cookbook
 
-> **load_scope: never-lean** — LEAN preflight skips this file; use HOW-TO-USE / DAY-1 / playbook shards.
+> **Simple guide for Bruce.** Talk to Alfred in plain English in Agent chat. You do not need to learn script names.
 >
-> **Audience:** Master Bruce (humans) and Alfred agents (reference).
+> **Start here:** [Pick your flow](#pick-your-flow-first) — greenfield, brownfield, upgrade Alfred, or continue work. Each flow has the prompt to paste and the steps to follow.
 >
-> | Part | Who reads it | Contents |
-> |------|--------------|----------|
-> | **[Part 1 — Quick start](#part-1--quick-start)** | Humans (once) | Four gates, first-message templates |
-> | **[Part 2 — Scenario cookbook](#part-2--scenario-cookbook)** | Humans + AI | 27 intents with sample prompts — bugs, CR, design, rebuild, motion, … |
-> | **[Part 3 — Reference](#part-3--reference)** | Deep dive | Cast, pipeline, Fox, config, recovery, glossary |
->
-> **Companion guides:** [HOW-TO-USE.md](./HOW-TO-USE.md) · [DAY-1.md](./DAY-1.md) · [INSTALL.md](./INSTALL.md) · [intents.md](./intents.md)
+> | Part | Read when | Contents |
+> |------|-----------|----------|
+> | **[Part 1 — Quick start](#part-1--quick-start)** | First time | Four gate phrases, optional shortcuts |
+> | **[Part 0 — Feature index](#part-0--feature-index-start-here)** | Any time | Every Alfred feature → what to say |
+> | **[Part 2 — Scenarios](#part-2--scenario-cookbook)** | You know the job, not the words | Flows A–D + execute pack + 32 situations |
+> | **[Part 3 — Short reference](#part-3--short-reference)** | Deep questions | Pipeline, files, recovery — or say *reference* |
+
+**Also:** [HOW-TO-USE.md](./HOW-TO-USE.md) · [DAY-1.md](./DAY-1.md) · [INSTALL.md](./INSTALL.md)
 
 ---
 
 ## Table of contents
 
+**Start here — pick one flow**
+
+- [Flow A — Greenfield](#flow-a--greenfield-new-product) · [Flow B — Brownfield](#flow-b--brownfield-existing-app) · [Flow C — Upgrade Alfred](#flow-c--upgrade-alfred) · [Flow D — Continue](#flow-d--continue-this-project)
+
 **Part 1 — Quick start**
 
-- [Your four phrases](#your-four-phrases-only-gates-you-must-memorize)
-- [First message templates](#first-message-templates)
+- [Four gate phrases](#your-four-phrases-only-gates-you-must-memorize)
+- [Optional slash commands](#optional-slash-commands-same-as-talking)
+- [Which flow? (short)](#which-flow-short)
 
-**Part 2 — Scenario cookbook** *(sample prompts — say it your way)*
+**Part 0 — Feature index** *(phrase lookup)*
 
-| # | Scenario | # | Scenario |
-|---|----------|---|----------|
-| [1](#1-install--alfred-ready) | Install | [15](#15-schemadata-migration) | Migration |
-| [2](#2-session-control-status-vs-continue-wait-why) | Session control | [16](#16-dual-track-moving-requirements) | Dual-track |
-| [3](#3-greenfield-new-project) | Greenfield | [17](#17-hybrid-new-ui-on-legacy-api) | Hybrid |
-| [4](#4-brownfield-retrofit) | Retrofit | [18](#18-prototype--poc) | Prototype |
-| [5](#5-spec-ready-build-from-client-prdspec-on-disk) | Spec-ready | [19](#19-incident--outage) | Incident |
-| [6](#6-explore--brainstorm) | Explore | [20](#20-bau--maintenance--security-hardening) | BAU |
-| [7](#7-fix-a-bug-bat-signal) | Fix a bug | [21](#21-hypercare--post-go-live) | Hypercare |
-| [8](#8-nano-one-liner) | Nano | [22](#22-ship--production-readiness--post-ship) | Ship |
-| [9](#9-build-a-feature-feature-loop) | Build feature | [23](#23-scope-change--pivot--revive-feature) | Scope change |
-| [10](#10-change-request-cr) | Change request | [24](#24-team-mode) | Team mode |
-| [11](#11-design-change--reskin--l3-sweep) | Design / reskin | [25](#25-overnight-patrol) | Overnight |
-| [12](#12-motion-and-animations) | Motion | [26](#26-research--prfaq--grill--tower-review) | Research / Tower |
-| [13](#13-mockup--screenshot--figma-import) | Mockups | [27](#27-config-alfredtoml--environment--mcp) | Config / MCP |
-| [14](#14-replatform--rebuild-from-scratch-rewritestrangler) | Rebuild / replatform | | |
+- [Every feature → what to say](#part-0--feature-index-start-here)
 
-**Part 3 — Reference**
+**Part 2 — Scenarios**
 
-1. [What is Alfred?](#1-what-is-alfred)
-2. [The Gotham cast](#2-the-gotham-cast-roles)
-3. [How Bruce works](#3-how-bruce-works)
-3b. [Activation modes](#3b-activation-modes-lean-vs-full)
-3c. [Standing orders](#3c-standing-orders)
-4. [What Alfred includes](#4-what-alfred-includes-features)
-5. [Bundled skills](#5-bundled-skills)
-6. [Install and bootstrap](#6-install-and-bootstrap)
-6b. [Upgrade Alfred](#6b-upgrade-alfred-in-an-existing-project)
-7–8. [Greenfield & brownfield recipes](#7-greenfield--new-project)
-9. [Tracks, profiles, engagement modes](#9-tracks-profiles-and-engagement-modes)
-10. [Full pipeline](#10-the-full-pipeline)
-11. [Feature loop](#11-feature-loop-build)
-12. [Bat-computer, Gatekeeper, Fox](#12-bat-computer-gatekeeper-fox)
-13. [Loop & graph engineering](#13-loop-engineering-bat-loop)
-14–16. [Patrol, team, enforcement](#14-overnight-patrol)
-17. [Where files live](#17-where-files-live)
-17b. [alfred.toml config](#17b-project-config-alfredtoml)
-19. [Recovery](#19-recovery-and-troubleshooting)
-20. [Glossary](#20-glossary)
+Flows: [A Greenfield](#flow-a--greenfield-new-product) · [B Brownfield](#flow-b--brownfield-existing-app) · [C Upgrade](#flow-c--upgrade-alfred) · [D Continue](#flow-d--continue-this-project)
+
+| # | Situation | # | Situation |
+|---|-----------|---|-----------|
+| [1](#1-install--alfred-ready) | Install | [16](#16-dual-track-moving-requirements) | Dual-track |
+| [2](#2-session-control-status-vs-continue-wait-why) | Session control | [17](#17-hybrid-new-ui-on-legacy-api) | Hybrid |
+| [3](#3-greenfield-new-project) | New product | [18](#18-prototype--poc) | Prototype |
+| [4](#4-brownfield-retrofit) | Existing code | [19](#19-incident--outage) | Incident |
+| [5](#5-spec-ready-build-from-client-prdspec-on-disk) | Client spec ready | [20](#20-bau--maintenance--security-hardening) | Maintenance |
+| [6](#6-explore--brainstorm) | Explore · [6b](#6b-solution-forge-client--operational-problem) Solution Forge | [21](#21-hypercare--post-go-live) | Hypercare |
+| [7](#7-fix-a-bug-bat-signal) | Fix a bug | [22](#22-ship--production-readiness--post-ship) | Ship |
+| [8](#8-nano-one-liner) | Tiny change | [23](#23-scope-change--pivot--revive-feature) | Scope change |
+| [9](#9-build-a-feature-feature-loop) | Build a feature | [24](#24-team-mode) | Team mode |
+| [10](#10-change-request-cr) | Change request | [25](#25-overnight-patrol) | Overnight |
+| [11](#11-design-change--reskin--l3-sweep) | Design / reskin | [26](#26-research--prfaq--grill--tower-review) | Research / Tower |
+| [12](#12-motion-and-animations) | Motion | [27](#27-config-alfredtoml--environment--mcp) | Settings / tools |
+| [13](#13-image-to-code--mockup--screenshot--figma-import) | Image → code | [28](#28-codebase-memory-cbm) | Codebase memory |
+| [14](#14-replatform--rebuild-from-scratch-rewritestrangler) | Rebuild | [29](#29-qa--uat-staging) | QA / UAT |
+| [15](#15-schemadata-migration) | Data migration | [30](#30-multi-language-i18n) | Multi-language |
+| | | [31](#31-micro-site--landing--brochure) | Micro-site / landing |
+| | | [32](#32-upgrade-alfred--machine-hanging) | Upgrade / machine hanging |
+
+**Part 3 — Short reference:** [pipeline](#the-pipeline) · [feature loop](#feature-loop-sub-steps) · [cast](#the-cast-one-line-each) · [files](#where-files-live) · [recovery](#recovery) · [more docs](#more-docs)
 
 ---
 
 ## Part 1 — Quick start
 
-**For humans:** Read this once, then open [Part 2](#part-2--scenario-cookbook) whenever you know *what* you want but not *how* to say it.
-
-**For AI agents:** Route every turn through `intents.md` + `preflight.json`. Part 2 lists Bruce-facing sample phrases; Part 3 holds gates, paths, and Fox behavior.
+**Read once.** Then pick a [flow](#pick-your-flow-first). After Alfred is running, use [Part 0](#part-0--feature-index-start-here) or a [job scenario](#then-pick-a-job).
 
 ### Your four phrases (only gates you must memorize)
 
 | You say | When |
 |---------|------|
-| **proceed** / **go** / **yes** | Kickoff debrief · intent lock (sub-step 0) · engagement confirm · CR approve |
-| **I approve** | After demoing a feature (or bat-signal verify) |
-| **commit** | Sub-step 5.1 after demo (git workspaces) |
+| **proceed** / **go** / **yes** | Kickoff · intent lock · CR approve |
+| **I approve** | After you checked a demo (or bug fix) |
+| **commit** | After demo, when Alfred asks for commit (sub-step 5.1) |
 | **wait** | Pause anytime |
 
-**Status vs execute:** *What's next?* / *status?* reports your next action only — **no work**. *Continue* / *proceed* executes the next Alfred-owned step.
+**Status vs work:** *What's next?* or *status?* = report only, no coding. *Continue* or *proceed* = Alfred does the next step.
 
-### First message templates
+### Optional slash commands (same as talking)
 
-**New product (greenfield):**
+You can type these in chat instead of full sentences. They are **optional**.
 
-```
-Alfred, I want to build [idea] for [users]. Stack: […]. Constraints: […].
-What's your opinion, and how are we going to do this?
-```
+| Type this | Same as saying |
+|-----------|----------------|
+| `/alfred-status` | *What's next?* / *status?* |
+| `/alfred-proceed` | *proceed* / *continue* |
+| `/alfred-approve` | *I approve* |
+| `/alfred-fix` | *fix the bug* / hotfix |
+| `/alfred-overnight` | *overnight* / headless patrol |
+| `/alfred-environment` | *what tools are missing?* |
+| `/alfred-ram-safe` | *system is hanging* / *apply RAM-safe config* |
 
-**Existing repo (retrofit):**
+Say **cookbook** to open this guide. Say **reference** for paths and yaml schema.
 
-```
-Alfred — this is an existing codebase. Survey it and set up the loop.
-```
+### Which flow? (short)
 
-**Client spec on disk (spec-ready):**
+Pick **one**. Full steps: [Pick your flow first](#pick-your-flow-first).
 
-```
-Spec ready — build from the PRD on disk. Skip discovery interview if evidence is complete.
-```
+| I am… | Flow | First prompt |
+|-------|------|----------------|
+| Empty / new product, no existing app | **[A Greenfield](#flow-a--greenfield-new-product)** | `Alfred, I want to build [idea] for [users]. Stack: […]. What's your opinion, and how are we going to do this?` |
+| Existing app, first time adding Alfred | **[B Brownfield](#flow-b--brownfield-existing-app)** | `Alfred — this is an existing codebase. Survey it and set up the loop.` |
+| Already have Alfred — copying a newer `alfred/` folder | **[C Upgrade](#flow-c--upgrade-alfred)** | Terminal `cd alfred && node deploy.mjs` → `Alfred ready`. Hanging: `System is hanging — can you do the needful` |
+| Loop already installed — keep working | **[D Continue](#flow-d--continue-this-project)** | `What's next?` (report) or `Continue` (do the next step) |
+| Client PRD already on disk | [§5 Spec-ready](#5-spec-ready-build-from-client-prdspec-on-disk) | `Spec ready — build from the PRD on disk.` |
 
-**Bug fix:**
+After the loop is running (Flow D): `Fix [symptom]` · `Design-only — no backend` · `@login.png — convert this to a screen` · `Small website — no login, no database` · `SEV1 — checkout is down`.
 
-```
-Fix [symptom] — [what broke, for whom, since when].
-```
+---
 
-**Design-only change:**
+## Part 0 — Feature index (start here)
 
-```
-Design-only — no backend, no OpenAPI. [Describe the look change].
-```
+**How to use:** First pick a [flow](#pick-your-flow-first). Then find your need in the tables. Copy a sample phrase into Agent chat.
 
-**Change request:**
+### Setup — pick a flow
 
-```
-Change request — [delta]. Estimate impact before code.
-```
+| I am… | Flow | Say / do this |
+|-------|------|----------------|
+| New product, empty repo | **A Greenfield** | After install: `I want to build [idea] for [users]. Stack: […]` |
+| Existing app, no Alfred loop yet | **B Brownfield** | After install: `Survey this repo and set up the loop` |
+| Already have Alfred, new portable bundle | **C Upgrade** | `cd alfred && node deploy.mjs` → reload → `Alfred ready` |
+| Alfred already running here | **D Continue** | `What's next?` or `Continue` |
+| Machine hanging after upgrade | **C** then RAM-safe | `System is hanging — can you do the needful` |
 
-**Rebuild / replatform:**
+### Session and gates
 
-```
-Replatform slice by slice — parity tests before cutover. Engagement is rewrite.
-```
+| Feature | When | Say this (example) | Shortcut |
+|---------|------|-------------------|----------|
+| Install Alfred | First time in a project | `Alfred ready` | — |
+| Upgrade Alfred | New portable bundle in an existing project | Copy `alfred/` → `cd alfred && node deploy.mjs` → reload → `Alfred ready` | — |
+| Machine hanging / RAM | After upgrade, Cursor or Windows freezes | `System is hanging — can you do the needful` | `/alfred-ram-safe` |
+| Check config after upgrade | Inspect without changing | `Check my Alfred config after upgrade` | — |
+| Check status | Where am I? What do I do? | `What's next?` | `/alfred-status` |
+| Continue work | Alfred should do the next step | `Continue` / `Proceed` | `/alfred-proceed` |
+| Approve demo | You checked the feature works | `I approve` | `/alfred-approve` |
+| Commit feature | After demo, git checkpoint | `commit` | — |
+| Pause | Stop for now | `wait` | — |
+| Explain | Why did Alfred do X? | `Why did you skip OpenAPI?` | — |
+| Open this guide | Need sample phrases | `cookbook` / `scenario prompts` | — |
 
-**More motion:**
+### Planning and discovery
 
-```
-Make the app feel more polished — subtle fade-in on lists. Respect prefers-reduced-motion.
-```
+| Feature | When | Say this (example) |
+|---------|------|-------------------|
+| New product | Greenfield app | `I want to build [idea] for [users]. Stack: […]` |
+| Existing codebase | Brownfield / retrofit | `Survey this repo and set up the loop` |
+| Client spec ready | PRD already on disk | `Spec ready — build from the PRD on disk` |
+| Brainstorm only | Not ready to build | `Explore X vs Y — pros and cons` |
+| Client ops problem | Need a proposal doc first | `Solution forge — analyze this operational problem` |
+| Stress-test idea | Before locking features | `Stress-test the idea before we lock the feature list` |
+| Stress-test architecture | Before locking stack | `Stress-test the stack` |
+| Declare stack / rules | Any time you state prefs | `I'm using React, Node, Postgres. No mobile v1.` |
+| Research (optional) | Market landscape | `Run Vicki research on competitors` |
+| PRFAQ (optional) | Product narrative | `Write a PRFAQ for this product` |
+| Domain deep dive (optional) | Complex domain | `Grill the domain before FEATURE_LIST` |
+
+### Build and change
+
+| Feature | When | Say this (example) |
+|---------|------|-------------------|
+| Build next feature | In feature loop | `Continue with F2` / `Write tests for auth` |
+| Fix a bug | Hotfix / regression | `Fix login redirect — blank page after OAuth` |
+| Tiny one-file fix | Typo, label, padding | `Nano: fix footer typo Privacy` |
+| Change request | Formal CR / SOW delta | `Change request — add export to CSV` |
+| Scope change / pivot | Change direction mid-project | `Pivot — drop F4, add reporting instead` |
+| Dual-track | Requirements still moving | `Dual-track — freeze M1 scope` |
+| Hybrid UI | New front on old API | `Hybrid — new app on legacy API` |
+| Prototype / PoC | Throwaway spike | `Prototype only — validate search UX` |
+| Replatform / rewrite | Replace system slice by slice | `Replatform — parity tests before cutover` |
+| Data migration | Schema / backfill | `Schema migration with dry-run and rollback` |
+| Micro-site / landing | ≤3 pages, no backend | `Small website — landing + about + contact. No auth.` |
+
+### Design and UI
+
+| Feature | When | Say this (example) |
+|---------|------|-------------------|
+| Reskin / design change | Look only, no backend | `Design-only — reskin dashboard, keep APIs` |
+| Full design sweep | Change tokens app-wide | `Change entire design — new brand colors` |
+| Motion / animation | Polish, micro-interactions | `Subtle fade-in on lists. Respect reduced motion.` |
+| Image / mockup → code | Screenshot, Figma, PNG | `@mock.png — convert to React page, high fidelity` |
+| Brownfield UI audit | Token drift in old app | `Audit existing UI for design token drift` |
+
+### Ship, run, and operate
+
+| Feature | When | Say this (example) |
+|---------|------|-------------------|
+| Production readiness | All features done | `Production readiness check` |
+| Platform ops / hosting | Deploy, backups, monitoring | `Set up production / platform ops` |
+| Cost model | Monthly infra cost | `What's the cost model for this stack?` |
+| Scaling forecast | When to scale infra | `Scaling forecast — when do we need Redis or Kafka?` |
+| Hypercare | First weeks after go-live | `Hypercare mode — warranty support` |
+| BAU / maintenance | Ongoing fixes, CVEs | `BAU — security hardening pass` |
+| Incident | Production down | `SEV1 — checkout is down` |
+| Overnight patrol | Headless loop while away | `Overnight — run patrol on F3` |
+| QA / UAT (staging) | Formal acceptance before ship | `Enable staging UAT for this web app` |
+| Multi-language (i18n) | More than one locale | `We need English and Arabic — RTL too` |
+
+### Team, tools, and memory
+
+| Feature | When | Say this (example) |
+|---------|------|-------------------|
+| Team mode | Multiple human devs | `Three developers — parallel feature ownership` |
+| Parallel Robins | Alfred dispatches sub-agents | *(automatic when team parallel)* — or `Use Robins for F2 backend` |
+| Turn off e2e | Project setting | `Turn off e2e for this project` |
+| Skill manifest | Approve extra skills | `Approve the skill manifest` |
+| Environment / MCP | Missing tools | `Alfred environment — what MCP do we need?` |
+| Codebase memory (CBM) | Map big / brownfield repo | `Install codebase memory` then `Index this project` |
+| Skip CBM | Opt out | `Skip codebase memory` |
+| Map codebase | Structural questions | `What calls the payment webhook?` |
+| Stay lite ceremony | Less documentation | `Stay lite — no more ADRs` |
+| RAM-safe after upgrade | Machine hanging / RAM spike | `System is hanging — can you do the needful` |
+| Client accepted | Client/stakeholder sign-off (client-facing) | `Client accepted F2` |
+| This is client work | Turns on client-acceptance after demo | `This is a client-facing engagement` |
+
+**Note:** Graph engineering is **off by default**. Alfred does not ask you to enable it unless you opt in via `alfred.toml`.
 
 ---
 
@@ -144,7 +224,132 @@ Make the app feel more polished — subtle fade-in on lists. Respect prefers-red
 
 Natural language only — you never memorize script names. Each scenario lists **sample prompts** (starting points, not scripts). Alfred routes through `intents.md` every turn.
 
-**Quick pick:**
+### Pick your flow first
+
+Find yourself in **one** row. Follow **only that flow**. Do not mix greenfield kickoff with a brownfield survey, and do not treat an upgrade as a first install.
+
+| Flow | You are here if… | Paste / run this | Then you say |
+|------|------------------|------------------|--------------|
+| **[A Greenfield](#flow-a--greenfield-new-product)** | Empty repo or new product — no existing app | After deploy: see Flow A prompt | *proceed* → *proceed* (list) → *I approve* → *commit* |
+| **[B Brownfield](#flow-b--brownfield-existing-app)** | Working app already in the repo; first time adding Alfred | After deploy: see Flow B prompt | *proceed* after survey → demo/commit later |
+| **[C Upgrade](#flow-c--upgrade-alfred)** | Alfred already runs here; you have a newer portable `alfred/` | `cd alfred && node deploy.mjs` then `Alfred ready` | If hanging: RAM-safe prompt. *What's next?* = report only |
+| **[D Continue](#flow-d--continue-this-project)** | Loop is already installed; you are mid-project | `What's next?` or `Continue` | Status vs work — see Flow D |
+| Spec on disk | Client PRD/SOW already complete | `Spec ready — build from the PRD on disk.` | [§5](#5-spec-ready-build-from-client-prdspec-on-disk) |
+
+---
+
+### Flow A — Greenfield (new product)
+
+**You are here if:** no existing product code (or you are starting from a blank folder). Not for an app that already runs.
+
+**1. Install (once)**
+
+1. Copy portable `alfred/` into the project root.
+2. `cd alfred && node deploy.mjs` — wait until `alfred/` is gone (delete it from the project root if it stays).
+3. Reload Cursor.
+4. Say:
+
+```
+Alfred ready
+```
+
+**2. Start the product (paste, then fill the brackets)**
+
+```
+Alfred, I want to build [idea] for [users]. Stack: […]. Constraints: […].
+What's your opinion, and how are we going to do this?
+```
+
+**3. Your gates (in order)**
+
+*proceed* (kickoff) → *proceed* (feature list) → Alfred builds → *I approve* (demo) → *commit*
+
+**Do not:** paste a brownfield survey prompt. Do not expect code before kickoff *proceed*.
+
+**More prompts:** [§3 Greenfield](#3-greenfield-new-project) · [§1 Install](#1-install--alfred-ready)
+
+---
+
+### Flow B — Brownfield (existing app)
+
+**You are here if:** the repo already has an app (`src/`, Next.js `app/`, `backend/`, `frontend/`, `web/`, or `mobile/`) and Alfred is not looping it yet. First-time Alfred on an existing codebase.
+
+**1. Install (once)** — same as Flow A steps 1–4 (`Alfred ready`).
+
+**2. Start the survey (paste)**
+
+```
+Alfred — this is an existing codebase. Survey it and set up the loop.
+```
+
+Other ways to say it: `Retrofit: map reality into project-status and docs.` · `Brownfield — we have a working app but no FEATURE_LIST.`
+
+**3. Your gates**
+
+*proceed* after the survey → later *I approve* / *commit* on new work. After install, describe the **existing repo** — Alfred surveys; this is not a new-product kickoff.
+
+**Do not:** say `I want to build a new app…` as the first message (that is Flow A). Do not skip the survey.
+
+**More prompts:** [§4 Brownfield](#4-brownfield-retrofit) · [§1 Install](#1-install--alfred-ready)
+
+---
+
+### Flow C — Upgrade Alfred
+
+**You are here if:** this project already has Alfred (`gothamFiles/`, `scripts/alfred-*.mjs`) and you copied a **newer** portable `alfred/` folder in. Same flow if Cursor/OS hangs or RAM spikes after that update.
+
+**1. Deploy the new bundle**
+
+1. Copy the latest portable `alfred/` into the project root.
+2. `cd alfred && node deploy.mjs` (skill-folder-only: from project root, `node .cursor/skills/alfred/install.mjs --install --prune-bundle`).
+3. Wait a few seconds. `alfred/` should disappear — delete it from the **project root** if it remains. If `scripts/alfred-build-bundle.mjs` exists in a **client** repo, delete that file.
+4. Reload Cursor. Say:
+
+```
+Alfred ready
+```
+
+**2. If the machine hangs / RAM spikes, paste**
+
+```
+System is hanging — can you do the needful
+```
+
+or `Apply RAM-safe config`. Inspect only: `Check my Alfred config after upgrade`.
+
+**3. After upgrade**
+
+`What's next?` / `status?` is **report only** — Alfred must not edit `scripts/alfred-*`. If status starts patching Fox, stop and redeploy.
+
+**Do not:** keep `alfred/` after deploy. Do not edit Fox scripts to “fix” status. Install does **not** overwrite an old `max_parallel_tasks = 0` — say the hanging prompt.
+
+**More detail:** [§32 Upgrade](#32-upgrade-alfred--machine-hanging)
+
+---
+
+### Flow D — Continue this project
+
+**You are here if:** Alfred is already installed and you are mid-loop. You are not installing or upgrading.
+
+| You want | Paste |
+|----------|--------|
+| Status only (no coding) | `What's next?` |
+| Do the next step | `Continue` / `Proceed` |
+| Pause | `wait` |
+| After a demo you checked | `I approve` |
+| Git checkpoint | `commit` |
+
+Then pick a **job** below (bug, feature, CR, design, …).
+
+**Do not:** run Flow A or B again unless you mean a new product or a first retrofit. Do not use *status?* as a cue to patch Fox.
+
+**More:** [§2 Session control](#2-session-control-status-vs-continue-wait-why) · [Then pick a job](#then-pick-a-job)
+
+---
+
+### Then pick a job
+
+After Flow A, B, or D is running — not instead of picking a flow.
 
 | I want to… | Go to |
 |------------|-------|
@@ -155,11 +360,64 @@ Natural language only — you never memorize script names. Each scenario lists *
 | Rebuild / replatform | [§14 Replatform](#14-replatform--rebuild-from-scratch-rewritestrangler) |
 | Build from client PRD | [§5 Spec-ready](#5-spec-ready-build-from-client-prdspec-on-disk) |
 | Build a feature | [§9 Build a feature](#9-build-a-feature-feature-loop) |
+| Convert image / mockup to code | [§13 Image → code](#13-image-to-code--mockup--screenshot--figma-import) |
+| Formal QA / UAT on staging | [§29 QA / UAT](#29-qa--uat-staging) |
+| Multi-language app | [§30 i18n](#30-multi-language-i18n) |
+| Landing / brochure / portfolio | [§31 Micro-site](#31-micro-site--landing--brochure) |
+| Full feature index | [Part 0](#part-0--feature-index-start-here) |
 | Full phrase index | [Cheat sheet](#cheat-sheet) at end of Part 2 |
+
+### Execute pack — paste into Agent, then only speak at gates
+
+Copy the **Start** line. When Alfred stops, use **Then** in order. Status anytime: *What's next?* Pause: *wait*.
+
+Setup rows: **1 then 3** = Flow A · **1 then 4** = Flow B · **2** = Flow D · **32** = Flow C.
+
+| # | Start (paste) | Then (only when Alfred asks) |
+|---|---------------|------------------------------|
+| 1 | `Alfred ready` | Reload Cursor → describe the job |
+| 2 | `What's next?` | *Continue* to execute · *wait* to pause |
+| 3 | `Alfred, I want to build a SaaS invoicing app for freelancers. Stack: Next.js, Postgres. No mobile v1.` | *proceed* (kickoff) → *proceed* (feature list) → *I approve* (demo) → *commit* |
+| 4 | `Alfred — this is an existing codebase. Survey it and set up the loop.` | *proceed* after survey → same demo/commit gates |
+| 5 | `Spec ready — build from the PRD on disk.` | *proceed* at intent lock if evidence complete |
+| 6 | `Explore X vs Y — pros and cons. Do not write code.` | *let's build X* when you pick a direction |
+| 6b | `Solution forge — my client uses paper at the gate then re-keys at the scale. Propose software.` | Review `PROPOSED-SOLUTION.md` → *proceed* / *let's build this* |
+| 7 | `Fix the login redirect — blank page after OAuth since yesterday.` | Follow **Steps to verify** → *bug fixed* / *I approve* |
+| 8 | `Nano: fix the footer typo Privacey → Privacy.` | *I approve* after verify |
+| 9 | `Continue with F2` | *proceed* (sub-step 0) → *I approve* (demo) → *commit* |
+| 10 | `Change request — add CSV export to F5 per the client email.` | *proceed* on CR packet → demo/commit |
+| 11 | `Design-only — reskin the dashboard to match this brand. No backend.` | *proceed* on L3 plan · *I approve* on direction · *continue* at checkpoints |
+| 12 | `Motion depth: subtle. Fade-in on lists. Respect reduced motion.` | *proceed* on policy → *I approve* at demo |
+| 13 | `@login.png — convert this to a React screen. High fidelity. Our tokens.` | *proceed* after extract plan → *I approve* (side-by-side) |
+| 14 | `Replatform — extract billing with parity tests before cutover.` | Confirm strategy → *proceed* on seam map → *I approve* per slice |
+| 15 | `Schema migration with dry-run and rollback. Staging first.` | *proceed* on scope → *I approve* after staging evidence |
+| 16 | `Dual-track — build M1 while we keep discovering reporting.` | *Freeze M1 scope* when offered |
+| 17 | `Hybrid — new React app on the legacy REST API. Don't rewrite the backend.` | Confirm hybrid if asked → *proceed* on LEGACY-BOUNDARY |
+| 18 | `Prototype only in prototypes/ — can we render 10k map points under 100ms?` | *promote* to product or *discard* |
+| 19 | `SEV1 — production is down, checkout returns 503.` | *bug fixed* on hotfix → acknowledge postmortem |
+| 20 | `BAU — security hardening. Remediate HIGH CVEs from the last audit.` | *I approve* on user-visible fixes |
+| 21 | `Hypercare — first 30 days after go-live. Prod defects only.` | *I approve* on fixes · *end hypercare* when the window closes |
+| 22 | `Production readiness check. Then platform ops and cost model.` | Accept Solstice → *I approve* platform ops → you push the git tag |
+| 23 | `Pivot — drop F4 SSO, add reporting instead.` | *proceed* if the drop is destructive |
+| 24 | `Three developers — parallel feature ownership.` | Confirm at kickoff · *What's my work?* / *Team status?* |
+| 25 | `Overnight — finish F3 through backend. Stop before demo.` | Morning: *What's next?* then *I approve* (needs executor in `alfred.toml`) |
+| 26 | `Stress-test the idea before we lock the feature list.` | *yes* / *skip* on research offers → *proceed* into PRDs |
+| 27 | `Alfred environment — what MCP and skills do we need?` | *proceed* on manifests · *Approve the skill manifest* |
+| 28 | `Install codebase memory` then after reload `Index this project` | *proceed* on CBM offer · *Skip codebase memory* to opt out |
+| 29 | `Enable staging UAT for this web app. Run formal QA on F2.` | *I approve* on staging · *client accepted F2* if client-facing |
+| 30 | `We need English and Arabic — RTL too. Plan i18n in architecture.` | Declare locales early → standard demo gates |
+| 31 | `Small website — landing, about, contact. No login, no database.` | *proceed* kickoff/list → *I approve* on the running site |
+| 32 | Copy latest `alfred/` → `cd alfred && node deploy.mjs` → reload → `Alfred ready`. If hanging: `System is hanging — can you do the needful` | `alfred/` should disappear · RAM-safe pins scheduler only |
+
+**Client-facing extra (any build scenario):** `This is a client-facing engagement` once, then after demo `Client accepted F2`.
+
+**Avoid teaching internals:** say the phrases above. Do not write `gothamFiles/.approvals` yourself — *I approve* is enough.
 
 ---
 
 ### 1. Install / Alfred ready
+
+**Flow:** install step for [A Greenfield](#flow-a--greenfield-new-product) and [B Brownfield](#flow-b--brownfield-existing-app). If Alfred already runs here and you have a newer bundle, use **[Flow C](#flow-c--upgrade-alfred)** instead.
 
 **When:** First session, or Alfred exists but hooks/scripts are missing.
 
@@ -173,22 +431,27 @@ Bootstrap Alfred here
 Alfred — make sure hooks and scripts are installed
 ```
 
+**Portable bundle (recommended):** copy `alfred/` into the project root, then `cd alfred && node deploy.mjs`. Deploy installs skills/hooks/scripts and **removes `alfred/`** (if the folder is busy, removal finishes a few seconds after deploy exits — delete it from the project root if it remains). Then reload Cursor and say *Alfred ready*.
+
 **What Alfred does:**
 
 - Runs `install.mjs --check` then `--install` (idempotent)
 - Seeds Ponytail, Fox scripts, hooks, and `gothamFiles/` scaffold
-- On brownfield (code exists, no FEATURE_LIST), sets retrofit intake — not greenfield discovery
+- On brownfield (existing `src/`, `app/`, `backend/`, … and no FEATURE_LIST), sets retrofit intake — survey, not a new-product kickoff
 - Reports install result; asks you to reload Cursor once for hooks
+- If existing `alfred.toml` still allows parallel fan-out, mentions hanging risk once — does **not** auto-rewrite scheduler keys
 
-**Your gates:** Reload Cursor → describe what you're building.
+**Your gates:** Reload Cursor. Greenfield: describe what you are building. Existing codebase: describe the repo — Alfred surveys. If the machine hangs after upgrade, see [§32](#32-upgrade-alfred--machine-hanging).
 
-**Avoid:** Expecting discovery or code during install.
+**Avoid:** Expecting discovery or code during install. Do not edit `scripts/alfred-*` or `.cursor/skills/alfred` if something looks wrong — redeploy the bundle.
 
-**See also:** [onboarding.md](./onboarding.md) · [INSTALL.md](./INSTALL.md)
+**See also:** [onboarding.md](./onboarding.md) · [INSTALL.md](./INSTALL.md) · [§32 Upgrade](#32-upgrade-alfred--machine-hanging)
 
 ---
 
 ### 2. Session control (status vs continue, wait, why)
+
+**Flow:** [D Continue](#flow-d--continue-this-project).
 
 **When:** Any session — orient, pause, status, or resume.
 
@@ -208,20 +471,22 @@ Explain the freeze ladder
 
 **What Alfred does:**
 
-- **Status** (*What's next?* / *status?*): reports phase, gate, blockers, your next action — **does not execute**
+- **Status** (*What's next?* / *status?*): reads current orientation — reports phase, gate, blockers, your next action — **does not execute**, does not run Fox, does not edit Fox scripts
 - **Continue** (*continue* / *proceed*): executes lowest incomplete sub-step in current phase
 - **Wait**: pauses the loop
 - **Why**: loads `why-mode.md`
 
 **Your gates:** Use *What's next?* for status; *Continue* to execute; *wait* to pause.
 
-**Avoid:** *Continue* when you only wanted a status report.
+**Avoid:** *Continue* when you only wanted a status report. After an Alfred upgrade, *status?* is not a cue to patch `scripts/alfred-fox.mjs`.
 
 **See also:** [intents.md](./intents.md) § Session
 
 ---
 
 ### 3. Greenfield new project
+
+**Flow:** [A Greenfield](#flow-a--greenfield-new-product) — follow that card first (install, then this prompt).
 
 **When:** New product; engagement `greenfield`.
 
@@ -254,7 +519,9 @@ Three of us — parallel feature ownership. No mobile v1.
 
 ### 4. Brownfield retrofit
 
-**When:** Existing codebase, no Alfred loop docs; engagement `retrofit`.
+**Flow:** [B Brownfield](#flow-b--brownfield-existing-app) — follow that card first (install, then survey). Do not start with a greenfield “I want to build…” prompt.
+
+**When:** Existing codebase, no Alfred loop docs; engagement `retrofit`. Detects `src/`, Next.js `app/`, `backend/`, `frontend/`, `web/`, `mobile/` — not only `src/`.
 
 **Sample prompts (say it your way):**
 
@@ -274,7 +541,7 @@ We're retrofitting — audit existing UI for token drift first.
 
 **Your gates:** *proceed* after survey · standard demo/commit gates
 
-**Avoid:** Treating retrofit as blank-slate greenfield.
+**Avoid:** Treating retrofit as blank-slate greenfield. After *Alfred ready*, describe the existing repo — do not start a new-product kickoff.
 
 **See also:** [playbook-retrofit.md](./playbook-retrofit.md) · [design-audit.md](./design-audit.md)
 
@@ -328,6 +595,30 @@ Map the codebase — what's in this repo?
 **Your gates:** *proceed* / *let's build X* when ready to commit to a direction.
 
 **See also:** [playbook-explore.md](./playbook-explore.md)
+
+---
+
+### 6b. Solution Forge (client / operational problem)
+
+**When:** Client or ops pain story — manual process, paper handoff, legacy devices, audit gaps — and you need a **polished software proposal** on disk; track `solution-forge`.
+
+**Sample prompts (say it your way):**
+
+```
+My client is a fish oil plant — trucks weighed at gate, paper handoff to weighbridge, device has no search or edit…
+Suggest a better system for gate weighing and net weight calculation.
+Solution forge — analyze this operational problem and propose software.
+Client uses paper at security then re-keys at the scale — what should we build?
+Stress-test this operation and give me a proposed solution document.
+```
+
+**What Alfred does:** Maps as-is process → operational personas argue (gate security, operator, supervisor, …) + Stephanie/Tim/Barbara → Tower stress-test on draft v0 → writes **`gothamFiles/docs/PROPOSED-SOLUTION.md`**.
+
+**Your gates:** Review the MD file → *proceed* / *let's build this* to start kickoff or discovery from §8 implied features.
+
+**Not this:** *X vs Y* tech compare → explore · *forge the idea* / PRFAQ → Harper Row · *poke holes* on locked FEATURE_LIST → Tower only.
+
+**See also:** [playbook-solution-forge.md](./playbook-solution-forge.md)
 
 ---
 
@@ -399,9 +690,16 @@ commit
 
 **What Alfred does:** Sub-steps 0→5.1; Fox verify after 3/4; one feature at a time; demo feedback updates SoT before code.
 
-**Your gates:** *proceed* at sub-step 0 · *I approve* at demo · *commit* at 5.1
+**Your gates:** *proceed* at sub-step 0 · *I approve* at demo · *commit* at 5.1 · *Client accepted F2* when client-facing
 
-**See also:** [playbook-feature-loop.md](./playbook-feature-loop.md) · Part 3 [§11](#11-feature-loop-build)
+**Client-facing (optional, any feature):**
+
+```
+This is a client-facing engagement.
+Client accepted F2
+```
+
+**See also:** [playbook-feature-loop.md](./playbook-feature-loop.md) · [Feature loop sub-steps](#feature-loop-sub-steps)
 
 ---
 
@@ -493,15 +791,26 @@ Document MOTION-DEBT before we add new animations.
 
 ---
 
-### 13. Mockup / screenshot / Figma import
+### 13. Image-to-code / mockup / screenshot / Figma import
 
-**When:** Implement from visual reference.
+**When:** Bruce attaches an image or cites refs on disk — convert to screen, page, or app UI; or import from Figma/mockups.
 
 **Sample prompts (say it your way):**
 
 ```
+@login.png — convert this to a mobile app screen (Expo + NativeWind).
+Convert this screenshot to a React page — triage first, then our stack.
+Turn this image into a login page — match layout, use our tokens.
+Convert this wireframe to code — structural fidelity is fine for now.
+Pixel-perfect on this dashboard mock — reference QA before demo.
 Here's a mockup — match this layout for checkout (stack-native, our tokens).
 @screenshot.png — implement this settings screen; no purple gradient default.
+Here's our product photo — use it as the hero image; don't rebuild it as UI.
+@logo.svg — content asset only; place it in the header nav.
+Login mock with hero photo — composite: build the form, keep the photo as-is.
+After convert: make the primary button blue and tighten spacing.
+Change the color scheme — keep the layout from the mock.
+Quick convert — no feature loop yet; ad-hoc map is OK.
 Import this Figma frame — extract tokens first, then build.
 Refs in gothamFiles/design/refs/ — use for onboarding flow.
 Turn this wireframe into RN — NativeWind, same rhythm as Home.
@@ -509,11 +818,11 @@ Like stripe.com/checkout — extract patterns, not colors verbatim.
 UI-only from mockup — skip OpenAPI and backend.
 ```
 
-**What Alfred does:** `design-image-import.md` → `DESIGN.md` → implement in locked stack.
+**What Alfred does:** `design-image-import.md` → persist refs → **triage first** (content-asset vs app-ui vs composite vs wire) → fidelity ask once → deep extract → image map (`FN-image-map.json` or `ad-hoc-image-map.json`) → stack-native convert → reference QA for High/Pixel. Content photos/logos → `<img>`/`Image` only — never invent a screen around a photo.
 
-**Your gates:** *proceed* after token plan · *I approve* at demo
+**Your gates:** *proceed* after token/extract plan · *I approve* at demo (High/Pixel: side-by-side ref vs built)
 
-**See also:** [design-image-import.md](./design-image-import.md)
+**See also:** [design-image-import.md](./design-image-import.md) · [design-tone.md](./design-tone.md)
 
 ---
 
@@ -714,6 +1023,8 @@ Can you do a production readiness audit?
 Yes — run Solstice.
 Set up production / platform ops / hosting setup.
 How much will this cost? / update cost model
+When do we need Kafka? / scaling forecast / future infra
+When should we move from Lambda to EC2?
 Run load test against staging.
 Tag the release v1.0.0.
 What's next after launch?
@@ -721,13 +1032,15 @@ Triage tech debt for the next milestone.
 Remove feature flags from F2.
 ```
 
-**What Alfred does:** Done checklist (README, CHANGELOG, RUNBOOK, load test); Solstice offer; **platform ops** (COST-MODEL + PLATFORM-OPS + cloud MCP when on); post-ship milestone planning.
+**What Alfred does:** Done checklist (README, CHANGELOG, RUNBOOK, load test); Solstice offer (audits detected surfaces — mobile-only, web+api, or full workspace); **platform ops** when `devops_required`; post-ship milestone planning.
 
-**Skip DevOps when:** game-native / cli / library without deploy — Alfred sets `devops_required: false` and skips platform ops.
+**Skip DevOps when:** game-native / cli / library without deploy — Alfred sets `devops_required: false` and skips platform ops + scaling forecast.
 
 **Your gates:** Accept Solstice offer · platform ops demo (*I approve*) · **you push** release tag to trigger deploy · *proceed* before billable infra changes
 
-**See also:** [playbook-post-ship.md](./playbook-post-ship.md) · [playbook-platform-ops.md](./playbook-platform-ops.md) · [platform-ops.md](./platform-ops.md) · [cloud-mcp.md](./cloud-mcp.md)
+**Scaling forecast (when hosted):** After NFR scale is captured, Alfred writes **`gothamFiles/docs/SCALING-FORECAST.md`** — phase roadmap from small launch cohort through 12-month target: when to add Redis, move **Lambda→ECS/EC2**, introduce **SQS vs Kafka**, split monolith → modular monolith → selective microservices — each threshold with **Δ $/mo** and a Bruce alert calendar. Say *scaling forecast* anytime to refresh. Spec: maker repo `gothamFiles/specs/SCALING-FORECAST.md` · skill: `scaling-forecast.md`.
+
+**See also:** [playbook-post-ship.md](./playbook-post-ship.md) · [playbook-platform-ops.md](./playbook-platform-ops.md) · [platform-ops.md](./platform-ops.md) · [scaling-forecast.md](./scaling-forecast.md) · [cloud-mcp.md](./cloud-mcp.md)
 
 ---
 
@@ -803,7 +1116,7 @@ Where were we? (morning after patrol)
 
 ### 26. Research / PRFAQ / Grill / Tower review
 
-**When:** Optional discovery before FEATURE_LIST, or on-demand stress-test.
+**When:** Optional discovery before FEATURE_LIST, on-demand stress-test, or **Solution Forge** (pre-build ops problem — see [§6b](#6b-solution-forge-client--operational-problem)).
 
 **Sample prompts (say it your way):**
 
@@ -821,7 +1134,9 @@ Skip research / skip PRFAQ.
 
 **What Alfred does:**
 
-- **Vicki** → `RESEARCH.md` · **Harper** → PRFAQ · **Grill** → EDGE_CASES + FEATURE_LIST · **Tower** → kill/keep synthesis
+- **Vicki** → `RESEARCH.md` · **Harper** → PRFAQ · **Grill** → EDGE_CASES + FEATURE_LIST · **Tower** → kill/keep synthesis · **Solution Forge** → `PROPOSED-SOLUTION.md` (persona forge + Tower on draft v0 — not post-FEATURE_LIST Tower)
+
+**Disambiguation:** *stress-test this operation* / client manual-process pain → **Solution Forge** · *stress-test the idea* after FEATURE_LIST draft → **Tower** only.
 
 **Your gates:** *yes* / *skip* / *wait* on offers · *proceed* into PRDs after grill/Tower
 
@@ -844,14 +1159,210 @@ Find skills for our stack.
 Approve the skill manifest.
 Alfred environment — what MCP do we need?
 What tools are missing?
+Install codebase memory / CBM for this project.
+Skip codebase memory.
+Index this project.
 Stay lite — no more ADRs.
+System is hanging — can you do the needful
+Check my Alfred config after upgrade
+Apply RAM-safe config
 ```
 
-**What Alfred does:** Edits `alfred.toml` (never package.json for e2e); skill + environment procurement → manifests.
+**What Alfred does:** Edits `alfred.toml` (never package.json for e2e); skill + environment procurement → manifests. CBM install/procurement → [§28](#28-codebase-memory-cbm).
 
-**Your gates:** *proceed* on manifest/environment plans
+**Your gates:** *proceed* on manifest/environment plans; *proceed* on CBM install at architecture
 
-**See also:** Part 3 [§17b](#17b-project-config-alfredtoml) · [environment-procurement.md](./environment-procurement.md)
+**See also:** [§28](#28-codebase-memory-cbm) · [§32 Upgrade](#32-upgrade-alfred--machine-hanging) · [More docs](#more-docs) · [environment-procurement.md](./environment-procurement.md)
+
+---
+
+### 28. Codebase Memory (CBM)
+
+**When:** Architecture / environment procurement (recommended for **all** projects). Biggest win on **retrofit** and brownfield — Alfred maps the estate before wide grep.
+
+**What it is:** [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) — local knowledge graph (calls, routes, modules, impact). Alfred uses MCP tools **before** broad Grep/Glob on source trees when `codebase_memory.ready`.
+
+**Install (one time per dev per repo clone):**
+
+| Step | Who | Action |
+|------|-----|--------|
+| 1 | Bruce | *proceed* when Alfred offers `mcp.codebase-memory` at environment procurement |
+| 2 | Alfred | `Fox --cbm-install` → binary in `.cursor/bin/cbm/` (gitignored) + `.cursor/mcp.json` (launcher: `scripts/alfred-cbm-launch.mjs`) |
+| 3 | Bruce | **Reload Cursor window** |
+| 4 | Bruce | *Index this project* once in Agent chat |
+| 5 | Alfred | Uses CBM for structural questions; targeted reads after graph narrows scope |
+| 6 | First dev | Commit `alfred.toml`, `.cursor/mcp.json`, rule, `.gitignore` — **not** `.cursor/bin/` |
+
+**New teammate after clone:** `install.mjs --check` or orient shows `binary_missing_local` → run `--cbm-install` on that machine → reload → index. mcp.json does not change per OS.
+
+**Install failure:** Alfred shows error + retry; does **not** set `codebase_memory_enabled = false` in committed `alfred.toml`.
+
+**Skip:** *skip mcp.codebase-memory* or *skip codebase memory* → logged in manifest; Alfred uses normal grep/read.
+
+#### Sample prompts — install & setup
+
+```
+Proceed with codebase memory.
+Install CBM for this project.
+Alfred environment — what MCP do we need?
+Skip codebase memory — I don't want CBM.
+Index this project.
+Is codebase memory ready?
+Reload done — CBM should be connected now.
+```
+
+#### Sample prompts — Alfred uses CBM automatically
+
+You do **not** need MCP tool names day-to-day. Ask naturally — Alfred routes structural questions through CBM when ready:
+
+```
+What calls the payment webhook?
+Trace the auth flow from login to session cookie.
+Where are all HTTP routes defined?
+What's the blast radius if I change UserService?
+Survey this codebase — stack, routes, and gaps.
+Map dependencies for the billing feature before we implement F4.
+What imports this module?
+Find dead code around the legacy adapter.
+```
+
+**What Alfred does (when `codebase_memory.ready`):**
+
+| Your question type | Alfred uses | Not first |
+|--------------------|-------------|-----------|
+| Calls, imports, routes, architecture | CBM: `get_architecture`, `search_graph`, `trace_path`, `detect_changes` | Repo-wide Grep |
+| PRD, gates, yaml, specs | Read `gothamFiles/**` | CBM |
+| Exact string / env var name | Grep or CBM `search_code` | — |
+| Edit known file | Targeted `@` read after CBM narrows | — |
+
+**Strict mode (default):** `codebase_memory_strict = true` — hook blocks broad Grep/Glob on `src/`, `apps/`, `packages/` when CBM is ready. SoT paths and Bruce `@` files stay exempt.
+
+**Receipt hints:** Orient may show `CBM READY` or `CBM offered — environment procurement` in session context.
+
+**Fox (Bruce never runs — Alfred only):**
+
+```bash
+node scripts/alfred-fox.mjs --cbm-scan --json
+node scripts/alfred-fox.mjs --cbm-install --json
+```
+
+**Config (`alfred.toml`):**
+
+| Key | Default | Effect |
+|-----|---------|--------|
+| `codebase_memory_auto_offer` | `true` | Offer at environment procurement |
+| `codebase_memory_enabled` | `false` | Set `true` after install |
+| `codebase_memory_query_first` | `true` | CBM before broad structural grep |
+| `codebase_memory_strict` | `true` | Hook deny on broad source grep when ready |
+| `codebase_memory_skipped` | `false` | Bruce opted out |
+
+**Files:** `.cursor/mcp.json` (commit — launcher entry, OS-neutral) · `scripts/alfred-cbm-launch.mjs` (commit) · `.cursor/bin/cbm/` (gitignored, per-dev) · `.cursor/rules/codebase-memory.mdc`
+
+**See also:** [environment-procurement.md](./environment-procurement.md) · [More docs](#more-docs) · `templates/alfred.toml.stub`
+
+---
+
+
+### 29. QA / UAT (staging)
+
+**When:** Web or SaaS app needs formal user-acceptance on staging — not just a demo. Enable with `staging_uat = true` in `alfred.toml` or say it explicitly.
+
+**Sample prompts:**
+
+```
+Enable staging UAT for this project.
+Run formal QA on F2 before client sign-off.
+UAT on staging — exercise all PRD paths with evidence.
+Client needs acceptance testing before we ship.
+```
+
+**What Alfred does:** Sub-step 5.05 — test matrix, Fox verify, smoke, a11y, converge; writes `gothamFiles/docs/qa/FN-uat.md`; invites you only when evidence passes.
+
+**Your gates:** *I approve* after you verify on staging · *client accepted F2* when client-facing
+
+**See also:** [playbook-qa.md](./playbook-qa.md)
+
+---
+
+### 30. Multi-language (i18n)
+
+**When:** Product needs more than one language or RTL.
+
+**Sample prompts:**
+
+```
+We need English and Spanish — plan i18n in architecture.
+Multi-locale app — Arabic RTL and English.
+Add French translations for F3 before demo.
+```
+
+**What Alfred does:** Locale strategy in architecture; locale-sensitive AC in PRDs; tests and smoke include alternate locale when required.
+
+**Your gates:** Standard demo gates · declare locales early (not TBD in NFR)
+
+**See also:** [playbook-i18n.md](./playbook-i18n.md)
+
+---
+
+### 31. Micro-site / landing / brochure
+
+**When:** ≤3 pages, no auth, no database — landing, portfolio, brochure, static marketing. Fox sets `delivery_profile: micro`.
+
+**Sample prompts (say it your way):**
+
+```
+Small website — landing, about, contact. No login, no database.
+A three-page portfolio. No backend.
+Brochure site for the studio — one page, contact form later.
+Landing page only. Static hosting. No CMS.
+```
+
+**What Alfred does:** Thin discovery (FEATURE_LIST + constraints + NFR); tokens in F1; skips auth/DB/observability/E2E; demo is the running site.
+
+**Your gates:** *proceed* at kickoff and feature list · *I approve* on the running site
+
+**Avoid:** Treating this as a SaaS kickoff (full architecture pack, auth, platform ops) unless you add those later.
+
+**See also:** [playbook-micro-site.md](./playbook-micro-site.md)
+
+---
+
+### 32. Upgrade Alfred / machine hanging
+
+**Flow:** [C Upgrade](#flow-c--upgrade-alfred) — follow that card. This is not a first-time install (Flow A/B) and not a status report (Flow D).
+
+**When:** You copied a newer portable `alfred/` into an existing project. Install **merges missing keys only** — an old `max_parallel_tasks = 0` is kept and can hang a laptop. Same path if Cursor or the OS hangs / RAM spikes after the update.
+
+**Steps:**
+
+1. Copy the latest portable `alfred/` folder into the project root (replace the old bundle if present).
+2. Run `cd alfred && node deploy.mjs`. (Skill-folder-only: from the project root, `node .cursor/skills/alfred/install.mjs --install --prune-bundle`.)
+3. Wait a few seconds. `alfred/` should be gone. If it remains, delete it from the **project root**. If `scripts/alfred-build-bundle.mjs` exists in a client repo, delete that file (maker-only leftover).
+4. Reload Cursor once, then say **Alfred ready**.
+5. If the machine hangs or RAM spikes, say one of the prompts below.
+6. *What's next?* / *status?* after that is report-only — Alfred must not edit Fox scripts.
+
+**Sample prompts (say it your way):**
+
+```
+System is hanging — can you do the needful
+Apply RAM-safe config
+Check my Alfred config after upgrade
+Machine is hanging after the Alfred update
+```
+
+**What Alfred does:**
+
+- Inspects existing `alfred.toml`
+- Pins RAM-safe **scheduler** keys only: `laptop_mode=true`, `max_parallel_tasks=1`, Wave/Robin auto-dispatch off
+- Does **not** turn off coverage, smoke, converge, or Fox Lock
+- After *check … config*, reports hanging risk without writing unless you then ask to fix
+
+**Your gates:** None — this is a config pin. Quality gates stay on; work takes longer wall-clock, not more RAM.
+
+**Avoid:** Expecting install alone to overwrite `max_parallel_tasks = 0`. Do not keep `alfred/` in the project after deploy. Do not edit `scripts/alfred-*` to “fix” status.
+
+**See also:** [INSTALL.md](./INSTALL.md) · [§1 Install](#1-install--alfred-ready) · [§27 Config](#27-config-alfredtoml--environment--mcp)
 
 ---
 
@@ -859,9 +1370,13 @@ Stay lite — no more ADRs.
 
 | Phrase | Route |
 |--------|-------|
-| *Alfred ready* | Install |
-| *What's next?* / *status?* | Report only — no execute |
-| *Continue* / *Proceed* | Execute next step |
+| *I want to build [idea]* (empty repo) | Flow A — Greenfield |
+| *existing codebase* / *survey this repo* | Flow B — Brownfield |
+| *Alfred ready* | Flow A/B install · Flow C after copying a new `alfred/` |
+| *system is hanging* / *apply RAM-safe config* | Flow C · Part 2 §32 |
+| *check my Alfred config after upgrade* | Flow C inspect |
+| *What's next?* / *status?* | Flow D — report only — no execute, no Fox script edits |
+| *Continue* / *Proceed* | Flow D — execute next step |
 | *proceed* / *go* | Kickoff · intent lock · CR approve |
 | *I approve* | Demo (or bat-signal verify) |
 | *commit* | Feature commit gate |
@@ -871,7 +1386,9 @@ Stay lite — no more ADRs.
 | *Design-only* / *no backend* | Design change — Part 2 §11 |
 | *Change entire design* / *reskin* | L3 sweep |
 | *Animate* / *subtle motion* | Part 2 §12 |
-| *Match mockup* / *Figma ref* | Part 2 §13 |
+| *Convert to code* / *convert this image* / *convert to screen* | Part 2 §13 |
+| *Match mockup* / *pixel perfect* / *Figma ref* | Part 2 §13 |
+| *Make it blue* / *change the color* (after mock convert) | Part 2 §13 |
 | *change request* / *CR-* | Part 2 §10 |
 | *schema migration* / *backfill* | Part 2 §15 |
 | *DATABASE* / *index* / *denormalize* | Data architecture — `engineering-gates.md` §8.4 |
@@ -881,7 +1398,16 @@ Stay lite — no more ADRs.
 | *Overnight* / *headless* | Part 2 §25 |
 | *Production readiness* | Solstice (DevOps engineer) |
 | *Platform ops* / *hosting setup* / *cost model* | `playbook-platform-ops.md` — skip for game-native / no deploy |
+| *Scaling forecast* / *future infra* / *when Kafka* / *Lambda to EC2* / *when microservices* | refresh `SCALING-FORECAST.md` (`scaling-forecast.md`) — skip when `devops_required: false` |
 | *Turn off e2e* | `alfred.toml` |
+| *Install CBM* / *codebase memory* / *index this project* | Part 2 §28 |
+| *Skip codebase memory* | Part 2 §28 — manifest skip |
+| *What calls X?* / *trace auth flow* | CBM when ready — Part 2 §28 |
+| *staging UAT* / *formal QA* | Part 2 §29 |
+| *i18n* / *multi-locale* / *RTL* | Part 2 §30 |
+| *small website* / *landing page* / *brochure* / *portfolio site* | Part 2 §31 |
+| *client-facing engagement* | Turns on client-acceptance after demo |
+| *client accepted F2* | Client/stakeholder sign-off |
 
 **Declarations (any phase — captured same turn):**
 
@@ -897,1529 +1423,95 @@ Ship by 2026-09-01 — or none.
 
 ---
 
-## Part 3 — Reference
+## Part 3 — Short reference
 
-Deep dive: cast, pipeline, Fox commands, config keys, recovery, glossary. For *what to say*, use [Part 2](#part-2--scenario-cookbook) instead.
+Say **reference** in chat for full paths, yaml schema, and Fox commands (`reference.md`, `fox.md`).
 
----
+### What is Alfred?
 
-## 1. What is Alfred?
-
-**Alfred** is a Cursor Agent skill that runs a full software engineering process end to end: discovery, requirements, architecture, contract-first APIs, tests-first implementation, review gates, and production readiness.
-
-You talk in **Agent mode** with natural language. Alfred routes phases, captures your decisions, and executes. You do **not** paste playbook files or memorize shortcut commands.
+Alfred is a Cursor skill that runs discovery → requirements → architecture → build → review → ship. **You talk in plain English.** Alfred routes, writes docs, runs tests, and asks you only at gates.
 
 | Piece | Role |
 |-------|------|
-| **Alfred skill** | Butler that routes phases, writes docs, runs build loops |
-| **Bat-Loop** | Loop-engineering mode — Bruce at 3 gates + commit checkpoint; Alfred owns everything between |
-| **Fox (Lucius Fox)** | Silent technical arm — verify, orient, doctor, smoke, CI |
-| **Bat-computer** | `alfred-next.mjs` — next step + files to `@` + `preflight.json` |
-| **Gatekeeper** | `alfred-gate.mjs` — yaml must match disk; exit 1 on FAIL |
-| **project-status.yml** | Project memory: phase, features, sub-steps, tech debt |
-| **alfred.toml** | Repo-root project config — all toggles (e2e, gates, patrol, …) |
-| **gothamFiles/** | Docs, OpenAPI, design, ADRs, approvals, gate state |
-| **Ponytail** | Always-on lean-code rule (`.cursor/rules/ponytail.mdc`) |
-| **Alfred voice** | Butler tone + Receipt mode (`.cursor/rules/alfred-voice.mdc`) — always on |
-| **Code structure** | Portable baseline; tailored to project stack during architecture |
-| **Rule harness** | `install.mjs` + `alfred-rules.mjs` — always-on + stack-conditional rules; refreshes `alfred-project.mdc` |
+| **Alfred** | Butler — routes and executes |
+| **Fox** | Silent tech — verify, orient, gates (you never run Fox) |
+| **Bat-computer** | Next step + files to read (`alfred-next.mjs`) |
+| **Gatekeeper** | Checks yaml matches disk (`alfred-gate.mjs`) |
+| **project-status.yml** | Project memory — phase, features, sub-steps |
+| **gothamFiles/** | Docs, specs, design, approvals |
 
-**Theme:** Wayne Manor. You are **Master Bruce** (product owner + lead). Alfred is the butler. The rest of the cast (Fox, Robins, Barbara, Oracle, Solstice) are roles Alfred loads — you rarely name them.
+### The cast (one line each)
+
+| Name | Role |
+|------|------|
+| **Bruce** | You — product owner, approves demos |
+| **Alfred** | Butler — does the work |
+| **Fox** | Verification and orientation |
+| **Robins** | Parallel implementers (Task subagents) |
+| **Barbara** | Tower stress-test (idea or architecture) |
+| **Solstice** | Production readiness audit |
+| **Vicki / Harper** | Optional research / PRFAQ |
+
+### The pipeline
 
 ```
-Bruce describes intent
-        ↓
-Alfred decides track + next step
-        ↓
-Fox orients / verifies (silent)
-        ↓
-Alfred executes · Receipt ≤4 lines
-        ↓
-Bruce: proceed / I approve / commit / wait
+Kickoff → Discovery → PRDs → Architecture → Cave PASS → Design system (if UI)
+    → Feature loop (F1, F2, …) → Done → Production readiness → Platform ops (if hosted) → Post-ship
 ```
 
----
-
-## 2. The Gotham cast (roles)
-
-Alfred is the only character you talk to by default. Others are loaded on demand.
-
-### Core cast
-
-| Character | Who | What they do | Bruce talks to them? |
-|-----------|-----|--------------|----------------------|
-| **Alfred Pennyworth** | Loop orchestrator | Routes intent, writes docs, runs phases, Receipts | **Yes — always** |
-| **Master Bruce** | You | Intent, *proceed*, *I approve*, *wait* | — |
-| **Lucius Fox** | Technical arm | Orient, verify evidence, doctor, stuck, clarify, CI | **No** — Alfred delegates |
-| **Vicki Vale** | Research | Market, users, competitors, landscape — optional before FEATURE_LIST | Via Alfred (*research this* / offer after kickoff) |
-| **Harper Row (Bluebird)** | Product brief | PRFAQ + Working Backwards narrative — optional before FEATURE_LIST | Via Alfred (*PRFAQ* / *forge the idea*) |
-| **Barbara Gordon** | Tower review | Stress-test idea or architecture before lock | Via Alfred (*stress-test* / *poke holes*) |
-| **Oracle** | Compliance | GDPR / HIPAA / SOC2 gap analysis (`track: oracle`) | Via Alfred |
-| **Stephanie Brown** | Design prep | Sub-step 0 screen mapping, UX/PRD craft | Via Alfred |
-| **Solstice (Kiran Singh)** | DevOps engineer & production readiness | Pre-launch audit + cost/platform handoff (security, hosting, SEO, scale) | Via Alfred after *done* |
-
-### Robins (parallel implementers)
-
-Alfred dispatches Task subagents (default: auto via `robins-auto.md`). Manual briefings only if you say *"brief Robins manually"*.
-
-| Robin | Specialty |
-|-------|-----------|
-| **Dick Grayson** (Nightwing) | Full-stack backend, OpenAPI, DB schema |
-| **Jason Todd** (Red Hood) | Security, CI/CD, DevOps, infra, runbooks |
-| **Tim Drake** (Red Robin) | Analysis, spikes, ADRs, test strategy, performance |
-| **Damian Wayne** | Frontend, design implementation, UI precision |
-| **Stephanie Brown** (Batgirl) | Design, wireframes, UX, PRD writing |
-
-### Superheroes (beyond Robin scale)
-
-Solstice is primary for production readiness. Other Justice League names exist for oversized tasks Alfred may reference — still routed through Alfred.
-
-### Team developers (human)
-
-When `project.team.mode: team`, Fox registers humans from `git log` / `git config`. See [Team mode](#15-team-mode).
-
----
-
-## 3. How Bruce works
-
-### The gates you must say (3 + commit)
-
-| You say | When | Effect |
-|---------|------|--------|
-| **proceed** / **go** / **yes** | Kickoff debrief · intent lock (sub-step 0 five-bullet reflect-back) · engagement confirm | Alfred writes artifacts / continues |
-| **I approve** | Demo per feature | Writes `gothamFiles/.approvals/FN.demo` + `demo_approved: true` |
-| **commit** / **I approve** | Sub-step 5.1 after demo (git workspaces) | Fox `--feature-commit`; `git_committed: true` before F(n+1) |
-| **wait** | Anytime | Pause the loop |
-
-Everything else Alfred runs. Receipt ≤4 lines. No *Shall I proceed?* between obvious steps when Bat-Loop `auto_proceed` is on. Non-git workspaces skip the commit checkpoint after demo approval.
-
-**Status vs execute:** *What's next?* / *status?* only reports `bruce_next_action` — they never execute. *Continue* / *proceed* executes the next Alfred-owned step.
-
-### What Bruce owns vs Alfred
-
-| Bruce | Alfred |
-|-------|--------|
-| Describes what he wants | Infers track + engagement mode + workflow profile |
-| Approves demos, kickoff, and feature commits | Executes every sub-step |
-| *Wait* / *why* / *go deeper* | Pause / explain / upgrade depth |
-| *What's next?* / *status?* | Reports gate status + Bruce's next action only |
-| *Stress-test this* | Offers Barbara Tower review |
-| Overrides in plain English | Never asks Bruce to run scripts or pick menus |
-
-### Risk autonomy (standing order only)
-
-Default: **you** approve every demo.
-
-If you explicitly set a risk-autonomy standing order (`approval_policy = "risk"` + `machine_approval = true`), Alfred may machine-approve **low-risk** features only after every hard gate passes. Auth, billing, PII, migrations, destructive work, medium/high risk, missing evidence, and CONCERNS still stop for you.
-
-### Kickoff debrief (greenfield)
-
-When you describe a project, Alfred delivers:
-
-1. What he understood  
-2. Honest opinion (scope, risks, architecture)  
-3. Workflow he will follow (track · profile · engagement mode · ceremony tier)  
-4. Enforcement tier  
-5. Draft `CONSTITUTION.md` principles (Bruce confirms)  
-6. *Shall I proceed?* — **waits** before writing `FEATURE_LIST.md`
-
-**Before kickoff approval, Alfred must also lock:**
-
-| Lock | Bruce confirms | Notes |
-|------|----------------|-------|
-| **Delivery team** | Human count + collaboration: `solo` · `sequential` · `paired` · `parallel_owners` | Untouched solo stub is **not** confirmation (`team.confirmed`) |
-| **Production schedule** | ISO go-live date **or** explicit *none* | Dated → back-plan milestone `target_date`s; *none* → propose dates at FEATURE_LIST |
-| **Design sources** (UI profiles) | Figma / URL / *none* | Foundation gap until resolved |
-
-No discovery artifacts until you say proceed.
-
-### How Alfred listens (every message)
-
-1. **Natural language routing** (`intents.md`) — *Continue*, *Fix the login bug*, *Production readiness check* (execute); *What's next?* / *status?* (report only)
-2. **Concerns capture** (`concerns-capture.md`) — stack/structure declarations recorded same turn
-3. **Gap-driven interview** (`adaptive-interview.md`) — infer first; ask only UNKNOWN gaps; `question_count` may be **0**
-4. **Structured gaps → Cursor `AskQuestion`** — when a gap has 2–5 discrete answers (scale, peak concurrent, team size, schedule, design sources, realtime posture), Alfred pops Cursor's Q&A card with options + **Other** (free text); open-ended gaps stay in chat
-
-**Bad:** You said *10 users, cost effective* → Alfred asks *"How many users?"*  
-**Good:** Alfred infers monolith + small scale, then one **AskQuestion** popup or one chat question for the highest remaining gap — or drafts docs with zero questions.
-
----
-
-## 3b. Activation modes (LEAN vs FULL)
-
-Alfred loads different amounts of skill text each turn to save tokens. You never pick a mode — Fox sets it in `preflight.json → activation`.
-
-| Mode | When | What Alfred loads |
-|------|------|-------------------|
-| **NANO** | ≤1 file, ≤2 ACs, no security | Target file only — no orient playbook, no yaml sub-steps |
-| **EXPLORE** | Brainstorm / not ready to build | `playbook-explore.md` only — no yaml writes |
-| **LEAN** | bat-signal, feature_loop, design_system, *continue*, execution | `alfred-lean.md` (compiled identity + gates) + `orientation.json` + `preflight.json` + max 5 `@` files + one playbook shard |
-| **FULL** | Kickoff, discovery, architecture, *go deeper*, no yaml yet | Autonomy + intents + adaptive interview + one playbook section |
-
-**Why Alfred sometimes feels terse:** In LEAN, Alfred skips full essays (`character.md`, `reference.md`, this COOKBOOK, `workflow-track.json`). Bulk plans live in `orientation-detail.json` — loaded only when architecture or procurement needs them.
-
-**Bat-Loop chaining:** When `auto_proceed: true` and gates PASS, Alfred runs 2+ sub-steps in one session without *Shall I proceed?* between them — only kickoff, intent lock, and demo stop for you.
-
-**Gotham-lite express:** `skip_observability_lite = true` skips sub-step 3.5 by default; skill-find ceremony may skip when stack presets fill layers — planning gates and demos remain.
-
-Detail: `activation-modes.md`.
-
----
-
-## 3c. Standing orders
-
-Alfred raises **one warning per turn** when a situation matches — then logs your override in `project-status.yml → notes[]` if you proceed anyway. Not every activation; on demand per `standing-orders.md`.
-
-| Category | Alfred may say once when… |
-|----------|---------------------------|
-| **Scope & planning** | >8 features in v1 · loop has no stop · interview skipped before arch · NFR missing · PRD missing before code · vague AC · supplied PRD makes research/grill unnecessary |
-| **Architecture & stack** | Skipping architecture · F1 used for product capability · stack wiring without Context7 · stale config pattern · i18n=Y not in architecture · manifest not approved |
-| **Build quality** | Frontend before OpenAPI · design skipped before frontend · `risk: high` without spike · no tests planned · lint/typecheck not clean · max iterations without green tests |
-| **Gates & evidence** | Cave inspection FAIL · Gatekeeper FAIL · demo_approved without approval file · SAST CRITICAL/HIGH · a11y Critical/Serious · perf regression vs baseline · dependency CVE CRITICAL |
-| **Demo & intent** | Feature approved but not committed · F(n) not git_committed blocking F(n+1) · demo rejected path · intent unclear · spec drift · pivot ≥3× on same F-id |
-| **Team & schedule** | Team mode before onboarding complete · conflict-zone file touched by wrong dev · handoff pending >1 session · milestone/production overdue · greenfield schedule unresolved |
-| **Ship & compliance** | Shipped without observability · done without Solstice · **platform_ops incomplete when devops_required** · compliance flag without Oracle · tech_debt[] without plan · skill manifest >30 days old |
-| **Parallelism** | Wave/Robins available but sequential · headless standing order active |
-| **Declarations** | New pref contradicts existing doc · Bruce declares prefs → captured same turn (`concerns-capture.md`) |
-| **Risk autonomy** | `approval_policy = "risk"` + `machine_approval = true` — low-risk machine demo only after hard gates |
-
-**Risk autonomy** is the only standing order you configure explicitly in `alfred.toml`. Everything else is Alfred's professional judgment — one line, no nagging.
-
-Detail: `standing-orders.md`.
-
----
-
-## 4. What Alfred includes (features)
-
-### Discovery and planning
-
-- Gap-driven interview (0–10 questions **only for unknowns**)
-- **Cursor AskQuestion** — discrete gaps (users, peak concurrent, msg/s, team, schedule, design refs) as option cards + Other
-- **Feasibility gate** — vague brief only → `FEASIBILITY.md` before FEATURE_LIST lock
-- Feature list with F-ids, milestones, risk levels — **mandatory**
-- Platform baseline pass (auth/RBAC + profile baselines e.g. ingest/webhooks)
-- **Hot-path architecture signals** — when brief mentions live chat, commentary, broadcast, WebSocket: tag F-ids `realtime` / `fan-out`; fill NFR **Capacity profile** (peak concurrent + write rate)
-- **Domain completeness passes** — associations, workflows, entity surfaces (list/search), role actions, reporting/analytics, compliance when PII
-- Constraints, NFR, out-of-scope, open questions
-- Optional **Vicki Vale** research → `RESEARCH.md` (never required)
-- Optional **Harper Row** PRFAQ → `PRODUCT-BRIEF.md` + `PRFAQ.md` (never required)
-- Optional domain grill (`grill-with-docs`) (never required)
-- **Supplied PRD path:** gap-scan → optional steps waived (Alfred's opinion) → *proceed* → FEATURE_LIST
-- Kickoff research lanes (stack / product / architecture / pitfalls)
-- **Enterprise planning brief** — offline discovery/PRD package when ceremony tier is enterprise (`--planning-brief`)
-- **Declaration contradiction scan** — new stack/scale prefs checked against existing docs same turn
-
-### Requirements and design
-
-- PRD per feature: user stories, binary ACs, security checklist
-- **Per-feature architecture grill** (when `architecture_class: realtime` or `fan-out`): `## Architecture class`, `## Non-functional`, edge-case Category 9 (throughput); optional Barbara per hot F-id
-- **Cross-PRD conflict detection** — overlapping ACs/entities → `PRD-CONFLICTS.md` before cave PASS
-- Architecture docs: `ARCHITECTURE.md`, `DATABASE.md`, `CICD.md`, `OBSERVABILITY.md`, `DX_SETUP.md`, `SECURITY.md`, `TEST_STRATEGY.md`
-- **`DATABASE.md`** — entities, access patterns, index table, **data design policy** (normalized default; denorm in register + ADR), integrity rules, denormalization register (`engineering-gates.md` §8.4)
-- **`CONSTRAINTS.md`** — includes data design policy when project has a database
-- **`## Feature architecture registry`** in ARCHITECTURE.md — write path, read path, ADR, load test per hot feature (Fox blocks cave if sync-DB flood on fan-out)
-- **`INFRA-MANIFEST.yml`** — replica/worker/Redis/queue sizing + **cost estimates** synced from `COST-MODEL.md`
-- **`COST-MODEL.md`** — when `devops_required`: monthly baseline/spike USD, client budget line, threshold → action → cost (`engineering-gates.md` §21)
-- **`PLATFORM-OPS.md`** — when `devops_required`: deploy, backup/DR, monitoring, rollback (`playbook-platform-ops.md`)
-- **`devops_required`** — Fox infers at discovery; **false** for game-native / cli / no deploy (`platform-ops.md`)
-- **Cloud MCP procurement** — Cloudflare/AWS/Fly/Railway rows in `ENVIRONMENT-MANIFEST.yml` when hosted (`cloud-mcp.md`)
-- **API versioning strategy** — `/v1/` paths, deprecation policy in ARCHITECTURE (mandatory for APIs)
-- **Don gate** — stack not declared → `tech-stack-analyst` skill before architecture lock
-- **SECURITY.md** — trust boundaries, auth model, multi-tenant isolation (RLS when applicable), HTTP headers
-- ADRs for significant decisions (messaging, cache, workers)
-- Design system + tokens (when profile requires UI)
-- **Design craft shards** — tone, image-import, motion, brownfield audit (`design-tone.md`, `design-image-import.md`, `design-motion.md`, `design-audit.md`); sample Bruce phrases in [Part 2 §11–13](#part-2--scenario-cookbook)
-- **i18n architecture gate** — when NFR `i18n: Y`, locale strategy before frontend
-- Skill procurement → `SKILL-MANIFEST.yml` (+ `--skill-versions` staleness check)
-- Environment procurement → MCP/plugins/rules checklist → `ENVIRONMENT-MANIFEST.yml`
-- **Context7 verification** — stack wiring checked against current library docs before implementation
-
-### Build loops (per feature)
-
-- **`FN.execution.md`** — sub-step 0 execution packet (tasks, file ownership, risks)
-- OpenAPI **before** implementation — **breaking-change detection** when `fN.yaml` already exists
-- Tests that **fail first** → backend → observability → frontend
-- Plan-check (every PRD AC mapped to a task before backend)
-- **Requirements clarity** + **analyze** gates (competitor-hardening — AC/test alignment before backend)
-- Handwritten source files stay at or below 300 lines; generated/vendor/migration files are exempt; Fox **`--doc-shard`** slices large files into `preflight.json → file_slices[]`
-- Alfred dynamically tailors `.cursor/rules/code-structure.mdc` globs and UI terminology after the stack is locked
-- Component-based UI stacks use one native UI unit per file; projects with schemas use one domain/entity per file
-- Schema barrels (`schema/index.ts`) re-export only; they never define schemas
-- **Database migration safety** — §9 dangerous SQL patterns; Bruce confirm before apply (engagement *migrate* adds dry-run + rollback JSON)
-- **Data architecture gate** — Fox `validateDatabaseDocQuality` at cave; index drift CONCERNS (`engineering-gates.md` §8.4)
-- **Query review** — sub-step 3 hot-path checks: N+1, pagination, indexes, tenant filters (`engineering-gates.md` §9.1)
-- **Data ADRs** — denorm, materialized views, partitioning require ADR (`engineering-gates.md` §9.2)
-- **Third-party API resilience** — timeouts, retries, circuit breakers when feature calls external services
-- Flaky-test guard — a fail-then-pass result gets a 3rd confirming run before PASS
-- **SAST gate** — semgrep/eslint security rules after sub-steps 3 + 4 when tool available
-- **Automated a11y gate** — axe/pa11y on web profiles after sub-step 4
-- **Perf regression gate** — F2+ bundle/p95 vs baseline during `--converge`
-- Code review gate; human demo approval
-- Design-gate spot-verify — Fox re-checks Impeccable's self-reported audit/critique findings, not just the stamp
-- **`--rendered-quality`** — UI screenshot/contrast evidence when required
-- Shared-component blast radius — a11y and perf regression checks widen to earlier screens/routes that import a component touched this sub-step
-- Tech debt logging
-- Impeccable shape/audit/critique for UI (when required)
-- **Superpowers strict** — TDD/red-green discipline enforced on gotham/oracle tracks (default)
-
-### Ship and operate
-
-- ROADMAP, README, CHANGELOG, runbook, dependency audit
-- Dependency license compliance (block/warn tiers alongside the CVE audit)
-- Repo-wide secret scan at cave inspection and pre-commit
-- **Incremental cave inspection** — only re-checks docs/artifacts changed since last PASS
-- **Load test gate** at done when NFR has numeric p95/uptime targets → `PERF-milestone.md`
-- Production readiness audit (Solstice — DevOps engineer) — proactive after **done**; **`post_ship_requires_solstice`** can mandate before post_ship
-- **Platform ops** — after Solstice when `devops_required`: `COST-MODEL.md`, `PLATFORM-OPS.md`, cloud MCP or manual runbook; Fox blocks post_ship until `phases.platform_ops.status: done`
-- Post-ship planning, tech-debt triage (`TECH-DEBT.md`), feature-flag cleanup audit
-- **Milestone archive** — when all features in a milestone are demo-approved, Fox `--archive` moves artifacts to `gothamFiles/.archive/` (LEAN token savings)
-- Conditional staging UAT checkpoint (web/saas only)
-- Cost / budget estimate in architecture (skip for CLI/library)
-- Analytics event taxonomy in every PRD (skip for non-user-facing tools)
-- Legal / procurement checklist for enterprise / oracle tracks
-- Explicit deployment executor docs in CICD — push/tag triggers deploy; Alfred prepares, Bruce configures secrets and pushes
-- **Held-out benchmark** — adversarial quality suite (`alfred-benchmark.mjs`) for maker/regression
-- **Session notes** — non-obvious gotchas appended to project skill after sub-steps with lessons
-
-### Parallelism and autonomy
-
-- **Robins** — Task subagent dispatch with file ownership DAG (auto only when `team.collaboration: parallel_owners`)
-- **Wave** — ordered parallel task waves under the same parallel_owners rule
-- **`--robin-payloads`** / **`--wave`** — fresh Task briefs with dependency edges + file ownership
-- **Robin worktrees** — `--worktree-merge` delivers Robin output back to main branch
-- **Patrol** — overnight / headless process loop with budgets and circuit breakers
-- **Team mode** — multi-developer lanes from git identity, plus file reservation before a sub-step starts (not just conflict detection after)
-- **Fox Lock** — hooks + receipt fingerprint; product/test edits blocked until fresh verify / docs-reconciled when required
-
-### Enforcement
-
-- Cursor hooks (session context + planning lock)
-- Gatekeeper (yaml ↔ disk, sub-step order, cave, demo files)
-- Ceremony tiers (`lite` / `standard` / `enterprise`) scale how much documentation ceremony a project's size actually needs
-- Optional git pre-commit / CI `--strict`
-
----
-
-## 5. Bundled skills
-
-Deploy copies these into the target project:
-
-| Path | Skill | Purpose |
-|------|-------|---------|
-| `.cursor/skills/alfred/` | **Alfred** | Main loop butler + Bat-computer scripts (vendored) |
-| `.cursor/skills/impeccable/` | **Impeccable** | Design craft, anti-slop, shape/audit/critique |
-| `.cursor/skills/production-readiness/` | **Solstice** | Production readiness audit |
-| `.agents/skills/caveman/` | **Caveman** | Ultra-compressed chat when you ask for token efficiency |
-
-### Skills Alfred procures later
-
-During architecture, Alfred runs skill procurement (`skill-procurement.md`):
-
-- Searches for stack-specific Agent skills (React, backend, ORM, **data** / DB performance, UI, WCAG, …)
-- Resolves conflicts; presents `SKILL-MANIFEST.yml`
-- You approve the manifest once
-- Feature-loop sub-steps load only the skills listed for that sub-step (LEAN)
-
-### Always-on rules (not skills)
-
-These load on **every turn** (`alwaysApply: true`). Keep them short — skills carry procedural depth.
-
-| Rule | Path | Purpose |
-|------|------|---------|
-| Ponytail (lazy senior / minimal diff) | `.cursor/rules/ponytail.mdc` | YAGNI, reuse-first, shortest diff |
-| Alfred voice (butler tone) | `.cursor/rules/alfred-voice.mdc` | Master Bruce, Receipt mode, anti generic-AI drift |
-| Code structure | `.cursor/rules/code-structure.mdc` | ≤300 lines/file; one UI unit or schema per file |
-| Secrets safety | `.cursor/rules/secrets-safety.mdc` | No committed/logged credentials |
-| Gate honesty | `.cursor/rules/gate-honesty.mdc` | Honest PASS/FAIL; Bruce approves demos only |
-| Alfred project (generated) | `.cursor/rules/alfred-project.mdc` | Stack, phase, preflight token hints — refreshed by install / `fox --ide-rules` |
-
-### Stack-conditional rules (globs only)
-
-Installed when stack detection or `--profile` matches; **pruned** on reinstall if no longer applicable. Not `alwaysApply` — saves tokens on non-UI/backend turns.
-
-| Rule | Path | When installed |
-|------|------|----------------|
-| Tailwind v4 token discipline | `.cursor/rules/tailwind-design.mdc` | Tailwind in estate, CONSTRAINTS, or UI profile |
-| React / Next patterns | `.cursor/rules/react-patterns.mdc` | React/Next in stack or UI profile |
-| API contracts | `.cursor/rules/api-contracts.mdc` | API stack (Express, FastAPI, OpenAPI, `--profile api`) |
-| Graphify context-first | `.cursor/rules/graphify.mdc` | `graphify_enabled = true` in `alfred.toml` |
-
-Detection lives in `scripts/alfred-rules.mjs` (vendor copy). Environment procurement lists active rules in `ENVIRONMENT-MANIFEST.yml`.
-
-**Non-UI projects** (API, CLI, library) do **not** get Tailwind by default — only when the stack declares it.
-
----
-
-## 6. Install and bootstrap
-
-### Portable bundle (recommended)
-
-1. Copy the `alfred/` folder to the project root  
-2. From inside `alfred/`:
-
-```bash
-node deploy.mjs
-```
-
-3. Reload Cursor once  
-4. In Agent: **`Alfred ready`**
-
-Deploy copies skills, runs install (rules, hooks, scripts, `gothamFiles/`), then **removes** the `alfred/` folder in consumer projects (kept in the Alfred maker repo).
-
-| Flag | Effect |
-|------|--------|
-| `--target <path>` | Install into another project |
-| `--copy-only` | Skills only; keep bundle |
-| `--keep-bundle` | Install but leave `alfred/` |
-| `--check` | Dry run |
-
-### Manual install
-
-```bash
-node .cursor/skills/alfred/install.mjs --install
-```
-
-Or say **Alfred ready** — Alfred runs install for you.
-
-### Verify
-
-```bash
-node .cursor/skills/alfred/install.mjs --check
-```
-
-### What persists after install
-
-| Location | Purpose |
-|----------|---------|
-| `.cursor/skills/*` | Bundled Cursor skills |
-| `.agents/skills/*` | Bundled agent skills |
-| `.cursor/rules/` | Rule harness — always-on + stack-conditional (see §5) |
-| `.cursor/hooks/` | Session + yaml + pre-source hooks |
-| `scripts/alfred-*.mjs` | Bat-computer, Fox, Gatekeeper, patrol |
-| `gothamFiles/` | Docs, gates, approvals |
-| `project-status.yml` | Loop state |
-| `alfred.toml` | Project config catalog (seeded on install) |
-
----
-
-## 6b. Upgrade Alfred in an existing project
-
-Use this when Alfred is **already installed** and you want a **newer Alfred** from the maker repo — including mid-project (e.g. F9 of F20). There is no separate `--upgrade` command: **redeploy + install** is the supported path.
-
-### Mental model — two layers
-
-| Layer | Examples | Upgrade strategy |
-|-------|----------|------------------|
-| **Alfred infra** (Alfred-owned) | `.cursor/skills/*`, hooks, rules, `scripts/alfred-*` | **Replace** — copy from fresh bundle |
-| **Project state** (Bruce-owned) | `gothamFiles/`, `project-status.yml`, product code | **Keep** — never bulk-overwrite |
-
-**Config vs loop state:**
-
-| File | Holds | On re-install |
-|------|-------|---------------|
-| **`alfred.toml`** | Toggles: `e2e_required`, `smoke_required`, `graph_engineering`, … | **Merged** — missing keys appended from stub; your values preserved |
-| **`project-status.yml`** | Phase, features, sub-step flags (`openapi: true`, `git_committed: true`, …) | **Not merged** — existing file kept as-is |
-
-Per-feature flags (`e2e`, `openapi`, `demo_approved`, …) live **inside each `features[]` block** in `project-status.yml`. Install does not rewrite them. Project-wide E2E is controlled by **`alfred.toml` → `e2e_required`** plus `project.type: web-app`.
-
-### Upgrade procedure
-
-**1. Snapshot**
-
-```bash
-git checkout -b chore/alfred-upgrade
-git add -A && git commit -m "chore: snapshot before Alfred upgrade"
-```
-
-**2. Rebuild bundle** (maker repo only)
-
-```bash
-node scripts/alfred-build-bundle.mjs
-```
-
-**3. Deploy into your project**
-
-Copy the fresh `alfred/` folder to the project root, then:
-
-```bash
-cd alfred
-node deploy.mjs
-# or: node deploy.mjs --target /path/to/your-project
-```
-
-Deploy copies bundled skills, runs `install.mjs --install`, and removes the `alfred/` satchel in consumer projects.
-
-**Optional clean copy** (removes orphan skill files dropped in newer Alfred):
-
-```bash
-rm -rf .cursor/skills/alfred .cursor/skills/production-readiness .agents/skills/caveman
-# then run deploy.mjs again
-```
-
-**4. Reload Cursor** once (hooks must re-register).
-
-**5. Post-upgrade Fox pass** (run gate **before** yaml backfill)
-
-```bash
-node .cursor/skills/alfred/install.mjs --check
-node scripts/alfred-fox.mjs --doctor
-node scripts/alfred-fox.mjs --orient --recompute
-node scripts/alfred-gate.mjs
-```
-
-Note the gate FAIL/CONCERN lines — Alfred uses these to backfill only what is missing.
-
-**6. Backfill `project-status.yml` in Agent** (gate-then-chat — not install)
-
-Install merges **`alfred.toml`** automatically. It does **not** merge **`project-status.yml`** — that file is live loop state. Prefer **Fox gate first, then Alfred in chat** so only real gaps get filled and completed feature flags stay intact.
-
-Paste in Agent (adjust project facts only if Alfred cannot infer them):
-
-```
-Alfred, we upgraded Alfred. Gate showed yaml gaps — backfill project-status.yml
-with any new required keys from the current stub (.cursor/skills/alfred/templates/project-status.yml.stub).
-Do not change completed feature progress flags (demo_approved, openapi, tests, backend,
-frontend, code_review, etc.).
-Infer which features were already committed from project-status.yml, git history, Fox
---feature-commit stamps, and .approvals/ — set git_committed: true only where evidence supports it.
-Infer schedule, team, and design_sources from project-status.yml, alfred.toml, and CONSTRAINTS
-— add defaults only where keys are missing.
-Then run Gatekeeper and report PASS or remaining FAIL items.
-```
-
-Shorter variant when gate output is already in context:
-
-```
-Alfred, we upgraded Alfred. Backfill project-status.yml with any new required
-keys from the current stub. Do not change completed feature progress flags.
-Infer git_committed from project state and git — do not guess. Add missing
-schedule/team/design_sources from what you already know about this project.
-```
-
-**7. Verify and resume**
-
-```bash
-node scripts/alfred-gate.mjs
-```
-
-Say **`Alfred ready`** when gate is PASS or acceptable CONCERNS. Alfred reads `orientation.json` and continues from your current phase/feature.
-
-### What deploy + install replaces vs preserves
-
-| Replaced / updated | Preserved |
-|--------------------|-----------|
-| `.cursor/skills/alfred/`, impeccable, production-readiness | `gothamFiles/docs/**`, openapi, design, `.approvals/` |
-| `.agents/skills/caveman/` | `gothamFiles/.gate/*` (refreshed on orient, not deleted) |
-| `.cursor/rules/` (harness + conditional stack rules) | `project-status.yml` (all feature progress flags) |
-| `.cursor/hooks/*.mjs` | Product source, tests, `ROADMAP.md`, `CHANGELOG.md` |
-| `scripts/alfred-*.mjs` (maker-only scripts removed) | `gothamFiles/docs/CONSTITUTION.md` if already present |
-| `.cursor/hooks.json` — **merged** (new Alfred hooks added) | Your hook entries kept |
-| `alfred.toml` — **merged** (new keys only) | Your toggle values |
-| `.gitignore` / `.cursorignore` — missing patterns appended | Existing ignore lines |
-
-Install **creates missing `gothamFiles/` directories** only — it does not overwrite PRDs, FEATURE_LIST, or gate artifacts.
-
-### Backfilling `project-status.yml` — why chat, not install
-
-| Approach | Use for | Why |
-|----------|---------|-----|
-| **`install.mjs --install`** | `alfred.toml` | Flat config toggles — safe to append missing keys |
-| **Gate + Alfred in chat** | `project-status.yml` | Live state + per-feature flags — Alfred infers from `project-status.yml`, git, gate output, `.approvals/`, Fox stamps |
-
-Do **not** delete and regenerate `project-status.yml`. Do **not** expect install to merge yaml like `alfred.toml`. Do **not** name F-id ranges in the prompt — Alfred derives shipped features from project config and disk evidence.
-
-**Common gaps on mid-project upgrades:**
-
-| Gap | Typical fix |
-|-----|-------------|
-| `git_committed: true` missing on F(n−1) | Alfred infers from git + Fox `--feature-commit` stamps; set only where evidence exists |
-| `schedule.resolved: true` | Add `schedule:` block — `source: none` or `bruce` + `production_target` |
-| Hot-path registry / capacity | After upgrade, live/chat projects need NFR Capacity profile + ARCHITECTURE registry if not already present — Fox REALTIME_ARCH scan |
-| `design_sources.resolved: true` | Web/mobile: `status: none` or `provided` + `resolved: true` |
-| `team.confirmed: true` | Usually satisfied if `phases.kickoff.status: done`; else set explicitly |
-| New `alfred.toml` keys | Automatic on `install.mjs --install` — check install output for `merged` |
-
-**Already-shipped features:** progress flags (`demo_approved`, `openapi`, `tests`, …) are **not** retroactively reset. New sub-steps (e.g. `e2e` sub-step 2.5) apply to **active and future** features unless you opt out via `alfred.toml`.
-
-Full upgrade prompts: [§6b step 6](#6b-upgrade-alfred-in-an-existing-project).
-
-### Upgrade troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| Missing `alfred.toml` keys | `node .cursor/skills/alfred/install.mjs --install` |
-| Gate FAIL on yaml keys never seen before | Backfill per table above; run `--gate` |
-| F10 blocked — prior feature not `git_committed` | Set `git_committed: true` on F(n−1) or re-run commit gate |
-| Stale `orientation.json` | `node scripts/alfred-fox.mjs --orient --recompute` |
-| Hooks not firing | Reload Cursor; verify `.cursor/hooks.json` |
-| Legacy `gothamFiles/.alfred/custom.toml` | Migrate values to repo-root `alfred.toml`; delete legacy file ([§17b](#17b-project-config-alfredtoml)) |
-
-See also [§21.1 Installation](#211-installation) · [§19 Recovery](#19-recovery-and-troubleshooting).
-
----
-
-## 7. Greenfield — new project
-
-**Mode:** NEW / gotham; assign gotham-lite only at ≤8 features after discovery + all PRDs + architecture + cave PASS.
-
-### Mental model
-
-```
-Brief → kickoff debrief → proceed
-  → [Vicki research?] → [Harper PRFAQ?] → [grill?]
-  → discovery (FEATURE_LIST + baseline + open questions)
-  → PRDs (one per F-id)
-  → architecture + skill/environment manifests
-  → cave PASS
-  → design_system (if profile requires UI)
-  → feature_loop: F1 foundation scaffold → F2…Fn product features
-  → done → production_readiness → post_ship
-```
-
-**Hard rule:** Never scaffold or write product code before FEATURE_LIST → PRDs → architecture → cave PASS.
-
-### Step-by-step recipe
-
-**1. Install Alfred** (section 6).
-
-**2. Open Agent with a rich brief:**
-
-```
-Alfred, I need a cost-effective task tracker for about 10 users on our team.
-We're using React, Node, Express, Tailwind in a monorepo — feature-sliced frontend,
-modular monolith backend, Zustand for state.
-
-This is my project — what's your opinion, and how are we going to do it?
-```
-
-Alfred captures declarations, gap-scans, detects planning lock, delivers kickoff debrief — including team size/collaboration, go-live date or *none*, and design sources on UI profiles.
-
-**3. Confirm team + schedule** (and design sources if asked), then say **proceed** when the plan looks right.
-
-**4. Answer only residual gaps** (one **AskQuestion** popup or one chat question per turn, or zero).
-
-**4b. Live / realtime features:** If the brief mentions commentary, chat, or broadcast, expect AskQuestion on **peak concurrent** and **messages/sec**, then registry rows before cave PASS.
-
-**5. Phases in order**
-
-| Phase | You do | Alfred produces |
-|-------|--------|-----------------|
-| **discovery** | Review / fill gaps | `FEATURE_LIST`, `NFR`, `CONSTRAINTS`, `OUT_OF_SCOPE`, `CONSTITUTION` |
-| **prd** | Review PRDs | `gothamFiles/docs/features/F*.md` |
-| **architecture** | Approve skill + environment manifests | Arch docs, ADRs, manifests |
-| **cave inspection** | Fix FAIL items | Gatekeeper PASS |
-| **design_system** | Design interview; fix WCAG flags | `DESIGN.md` first, then tokens, DESIGN_SYSTEM, PRODUCT.md |
-| **feature_loop** | Demo each feature → **commit** (git) | Code + tests per F-id |
-| **done** | Review ship checklist | README, CHANGELOG, RUNBOOK, load test, release tag, milestone archive |
-| **production_readiness** | Solstice audit | `PRODUCTION-READINESS.md` |
-| **platform_ops** | Deploy & cost (when `devops_required`) | `COST-MODEL.md`, `PLATFORM-OPS.md`, `.gate/PO-*.json` |
-| **post_ship** | Next milestone planning | Tech-debt triage, feature-flag cleanup, optional retro |
-
-**6. Approve demos** — test against ACs → **"I approve"**, then **"commit"** (git workspaces) before the next feature.
-
-**7. Production readiness** — Alfred asks after done; say yes anytime.
-
-### F1 — foundation first
-
-F1 is **scaffold only** (monorepo shells, health endpoint, lint/CI stubs, design-system shell). Auth is never folded into F1 — it is a separate feature when the profile requires it.
-
-### Target human turns (Bat-Loop)
-
-Kickoff (1) + demo per feature (N) + commit per feature on git (N) + production readiness (1) ≈ **2N+2**, not dozens of *Shall I proceed?* prompts.
-
----
-
-## 8. Brownfield — existing codebase
-
-**Mode:** RETROFIT. Playbook: `playbook-retrofit.md`.
-
-### When
-
-Code already exists; Alfred docs / `project-status.yml` do not — or are incomplete.
-
-### How it works
-
-1. Say **Alfred** (or describe the retrofit goal).  
-2. Bat-computer / Fox detects **RETROFIT**.  
-3. First session: Fox `--context` → `PROJECT-CONTEXT.md`.  
-4. Alfred surveys the estate (stack, routes, screens, schema, tests, observability, debt).  
-5. Large repos: Fox domain-chunks or `--map` → `MAP-REPORT.md`.  
-6. Automatic dependency audit before extending the estate (CRITICAL CVEs block until you proceed).  
-7. Backfill docs from **reality**, not aspiration.  
-8. Gap-scan for planned-but-unbuilt work.  
-9. Write `project-status.yml` reflecting what is actually done.  
-10. Enter normal phases for remaining work (often PRD/arch for new features, or bat-signal for bugs).
-11. **`--discover-standards`** → `STANDARDS.md` — coding conventions inferred from the existing repo.
-12. **`--change-init`** / **`--change-archive`** — brownfield change folders; deltas merge to `gothamFiles/specs/` on demo approval.
-13. **Incremental cave inspection** — re-runs only changed docs on subsequent cave passes.
-
-### Survey prompt (Alfred may run)
-
-Alfred surveys: stack, routes, screens, DB, tests, observability, DX tooling, gaps, tech debt — **report only, no changes** until you agree to proceed.
-
-### Golden rules for retrofit
-
-- Do not mark features `demo_approved` without real evidence  
-- Do not invent ACs for code that does not exist  
-- Prefer bat-signal for small fixes; full gotham for net-new product surface  
-- Cave inspection still required before large feature_loop work
-
----
-
-## 9. Tracks, profiles, and engagement modes
-
-### Tracks (Alfred infers)
-
-| Track | When | Pipeline |
-|-------|------|----------|
-| **explore** | Thinking / brainstorm | No yaml writes |
-| **bat-signal** | Bug or tiny change (1–3 ACs) | Repro → fix → verify → **bug fixed** → Fox commit |
-| **nano** | ≤1-file edit, ≤2 ACs, no security | No yaml / sub-steps / PRD; lint+typecheck verify only; bypasses planning source lock |
-| **gotham-lite** | ≤8 features only after discovery + all PRDs + architecture + cave PASS | Slimmer build ceremony; planning gates and demos remain |
-| **gotham** | Default new product | Full discovery → ship |
-| **oracle** | GDPR / HIPAA / SOC2 in NFR | Gotham + compliance gaps |
-
-### Workflow profiles (Alfred infers) — Axis A
-
-| Profile | Signals | design_system |
-|---------|---------|---------------|
-| **saas-web** | SaaS, roles, admin, signup | required |
-| **internal-web** | Internal tool | optional |
-| **web-app** | Generic web UI | required for public UI |
-| **api** | API-only | skip |
-| **cli** | CLI | skip |
-| **library** | npm package / SDK | skip |
-| **mobile** | RN / Flutter / native | required |
-| **desktop** | Electron / Tauri / Wails | required |
-| **data-platform** | ETL/ELT, warehouse, dbt, pipelines | skip |
-| **integration** | Webhooks, vendor wrap, connectors | skip |
-
-Profiles drive **platform baseline features** (e.g. auth + RBAC for saas-web). Alfred proposes missing baselines or parks them in `OPEN_QUESTIONS.md` — never silently omits them.
-
-**Domain completeness** (every domain): after FEATURE_LIST draft, Alfred must fill association / workflow / entity-surface / role-action / reporting sections as triggered — not only noun CRUD. Fox `--clarify` and Gatekeeper block PRD on gaps. Non-F1 PRDs need edge-case harvest before architecture/cave.
-
-**Hot-path architecture** (live chat, commentary, broadcast, WebSocket, fan-out): Alfred tags F-ids in FEATURE_LIST, fills NFR **Capacity profile**, grills each hot PRD, writes **Feature architecture registry** + optional `FN-architecture.md`, sizes **`INFRA-MANIFEST.yml`**. Fox `REALTIME_ARCH` scan FAILs clarify/cave when capacity or registry is incomplete.
-
-### Engagement modes (Alfred infers) — Axis C
-
-Orthogonal to track and profile. Stored as `project.engagement_mode`. See `engagement-modes.md`.
-
-| Mode | When | Intake |
-|------|------|--------|
-| **greenfield** | New product | discovery pipeline |
-| **retrofit** | Existing code / *brownfield* / no FEATURE_LIST | `playbook-retrofit.md` |
-| **hybrid** | New surface on legacy | retrofit § Hybrid + LEGACY-BOUNDARY |
-| **cr** | Formal change request / SOW | `playbook-change-request.md` |
-| **dual-track** | Discover while building | `playbook-dual-track.md` — freeze CONCERNS→FAIL ladder; unlisted post-ship F-ids need CR |
-| **migrate** | Migration is the work | `playbook-migration.md` + dry-run/rollback gates |
-| **rewrite** | Replatform / strangler | `playbook-replatform.md` + parity gates |
-| **bau** | Maintenance / LTS / security·a11y remediation | `playbook-bau.md` |
-| **hypercare** | Go-live warranty / first 30 days | `playbook-hypercare.md` |
-| **incident** | SEV / outage | `playbook-incident.md` + prior_engagement restore |
-| **prototype** | Timeboxed PoC | `playbook-prototype.md` — product paths Fox-locked |
-| **spec-ready** | Client spec/SOW/PRD on disk — skip discovery interview | `playbook-spec-ready.md` — Fox requires disk evidence before build |
-
-Bruce never picks a mode — natural language only (*change request*, *brownfield*, *spec ready*, *freeze M1*, *hypercare*, *goalposts moving*, …). When `engagement_inference.needs_confirm`, Alfred states candidates once and waits — say *proceed* or *engagement is hybrid*.
-
-**Fox teeth (high level):** dual-track freeze offer after 1st `demo_approved`, FAIL after 2nd without freeze; migrate needs dry-run + rollback JSON; rewrite needs `REPLATFORM.md` + parity; hybrid needs `LEGACY-BOUNDARY.md`; prototype product paths Fox-locked until *promote*; incident restores `prior_engagement` after SEV window. Opt-in `client_acceptance` is an engineering stakeholder stamp only — not commercial control.
-
-**Product boundary:** Alfred is a product engineering loop, not RFP/PMO/SAFe/fixed-bid OS. See `OUT_OF_SCOPE.md` / `engagement-modes.md`.
-
-### Ceremony tier (scale, independent of profile)
-
-Profile picks **what kind** of thing you're building; tier picks **how much ceremony** a project of this size needs — orthogonal to each other. Fox infers tier from FEATURE_LIST size right after the baseline pass, and re-checks it at every milestone.
-
-| Tier | Signal | What shrinks |
-|------|--------|--------------|
-| **lite** | ≤5 features, solo dev, no `oracle` | Architecture docs merge into one file; no standalone ADRs; cave inspection runs once |
-| **standard** | 6–20 features, or team size 2+ | Full phase chain — the default depth |
-| **enterprise** | 20+ features, `oracle`, or a large declared engagement | Adds `--planning-brief` offer (offline discovery/PRD package), blast-radius review every milestone, cross-team conflict zones |
-
-Growing past `lite` mid-build triggers a one-time upgrade offer — Alfred never silently downgrades `standard` back to `lite` on its own.
-
----
-
-## 10. The full pipeline
-
-```mermaid
-flowchart TB
-  subgraph plan [Planning]
-    D[discovery]
-    P[prd]
-    A[architecture]
-    CI[cave inspection]
-    DS[design_system]
-  end
-  subgraph build [Build per feature]
-    FL[feature_loop]
-  end
-  subgraph ship [Ship]
-    DN[done]
-    PR[production_readiness]
-    PS[post_ship]
-  end
-  D --> P --> A --> CI --> DS --> FL
-  FL --> FL
-  FL --> DN --> PR --> PS
-```
-
-**Golden rules**
-
-- One feature at a time in `feature_loop` — prior feature needs `demo_approved` **and** `git_committed` (git workspaces) before the next starts
-- Prefer LEAN activation in build loops; FULL for discovery/architecture
-- Attach only Bat-computer preflight files (max 5)
-- Cave inspection before feature code
-- Open questions must be empty before PRDs and before feature_loop
-- Hot-path features need Capacity profile + architecture registry before cave PASS (Fox `REALTIME_ARCH`)
-- Keep handwritten source files ≤300 lines; Alfred tailors UI-unit and schema rules to the selected stack
-
----
-
-## 11. Feature loop (build)
-
-**Design-only / UI-only?** Do not open a full product feature for a reskin. Use [Part 2 §11 Design change](#11-design-change--reskin--l3-sweep) (nano · bat-signal · L1–L3 · UI-only skip). OpenAPI and backend are for contract/behaviour changes — not tokens and layout.
-
-### Sub-steps (product features)
-
-| Sub-step | Name | Output |
-|----------|------|--------|
-| **0** | Design prep | PRD `screens:` mapping (stack-native — no HTML mockups by default) |
-| **0.5** | Spike | Spike doc if `risk: high` |
-| **1** | OpenAPI | `gothamFiles/openapi/fN.yaml` — **skip** when UI-only / no contract change |
-| **2** | Tests | Failing tests per AC |
-| **2.5** | E2E | Playwright/Cypress journey tests (web-app only; skip via `e2e_required = false`) |
-| **3** | Backend | Code until tests green — **skip** when UI-only / no API work |
-| **3.5** | Observability | Logs/error capture; skipped by default for gotham-lite/bat-signal when configured |
-| **4** | Frontend | UI per design + OpenAPI + CONSTRAINTS |
-| **4.5** | Code review | Security, contract drift, lint |
-| **5** | Demo | You **I approve** → approval file |
-| **5.05** | Staging UAT | Conditional smoke check on staging before commit (web/saas) |
-| **5.1** | Commit | You **commit** / **I approve** → sync ROADMAP + CHANGELOG → Fox `--feature-commit` → `git_committed: true` |
-
-### Durable demo feedback
-
-If you reject a demo, Alfred classifies the feedback (requirement / design token / architecture / NFR / impl-only), updates the source-of-truth artifact **before** code, reconciles traceability (`Fox --docs-reconciled`), then reworks and re-demos. Fox Lock blocks product/test edits until at least one touched SoT doc is recorded. Rejection ×2 → intent debt; ×3 → escalate (Barbara or from-scratch PRD), not a 4th auto-patch.
-
-### Natural language examples
-
-```
-Continue with the auth feature.
-Write the API contract for login.
-Implement the backend for F2.
-Build the UI for the dashboard.
-Review F2 before I demo it.
-I approve.
-commit
-```
-
-Alfred resolves the F-id and picks the **lowest incomplete sub-step**.
-
-### Fox phase gates inside the loop
-
-| After | Fox |
-|-------|-----|
-| Sub-step 1 | `--requirements` |
-| Sub-step 2 | `--analyze` |
-| Before backend | `--plan-check` (AC → tasks) |
-| Sub-steps 3 / 3.5 / 4 / 4.5 | `--verify` + evidence |
-| Before demo | `--design-gate` + `--converge` + optional smoke |
-| Any FAIL | `--guardrails --append` (Signs) |
-| Same FAIL ×3 | `--stuck` → Bruce resolves |
-
-### Verification iron law
-
-```
-NO PASS CLAIM WITHOUT FRESH EVIDENCE IN THIS SESSION
-```
-
-Alfred/Fox must run the proving command, read exit code/output, record `verify-last.json`, then claim PASS.
-
-**Flaky-test guard:** a fail-then-pass result never counts as PASS on its own — Fox re-runs a third time; 2/2 green confirms and the test is logged to a watchlist, any repeat failure is treated as a real bug, not flakiness. Only a *hard* (repeatable) FAIL advances the STUCK counter.
-
-**Design evidence is in scope too:** Impeccable's `/impeccable audit` and `/impeccable critique` verdicts are self-reported the same way code claims are — `--spot-verify` re-checks the specific findings claimed fixed before demo, not just the stamp.
-
----
-
-## 11b. Commit convention
-
-Alfred uses [Conventional Commits 1.0.0](https://www.conventionalcommits.org/) — Fox enforces on every automated commit.
-
-### Three commit paths (do not confuse them)
-
-| Path | When | Fox command | Example message |
-|------|------|-------------|-----------------|
-| **Per-task auto-commit** | Wave passes a task during build (`auto_commit = true`) | `--tasks --pass Tn` | `test(f2): add auth integration tests` |
-| **Feature commit gate** | After demo approval, sub-step 5.1 (git workspaces) | `--feature-commit` | `feat(f2): add user authentication` |
-| **Fix commit gate** | Bat-signal / nano after you say *bug fixed* | `--fix-commit` | `fix(checkout): redirect after oauth` |
-
-**You say *commit* or *I approve* at 5.1** — Alfred syncs ROADMAP + CHANGELOG first, then Fox commits. Never skip between features when git is available.
-
-### Message rules Alfred enforces
-
-- **Imperative mood, lowercase** after the colon — `add login routes`, not `added login routes`
-- **Scope** = lowercase feature id — `feat(f2): …` · `build(f1): …` for foundation scaffold
-- **One logical change per commit** — no comma-separated fix lists in the description
-- **Breaking changes** — you mark manually (`feat(api)!:` or `BREAKING CHANGE:` footer); Alfred does not infer them
-
-Detail: `commit-convention.md`.
-
----
-
-## 12. Bat-computer, Gatekeeper, Fox
-
-### Bat-computer
-
-```bash
-node scripts/alfred-next.mjs
-```
-
-Shows mode, phase, feature, next sub-step, gate status, and up to 5 files to `@`. Writes `gothamFiles/.gate/preflight.json` for LEAN activation. Shows **BLOCKED** when Gatekeeper FAILs during build phases.
-
-Trust `orientation.json` → `workflow_current` / `workflow_next` / `bruce_next_action`. Never edit `workflow-track.json` by hand — Fox regenerates it.
-
-**Bruce never needs to run this** — Alfred runs it. Useful if you want the dashboard yourself.
-
-### Gatekeeper
-
-```bash
-node scripts/alfred-gate.mjs
-node scripts/alfred-gate.mjs --cave --write-cave
-node scripts/alfred-gate.mjs --verify
-node scripts/alfred-gate.mjs --verify --strict
-```
-
-| Check | Example |
-|-------|---------|
-| Sub-step order | Cannot set `backend: true` before `openapi` + `tests` |
-| Artifact sync | `openapi: true` requires `fN.yaml` on disk |
-| Cave | PRDs, NFR, SECURITY, approved manifest before feature_loop |
-| Demo | `demo_approved` requires `.approvals/FN.demo` |
-| Traceability | PRD ACs in `TRACEABILITY.md` before demo |
-| Verify mode | lint / typecheck / test + OpenAPI paths in source |
-
-### Fox (Lucius Fox)
-
-```bash
-node scripts/alfred-fox.mjs --orient
-```
-
-Fox is Alfred's silent technical arm. Bruce hears outcomes in Receipts — not command names. Full spec: `fox.md`.
-
-#### Core (every session)
-
-| Command | Purpose |
-|---------|---------|
-| `--orient` | Every activation — `orientation.json`, `STATE.md`, preflight |
-| `--verify` / `--verify-evidence` | Proof for PASS claims → `verify-last.json` |
-| `--doctor` | Fix yaml/disk drift |
-| `--stuck` | Circuit breaker after 3× same **hard** FAIL |
-| `--session-digest --append` | Append-only cross-session log (silent) |
-
-#### Planning & clarify
-
-| Command | Purpose |
-|---------|---------|
-| `--clarify` | ≤5 gaps before PRD (OPEN_QUESTIONS, domain completeness, REALTIME_ARCH) |
-| `--research` | Kickoff research lanes |
-| `--context` | Brownfield map → `PROJECT-CONTEXT.md` |
-| `--map` | Large repo domain-chunk → `MAP-REPORT.md` |
-| `--discover-standards` | RETROFIT → `STANDARDS.md` |
-| `--planning-brief` | Enterprise offline planning package → `.gate/planning-brief.md` |
-| `--contradiction-scan` | New declaration vs existing docs (concerns-capture turn) |
-| `--skill-versions` | Stale skill manifest warning (>30 days) |
-
-#### Feature loop gates
-
-| Command | When |
-|---------|------|
-| `--requirements` | After sub-step 1 (OpenAPI) |
-| `--analyze` | After sub-step 2 (tests) |
-| `--plan-check` | Before sub-step 3 — every PRD AC → `FN-tasks.json` |
-| `--verify` + evidence | After sub-steps 3 / 3.5 / 4 / 4.5 |
-| `--sast` | After sub-steps 3 + 4 verify (when tool available) |
-| `--a11y` | After sub-step 4 verify (web profiles, WCAG ≠ none) |
-| `--design-gate` | Before demo (UI) |
-| `--converge` | Before demo — AC coverage + traceability |
-| `--perf-regression` | During `--converge` (F2+, baseline exists) |
-| `--graph-check` | Before demo — `pre_demo_ready: true` |
-| `--spot-verify` / `--design-spot-verify` | Re-validates verify claims + Impeccable stamp hashes |
-| `--impeccable-audit` / `--design-critique` | Provenance-bound design stamps |
-| `--guardrails --append` | Any FAIL — writes Signs silently |
-| `--rework` / `--docs-reconciled` | Durable demo-feedback rework path |
-
-#### Commits & fixes
-
-| Command | Purpose |
-|---------|---------|
-| `--feature-commit` | Feature commit checkpoint after demo (5.1) |
-| `--fix-pending` | Bat-signal repro stored → `fix-pending.json` |
-| `--fix-approve` | You verified bug fixed → `.approvals/BS-{slug}.fix` |
-| `--fix-commit` | Commit verified bat-signal / nano fix |
-| `--tasks` / `--tasks --pass Tn` | Sync/pass Wave tasks (+ auto-commit when enabled) |
-
-#### Team, Robins, worktrees
-
-| Command | Purpose |
-|---------|---------|
-| `--who` / `--team-status` | Team mode identity + assignments |
-| `--reserve` / `--release` | File reservation before sub-step 3/4 |
-| `--robin-payloads` | Task briefs + DAG + file ownership |
-| `--wave` | Fresh Wave payloads per pending task |
-| `--worktree-merge` | Merge Robin deliverable from worktree |
-
-#### Ship, reconcile, archive
-
-| Command | Purpose |
-|---------|---------|
-| `--reconcile` | Spec drift + converge |
-| `--tasks-export` | Export ACs to GitLab issues |
-| `--demo-pack` | Stakeholder demo summary |
-| `--environment-scan` | MCP/plugins checklist vs manifest |
-| `--archive --milestone MN` | Move shipped milestone artifacts → `.archive/` |
-| `--change-init` / `--change-archive` | Brownfield change folders |
-| `--cr-init` / `--cr-approve` | Change-request packets under freeze |
-| `--client-accept` | Opt-in client acceptance stamp |
-
-#### Security & dependencies
-
-| Command | Purpose |
-|---------|---------|
-| `--secret-scan` | Repo-wide secrets — cave + pre-commit |
-| `--dependency-audit` | CVE scan — RETROFIT intake + new deps |
-| `--license-check` | License compliance alongside CVE audit |
-
-#### Token discipline (agent-facing)
-
-| Command | Purpose |
-|---------|---------|
-| `--doc-shard` | Slices files >300 lines → `file_slices[]` in preflight |
-| `--story-shard` | Task-scoped PRD slice for Wave |
-| `--rendered-quality` | UI screenshot/contrast evidence stamp |
-| `--context-bytes` | Ralph byte counter for context budget |
-
-#### Patrol & metrics
-
-| Command | Purpose |
-|---------|---------|
-| `--headless --once` | One patrol iteration prep |
-| `alfred-patrol.mjs` | Overnight loop (requires executor) |
-| `alfred-metrics.mjs --report` | Loop telemetry |
-| `alfred-benchmark.mjs --json` | Held-out adversarial benchmark |
-
-**Fox Lock:** Cursor hooks + receipt fingerprint — no PASS without fresh verify / spot-verify; product/test edits denied during planning and until docs-reconciled after demo rejection. **Alfred infrastructure is read-only** when `protect_alfred_infra = true` (default) — Write/Shell mutations of `.cursor/skills/alfred`, hooks, or `scripts/alfred-*` are denied even on bat-signal/nano. Agents edit `alfred.toml`, `project-status.yml`, `gothamFiles/`, and product paths only. Ceremony too heavy → toml knobs; same FAIL ×3 → STUCK for Bruce — never patch Fox. Task-level `auto_commit` (Conventional Commits) is separate from the feature commit gate.
-
-Bruce hears: *"I've asked Fox to verify the cave"* — not the command names.
-
----
-
-## 12b. Quality & hygiene gates (engineering-gates)
-
-These gates live in `engineering-gates.md`. Alfred fixes most internally; you see standing-order warnings or Receipt blockers when Bruce action is needed.
-
-| § | Gate | When it fires | Bruce may see |
-|---|------|---------------|---------------|
-| 1 | **Feasibility** | Vague brief only | Offer to spike before FEATURE_LIST |
-| 1.1 | **Durable demo feedback** | Demo rejected | SoT doc update before code |
-| 1.1a | **Intent debt** | 2× reject same F-id; **3×** escalates | Barbara or from-scratch PRD |
-| 1.2 | **Architecture templates** | Stack declared at architecture | Missing doc sections block cave |
-| 1.3 | **API versioning** | Any API project | `/v1/` + deprecation policy required |
-| 2 | **Don gate** | Stack not declared | tech-stack-analyst before arch lock |
-| 3 | **SECURITY.md** | Architecture | Trust boundaries, RLS, headers |
-| 4 | **TEST_STRATEGY.md** | Architecture | Pyramid thresholds, DB isolation |
-| 4.1 | **DX_SETUP** | No package.json | Verify commands documented |
-| 6 | **Blast-radius review** | Before cave PASS | Shared component impact |
-| 7 | **SLO + alert stubs** | NFR has numeric SLOs | OBSERVABILITY wiring |
-| 7.1–7.3 | **`.env.example` · secret scan · deployable app** | Cave inspection | Missing env / secrets / entrypoint |
-| 7.4 | **`post_ship_requires_solstice`** | Post-ship phase | Solstice mandatory when toml set |
-| 7.5 | **Incremental cave** | Re-cave after changes | Only changed artifacts re-checked |
-| 8 | **Cross-PRD conflicts** | Cave inspection | `PRD-CONFLICTS.md` |
-| 8.1–8.3 | **Capacity · registry · architecture grill** | Hot-path features | REALTIME_ARCH FAIL |
-| 8.4 | **Data architecture** | Cave + DB projects | DATABASE.md sections, pagination, tenant_id |
-| 9 | **Migration safety** | Sub-step 3 migrations | Dangerous SQL; Bruce confirm |
-| 9.1 | **Query review** | Sub-step 3 backend done | N+1, pagination, index, tenant filter |
-| 9.2 | **Data ADR triggers** | Denorm / read models | ADR before schema change |
-| 10 | **OpenAPI breaking change** | Sub-step 1, file exists | Version bump or ADR |
-| 11 | **i18n implementation** | NFR `i18n: Y` | Locale files before demo |
-| 12 | **Third-party API resilience** | External API calls | Timeouts/retries/circuit breaker |
-| 13 | **GDPR / data retention** | Oracle track | Retention rules in SECURITY |
-| 14 | **Competitor-hardening** | Sub-steps 0–4.5 | FN.execution, requirements clarity, converge |
-| 15 | **SAST** | Sub-steps 3 + 4 verify | `SAST: N findings` or clean |
-| 16 | **a11y** | Sub-step 4 verify (web) | WCAG violations block PASS |
-| 17 | **Perf regression** | `--converge` F2+ | Bundle/p95 vs baseline |
-| 18 | **Dependency audit** | RETROFIT intake, new deps | CRITICAL CVE blocks until proceed |
-| 18.1 | **License compliance** | With dependency audit | GPL/AGPL conflicts |
-| 19 | **Solstice** | Done phase | Production readiness audit |
-| 21 | **Cost impact review** | `devops_required` + infra change | COST-MODEL; three-number brief to Bruce |
-| 22 | **Platform ops** | After Solstice when hosted | PLATFORM-OPS + PO-staging gate |
-| 20 | **Legal checklist** | Enterprise / oracle | Terms, privacy, procurement |
-
-**Natural language when blocked:**
-
-```
-Why is SAST blocking F3?
-Why did a11y fail on the dashboard?
-What's the perf regression on F4?
-Why did cave fail on DATABASE.md?
-What's the query review blocking F3?
-Why do we need a data ADR for this summary table?
-```
-
-Alfred names the gate, the artifact to fix, and whether you need to *proceed* past a CONCERNS or resolve a FAIL.
-
-Detail: `engineering-gates.md`.
-
----
-
-### Cursor hooks
-
-| Hook | Effect |
-|------|--------|
-| `sessionStart` | Injects Alfred context + Bat-computer output |
-| `postToolUse` on `project-status.yml` | Reminds next + gate |
-| `alfred-pre-source` | **Denies** product/scaffold edits during planning phases; **denies** Alfred infrastructure edits (default) |
-
----
-
-## 13. Loop engineering (Bat-Loop)
-
-Bat-Loop is Alfred’s adoption of loop-engineering primitives (automations, worktrees, skills, MCP, sub-agents, memory, hard stops) mapped onto the Gotham cast.
-
-## 13b. Graph engineering
-
-**Loop** = one feedback cycle. **Graph** = many loops watching each other so Fox-green cannot drift from what Bruce will reject.
-
-Bruce stays **product owner** — brief in, demo approve/reject out. Alfred chooses loop **and** graph; Bruce never picks a mode.
-
-| Layer | What it does |
-|-------|----------------|
-| Operational | Patrol / auto_proceed |
-| Quality | Fox gates, AC coverage, spot-verify |
-| Governance | Intent debt, SoT reconcile after rejection |
-| Audit | Solstice + held-out benchmark (frozen anchors) |
-
-**Before demo:** Fox `--graph-check` → `graph_pre_demo.pre_demo_ready: true`. If not ready, Alfred Receipt `Blocker: graph — …` and fixes internally — do not invite Bruce yet.
-
-### Enterprise graph habits (portable)
-
-Alfred stamps every Wave/Robin/gate node with a correlation spine so fan-out stays auditable:
-
-| Field | Meaning |
-|-------|---------|
-| `graph_id` | Feature (or `project`) |
-| `run_id` | Stable for the feature patrol |
-| `node_id` | Task / Robin / gate |
-| `node_kind` | `agent` · `deterministic` · `router` · `join` · `human` |
-
-| Habit | How Alfred does it |
-|-------|--------------------|
-| Org ownership | Default mandates in code; optional `gothamFiles/.gate/org-graph.yml` (stub: `templates/org-graph.yml.stub`) |
-| Spawn policy | Robins cannot nest Robins; timeout → sequential fallback |
-| Per-node budget | `graph_node_token_budget` (default 80000) — soft warn in telemetry |
-| Strict owns | `graph_org_strict = true` blocks file_locks outside mandate |
-
-Config: `graph_engineering = true` (default). Detail: `graph-engineering.md`.
-
-### Bruce’s 3 gates (+ commit checkpoint)
-
-| # | Moment | Bruce says |
-|---|--------|------------|
-| 1 | Intent freeze | *proceed* / *go* (kickoff) |
-| 2 | Spec freeze | *proceed* (sub-step 0 five-bullet reflect-back) |
-| 3 | Verification | *I approve* (demo) |
-| — | Commit checkpoint (5.1, git only) | *commit* / *I approve* |
-
-In git workspaces: **F1 demo → F1 commit → F2…**. Commit gate is never skipped when git is available.
-
-### One loop cycle (one sub-step)
-
-1. Fox `--orient` → read `orientation.json` (state) + `preflight.json` (files/playbook only)  
-2. Alfred acts — playbook shard + max 5 files  
-3. Fox verify + phase gates  
-4. yaml → `alfred-next` → `alfred-gate` → session-digest  
-5. If `auto_proceed` and PASS → next bounded step  
-6. Stop at approval · commit boundary · risk · budget · STUCK · POOR · discovery cap · executor/no-progress ×3  
-
-### Osmani → Gotham map
-
-| Primitive | Gotham |
-|-----------|--------|
-| Automations | `alfred-patrol.mjs` + Fox orient/gates |
-| Worktrees | Robin / feature worktrees |
-| Skills | Playbook shards, manifest, design-tone |
-| MCP | Context7, GitLab, Figma, browser |
-| Sub-agents | Robins, Wave, dual-task review — off when `sequential_dispatch` |
-| Memory | `project-status.yml`, STATE.md, session-digest |
-| Hard stops | iteration · token · cost · executor · no-progress · STUCK · context · risk |
-
-### Hard stops (Fox-enforced)
-
-| Stop | Typical threshold |
-|------|-------------------|
-| Iteration cap | 5 per impl sub-step |
-| Gutter / STUCK | Same FAIL ×3 |
-| Patrol max | default 20 |
-| Budget | configured tokens / cost |
-| Demo | Bruce (or explicit low-risk machine policy) |
-| Context ROTATE | ≥80k tokens (bytes÷4) |
-| Discovery cap | default 12 turns |
-| Intent debt | Demo rejected 2× same F-id → reconcile; **3×** → escalates to Barbara tower-review or a from-scratch PRD rewrite instead of a 4th auto-patch |
-| Runtime proof | Auto-required (regardless of config) for payments/booking/concurrent-write features |
-
-### FAIL layer triage
-
-When something fails, Fox sets `failure_layer`:
-
-| Layer | Fix |
-|-------|-----|
-| `intent` | Clarify brief / open questions — **no code** |
-| `spec` | PRD, OpenAPI, AC, architecture |
-| `code` | Implementation / tests / lint |
-
-Do not patch code when the layer is intent or spec.
-
-### Anti-patterns (never)
-
-- *Shall I proceed?* when `auto_proceed: true`  
-- Mark `demo_approved` without Bruce *I approve* (unless explicit low-risk policy + hard evidence)  
-- Start F(n+1) while F(n) lacks `git_committed: true` (git workspaces)  
-- Patch code before updating SoT docs on durable demo feedback  
-- Retry code when failure layer is intent/spec  
-- Claim PASS without fresh Fox verify evidence  
-- Treat *What's next?* as permission to execute  
-
----
-
-## 14. Overnight patrol
-
-Say: *overnight*, *headless*, *finish F3 through sub 4*.
-
-### Preferred runtime
-
-```bash
-node scripts/alfred-patrol.mjs --feature F3 --executor "<agent adapter command>"
-```
-
-Alfred configures the executor — Bruce does not type it. The process loop:
-
-- Orient → one bounded task → verify → record → decide  
-- Crash-safe `--resume`, exclusive lock  
-- Stops at demo gate (or low-risk machine approval if standing order set)  
-- Stops on budget, STUCK, POOR context, 3× executor fail, 3× no progress  
-
-Missing or non-executable adapter is a blocking state: `Blocker: patrol executor not configured`. Alfred does not claim an overnight run started.
-
-### Interactive fallback
-
-Fox `--headless --once` prepares one iteration but is not an autonomous runner. Cursor `/loop` may continue supervised work, but it does not satisfy a headless request.
-
-### Morning ritual
-
-Open Agent → *Where were we?* → review Receipt / STATE → demo → **I approve**.
-
----
-
-## 15. Team mode
-
-Activates when team size > 1 or `project.team.mode: team`. Greenfield kickoff must confirm `team.confirmed` with collaboration mode.
-
-- Fox registers developers from `git log` / `git config` — **no membership questionnaire**  
-- Lead owns F1 and shared OpenAPI; assigns features after architecture  
-- Each developer’s session filters to their lane (`--who`)  
-- Parallel Robins/Wave only when Bruce confirmed **`parallel_owners`** (+ config); `solo` / `paired` / `sequential` stay sequential  
-- Parallel human lanes after F1 `demo_approved` + contract locked  
-- Conflict zones: OpenAPI, shared types, schema, ARCHITECTURE  
-- File reservation before sub-step 3/4 — Fox blocks starting work on a file another developer already reserved, instead of only detecting the collision after the fact; stale reservations auto-release after 4h  
-- Contract amendments go through lead via `OPEN_QUESTIONS.md`  
-- *team status* → assignment table  
-
-See `team.md` for full assignment and handoff rules.
-
----
-
-## 16. Enforcement tiers
-
-| Tier | What | When |
-|------|------|------|
-| **1 — Planning lock (default)** | Pre-source deny during discovery/PRD/arch; Gatekeeper on yaml | Day one through cave |
-| **2 — Build gate (default `mandatory`)** | Full Gatekeeper in `feature_loop` / `design_system`; yaml knobs: `feature_loop_gate = mandatory\|soft\|off` | Coding |
-| **3 — Strict (optional)** | `enforcement = "strict"` promotes CONCERNS→FAIL; git pre-commit `--strict` and/or CI `--verify --strict` | Agent skips gates repeatedly |
-
-```bash
-# Tier 3 optional
-node scripts/alfred-hooks.mjs install
-```
-
-The safe installer preserves and uses the active Git hooks path; do not set `core.hooksPath` manually afterward.
-
-Fast paths: `bat-signal` and `nano` bypass source lock for hotfixes and tiny edits.
-
----
-
-## 17. Where files live
-
-### Skill pack (after deploy)
-
-```
-.cursor/skills/alfred/
-  COOKBOOK.md           ← this file
-  HOW-TO-USE.md
-  SKILL.md
-  loop-engineering.md
-  fox.md
-  autonomy.md
-  intents.md
-  team.md
-  playbook-*.md
-  templates/
-  vendor/scripts/       ← also copied to scripts/ on install
-```
-
-### Repo root
-
-```
-alfred.toml                 ← project config (all toggles — edit here)
-project-status.yml
-scripts/alfred-*.mjs        ← read-only to agents when protect_alfred_infra = true
-scripts/alfred-rules.mjs    ← rule detection + install (also in skill vendor/)
-.cursor/rules/              ← ponytail, alfred-voice, code-structure, secrets, gate-honesty, alfred-project (+ conditional)
-.cursor/hooks.json
-```
-
-### Project artifacts
-
-```
-gothamFiles/
-  .approvals/       ← FN.demo
-  .gate/            ← preflight, orientation, STATE, verify-last, guardrails
-  .alfred/          ← custom.user.toml (personal, gitignored) only
-  docs/             ← FEATURE_LIST, NFR, ARCHITECTURE, INFRA-MANIFEST.yml, features/, adr/
-  openapi/          ← f1.yaml, f2.yaml, …
-  design/           ← optional refs
-
-Hot-path extras under `docs/features/`: `FN-architecture.md` (optional detail) · registry table lives in `ARCHITECTURE.md ## Feature architecture registry`
-```
-
-### What agents may edit (default)
-
-| Zone | Examples | Notes |
-|------|----------|-------|
-| **Repo root product** | `src/`, `package.json`, `alfred.toml`, tests, `e2e/` | Product paths still Fox-locked until PRD + cave PASS |
-| **gothamFiles/** | PRDs, architecture, OpenAPI, `.gate/` | Always allowed during planning |
-| **Alfred deploy (protected)** | `.cursor/skills/alfred`, `.cursor/hooks`, `scripts/alfred-*` | Denied when `protect_alfred_infra = true` |
-
-Alfred changes settings by editing **`alfred.toml`** — never `package.json` test scripts or hook files.
-
----
-
-## 17b. Project config (`alfred.toml`)
-
-**One file at repo root** lists every Alfred toggle with inline comments. Install seeds it from `templates/alfred.toml.stub`; re-run install merges **missing keys only** (your values are preserved).
-
-```bash
-node .cursor/skills/alfred/install.mjs --install
-```
-
-### Merge order (later wins)
-
-```
-alfred.toml                       ← single source of truth (repo root)
-gothamFiles/.alfred/custom.user.toml   ← gitignored personal overrides
-```
-
-Legacy `gothamFiles/.alfred/custom.toml` is still read if present (lowest priority) — delete it.
-
-### Common toggles
-
-| Key | Default | Effect |
-|-----|---------|--------|
-| `e2e_required` | `false` | E2E sub-step 2.5; set `true` for web-app E2E |
-| `laptop_mode` | `true` | Skip per-edit verify during scaffold; demo gates stay strict; implies sequential dispatch |
-| `max_parallel_tasks` | `1` (laptop) / `0` unlimited | Cap concurrent Task/Robin fan-out; `1` = main-thread only (M2-safe) |
-| `protect_alfred_infra` | `true` | Fox Lock denies edits to deployed Alfred paths |
-| `smoke_required` | `true` | Demo blocked without smoke pass |
-| `coverage_required` | `true` | Coverage below TEST_STRATEGY → CONCERNS/FAIL |
-| `impeccable_required` | `true` | Impeccable on UI steps (auto-off api/cli/library) |
-| `skip_observability_lite` | `true` | Skip sub-step 3.5 on gotham-lite / bat-signal |
-| `auto_commit` | `true` | Auto-commit after demo approval (sub-step 5.1) |
-| `headless_patrol` | `false` | Overnight patrol (standing order) |
-| `fox_lock` | `true` | PRD required before product code |
-| `graph_engineering` | `true` | Graph-check before demo |
-| `stress_review` | `on_request` | Barbara Tower review cadence |
-
-The stub file groups **all** keys: testing gates, loop/graph, Wave/Robin, patrol budgets, team mode (commented optional keys), license policy, perf regression overrides. Open `alfred.toml` to browse — every key has a comment.
-
-### How Bruce changes config
-
-| You say | Alfred does |
-|---------|-------------|
-| *Turn off e2e* / *disable e2e* / *no e2e* | `e2e_required = false` in **`alfred.toml`** |
-| *Turn on e2e* | `e2e_required = true` in **`alfred.toml`** |
-| *Change Alfred settings* / *show config* | Edit or summarize keys in **`alfred.toml`** — never scripts |
-| *Overnight* / *headless* | `headless_patrol = true` in **`alfred.toml`** (+ patrol executor) |
-
-You may also edit `alfred.toml` directly in the repo.
-
-**Full key reference:** `fox.md` § Custom config · stub: `.cursor/skills/alfred/templates/alfred.toml.stub`
-
-
----
-
-> **Bruce invocation recipes:** [Part 2 — Scenario cookbook](#part-2--scenario-cookbook) (27 scenarios + [cheat sheet](#cheat-sheet)).
-
----
-
-## 19. Recovery and troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| Lost chat context | *Where were we?* — Fox STATE + yaml survive |
-| Alfred re-asks known facts | Remind him; gap scan should skip |
-| Gatekeeper FAIL | Fix artifacts or revert dishonest yaml flags |
-| STUCK | Resolve cause Fox named; then *proceed* |
-| Scope changed | *Drop F3* / *change direction* → pivot log |
-| Design change forced OpenAPI / backend | Describe the look change naturally — Alfred should propose L3 sweep, not *add feature* ([Part 2 §11](#11-design-change--reskin--l3-sweep)) |
-| Older screens fail design-gate after reskin | Expected — sweep re-baselines; do not reopen each old F-id |
-| F1–F6 done, then full redesign mid-project | Alfred proposes direction-lock → you *proceed* → shell+refs → *I approve* → propagate with *continue* checkpoints; state in `design-sweep.json` |
-| Lost mid-redesign after chat rotate | *What's next?* / *continue* — Fox reads `gothamFiles/.gate/design-sweep.json` |
-| Hooks not firing | Reload Cursor; check `.cursor/hooks.json` |
-| Agent skips gates | Run Gatekeeper manually; enable tier 3 |
-| Context saturated | Fresh chat — Fox sets `new_chat_required` |
-| Agent edited Alfred scripts instead of config | Say *turn off e2e* — Alfred must edit `alfred.toml`, not `package.json` or hooks |
-| Missing config keys after upgrade | `node .cursor/skills/alfred/install.mjs --install` merges stub keys |
-| Upgrade Alfred mid-project | Full path: [§6b Upgrade Alfred in an existing project](#6b-upgrade-alfred-in-an-existing-project) |
-| Gate FAIL on new yaml keys after upgrade | Gate first, then paste upgrade backfill prompt — [§6b step 6](#6b-upgrade-alfred-in-an-existing-project) |
-| F(n) blocked — prior not `git_committed` | Set `git_committed: true` on completed feature or run Fox `--feature-commit` |
-
----
-
-## 20. Glossary
-
-| Term | Meaning |
-|------|---------|
-| **Alfred** | Loop butler skill + orchestrator |
-| **Bruce** | You — intent + approval gates |
-| **Fox** | Silent verifier / orient / doctor |
-| **alfred.toml** | Repo-root config catalog — e2e, gates, patrol, graph, team |
-| **protect_alfred_infra** | When true (default), Fox Lock denies agent edits to `.cursor/skills/alfred`, hooks, `scripts/alfred-*` |
-| **e2e_required** | Project-wide E2E sub-step 2.5 toggle for web-app (`alfred.toml`) |
-| **Bat-Loop** | Loop engineering with 3 Bruce gates + commit checkpoint |
-| **Fox Lock** | Hooks + receipt fingerprint; blocks dishonest PASS / premature product edits / Alfred infra edits |
-| **Bat-computer** | `alfred-next.mjs` + preflight |
-| **Gatekeeper** | `alfred-gate.mjs` — yaml ↔ disk |
-| **Cave inspection** | Readiness gate before feature_loop |
-| **feature_loop** | Per-feature sub-steps 0–5.1 |
-| **design change (UI-only)** | Look/token/layout work with no API — nano / bat-signal / L1–L3 / UI-only skip; not a full product F-id ([Part 2 §11](#11-design-change--reskin--l3-sweep)) |
-| **design-sweep.json** | L3 revision state — stages, screen inventory, checkpoints; Fox → `orientation.json → design_sweep` |
-| **L1 / L2 / L3** | Demo patch tiers: local → pattern → global (Alfred proposes L3 direction-lock) |
-| **demo_approved** | You tested and said *I approve* |
-| **git_committed** | Feature commit checkpoint passed (`Fox --feature-commit`) |
-| **bruce_next_action** | What *you* must say/do next; *What's next?* reports this only |
-| **engagement_mode** | Axis C: greenfield / retrofit / hybrid / cr / dual-track / migrate / rewrite / bau / hypercare / incident / prototype / **spec-ready** |
-| **team.confirmed** | Kickoff lock — human count + collaboration mode confirmed |
-| **parallel_owners** | Collaboration mode that allows auto Robins/Wave |
-| **schedule.resolved** | Kickoff lock — go-live date or explicit *none* |
-| **Durable demo feedback** | Classify rejection → update SoT → docs-reconciled → rework → re-demo |
-| **client_acceptance** | Opt-in engineering stakeholder stamp — not commercial control |
-| **LEAN / FULL** | Token-optimal vs full planning activation |
-| **preflight.json** | Max 5 `@` files + skills for this turn |
-| **Robin** | Parallel Task subagent (`node_kind: agent`; no nested spawn) |
-| **graph_id / run_id / node_id** | Correlation spine on every graph node / gate artifact |
-| **node_kind** | `agent` · `deterministic` · `router` · `join` · `human` |
-| **org-graph** | Ownership mandates (`org-graph.yml` or defaults) |
-| **graph_node_token_budget** | Soft per-node token cap (default 80000) |
-| **Tower review** | Barbara stress-test before lock |
-| **Vicki Vale** | Optional landscape research before FEATURE_LIST |
-| **Harper Row** | Optional PRFAQ / product brief before FEATURE_LIST |
-| **Domain grill** | `grill-with-docs` — deep interview + EDGE_CASES before FEATURE_LIST |
-| **AskQuestion** | Cursor structured Q&A popup — options + Other; Alfred uses for discrete gap interview |
-| **architecture_class** | `crud` · `realtime` · `fan-out` — tags hot F-ids in FEATURE_LIST and PRD |
-| **Capacity profile** | NFR section: normal vs event spike concurrent + write rate |
-| **Feature architecture registry** | Table in ARCHITECTURE.md — write/read path, ADR, load test per hot feature |
-| **INFRA-MANIFEST.yml** | Runtime sizing (replicas, workers, Redis/bus) — not MCP tooling |
-| **REALTIME_ARCH** | Fox scan for live/chat/broadcast signals — triggers capacity + registry gates |
-| **ENVIRONMENT-MANIFEST.yml** | Cursor MCP/plugins/hooks procurement — separate from infra sizing |
-| **EDGE_CASES.md** | Harvested edges from grill; feed PRD `[edge case]` ACs |
-| **gotham / bat-signal / oracle** | Tracks |
-| **RETROFIT** | Brownfield engagement / mode |
-| **Patrol** | Overnight deterministic loop |
-| **Ponytail** | Minimal-diff coding rule |
-| **Receipt** | ≤4 line status after Alfred acts |
-| **Sign** | Guardrails failure memory entry |
-| **Ceremony tier** | `lite` / `standard` / `enterprise` — scales documentation depth by FEATURE_LIST size, independent of workflow profile |
-| **File reservation** | Fox reserves a sub-step's declared files before writing, in team mode, to prevent same-file collisions before they happen |
-| **Flaky-test guard** | A fail-then-pass result gets a confirming 3rd run before Fox accepts PASS |
-| **Intent-debt escalation** | 3rd demo rejection on the same F-id stops auto-`--reconcile`; forces Barbara review or a from-scratch PRD |
-| **Feasibility gate** | Vague brief → `FEASIBILITY.md` before FEATURE_LIST lock |
-| **Don gate** | Undeclared stack → `tech-stack-analyst` before architecture |
-| **PRD-CONFLICTS** | Cross-feature AC/entity overlap resolved before cave PASS |
-| **SAST / a11y / perf regression** | Fox `--sast`, `--a11y`, `--perf-regression` quality gates |
-| **Incremental cave** | Re-inspection of only changed artifacts since last PASS |
-| **Milestone archive** | Shipped milestone artifacts in `gothamFiles/.archive/` — not loaded in LEAN |
-| **Planning brief** | Enterprise offline discovery/PRD package (`.gate/planning-brief.md`) |
-| **FN.execution.md** | Sub-step 0 execution packet — tasks, ownership, risks |
-| **STANDARDS.md** | RETROFIT coding conventions from `--discover-standards` |
-| **TECH-DEBT.md** | Done/post-ship triage matrix from `tech_debt[]` |
-| **PERF-milestone.md** | Load test results at done when NFR has numeric targets |
-| **post_ship_requires_solstice** | toml knob — Solstice mandatory before post_ship |
-| **alfred-lean.md** | Fox-compiled LEAN activation shard (identity + gates) |
-| **orientation-detail.json** | Bulk workflow plan — loaded only when needed |
-| **session-digest** | Append-only cross-session log Fox writes each sub-step |
-| **file_slices[]** | Preflight sections when source files exceed 300 lines |
-| **Superpowers strict** | TDD/red-green enforcement on gotham/oracle tracks |
-
-
----
-
-## Further reading
+**Fast paths:** bat-signal (bug) · nano (one file) · spec-ready (client spec on disk) · explore (no build) · solution-forge (proposal doc only)
+
+### Feature loop sub-steps
+
+| Step | What happens | You say |
+|------|----------------|---------|
+| 0 | Reflect-back — confirm intent | *proceed* |
+| 1 | OpenAPI / contract | *(Alfred runs)* |
+| 2 | Tests (fail first) | *(Alfred runs)* |
+| 3 | Backend + observability | *(Alfred runs)* |
+| 4 | Frontend + a11y | *(Alfred runs)* |
+| 4.5 | Code review | *(Alfred runs)* |
+| 5 | Demo | *I approve* |
+| 5.05 | QA / UAT (if enabled) | *I approve* on staging |
+| 5.1 | Commit checkpoint | *commit* |
+
+### Where files live
+
+| Path | What |
+|------|------|
+| `alfred.toml` | Project settings (e2e, UAT, patrol, …) |
+| `project-status.yml` | Phase, features, sub-step progress |
+| `gothamFiles/docs/` | FEATURE_LIST, PRDs, ARCHITECTURE, … |
+| `gothamFiles/.gate/` | Orientation, preflight, verify evidence |
+| `gothamFiles/.approvals/` | Demo and client approvals |
+| `.cursor/skills/alfred/` | Alfred skill (do not edit to pass gates) |
+| `scripts/alfred-*.mjs` | Fox / Bat-computer (do not edit — redeploy the bundle) |
+
+### Recovery
+
+| Problem | Say / do |
+|---------|----------|
+| Alfred seems stuck | `What's next?` |
+| Wrong phase | Describe intent again — Alfred re-orients |
+| Gate FAIL | Read Alfred's one-line reason; say *why* for detail |
+| After Alfred upgrade | Copy latest `alfred/` → `cd alfred && node deploy.mjs` → wait until `alfred/` is gone → reload → `Alfred ready` |
+| `alfred/` still there after deploy | Delete it from the project root. Delete `scripts/alfred-build-bundle.mjs` if present (client leftover) |
+| Status starts editing Fox scripts | Stop. Reload Cursor. *What's next?* is report-only — redeploy if scripts were changed |
+| Machine hanging / RAM spike after upgrade | `System is hanging — can you do the needful` |
+| CBM not working | Reload Cursor after install; then `Index this project` |
+
+### More docs
 
 | Topic | File |
 |-------|------|
-| Day-to-day how-to | `HOW-TO-USE.md` |
+| Day-to-day guide | `HOW-TO-USE.md` |
 | First hour | `DAY-1.md` |
 | Install | `INSTALL.md` |
-| Activation modes (LEAN/FULL/NANO) | `activation-modes.md` |
-| Standing orders (one-line warnings) | `standing-orders.md` |
-| Concerns capture (declarations) | `concerns-capture.md` |
-| Session flow | `session-flow.md` |
-| Project kickoff | `project-kickoff.md` |
-| Bat-Loop detail | `loop-engineering.md` |
-| Graph layer | `graph-engineering.md` |
-| Fox commands (full spec) | `fox.md` |
-| Engineering gates (full spec) | `engineering-gates.md` |
-| Project config (`alfred.toml`) | this file §17b · `templates/alfred.toml.stub` |
-| Workflow profiles (Axis A) | `workflow-profiles.md` |
-| Autonomy rules | `autonomy.md` |
-| Overnight | `loop-patrol.md` |
-| Engagement modes (Axis C) | `engagement-modes.md` |
-| Scope change / pivot | `scope-change.md` · `pivot-log.md` |
-| Demo feedback / intent debt | `engineering-gates.md` §1.1–1.1a |
-| Feature commit convention | `commit-convention.md` |
-| Post-ship ceremonies | `playbook-post-ship.md` |
-| Environment / MCP procurement | `environment-procurement.md` |
-| Skill procurement | `skill-procurement.md` |
-| Context7 (stack doc verification) | `context7.md` |
-| Design tone (L1/L2/L3) | `design-tone.md` |
-| Design sweep (L3 propagate) | `design-sweep.md` |
-| Team mode | `team.md` · `onboarding.md` |
-| Robins / Wave | `robins.md` · `robins-auto.md` |
-| Bat-Loop quality levers | maker `gothamFiles/specs/QUALITY-LEVERS.md` (maker) |
-| Greenfield playbook index | `playbook-index.md` / `playbook-new.md` |
-| Brownfield | `playbook-retrofit.md` |
-| Feature loop shard | `playbook-feature-loop.md` |
-| Natural language map | `intents.md` |
-| Bruce invocation recipes | this file Part 2 |
-| Domain grill | `playbook-discovery.md` (sub-step 0) + `grill-with-docs` skill |
-| Gap interview + AskQuestion | `adaptive-interview.md` |
-| Hot-path / REALTIME_ARCH gates | `engineering-gates.md` §8.1–8.3 · `playbook-architecture.md` registry |
-| Data architecture / DATABASE.md | `engineering-gates.md` §8.4 · §9.1–9.2 · `playbook-architecture.md` |
-| Vicki research | `playbook-vicki-vale.md` |
-| Harper PRFAQ | `playbook-harper-row.md` |
-| Tower / stress-test | `tower-review.md` |
-| Edge-case harvest | `playbook-edge-cases.md` |
-| Character & cast | `character.md` |
-| Voice economy | `voice-economy.md` |
-| Why-mode (deeper explain) | `why-mode.md` |
-| Reference (paths, phases) | `reference.md` |
+| All NL routing | `intents.md` |
+| Fox commands | `fox.md` |
+| Engineering gates | `engineering-gates.md` |
+| Config keys | `templates/alfred.toml.stub` |
+| Full reference | `reference.md` |
 
 ---
 

@@ -1,5 +1,6 @@
 # Alfred — Robins & Parallel Operations
 
+> **Default path:** `robins-auto.md` — Wave/Robin dispatch, reviewer Tasks, and worktree merge are automated. This file is the **manual reference** when Bruce explicitly asks for Robin-by-name chats or when debugging parallel ops.
 > Alfred loads this file **only** when parallel work is being planned, briefed, or synthesised.
 > Do not include in every chat — load on demand from the main Alfred session.
 

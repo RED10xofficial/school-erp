@@ -51,7 +51,8 @@ For each declaration, map to artifacts:
 
 | Domain | `project-status.yml` | Files | ADR? |
 |--------|---------------------|-------|------|
-| **Project type** | `project.type` → `web-app \| api \| cli \| mobile \| library` | `CONSTRAINTS.md` → Type | rarely — drives all conditional gate logic |
+| **Project type** | `project.type` → `web-app \| api \| cli \| mobile \| library` | `CONSTRAINTS.md` → Type | rarely — primary UX; drives default gate bias |
+| **Delivery surfaces** | `project.delivery_surfaces[]`, `project.surface_paths` | `ARCHITECTURE.md` → Repository layout; `NFR.md` § Performance subsections | when monorepo or multi-client — see `delivery-surfaces.md` |
 | **Multi-tenant** | `project.multi_tenant: true` | `CONSTRAINTS.md`, `SECURITY.md` (RLS section) | **yes** — security-critical decision |
 | **Pagination** | `project.pagination_strategy: cursor \| offset` | `ARCHITECTURE.md` → API conventions | rarely — overrides the default |
 | Frontend stack | `project.stack.frontend` | `CONSTRAINTS.md` → Stack | if conflicts with prior doc |
@@ -77,6 +78,7 @@ For each declaration, map to artifacts:
 - Brief mentions a package, SDK, or module to be published → `library`
 - Ambiguous → ask **one** question: *"Is this a web app with UI, a backend API, a CLI tool, or a library?"*
 - **Never leave `project.type` blank** — the Gatekeeper scripts read it to drive design_system, E2E, frontend, and observability conditional gates.
+- **Delivery surfaces (always):** after setting `project.type`, also set `project.delivery_surfaces[]` (minimum: map type → surface, e.g. `mobile` → `[mobile]`, `web-app` → `[web]` + `[api]` when backend declared). Multi-client / monorepo (`apps/web` + `apps/mobile`, web + API + mobile) → full list + `surface_paths` per `delivery-surfaces.md` in the **same turn**. Never leave `delivery_surfaces` empty once type is known.
 
 Always append to `project-status.yml`:
 
@@ -171,7 +173,10 @@ After capture, run Bat-computer and recommend the **logical** next step — not 
 ```
 apps/web          → React feature-sliced (features/, shared/, app/)
 apps/api          → Express modular monolith (modules/auth, modules/...)
+apps/mobile       → Expo / React Native (when declared)
 packages/shared   → shared types, utils
+
+Set `delivery_surfaces: [web, api, mobile]` and `surface_paths` when layout includes multiple apps — see `delivery-surfaces.md`.
 ```
 
 4. Acknowledges: *"Recorded, Master Bruce — monorepo, modular-monolith Express, feature-sliced React with Zustand. I shall not propose Redux or a polyrepo unless you change course."*

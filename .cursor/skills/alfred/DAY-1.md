@@ -4,9 +4,13 @@ One page. Full guide: `HOW-TO-USE.md`.
 
 ## Install
 
+Requires **Node.js 18+**.
+
 ```bash
 node .cursor/skills/alfred/install.mjs --install
 ```
+
+**Windows (PowerShell):** run from the project root; deploy path is `cd alfred; node deploy.mjs`.
 
 Reload Cursor once. Say **`Alfred ready`** in Agent.
 

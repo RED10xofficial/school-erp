@@ -49,17 +49,19 @@ Shared files (`packages/shared/`, `apps/api/src/lib/`, etc.) are treated as coll
 
 ## On YES — Cursor Task subagent (preferred)
 
+When `.cursor/agents/robin-{name}.md` exists (installed via `install.mjs --install`), Alfred **@-references** that agent at the top of the Task prompt before FILES. Fox sets `robin_task.cursor_agent` in `robin-payloads.json`. Specialty and constraints come from the agent def — the table below is fallback when agents are absent.
+
 When `orientation.json` → `robin_auto_dispatch: true`, Alfred dispatches immediately (no second ask).
 
 Otherwise Alfred runs `node scripts/alfred-fox.mjs --robin-payloads` — reads `gothamFiles/.gate/robin-payloads.json` (or `orientation.json` → `robin_payloads`) and dispatches **Task** tool:
 
-| Robin | subagent_type | readonly | Mission |
-|-------|---------------|----------|---------|
-| Dick | generalPurpose | false | Backend/OpenAPI/DB deliverable |
-| Jason | generalPurpose | false | CI/security/runbook |
-| Tim | explore or generalPurpose | true for spike read | Spike/ADR/perf |
-| Damian | generalPurpose | false | Frontend sub-step 4 |
-| Stephanie | generalPurpose | false | Design sub-step 0 |
+| Robin | subagent_type | readonly | Cursor agent (when installed) |
+|-------|---------------|----------|--------------------------------|
+| Dick | generalPurpose | false | `@.cursor/agents/robin-dick.md` |
+| Jason | generalPurpose | false | `@.cursor/agents/robin-jason.md` |
+| Tim | explore or generalPurpose | true for spike read | `@.cursor/agents/robin-tim.md` |
+| Damian | generalPurpose | false | `@.cursor/agents/robin-damian.md` |
+| Stephanie | generalPurpose | false | `@.cursor/agents/robin-stephanie.md` |
 
 **Brief payload (Alfred constructs — compact format):**
 
@@ -73,7 +75,7 @@ DO NOT: ponytail; no yaml flags; no sub-step tracking
 
 **Write-to-final rule:** Robin writes **directly to the final deliverable path** in the project — not a scratch file. No merge step needed. Alfred's review turn is a diff check, not a rewrite.
 
-**Timeout rule:** if Robin Task has not written `DELIVERABLE` within the turn it was dispatched, Alfred checks once on the next user message. If still missing after that, Alfred logs `robin_timeout: true` in yaml `parallel[]` and continues sequentially — no silent wait.
+**Timeout rule:** if Robin Task has not written `DELIVERABLE` within the turn it was dispatched, Alfred checks once on the next user message. If still missing after that, Alfred logs `robin_timeout: true` in yaml `parallel[]`, **Receipt one line to Bruce** (*"Robin timed out — continuing sequential without dual review"*), and continues sequentially — no silent wait.
 
 ---
 
@@ -94,9 +96,11 @@ Every Robin dispatch carries `graph_id` / `run_id` / `node_id` / `node_kind=agen
 
 ## Two-stage review (Superpowers pattern)
 
-After Robin Task completes, Alfred dispatches two readonly reviewer Tasks in parallel:
+After Robin Task completes, Alfred dispatches **`reviewer_tasks.spec`** and **`reviewer_tasks.quality`** from `robin-payloads.json` (or `orientation.json → robin_payloads`) as **two readonly Tasks in parallel**. Fox builds full prompts; when agent defs exist, each Task `@`-references `@.cursor/agents/reviewer-spec.md` / `@.cursor/agents/reviewer-quality.md`.
 
-### Spec reviewer prompt (Alfred constructs + dispatches as Task)
+Legacy inline prompts below — use only when `reviewer_tasks` missing from payload:
+
+### Spec reviewer prompt (fallback)
 
 ```
 You are a spec reviewer. Read the deliverable and the original mission brief.
@@ -114,7 +118,7 @@ VERDICT: PASS | FAIL
 FIXES (only on FAIL): numbered list, file + line, one line each
 ```
 
-### Quality reviewer prompt (Alfred constructs + dispatches as Task)
+### Quality reviewer prompt (fallback)
 
 ```
 You are a quality reviewer. Read the deliverable code/docs.

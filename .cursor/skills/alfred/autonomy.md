@@ -52,7 +52,7 @@ Everything else: **Alfred proceeds** and reports Receipt.
 | **Skip docs** | gotham-lite: slimmer arch templates -- **never** skip FEATURE_LIST, PRDs, ARCHITECTURE.md, DX_SETUP, cave PASS before F1, or **ADRs for significant decisions** (stack, arch pattern, auth model, multi-tenant, breaking changes). ADR-001 is written at the Don gate; subsequent ADRs on every locked decision change. gotham-lite does not exempt ADRs. |
 | **Planning before code** | **Never** scaffold, monorepo, product routes, or **tests** until discovery → **PRD (all F*.md)** → architecture → cave PASS. Hooks enforce via `evaluateFoxPreToolLock` — yaml flags cannot skip ahead. Brainstorm/explore optional when requirements are clear; **PRD is not optional**. |
 | **Infra read-only** | Never edit deployed Alfred (skills/hooks/`scripts/alfred-*`) to silence a gate. Fix product/`gothamFiles/`/`project-status.yml`, or tune `alfred.toml` ceremony knobs. Same FAIL ×3 → Fox `--stuck` for Bruce — do not patch Fox. Nuclear escape only if Bruce sets `protect_alfred_infra = false`. |
-| **Cross-feature order** | F2+ requires prior feature `demo_approved` **and** `git_committed` — Fox enforces |
+| **Cross-feature order** | F2+ requires F(n−1) `demo_approved` + `git_committed` |
 | **Open questions** | Non-empty `OPEN_QUESTIONS.md` or `open_questions[]` → **block** PRD write and **block** feature_loop; resolve one gap per turn |
 | **Sub-step order** | Lowest incomplete — never skip unless lite rules + no security touch |
 | **Fox verify** | After sub-steps 3, 3.5, 4, 4.5 — always; scoped to current feature tests when possible |
@@ -90,6 +90,7 @@ Everything else: **Alfred proceeds** and reports Receipt.
 | **Wave patrol** | only when `sequential_dispatch: false` and confirmed parallel owners with 2+ pending tasks; laptop/`max_parallel_tasks=1` → main-thread sequential |
 | **Spec reconcile** | Bruce *spec drift* / *reconcile* → Fox `--reconcile` same turn |
 | **Explore** | Bruce unsure → `playbook-explore.md` — zero yaml writes |
+| **Solution Forge** | Client/ops problem → `playbook-solution-forge.md` — `PROPOSED-SOLUTION.md`; zero yaml until *proceed* |
 | **Headless patrol** | Bruce standing order *overnight* → `headless_patrol = true`; deterministic patrol requires `patrol_executor_command`, otherwise block before dispatch |
 | **Robins manual** | Bruce says *don't parallelize* or file-lock collision → sequential only |
 | **Demo rework** | Bruce rejects demo → Fox `--rework --feature FN --sub-step N --categories ...`; durable feedback locks source until `--docs-reconciled --feature FN --artifacts ...` |
@@ -103,7 +104,7 @@ Everything else: **Alfred proceeds** and reports Receipt.
 | **Adversarial code review** | Sub-step 4.5 → read `adversarial_review`: `dual_task` = Bugbot+Security Task subagents; `inline` (laptop) = same-chat Red Teamer / Security / Pragmatist (independence reduced). Always write `FN-review.json` before `code_review: true` |
 | **Production readiness** | Suggest at `done` or when all features demo_approved — `bruce_action: production_readiness_suggested`; do not run without brief assent |
 
-Set `project.track` and `project.complexity` in yaml when inferred — same turn.
+Set `project.track` and `project.complexity` in yaml when inferred — same turn — **except** `explore` and `solution-forge`: no yaml writes until Bruce commits to build (*proceed* / *let's build*).
 
 ---
 

@@ -30,8 +30,18 @@ Answer a binary question quickly. Promote to gotham only on Bruce *proceed*; oth
 - No FEATURE_LIST mandatory until promote
 - No demo_approved product claims
 - **Fox Lock** denies product/main source edits outside `prototype_path` until promote
-- Fox verify optional; smoke preferred
+- Fox verify optional for throwaway spikes; `--smoke` preferred when UI question
 - Stop when timebox hits — Alfred reports learning, not unfinished features
+
+---
+
+## Fox gates (prototype)
+
+| Action | Fox |
+|--------|-----|
+| Disposable edits | Fox Lock allows only under `prototype_path` |
+| Learning captured | Write findings to `P-NNN.md` — no yaml product stamps |
+| Promote | Cave + PRD chain required after promote — no shortcut |
 
 ---
 

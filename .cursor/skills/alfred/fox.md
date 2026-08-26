@@ -16,11 +16,13 @@
 | After any gate FAIL | `--guardrails --append` | Zero — Fox writes Signs silently |
 | Same gate FAIL 3× in one session | `--stuck` | Receipt: `Blocker: STUCK — [cause]` |
 | Before PRD (Bat-Loop) | `--clarify` | Blocks if `OPEN_QUESTIONS.md`, `open_questions[]`, missing FEATURE_LIST, or discovery incomplete |
-| Before demo approval | `--verify` + `--design-gate` + `--converge` + **`--graph-check`** + optional `--smoke` | *Fox confirms coverage* |
-| Pre-demo graph (or via gate) | `--graph-check` · also chained from `alfred-gate --converge` | Silent unless FAIL — Alfred fixes before inviting Bruce |
+| Before demo approval | `--verify` + `--design-gate` + `--converge` + **`--graph-check` when `graph_engineering_effective: true`** + optional `--smoke` | *Fox confirms coverage* |
+| Pre-demo graph (when graph on) | `--graph-check` · also chained from `alfred-gate --converge` | Silent unless FAIL — Alfred fixes before inviting Bruce |
 | After `/impeccable audit` | `--impeccable-audit --feature FN --verdict PASS --report path.md` | Provenance-bound stamp (`report_hash` + UI fingerprint) |
 | After `/impeccable critique` | `--design-critique --feature FN --verdict PASS --report path.md --scores scores.json` | Bound stamp + scored critique dimensions |
+| After upgrade / *system is hanging* | `--ram-safe` (or `--ram-safe --check`) | *Pinned RAM-safe scheduler — quality gates unchanged* |
 | Before demo (UI) | `--design-spot-verify --feature FN` | Re-validates stamp hashes + rendered evidence |
+| Image-derived UI (PRD cites refs) | `--design-gate` validates `FN-image-map.json` + smoke `reference_pairs[]` when High/Pixel | Blocks demo without ref vs built evidence |
 | After sub-step 1 (OpenAPI) | `--requirements` | (silent unless FAIL) |
 | After sub-step 2 (tests) | `--analyze` | (silent unless FAIL) |
 | Before PRD phase (post-discovery) | `--clarify` | *Fox found [N] gaps before PRDs* |
@@ -103,6 +105,16 @@ node scripts/alfred-fox.mjs --plan-check --feature F2
 ```
 
 Every PRD AC must map to a task in `FN-tasks.json`. FAIL blocks sub-step 3 when `plan_check_required = true`.
+
+## `--development-gate` (after sub-step 3, before `backend: true` or demo)
+
+```bash
+node scripts/alfred-fox.mjs --development-gate --feature F2
+```
+
+Enforces: TDD red-green when `superpowers_strict`; `migration_reviewed` when `migration_added`; `query_review` when database project; dangerous migration patterns; external API timeouts when PRD mentions third-party services. Also runs inside `--converge` and yaml sync when `backend: true`.
+
+Output: `gothamFiles/.gate/F2-development.json`
 
 ## `--research` (kickoff — discovery)
 
@@ -239,7 +251,10 @@ Hot-path fields:
 - `patrol_state` — path to STATE.md for fresh Task / Wave / Robin dispatches
 - `inferred_track` — bat-signal | gotham-lite | gotham | oracle
 - `parallel_opportunity` — null or `{ robin, task }` hint
-- `robin_payloads` — ready Task brief when parallel work detected (`--robin-payloads` writes `robin-payloads.json`); includes `dependency_edges` DAG + `file_ownership[]` per Robin
+- `robin_payloads` — ready Task brief when parallel work detected (`--robin-payloads` writes `robin-payloads.json`); includes `dependency_edges` DAG + `file_ownership[]` per Robin, plus `reviewer_tasks.spec` / `reviewer_tasks.quality` (readonly spec + quality reviewers). Hot orient **keeps** `robin_payloads` whenever Fox built them — even when `robin_auto_dispatch: false` (sequential laptop mode still needs reviewer briefs).
+- `cursor_agents` / `cursor_commands` — detected `.cursor/agents/*.md` and `.cursor/commands/*.md` (Robin + Alfred slash shortcuts)
+- `cursor_surfaces_missing` / `cursor_surfaces_install_hint` — when Robin agents or core slash commands absent; `alfred-next` nudges `install.mjs --install`
+- `environment_mcp_detected` / `environment_plugins_detected` / `installed_cursor_plugins` — live MCP + marketplace plugin inventory for procurement
 - `rework` — resume checkpoint after demo rejection
 - `bruce_action` — `approve` | `none` | `block` (only `approve` when demo pending)
 - `fox_tasks` — what Fox ran this orient
@@ -290,7 +305,21 @@ node scripts/alfred-fox.mjs --rework --feature F2 --sub-step 4 --reason "demo re
 ```
 
 Robin payloads: compact Task dispatch brief for Dick/Damian/Jason/Tim/Stephanie.
+Each payload includes **`reviewer_tasks`** — Fox-built readonly Task prompts for `@.cursor/agents/reviewer-spec.md` and `@.cursor/agents/reviewer-quality.md` when installed. Alfred dispatches both in parallel after Robin completes (`robins-auto.md`).
 Rework: writes `gothamFiles/.gate/rework.json` so Alfred resumes the rejected sub-step without yaml surgery.
+
+## `--environment-scan` (MCP / plugins / Cursor surfaces)
+
+```bash
+node scripts/alfred-fox.mjs --environment-scan [--json]
+```
+
+Fox re-runs live detection (project `mcps/`, `.cursor/mcp.json`, `~/.cursor/plugins/cache|local`, `.cursor/agents/`, `.cursor/commands/`) and returns:
+
+- `environment_procurement_plan` — full checklist with `mcp_detected`, `plugins_detected`, `installed_cursor_plugins`, `cursor_agents`, `cursor_commands`
+- `manifest_sync` — `{ updated, appended, written }` from `syncEnvironmentManifestDetection` (updates existing rows; **appends** newly detected items missing from `ENVIRONMENT-MANIFEST.yml`; never overrides `skipped` / `bruce_manual_done`)
+
+Orient runs the same manifest sync silently when the manifest file exists.
 
 ## `--tasks` / `--wave` / `--change-*` / `--worktree-merge` / `--discover-standards` / `--demo-pack`
 
@@ -298,6 +327,7 @@ Rework: writes `gothamFiles/.gate/rework.json` so Alfred resumes the rejected su
 node scripts/alfred-fox.mjs --tasks --feature F2          # sync FN-tasks.json from execution packet
 node scripts/alfred-fox.mjs --tasks --feature F2 --pass T1   # marks pass + auto-commit (Conventional Commits, imperative)
 node scripts/alfred-fox.mjs --feature-commit --feature F1   # feature gate — ROADMAP + CHANGELOG required first
+node scripts/alfred-fox.mjs --demo-approve --feature F2     # Bruce said I approve — Fox-stamped .approvals/F2.demo
 node scripts/alfred-fox.mjs --fix-pending --slug checkout-oauth --summary "..." --repro "1. ..."  # bat-signal ready for verify
 node scripts/alfred-fox.mjs --fix-approve --slug checkout-oauth   # Bruce said bug fixed
 node scripts/alfred-fox.mjs --fix-commit --slug checkout-oauth [--scope checkout]  # after fix-approve stamp
@@ -316,6 +346,8 @@ node scripts/alfred-fox.mjs --rendered-quality --feature F2 --input evidence.jso
 node scripts/alfred-fox.mjs --story-shard --feature F2 --task T1
 node scripts/alfred-fox.mjs --ide-rules                     # .cursor/rules/alfred-project.mdc
 ```
+
+`--rendered-quality` rejects stub/placeholder sources (`rendered-quality-adapter-stub`, `alfred`, `pending`). Wire the project's Playwright/axe adapter; the shipped stub exits 1 and cannot stamp PASS.
 
 Spec query (Fox/CI): `node scripts/alfred-spec.mjs query --feature F2 --open-ac`
 
@@ -345,7 +377,7 @@ replace Alfred skills or Fox gates. Default approval remains Bruce-only.
 - `stuck` / `stuck_cause` — STUCK protocol active; Alfred halts loop
 - `steering_pending` — Bruce wrote to steering.md; Alfred reads before next sub-step
 - `robin_auto_dispatch` — Robin Task brief ready; may include `worktree` path + `dependency_edges` DAG
-- `max_parallel_tasks` / `sequential_dispatch` / `adversarial_review` — laptop cap (`1` → main-thread only, `adversarial_review: inline`); `0` = unlimited fan-out when team allows
+- `max_parallel_tasks` / `sequential_dispatch` / `adversarial_review` — default `1` (main-thread only, `adversarial_review: inline`); `0` = unlimited fan-out when team allows. Same gates; serial work uses more time, not more RAM.
 - `wave_opportunity` / `wave_auto_dispatch` / `wave_required` — sub-steps 2/3/4: fresh Task per task when `sequential_dispatch: false`; null when laptop sequential
 - `context_budget` — wave_required, recommend_fresh_chat, utilization
 - `superpowers_skills` — bundled TDD/verification skills in preflight
@@ -377,6 +409,25 @@ node scripts/alfred-fox.mjs --doctor [--fix] [--json]
 ```
 
 Checks: skill, Ponytail, hooks, scripts, stale orientation, orphan approvals, TRACEABILITY gaps. `--fix` → idempotent `install.mjs --install`.
+
+---
+
+## `--ram-safe` (hang / RAM spike — common after upgrade)
+
+Install merges **missing** `alfred.toml` keys only. An old `max_parallel_tasks = 0` (unlimited Wave/Robin) is kept and can hang a laptop. Overrides in `gothamFiles/.alfred/custom.user.toml` **win over** `alfred.toml` — apply must fix every layer.
+
+Bruce: *system is hanging* / *apply RAM-safe config* / *System is hanging — can you do the needful* (during Alfred work, not only after upgrade).
+
+```bash
+node scripts/alfred-fox.mjs --ram-safe [--check] [--json]
+node scripts/alfred-fox.mjs --ram-safe-restore [--json]
+```
+
+`--check` inspects only (exit 1 when `hanging_risk`). Apply pins scheduler keys in all config layers, snapshots prior values to `gothamFiles/.alfred/ram-safe-backup.json`, clears orient cache. **Never** sets `coverage_required` / `smoke_required` / `converge_required` false in `alfred.toml`.
+
+**Scope limits** (inspect JSON `scope_limits`): does not cap context tokens, CBM full index, graph node budgets, or Impeccable bundle load. `laptop_mode` may relax scaffold-phase gates via `applyLaptopModePreset`; demo sub-steps stay gated.
+
+**Windows / Cursor hang runbook:** close extra agent chats; reload Cursor; Task Manager → end stray `node`/`Cursor` if RAM pegged; run `--ram-safe`; say *pause* if mid-loop; avoid CBM full index + Wave on 8 GB RAM.
 
 ---
 
@@ -449,6 +500,7 @@ When sub-step 5 pending and feature has UI ACs:
 
 - Alfred uses **browser MCP** (snapshot critical path from PRD)
 - Screenshots → `gothamFiles/.gate/demo-FN/`
+- **Image-derived High/Pixel:** include `reference_pairs[]` in smoke JSON — each pair: `screen`, `ref_path`, `built_screenshot`, `reference_match: PASS`, `evidence`
 - The browser/E2E runner writes status, exercised AC paths, independent source,
   and screenshot paths to compact JSON
 - Fox stamps it against current source:
@@ -465,10 +517,14 @@ When sub-step 5 pending and feature has UI ACs:
 After any verify run:
 
 ```bash
-# Real runner output → PASS allowed:
-node scripts/alfred-fox.mjs --verify-evidence --claim "tests" --exit 0 --summary "34/34 pass" --source script --sub-step 3
+# Fox executes npm script or --command and stamps only when exit matches:
+node scripts/alfred-fox.mjs --verify-evidence --claim "tests" --exit 0 --summary "34/34 pass" --source script --feature F2
 
-# Agent-reported command result → requires Fox spot verification:
+# Polyglot / custom runner:
+node scripts/alfred-fox.mjs --verify-evidence --claim verify --exit 0 --summary "pytest 42 passed" \
+  --source script --command "pytest -q"
+
+# Agent-reported without script source → rejected for PASS:
 node scripts/alfred-fox.mjs --verify-evidence --feature F2 --claim "tests" --exit 0 --summary "34/34 pass"
 
 # Reasoning without a runner can never support PASS:
@@ -477,6 +533,13 @@ node scripts/alfred-fox.mjs --verify-evidence --claim "tests" --exit 0 --summary
 # TDD red-green (sub-step 3 gate — bare --tdd rejected):
 node scripts/alfred-fox.mjs --verify-evidence --feature F2 --claim tests --exit 0 \
   --summary "red fail then green pass" --source script --tdd --tdd-red-exit 1 --tdd-green-exit 0
+```
+
+## `--a11y-stamp` / `--skip-field`
+
+```bash
+node scripts/alfred-fox.mjs --a11y-stamp --feature F2 --runner axe --source axe-report.json --serious 0 --critical 0
+node scripts/alfred-fox.mjs --skip-field --feature F2 --field backend --reason "static site — no API layer"
 ```
 
 ## `--stamp-context7`
@@ -492,10 +555,7 @@ node scripts/alfred-fox.mjs --stamp-context7 \
 
 Fox rejects timestamp-only stamps — `library_ids` and `query_hash` are required.
 
-**`evidence_source` rule:** The default is `agent_report`, which is not enough
-for PASS until `--spot-verify` independently reruns it. `--source script` is
-reserved for an external deterministic runner. `alfred_estimate` and missing
-sources can never support PASS.
+**`evidence_source` rule:** `--source script` requires Fox to **execute** the npm script (from `--claim`) or `--command` this turn — stamps include `script_executed_at`. Agent-reported PASS without execution is rejected. `alfred_estimate` can never support PASS. `--spot-verify` still upgrades stale entries.
 
 Appends to `gothamFiles/.gate/verify-last.json` with ISO timestamp.
 

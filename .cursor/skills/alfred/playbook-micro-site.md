@@ -66,6 +66,7 @@ Cave inspection: once before feature_loop.
 
 Standard F1 sub-steps but **design lives here:**
 - Sub-step 0: `DESIGN.md` + `DESIGN-TOKENS.md` (tone from brief/references)
+- **Image refs:** load `design-image-import.md` — triage → extract → image map when mockups provided
 - Sub-step 4: shell layout + `@theme` tokens; no product routes beyond health/home stub
 
 ---

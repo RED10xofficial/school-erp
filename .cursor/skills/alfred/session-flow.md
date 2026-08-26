@@ -30,7 +30,8 @@ Fox marks every active lane `in_progress`; `active[]` may contain several featur
 4. Set workflow step `setup: done`, `idea: next`
 
 **Alfred says (one breath):**
-*"Manor secured — hooks, scripts, and ignore files in place. Reload Cursor once, then tell me what you are building."*
+- **Greenfield:** *"Manor secured — hooks, scripts, and ignore files in place. Reload Cursor once, then tell me what you are building."*
+- **RETROFIT:** *"Manor secured. Reload Cursor once, then tell me about this existing codebase — I shall survey it, not start a new product."*
 
 **Do not** ask discovery questions during setup.
 
@@ -40,12 +41,14 @@ Fox marks every active lane `in_progress`; `active[]` may contain several featur
 
 **Trigger:** Bruce describes app, problem, users, stack, or features (first brief after setup)
 
+**Branch — Solution Forge (no kickoff yet):** When the brief is a **client/operational process problem** (paper handoff, legacy devices, gate/weighing/audit pain) and Bruce wants a **system proposal** — route `playbook-solution-forge.md` instead of kickoff. Writes `PROPOSED-SOLUTION.md`; rejoin this flow at kickoff when Bruce says *proceed*.
+
 **Alfred does:**
 1. `concerns-capture.md` — persist declarations same turn (including Figma/web URLs and explicit *none*)
 2. **Foundation gap scan** (`adaptive-interview.md`) — infer first; ask **one** highest-priority UNKNOWN only (problem, users, v1 scope, delivery team, design sources on UI, production schedule, compliance, **peak concurrent / hot-path rate when live features implied**, …)
 3. **Structured answers:** when the gap has 2–5 discrete options, Alfred uses Cursor **`AskQuestion`** (Bruce picks an option or **Other** + custom text) — not a chat essay
 3. For greenfield, resolve **delivery team** before kickoff: human count + sequential, paired, or parallel ownership. Product user count is not team size. Persist `team.*` and `team.confirmed: true`.
-4. For UI projects (`web-app` / `mobile` / `desktop`), resolve **design sources** before kickoff: Figma/web/image mockups/XD URLs **or** explicit *none*. Persist `design_sources.*` and `phases.discovery.design_sources: true`. Do not fetch Figma yet.
+4. For UI projects (UI `delivery_surfaces` or type `web-app` / `mobile` / `desktop`), resolve **design sources** before kickoff: Figma/web/image mockups/XD URLs **or** explicit *none*. Persist `design_sources.*` and `phases.discovery.design_sources: true`. Do not fetch Figma yet. Persist `delivery_surfaces[]` as soon as type/layout is known.
 5. For greenfield, resolve **production schedule** before kickoff: target go-live ISO date **or** explicit *none*. Persist `schedule.*` and `schedule.resolved: true`. When *none*, Alfred proposes `milestones[].target_date` at FEATURE_LIST; when Bruce gives a date, Alfred back-plans milestone dates from it.
 6. Set `project.description` (+ stack hints) in `project-status.yml`
 7. Mark `idea: done`, `kickoff: next` only when **all foundation gaps** for this project are KNOWN, INFERRED, or explicitly *none*
@@ -89,6 +92,7 @@ When Bruce supplies a **complete** brief (PRD, feature doc, or chat) that resolv
 | Bruce | Alfred |
 |-------|--------|
 | *proceed* / *create feature list* / *go ahead* | Set `phases.discovery.requirements_review: sufficient`; skip optional steps (`vicki_research`, `harper_prfaq`, `grill` → skip); run `playbook-discovery.md` **Option F** → **FEATURE_LIST** (mandatory) |
+| *proceed* after Solution Forge (`PROPOSED-SOLUTION.md` exists) | **Option G** → FEATURE_LIST from §8 (skip optional steps unless Bruce asks) |
 | *research* / *grill* / *PRFAQ* | Run requested optional step only; FEATURE_LIST still follows |
 | *wait* | Pause |
 
@@ -180,7 +184,7 @@ If `grill-with-docs` not installed: *"I can proceed without it — say grill and
 
 **Trigger:** FEATURE_LIST exists, discovery not done
 
-Follow `tower-review.md` idea mode when Bruce agrees. On skip, Fox runs `--workflow-override --step tower_review --value skip`, persists the override in `project-status.yml`, and refreshes the derived ledger.
+Follow `tower-review.md` **idea mode** when Bruce agrees — restate question → Barbara + Tim duo (blind → cross-exam) → kill criteria + compromises → Alfred summary ≤4 lines; **split → Bruce decides**. On skip, Fox runs `--workflow-override --step tower_review --value skip`, persists the override in `project-status.yml`, and refreshes the derived ledger. Append outcome to `gothamFiles/.gate/tower-review.json`.
 
 After review (or skip): mark `approval: next`.
 
@@ -203,11 +207,12 @@ After review (or skip): mark `approval: next`.
 
 **Discovery completion criteria (evidence, not stubs):**
 - Greenfield delivery-team size and collaboration are explicitly recorded; the untouched solo stub is not evidence
-- UI projects (`web-app` / `mobile` / `desktop`): `design_sources.resolved: true` with `status: none` or URLs/paths in `figma` / `web` / `images` / `xd`
+- UI projects (UI `delivery_surfaces` or type `web-app` / `mobile` / `desktop`): `design_sources.resolved: true` with `status: none` or URLs/paths in `figma` / `web` / `images` / `xd`
 - Greenfield schedule is resolved: `schedule.resolved: true` with Bruce ISO `production_target` **or** `source: none` (Alfred-dated milestones present)
 - FEATURE_LIST has F-ids/build order; platform baseline + **domain completeness** recorded
 - FEATURE_LIST includes triggered completeness sections (associations / workflows / surfaces / roles / reporting) — Fox `--clarify` clear
 - CONSTRAINTS, NFR, and OUT_OF_SCOPE contain resolved project-specific content, not empty headings/placeholders
+- `project.delivery_surfaces[]` set per `delivery-surfaces.md` (single app or monorepo workspace) — not blank when type/layout is known
 - `OPEN_QUESTIONS.md` and `open_questions[]` have zero unresolved items
 - FEATURE_LIST approval is recorded; only then set `phases.discovery.status: done`
 

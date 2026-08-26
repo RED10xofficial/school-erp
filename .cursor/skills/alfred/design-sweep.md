@@ -139,5 +139,5 @@ Keep product `demo_approved` / OpenAPI / backend **unchanged**. Only design evid
 ## Related
 
 - Tier meanings and local patches: `design-tone.md` (L1/L2/L3)
-- Bruce-facing summary: COOKBOOK §18.9a
+- Bruce-facing summary: propose direction-lock in chat (≤4 lines) — do not load COOKBOOK for this
 - Fox: `orientation.json → design_sweep`

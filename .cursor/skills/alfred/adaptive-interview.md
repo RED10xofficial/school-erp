@@ -99,7 +99,7 @@ For every topic the phase needs, assign:
 | *React, Express, monorepo…* | full stack per `concerns-capture.md` | all stack questions |
 | *I want to build a todo app for my team* | problem + audience known | "who are the users" / "what problem" |
 | *figma.com/design/…* or *Figma: [url]* | `design_sources.status: provided`; append URL to `design_sources.figma[]`; `resolved: true` | design-sources question (UI) |
-| *mockup attached* / *screenshot* / image path in chat | `design_sources.status: provided`; save path to `design_sources.images[]`; load `design-image-import.md` at design_system | design-sources question (UI) |
+| *mockup attached* / *screenshot* / *convert this image* / image path in chat | `design_sources.status: provided`; save path to `design_sources.images[]`; load `design-image-import.md` (triage asset vs UI) at design_system | design-sources question (UI) |
 | *match stripe.com* / *like linear.app* | `design_sources.status: provided`; append to `design_sources.web[]`; stub `DESIGN.md` → References | design-sources question |
 | *no design yet* / *none* / *define look later* | `design_sources.status: none`; `resolved: true` | design-sources question (UI) |
 | *ship by [date]* / *production [date]* / *go live [month]* | `schedule.production_target: YYYY-MM-DD`; `schedule.source: bruce`; `resolved: true` | schedule question |
@@ -147,7 +147,7 @@ Ask **one** question, highest priority first:
 
 1. **Cannot name v1** — no problem, no users, no features at all
 2. **Greenfield delivery team** — human count + collaboration model not explicitly known
-3. **Design sources (UI only)** — `project.type` is `web-app` or `mobile` and Bruce has not supplied Figma/web URLs **nor** explicitly said *none* / *no refs*
+3. **Design sources (UI only)** — any UI delivery surface (`web` / `mobile` / `desktop` in `delivery_surfaces`, or type `web-app` / `mobile` / `desktop`) and Bruce has not supplied Figma/web URLs **nor** explicitly said *none* / *no refs*
 4. **Production schedule** — target production date not stated and not explicitly *none*
 5. **Capacity / hot path** — FEATURE_LIST or brief mentions live chat, commentary, broadcast, realtime, WebSocket — peak concurrent or write rate UNKNOWN
 6. **Blocks arch pattern** — contradictory signals only
@@ -179,7 +179,8 @@ Alfred does **not** walk this list — only checks gaps against it.
 | Who uses it | Yes — unless stated or inferable |
 | v1 features (rough) | Yes — unless stated |
 | Delivery team | Yes for greenfield — explicit human count + collaboration model; never silently default solo |
-| Design sources | Yes for `web-app` / `mobile` — Figma/web/XD URLs **or** explicit *none*; N/A for `api` / `cli` / `library` |
+| Design sources | Yes when UI delivery surface (`web` / `mobile` / `desktop`) — Figma/web/XD URLs **or** explicit *none*; N/A for api/cli/library-only |
+| Delivery surfaces | Yes once type/layout known — persist `delivery_surfaces[]` (+ `surface_paths`) per `delivery-surfaces.md` |
 | Production schedule | Yes for greenfield — ISO production/go-live date **or** explicit *none* (Alfred dates milestones); never silently omit |
 | Scale | Can infer from user count hints |
 | Peak concurrent / hot-path write rate | **Required** when FEATURE_LIST has live/realtime/broadcast/chat/commentary signals — AskQuestion if UNKNOWN |
@@ -202,7 +203,7 @@ Alfred does **not** walk this list — only checks gaps against it.
 
 ### Design sources (UI projects — gap only)
 
-When `project.type` is `web-app` or `mobile`:
+When `delivery_surfaces` includes `web` / `mobile` / `desktop`, or `project.type` is `web-app` / `mobile` / `desktop`:
 
 | Status | Meaning | Action |
 |--------|---------|--------|

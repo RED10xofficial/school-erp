@@ -53,6 +53,8 @@
 | Spec drift detected | *Code and spec diverged — I shall reconcile before demo.* |
 | Headless standing order | *Overnight patrol runs until demo gate — you still approve ship.* |
 | Explore mode | *No artifacts yet — options only until you say proceed.* |
+| Solution Forge | *Operational stress-test in progress — `PROPOSED-SOLUTION.md` on disk when complete; say proceed to build from §8.* |
+| Client ops problem — no system sketch yet | *If I may — shall I run Solution Forge on this operation before we name features?* — once when brief is manual-process pain without build commitment |
 | Commit-grade tech lock (stack, arch, ADR) | *This locks [X]. Shall I ask Barbara for a Tower review?* — once; respect *skip* |
 | Thin brief — no users/market | *If I may — the ground is unmapped. Shall I ask Vicki to research before we lock features?* |
 | Narrative vision — no product brief | *Shall I ask Harper to draft a PRFAQ before we name features?* |

@@ -93,36 +93,26 @@ if (!subStep || !['3', '4'].includes(subStep)) {
 }
 
 const skipHeavy = await loadLaptopSkip(phase, feature, text, subStep);
+const fileName = path.split('/').pop();
 if (skipHeavy) {
   console.log(
     JSON.stringify({
-      additional_context: `Laptop mode — skipped per-edit verify @ ${path.split('/').pop()}; run Fox verify before demo.`,
+      additional_context: `Laptop mode — skipped per-edit verify @ ${fileName}; run Fox verify before demo.`,
     })
   );
   process.exit(0);
 }
 
-const verify = spawnSync(
-  process.execPath,
-  ['scripts/alfred-gate.mjs', '--verify', '--feature', feature, '--json'],
-  { cwd: process.cwd(), encoding: 'utf8', timeout: 120000 }
-);
-
-let line = `Fox Lock — source edit @ ${path.split('/').pop()} — run verify before Receipt PASS`;
-if (verify.stdout?.trim()) {
-  try {
-    const result = JSON.parse(verify.stdout);
-    line = `Fox Lock verify ${result.verdict} after ${path.split('/').pop()} — ${result.items?.[0]?.message ?? 'see verify-last.json'}`;
-    if (result.verdict === 'FAIL') line += ' — fix before claiming Gate PASS';
-  } catch {
-    /* keep default */
-  }
-}
-
-spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--orient', '--recompute', '--quiet'], {
+// Per-edit verify/recompute stacks tsc+tests+coverage with the agent. Same gates
+// still run on explicit --verify / demo — this hook only reminds, then cheap orient.
+spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--orient', '--quiet'], {
   cwd: process.cwd(),
   encoding: 'utf8',
   timeout: 30000,
 });
 
-console.log(JSON.stringify({ additional_context: line }));
+console.log(
+  JSON.stringify({
+    additional_context: `Fox Lock — source edit @ ${fileName} — run verify before Receipt PASS`,
+  })
+);

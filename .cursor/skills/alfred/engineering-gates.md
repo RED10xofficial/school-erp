@@ -83,7 +83,7 @@ Instead of writing `SECURITY.md`, `TEST_STRATEGY.md`, and `ARCHITECTURE.md` from
 
 ## 1.3. API versioning strategy gate (architecture — mandatory for APIs)
 
-**When:** `project.type: api` OR `project.type: web-app` with a backend API.
+**When:** `api` in `delivery_surfaces` OR (`project.type: api` / `web-app` with backend in `delivery_surfaces`).
 
 Alfred must set `project.api_versioning` in `project-status.yml` before the first OpenAPI file is written:
 
@@ -94,7 +94,7 @@ Alfred must set `project.api_versioning` in `project-status.yml` before the firs
 | `header` (`Accept-Version: v1`) | Advanced — only when Bruce explicitly requests |
 
 **Default inference:**
-- `project.type: api` AND NFR mentions external consumers → `path`
+- `api` in `delivery_surfaces` (or `project.type: api`) AND NFR mentions external consumers → `path`
 - Internal tool only → `none`
 - Ambiguous → one question: *"Will external clients consume this API, or is it internal only?"*
 
@@ -148,7 +148,7 @@ Sub-step 3 enforcement when multi-tenant:
 - Migration must add `tenant_id` column + index on every tenant-owned table
 
 ## HTTP security headers
-Only include when `project.type: web-app` OR the API is browser-consumed (has a frontend client).
+Only include when `web` in `delivery_surfaces` (or type `web-app`) OR the API is browser-consumed (has a frontend client).
 Skip for: CLI, library, mobile-backend-only, serverless functions with no browser origin.
 
 - CORS: [allowed origins — never * in production]
@@ -173,9 +173,9 @@ Set `architecture.security_doc: true`.
 ## Pyramid
 Unit [%] · Integration [%] · E2E [%]
 
-E2E rule (Alfred sets based on project type — never assume non-zero):
-- `project.type: web-app` with user journeys → E2E 10–20%
-- `project.type: api` / CLI / library / headless → E2E 0%
+E2E rule (Alfred sets based on delivery surfaces — never assume non-zero):
+- `web`, `mobile`, or `desktop` in `delivery_surfaces` with user journeys → E2E 10–20%
+- `api` / `cli` / `library` only (no UI surface) → E2E 0%
 - E2E 0% = sub-step 2.5 is skipped entirely; do not write E2E tests
 
 ## Tools
@@ -282,7 +282,7 @@ Perf sub-step 5.5 is **mandatory** at milestone debrief when this section exists
 
 ## 7.1. `.env.example` gate (cave inspection — mandatory)
 
-**When:** `project.type` requires a backend AND any features are in `feature_loop` status.
+**When:** `api` in `delivery_surfaces` OR hosted backend required AND any features are in `feature_loop` status.
 
 Before `feature_loop` begins, Fox checks:
 
@@ -328,7 +328,7 @@ Set `security.secret_scan_clean: true` in yaml after PASS or acknowledged CONCER
 
 ## 7.3. Deployable app gate (cave inspection — web-app / api)
 
-**When:** `project.type` is `web-app`, `api`, or `mobile-backend`, OR `CICD.md` mentions Docker/Kubernetes/deploy.
+**When:** `web` or `api` in `delivery_surfaces`, OR `project.type` is `web-app`, `api`, or `mobile-backend`, OR `CICD.md` mentions Docker/Kubernetes/deploy.
 
 Fox checks at `--cave`:
 
@@ -459,7 +459,7 @@ Fox `--clarify` after PRD phase checks PRD architecture sections via `scanPrdArc
 
 ## 8.4. Data architecture gate (cave inspection — when project has a database)
 
-**When:** `project.stack.database` is set OR CONSTRAINTS mentions an ORM/DB AND `project.type` is not `cli` / `library` with no persistence.
+**When:** `project.stack.database` is set OR CONSTRAINTS mentions an ORM/DB AND `delivery_surfaces` is not client-only (`cli` / `library` with no persistence).
 
 **Skip separate `DATABASE.md` checks when:** `project.ceremony_tier: lite` — data sections may live under `ARCHITECTURE.md` § Database; Fox validates the combined doc instead.
 
@@ -519,7 +519,7 @@ Alfred reviews the migration diff before running it against any non-empty databa
 
 **Fox action:** Alfred states the migration summary in one line. If any dangerous pattern found: stop, describe the risk, propose the safe alternative. Do not run migration until Bruce confirms.
 
-Set `features[FN].migration_reviewed: true` in yaml after safe review.
+Set `features[FN].migration_added: true` when sub-step 3 adds a migration file. Set `features[FN].migration_reviewed: true` in yaml after safe review. Fox `--development-gate` **FAIL** when `migration_added` without `migration_reviewed`, or when dangerous patterns remain without `migration_risk_accepted: true`.
 
 ---
 
@@ -540,7 +540,7 @@ Alfred reviews FN hot-path queries before marking `backend: true`:
 
 **Optional evidence:** when dev DB available, run `EXPLAIN` on one hot query; log summary in receipt (not required for PASS).
 
-Set `features[FN].query_review: true` in yaml when checks pass or Bruce acknowledges CONCERNS.
+Set `features[FN].query_review: true` in yaml when checks pass or Bruce acknowledges CONCERNS. Fox `--development-gate` **FAIL** when `backend: true`, project has a database, and `query_review` is unset — or when heuristics find SELECT *, missing tenant filter, or unbounded findMany.
 
 ---
 
@@ -719,6 +719,14 @@ Gate **CONCERNS** if `openapi` starting without `pass`.
 
 Output: `gothamFiles/.gate/FN-analyze.json`
 
+### 14.4a Development gate (after sub-step 3, before `backend: true` or demo)
+
+`node scripts/alfred-fox.mjs --development-gate --feature FN`
+
+Checks: TDD red-green evidence when `superpowers_strict`; `migration_reviewed` when `migration_added`; `query_review` when database project; dangerous migration patterns; external API timeout/resilience when PRD mentions third-party services.
+
+Output: `gothamFiles/.gate/FN-development.json` — also runs inside `--converge` and yaml sync when `backend: true`.
+
 ### 14.5 Converge (after sub-step 4.5, before demo)
 
 `node scripts/alfred-fox.mjs --converge --feature FN`
@@ -738,7 +746,7 @@ Output: `gothamFiles/.gate/FN-requirements.json`
 `node scripts/alfred-fox.mjs --design-gate --feature FN`
 
 **Demo evidence by platform:**
-- **web-app:** `rendered_quality_required` (default ON) — `FN-rendered-quality.json` from E2E/a11y/visual tooling
+- **web-app:** `rendered_quality_required` (default ON) — `FN-rendered-quality.json` from E2E/a11y/visual tooling. Stub adapter source is rejected.
 - **mobile / desktop:** `ui_demo_evidence_required` (default ON) — `gothamFiles/.gate/demo-FN/smoke-checklist.json` with `platform: mobile|desktop` + screenshots
 
 Checks: `DESIGN.md` (References, Platform & surface, Foundation, Layout, Anti-slop, Quality, Pre-flight; § Motion when depth subtle/expressive), critique + audit stamps, slop scan (web Tailwind + RN StyleSheet/NativeWind), optional `motion` critique dimension.
@@ -787,7 +795,7 @@ Receipt must include `Layer: intent|spec|code`.
 
 ## 15. SAST gate (sub-step 3 and 4 verify — mandatory when tool available)
 
-**When:** `project.type: web-app | api` AND a SAST tool is resolvable in the repo or globally.
+**When:** (`web` or `api` in `delivery_surfaces`, or type `web-app` / `api`) AND a SAST tool is resolvable in the repo or globally.
 
 **Tool priority (Fox auto-detects — Alfred never asks Bruce):**
 1. Semgrep (`semgrep --config=auto src/` or `semgrep --config p/owasp-top-ten`) — preferred; free tier covers most stacks
@@ -819,7 +827,7 @@ Set `features[FN].sast_clean: true` in yaml after FAIL findings fixed or no find
 
 ## 16. Automated accessibility gate (sub-step 4 verify — UI projects)
 
-**When:** `project.type` is `web-app`, `mobile`, or `desktop` AND `NFR.md WCAG != none` AND sub-step 4 (frontend) is complete.
+**When:** UI delivery surface (`web` / `mobile` / `desktop` in `delivery_surfaces`, or type `web-app` / `mobile` / `desktop`) AND `NFR.md WCAG != none` AND sub-step 4 (frontend) is complete.
 
 ### web-app / desktop (web shell)
 
@@ -858,14 +866,16 @@ Set `features[FN].a11y_clean: true` in yaml after violations fixed or acknowledg
 
 **When:** `gothamFiles/.gate/perf-baseline.json` exists (captured at F1 demo) AND current feature adds backend routes or frontend bundles.
 
+**Surfaces:** This gate measures **web** `dist/` JS/CSS and **api** latency. For `mobile` in `delivery_surfaces`, binary/Metro size and cold start are audited at **production_readiness** (Solstice § Mobile) — not this converge gate. Skip bundle check when no web surface.
+
 **Fox runs as part of `--converge` before demo:**
 
 ```bash
 # Compare current build vs baseline
-# Bundle (frontend):
+# Bundle (web frontend — skip when delivery_surfaces has no web):
 du -k dist/*.js dist/*.css 2>/dev/null | awk '{sum+=$1} END {print sum}'
 
-# API latency (health route as proxy — adapt for FN route if different):
+# API latency (health route as proxy — adapt for FN route if different; skip when no api):
 for i in {1..10}; do curl -o /dev/null -s -w "%{time_total}\n" http://localhost:PORT/FN-route; done | sort -n | awk 'NR==int(0.95*NR+1){print $1}'
 ```
 
@@ -884,7 +894,7 @@ for i in {1..10}; do curl -o /dev/null -s -w "%{time_total}\n" http://localhost:
 
 **Alfred after CONCERNS/FAIL:** State which metric regressed and likely cause (N+1 query, unbounded array, missing index, large dependency). Do not optimise blindly — report and wait for Bruce.
 
-**Skip:** `project.type: api` with no frontend (bundle check skipped). Skip latency check if dev server not running — log `perf_regression: skipped — no server` and CONCERNS.
+**Skip:** no `web` in `delivery_surfaces` → skip bundle check. No `api` → skip latency check. Skip latency if dev server not running — log `perf_regression: skipped — no server` and CONCERNS. Mobile-only projects skip this gate entirely (Solstice owns mobile ship metrics).
 
 Set `features[FN].perf_regression_ok: true` when PASS or Bruce acknowledges CONCERNS.
 
@@ -1027,6 +1037,27 @@ Set `project.platform_ops.cost_reviewed: true` after review.
 
 ---
 
+## 21b. Scaling forecast (when `devops_required: true`)
+
+**When:** Architecture phase (after `INFRA-MANIFEST.yml`) and refresh on NFR scale/budget change or Bruce asks *scaling forecast* / *when Kafka* / *future infra*.
+
+**Skip when:** `project.devops_required: false`.
+
+| Check | Rule |
+|-------|------|
+| `SCALING-FORECAST.md` exists | When NFR scale or capacity profile captured |
+| Phase roadmap | Phase 0 starts small (monolith, no bus) |
+| Threshold matrix | Metric → action → **Δ $/mo** → ceiling check |
+| Architecture evolution | Monolith → modular monolith → selective microservices; messaging ladder |
+| Cost trajectory | 12 mo baseline + spike band |
+| Bruce calendar | When Alfred should warn before pain |
+
+**Fox action:** CONCERNS if missing or thin when scale inputs complete; not a hard FAIL unless Alfred claims forecast exists and file is absent.
+
+Spec: `gothamFiles/specs/SCALING-FORECAST.md` · Skill: `scaling-forecast.md`
+
+---
+
 ## 22. Platform ops gate (when `devops_required: true`)
 
 **When:** `current_phase: platform_ops` OR Bruce requests production setup after Solstice.
@@ -1037,6 +1068,7 @@ Set `project.platform_ops.cost_reviewed: true` after review.
 |-------|------|
 | `PLATFORM-OPS.md` | Environments, backup/DR, threshold matrix, rollback |
 | `COST-MODEL.md` | Linked; totals synced to `INFRA-MANIFEST.yml` |
+| `SCALING-FORECAST.md` | Phase roadmap + threshold matrix with Δ $/mo; linked from PLATFORM-OPS |
 | Staging evidence | `.gate/PO-staging.json` pass OR Bruce *manual staging confirmed* in yaml |
 | Backup drill | `.gate/PO-backup-drill.json` pass before prod cutover |
 | MCP tier recorded | `project.platform_ops.mcp_tier: cloudflare \| aws \| manual` |

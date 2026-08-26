@@ -24,7 +24,6 @@ import {
   activationMode,
   writePreflight,
   buildSecondaryContextBudget,
-  MAX_SECONDARY_BYTES,
   buildOrientation,
   writeOrientation,
   productionReadinessReportDone,
@@ -36,9 +35,19 @@ import {
   buildFileSlices,
   buildLeanManifest,
   compilePlaybookSubStep,
+  readSteeringCookbookRequest,
+  buildPreflightSkipLoad,
+  buildCookbookTaggedLoad,
+  readSteeringReferenceRequest,
+  collectNeverLeanSkillFiles,
+  preflightSecondaryBudgetBytes,
+  preflightFileCap,
+  buildSolsticeSkillLoad,
+  readAlfredConfig,
 } from './alfred-lib.mjs';
 
 const quiet = process.argv.includes('--quiet');
+const preflightOnly = process.argv.includes('--preflight-only');
 
 function log(...args) {
   if (!quiet) console.log(...args);
@@ -117,7 +126,8 @@ function main() {
     nextLabel = phaseNext(phase, statusText);
   }
 
-  const gate = runGates({ verify: false });
+  // Orient / next is structural only — lint/test/coverage run on explicit --verify or demo.
+  const gate = runGates({ verify: false, verifyFeature: feature ?? undefined });
   const gateBlocked = gate.verdict === 'FAIL' && (phase === 'feature_loop' || phase === 'design_system');
 
   log(`Sub-step  : ${subStep}`);
@@ -135,8 +145,19 @@ function main() {
     if (gate.items.length > 5) log(`  … +${gate.items.length - 5} more — run node scripts/alfred-gate.mjs`);
   }
 
-  const pf = buildPreflight(phase, feature, projectSkillPath, subStep === '—' ? null : subStep, projectTrack);
-  const orient = buildOrientation(status);
+  let orient = null;
+  if (preflightOnly) {
+    const orientPath = join(root, 'gothamFiles/.gate/orientation.json');
+    try {
+      orient = existsSync(orientPath) ? JSON.parse(readFileSync(orientPath, 'utf8')) : null;
+    } catch {
+      orient = null;
+    }
+  }
+  if (!orient) orient = buildOrientation(status);
+  const pf = buildPreflight(phase, feature, projectSkillPath, subStep === '—' ? null : subStep, projectTrack, {
+    fileCap: preflightFileCap(orient),
+  });
   const statusTextForSkills = statusText;
   const uiSkillOpts = { phase, statusText: statusTextForSkills };
   let skillPaths = [];
@@ -153,22 +174,60 @@ function main() {
     }
   }
   skillPaths = [...skillPaths, ...superpowersFromOrient(orient)];
+  let solsticeLoad = null;
+  if (phase === 'production_readiness') {
+    solsticeLoad = buildSolsticeSkillLoad(statusText);
+    if (solsticeLoad.mode === 'full' && existsSync(join(root, solsticeLoad.path))) {
+      skillPaths.push(solsticeLoad.path);
+    }
+  }
   const uniqueSkills = [...new Set(skillPaths.filter((s) => !s.startsWith('(')))];
   const playbookRaw = playbookShard(phase, projectTrack, {
     mode,
     engagement: engagementMode,
     statusText,
+    subStep: subStep === '—' ? null : subStep,
+    config: readAlfredConfig(),
   });
   const playbook = compilePlaybookSubStep(
     playbookRaw,
     subStep === '—' ? null : subStep,
     phase
   );
-  const secondary = buildSecondaryContextBudget(uniqueSkills, playbook, MAX_SECONDARY_BYTES);
+  const secondaryBudget = preflightSecondaryBudgetBytes(orient);
+  const secondary = buildSecondaryContextBudget(uniqueSkills, playbook, secondaryBudget);
   if (orient.superpowers_missing) {
     secondary.warnings.push(
       'Superpowers plugin not installed — install Cursor Superpowers plugin or set superpowers_strict = false in alfred.toml'
     );
+  }
+  if (orient.cursor_surfaces_missing) {
+    secondary.warnings.push(
+      orient.cursor_surfaces_install_hint ??
+        'Run node .cursor/skills/alfred/install.mjs --install for Robin agents + slash commands'
+    );
+  }
+
+  const cookbookSteering = readSteeringCookbookRequest();
+  const cookbookRequested = cookbookSteering.requested || orient.cookbook_requested === true;
+  const cookbookPart = cookbookSteering.part ?? orient.cookbook_part ?? 'part2';
+  const referenceRequested = readSteeringReferenceRequest();
+  const neverLeanFiles = collectNeverLeanSkillFiles();
+  const taggedLoads = [];
+  if (cookbookRequested) taggedLoads.push(buildCookbookTaggedLoad(cookbookPart));
+  if (referenceRequested) {
+    taggedLoads.push({
+      path: '.cursor/skills/alfred/reference.md',
+      part: 'reference',
+      sections: null,
+      max_chars: 20000,
+    });
+  }
+  let skillSlices = [...secondary.skill_slices];
+  let skillsOut = [...secondary.skills];
+  if (solsticeLoad?.mode === 'slice' && solsticeLoad.slice) {
+    skillsOut = skillsOut.filter((s) => !s.includes('production-readiness'));
+    skillSlices.push(solsticeLoad.slice);
   }
 
   // Token cut: do not embed full orientation — agents read orientation.json once.
@@ -178,7 +237,7 @@ function main() {
     phase,
     feature: feature ?? null,
     sub_step: subStep === '—' ? null : subStep,
-    preflight_max: MAX_PREFLIGHT,
+    preflight_max: preflightFileCap(orient),
     playbook,
     files: pf,
     file_slices: phase === 'feature_loop' && feature ? buildFileSlices(feature, subStep === '—' ? null : subStep, projectTrack) : [],
@@ -189,30 +248,21 @@ function main() {
     instruction_hint: orient.instruction_hint ?? null,
     suggested_model_tier: orient.suggested_model_tier ?? 'code',
     context_audit_due: orient.context_audit_due ?? false,
-    skills: secondary.skills,
-    skill_slices: secondary.skill_slices,
+    delivery_profile: orient.delivery_profile ?? null,
+    delivery_token: orient.delivery_token ?? null,
+    skills: skillsOut,
+    skill_slices: skillSlices,
     secondary_budget_bytes: secondary.secondary_budget_bytes,
+    secondary_budget_applied: secondaryBudget,
     secondary_bytes: secondary.secondary_bytes,
     secondary_over_budget: secondary.secondary_over_budget,
     secondary_warnings: secondary.warnings,
     orientation_path: 'gothamFiles/.gate/orientation.json',
-    skip_load:
-      act === 'lean'
-        ? [
-            'character.md STEPS 1-5',
-            'standing-orders.md',
-            'reference.md',
-            'playbook-new.md',
-            'COOKBOOK.md',
-            'fox.md',
-            'autonomy.md',
-            'voice-economy.md',
-            'intents.md',
-            'concerns-capture.md',
-            'workflow-track.json',
-            'orientation-detail.json',
-          ]
-        : ['workflow-track.json'],
+    cookbook_requested: cookbookRequested,
+    cookbook_part: cookbookRequested ? cookbookPart : null,
+    reference_requested: referenceRequested,
+    tagged_loads: taggedLoads,
+    skip_load: buildPreflightSkipLoad({ cookbookRequested, referenceRequested, neverLeanFiles }),
     next: gateBlocked ? 'Fix Gatekeeper' : nextLabel,
     bruce_action: orient.bruce_action,
     bruce_next_action: orient.bruce_next_action,
@@ -229,10 +279,10 @@ function main() {
     log(`  ⛔ Bat-computer error: preflight exceeds ${MAX_PREFLIGHT}`);
   }
 
-  if (secondary.skills.length || secondary.skill_slices.length) {
-    log(`Skills (secondary ≤${MAX_SECONDARY_BYTES} bytes):`);
-    secondary.skills.forEach((s) => log(`  @${s}`));
-    secondary.skill_slices.forEach((s) => log(`  slice @${s.path} (≤${s.max_chars} chars)`));
+  if (secondary.skills.length || skillSlices.length) {
+    log(`Skills (secondary ≤${secondaryBudget} bytes, tier ${orient.delivery_profile ?? '—'}):`);
+    skillsOut.forEach((s) => log(`  @${s}`));
+    skillSlices.forEach((s) => log(`  slice @${s.path} (≤${s.max_chars} chars)`));
   } else if (phase === 'feature_loop' && !skillManifest?.approved) {
     log('Skills    : ⚠ manifest not approved — run Alfred skills before feature_loop');
   }
@@ -240,9 +290,19 @@ function main() {
   if (act === 'lean') {
     log('Lean load: @gothamFiles/.gate/preflight.json + @gothamFiles/.gate/alfred-lean.md + files above only');
   }
+  if (cookbookRequested) {
+    log(`Cookbook  : tagged — load ${taggedLoads.find((t) => t.path.includes('COOKBOOK'))?.part ?? 'part2'} via preflight.tagged_loads`);
+  }
+  if (referenceRequested) {
+    log('Reference : tagged — load reference.md via preflight.tagged_loads');
+  }
+  if (!cookbookRequested && !referenceRequested) {
+    log('Cold docs : COOKBOOK + reference skipped — tag *cookbook* / *reference* to load');
+  }
 
   if (phase === 'production_readiness') {
     log('Solstice  : @.cursor/skills/production-readiness/SKILL.md');
+    log('Surfaces  : @.cursor/skills/alfred/delivery-surfaces.md — detect then audit');
     if (!productionReadinessReportDone(statusText)) {
       log('Suggest   : "Before production, Master Bruce — shall I call Solstice for a readiness audit?"');
     } else if (devOpsRequiredFromStatus(statusText) && platformOpsPhaseStatus(statusText) !== 'done') {

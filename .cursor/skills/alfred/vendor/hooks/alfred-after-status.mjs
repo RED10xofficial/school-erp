@@ -103,11 +103,14 @@ if (statusEdit && gatedPhase) {
   }
 }
 
-const orient = spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--orient', '--recompute', '--quiet'], {
-  cwd: process.cwd(),
-  encoding: 'utf8',
-  timeout: 30000,
-});
+const alreadyOrient = /\balfred-fox\.mjs\b[^\n]*--orient\b/i.test(command);
+const orient = alreadyOrient
+  ? { status: 0 }
+  : spawnSync(process.execPath, ['scripts/alfred-fox.mjs', '--orient', '--quiet'], {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      timeout: 30000,
+    });
 const refreshed = (orient.status ?? 1) === 0;
 if (!refreshed) gateLine += ` — workflow refresh failed (exit ${orient.status ?? 'null'})`;
 

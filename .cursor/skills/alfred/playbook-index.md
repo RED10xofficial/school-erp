@@ -12,8 +12,9 @@
 | `design_system` | `playbook-design-system.md` |
 | `feature_loop` | `playbook-feature-loop.md` |
 | `done` · `production_readiness` · `post_ship` | `playbook-post-ship.md` |
+| `production_readiness` (also load) | `delivery-surfaces.md` + `.cursor/skills/production-readiness/SKILL.md` (Solstice — dynamic by surface) |
 | `platform_ops` (when `devops_required`) | `playbook-platform-ops.md` · `platform-ops.md` |
-| Retrofit / hybrid intake | `playbook-retrofit.md` |
+| Engagement `hybrid` | `playbook-retrofit.md` (persistent through `feature_loop` — LEGACY-BOUNDARY rules) |
 | Engagement `cr` | `playbook-change-request.md` |
 | Engagement `migrate` | `playbook-migration.md` |
 | Engagement `rewrite` | `playbook-replatform.md` |
@@ -26,10 +27,17 @@
 | `delivery_profile: micro` | `playbook-micro-site.md` |
 | Optional — Vicki research | `playbook-vicki-vale.md` |
 | Optional — Harper PRFAQ | `playbook-harper-row.md` |
-| Design image mockups / screenshot refs | `design-image-import.md` (+ `design-tone.md`) |
+| Track `solution-forge` (pre-build) | `playbook-solution-forge.md` → `PROPOSED-SOLUTION.md` |
+| Design image → screen (triage asset vs UI) | `design-image-import.md` (+ `design-tone.md`) |
 | Motion / animation (depth ≠ none) | `design-motion.md` (+ optional `motion_craft` skill) |
 | Retrofit / brownfield UI audit | `design-audit.md` |
+| PRD edge-case harvest | `playbook-edge-cases.md` (Fox preflight during `prd`) |
+| QA / UAT (when enabled) | `playbook-qa.md` |
+| i18n / multi-locale | `playbook-i18n.md` |
+| Track `explore` | `playbook-explore.md` |
+| Track `solution-forge` | `playbook-solution-forge.md` |
 | Supplied PRD → FEATURE_LIST | `playbook-discovery.md` Option F |
+| Solution Forge → FEATURE_LIST | `playbook-discovery.md` Option G |
 
 **LEAN rule:** `@gothamFiles/.gate/preflight.json` → `playbook` field only — never `playbook-new.md`.
 

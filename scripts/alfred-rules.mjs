@@ -5,6 +5,7 @@
  */
 import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
+import { detectCbmState, CBM_INSTALL_RETRY } from './alfred-cbm.mjs';
 
 const NON_UI_PROFILES = new Set([
   'api',
@@ -27,7 +28,7 @@ export const MANAGED_RULE_FILES = new Set([
   'tailwind-design.mdc',
   'react-patterns.mdc',
   'api-contracts.mdc',
-  'graphify.mdc',
+  'codebase-memory.mdc',
 ]);
 
 export const ALWAYS_RULES = [
@@ -55,10 +56,10 @@ export const CONDITIONAL_RULES = [
     when: (ctx) => ctx.wantsApiContracts,
   },
   {
-    id: 'graphify',
-    file: 'graphify.mdc',
-    template: 'graphify.mdc.stub',
-    when: (ctx) => ctx.graphifyEnabled,
+    id: 'codebase_memory',
+    file: 'codebase-memory.mdc',
+    template: 'codebase-memory.mdc.stub',
+    when: (ctx) => ctx.codebaseMemoryEnabled,
   },
 ];
 
@@ -137,10 +138,12 @@ export function detectRuleContext(root, options = {}) {
   const skipTailwind = profileSkipsTailwind(profile);
   const wantsTailwind =
     !skipTailwind && (hasTailwindEstate || tailwindInCorpus || profileWantsUi(profile));
-  const graphifyToml = readTomlFlag(root, 'graphify_enabled');
-  const graphifyEnabled =
-    graphifyToml === true ||
-    (graphifyToml !== false && corpusMentions(corpus, '\\bgraphify\\b') && existsSync(join(root, 'graphify-out')));
+  const cbmToml = readTomlFlag(root, 'codebase_memory_enabled');
+  const codebaseMemoryEnabled =
+    cbmToml === true ||
+    (cbmToml !== false &&
+      (existsSync(join(root, '.cursor/mcp.json')) ||
+        existsSync(join(root, '.cursor/rules/codebase-memory.mdc'))));
 
   return {
     root,
@@ -151,7 +154,7 @@ export function detectRuleContext(root, options = {}) {
     wantsTailwind,
     wantsReact: detectReact(root, corpus) || profileWantsUi(profile),
     wantsApiContracts: detectApiStack(corpus, profile),
-    graphifyEnabled,
+    codebaseMemoryEnabled,
   };
 }
 
@@ -195,11 +198,28 @@ function stackSummary(constraints, profile) {
   return 'not locked — architecture will declare stack';
 }
 
-function graphifyHint(ctx) {
-  if (ctx.graphifyEnabled) {
-    return 'enabled — read `graphify-out/GRAPH_REPORT.md` before broad grep';
+function cbmHint(ctx) {
+  const state = detectCbmState(ctx.root);
+  if (state.skipped) return 'skipped — normal grep; team opted out in alfred.toml';
+  if (state.ready) {
+    return 'ready — use codebase-memory MCP (search_graph/trace_path) before broad grep';
   }
-  return 'off — standard file reads';
+  if (state.launcher_missing_local) {
+    return `launcher missing — run node .cursor/skills/alfred/install.mjs --install, then ${CBM_INSTALL_RETRY}`;
+  }
+  if (state.legacy_mcp_entry && !state.mcp_uses_launcher) {
+    return `legacy mcp.json — run ${CBM_INSTALL_RETRY} once to migrate to cross-platform launcher`;
+  }
+  if (state.binary_missing_local) {
+    return `enabled for project — local binary missing; run ${CBM_INSTALL_RETRY} on this machine`;
+  }
+  if (state.configured && !state.indexed) {
+    return 'configured — reload Cursor; say *index this project* once';
+  }
+  if (state.enabled || ctx.codebaseMemoryEnabled) {
+    return `team policy on — run ${CBM_INSTALL_RETRY} if not ready yet`;
+  }
+  return 'off — offer at environment procurement (*proceed* → Fox --cbm-install)';
 }
 
 /** Generate alfred-project.mdc from stub + project state. */
@@ -223,7 +243,7 @@ alwaysApply: true
   const content = stub
     .replace('{{STACK_SUMMARY}}', stackSummary(ctx.constraints, ctx.profile))
     .replace('{{PHASE_SUMMARY}}', phaseSummary(ctx.status))
-    .replace('{{GRAPHIFY_HINT}}', graphifyHint(ctx));
+    .replace('{{CBM_HINT}}', cbmHint(ctx));
 
   const dest = join(root, '.cursor/rules/alfred-project.mdc');
   mkdirSync(dirname(dest), { recursive: true });
@@ -347,10 +367,10 @@ export function environmentRuleItems(ctx) {
       install: 'alfred',
     });
   }
-  if (ctx.graphifyEnabled) {
+  if (ctx.codebaseMemoryEnabled) {
     items.push({
-      id: 'rules.graphify',
-      name: 'Graphify context-first rule',
+      id: 'rules.codebase_memory',
+      name: 'Codebase Memory MCP context-first rule',
       required: false,
       install: 'alfred',
     });

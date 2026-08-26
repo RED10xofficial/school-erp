@@ -12,4 +12,4 @@ alwaysApply: true
 - **Stack:** {{STACK_SUMMARY}}
 - **Phase:** {{PHASE_SUMMARY}}
 - **Tokens:** `@gothamFiles/.gate/preflight.json` + max 5 files from `files[]`; no `orientation-detail.json` unless phase requires it
-- **Graphify:** {{GRAPHIFY_HINT}}
+- **Codebase Memory:** {{CBM_HINT}}

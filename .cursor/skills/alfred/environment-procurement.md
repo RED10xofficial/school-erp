@@ -16,13 +16,16 @@ Skills cover *how to code the stack*. Environment procurement covers everything 
 | **Cursor plugins** | Alfred plugin, Context7 plugin |
 | **Rules** | Ponytail, Alfred voice, code-structure, secrets, gates (always); Tailwind/React/API/Graphify (stack-conditional) |
 | **Hooks** | Tier 1 session hooks (installed); tier 3 git hooks (optional) |
-| **Commands** | Bat-computer scripts, optional `/loop` patrol recipe |
+| **Commands** | Bat-computer scripts (`scripts/alfred-*`); optional Alfred slash commands (`.cursor/commands/alfred-*`) — same intents as natural language |
+| **Agents** | Alfred Robin + reviewer defs (`.cursor/agents/`) — Task dispatch @-references when installed |
 | **CLI / env** | `gh`, `glab`, Node version, `.env` secrets Bruce must set |
-| **Tooling** | Graphify (large/retrofit estates — optional, token-efficient codebase map) |
+| **Tooling** | Codebase Memory MCP (CBM) — token-efficient structural code intelligence |
 
 Without this pass, Alfred may assume MCP is available and fail silently on demo smoke or stale stack docs.
 
 **Infra sizing (separate from tooling):** After architecture registry + NFR capacity profile exist, Alfred writes `gothamFiles/docs/INFRA-MANIFEST.yml` — replica counts, Redis/queue tiers, staging spike parity. See `playbook-architecture.md` § INFRA-MANIFEST and `templates/infra-manifest.yml.stub`. Environment procurement approves **tools**; infra manifest sizes **runtime** from Bruce's scale answers.
+
+**Scaling forecast (forward horizon):** When `devops_required`, Alfred also writes `gothamFiles/docs/SCALING-FORECAST.md` — when to add cache, move Lambda→ECS, introduce queue/Kafka, extract services — with **Δ $/mo** and Bruce alert timing. See `scaling-forecast.md` and `gothamFiles/specs/SCALING-FORECAST.md`.
 
 ---
 
@@ -48,11 +51,15 @@ Without this pass, Alfred may assume MCP is available and fail silently on demo 
 5. Wait for Bruce: *proceed* / *install* / *skip [id]*
 6. For each item with install: alfred or alfred_on_approval:
    - alfred.install → node .cursor/skills/alfred/install.mjs --install (idempotent)
-   - tooling.graphify → `node scripts/alfred-fox.mjs --graphify-install --json` (Python 3.10+ required; FAIL → tell Bruce Python missing)
+   - mcp.codebase-memory → `node scripts/alfred-fox.mjs --cbm-install --json` (downloads binary + `.cursor/mcp.json`)
    - rules.* → install.mjs copies always-on stubs; conditional rules from stack detection; regenerates alfred-project.mdc
    - hooks.tier3 → only if Bruce explicitly asked: node scripts/alfred-hooks.mjs install
 7. For install: bruce_manual — give exact steps (Cursor Settings → MCP, marketplace plugin URL, env var name)
 8. Write gothamFiles/docs/ENVIRONMENT-MANIFEST.yml (template: templates/environment-manifest.yml.stub)
+8b. After manifest exists — Fox syncs live detection on every orient and on `--environment-scan`:
+   - Updates `status: detected` / `installed` for rows already in the manifest
+   - **Appends** new rows when Bruce installs MCP/plugins/agents later (never overwrites `skipped` / `bruce_manual_done`)
+   - `detect_only` items (e.g. compound-engineering plugin) get `status: detected` when present
 9. Update project-status.yml:
    - environment_manifest.status: approved
    - phases.architecture.environment_manifest: true
@@ -72,7 +79,9 @@ Without this pass, Alfred may assume MCP is available and fail silently on demo 
 | `bruce_manual` | Alfred documents steps; Bruce confirms in manifest `bruce_confirmed: true` |
 | `detect_only` | Fox reports present/missing; no install action |
 
-**MCP and Cursor marketplace plugins cannot be installed by Alfred scripts** — Cursor user/project settings only. Alfred detects when `mcps/<server>/tools/` exists in the workspace and marks `status: detected`; otherwise `status: pending` + manual steps.
+**MCP and Cursor marketplace plugins cannot be installed by Alfred scripts** — Cursor user/project settings only. Alfred detects MCP via project `mcps/` folder, `.cursor/mcp.json`, and known ids in `~/.cursor/plugins/cache|local` — marks `status: detected` when present; otherwise `status: pending` + manual steps.
+
+**Third-party plugins Bruce already installed:** Fox `--environment-scan` lists `installed_cursor_plugins` and `plugins_detected`. Alfred **uses** MCP tools and known plugin skills when detected (Context7, Cloudflare, Superpowers, Figma, etc.) per `context7.md` / `cloud-mcp.md` — honest manual fallback when absent.
 
 ---
 
@@ -86,22 +95,29 @@ Without this pass, Alfred may assume MCP is available and fail silently on demo 
 
 ---
 
-## Graphify (optional — large / retrofit estates)
+## Codebase Memory MCP (CBM — recommended, all projects)
 
-Fox adds `tooling.graphify` to the environment plan when **after FEATURE_LIST** (or brownfield survey) the estate is large (`estate_source_files ≥ graphify_offer_threshold_files`, default 200), engagement is retrofit/hybrid/migrate, or feature count ≥ 9. **Never** offer at *Alfred ready* onboarding.
+Fox adds `mcp.codebase-memory` to the environment plan at **architecture / environment procurement** for every project. **Never** offer at *Alfred ready* onboarding.
 
 | Step | Alfred |
 |------|--------|
-| Orient | Silent `orientation.json → estate_size_bucket`, `graphify.offer` |
-| Environment procurement | Present optional row; explain token savings |
-| Bruce *proceed* | `node scripts/alfred-fox.mjs --graphify-install --json` |
-| Python missing | Receipt: cannot install — Bruce installs Python 3.10+ |
-| Success | Set `graphify_enabled = true` in alfred.toml; manifest row `installed`; **tell Bruce: reload Cursor window** |
-| Context | When `graphify.query_first: true`, read `graphify-out/GRAPH_REPORT.md` before broad grep; preflight may include report in discovery/architecture/prd |
+| Orient | Silent `orientation.json → codebase_memory` (detected / configured / ready) |
+| Environment procurement | Present row; explain token savings vs broad grep |
+| Bruce *proceed* | `node scripts/alfred-fox.mjs --cbm-install --json` |
+| Install fail | Receipt + retry; **`alfred.toml` unchanged** — never disable team policy on one machine's failure |
+| Success | Set `codebase_memory_enabled = true`; manifest `installed`; **reload Cursor window** |
+| Index once | Bruce says *index this project* in Agent chat (first session) |
+| Context | When `codebase_memory.query_first: true`, use CBM MCP before broad grep on source trees |
 
-**Skip:** Bruce *skip tooling.graphify* → log in manifest `skipped[]`. **Not required** for cave or feature_loop.
+**MCP wiring (cross-platform):** `.cursor/mcp.json` points at committed `scripts/alfred-cbm-launch.mjs` (Node launcher). Binary lives in gitignored `.cursor/bin/cbm/` per developer — **same mcp.json on Windows, Mac, and Linux** (no per-OS git conflicts).
 
-**Doc/images in graph:** default `graphify_code_only = true`. Bruce may request full corpus: Fox `--graphify-install --with-docs` (uses configured LLM for non-code assets).
+**New clone:** teammate pulls committed `alfred.toml` + `mcp.json` + rule; orient / `install.mjs --check` shows `binary_missing_local` → run `--cbm-install` locally (downloads binary only; mcp.json unchanged).
+
+**Skip:** Bruce *skip mcp.codebase-memory* → log in manifest `skipped[]`; set `codebase_memory_skipped = true` (team decision). Personal opt-out only: `gothamFiles/.alfred/custom.user.toml` (gitignored).
+
+**Strict mode:** default `codebase_memory_strict = true` — hook blocks broad Grep/Glob on `src/` when CBM ready.
+
+**RETROFIT:** offer before estate survey when CBM not ready — brownfield mapping is the biggest win.
 
 ---
 

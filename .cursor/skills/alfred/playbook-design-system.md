@@ -9,15 +9,15 @@
 
 *"The suit matters, Master Bruce. Presentation is not vanity — it is precision."*
 
-**Skip entirely when `project.type` is `api` / `cli` / `library` / `mobile-backend`** — no UI means no design system. Set `design_system.status: skipped` in yaml. Cave inspection does not block on `design_system.status` for these types.
+**Skip entirely when no UI delivery surface** (`delivery_surfaces` has none of `web` / `mobile` / `desktop`, or type is `api` / `cli` / `library` / `mobile-backend` only) — Set `design_system.status: skipped` in yaml. Cave inspection does not block on `design_system.status` for these.
 
-**UI project types:** `web-app`, `mobile`, `desktop` — all follow this phase. Platform rules in `design-tone.md` + `design-image-import.md`.
+**UI surfaces:** `web`, `mobile`, `desktop` in `delivery_surfaces` (or type `web-app` / `mobile` / `desktop`) — all follow this phase. Platform rules in `design-tone.md` + `design-image-import.md`. Multi-surface workspaces run design_system once covering all UI clients.
 
 **Executor:** **Stephanie Brown** (Robin V) when Bruce approves parallel brief — else Alfred follows `design-tone.md` in-session.
 
-**Prerequisites:** `skill_manifest.status: approved` — design layers installed. Read `design-tone.md` + manifest paths for `design`, `design_craft`, and `accessibility`. **Impeccable is mandatory** when `impeccable_required = true` (default): load `@.cursor/skills/impeccable/SKILL.md`. Ensure `PRODUCT.md` at project root (impeccable context bridge). Do not write tokens/system from general knowledge alone.
+**Prerequisites:** `skill_manifest.status: approved` — design layers installed. Read `design-tone.md` + manifest paths for `design`, `design_craft`, and `accessibility`. **Impeccable is mandatory** when `impeccable_required = true` (default): load `@.cursor/skills/impeccable/SKILL.md`. Ensure `gothamFiles/docs/PRODUCT.md` (impeccable context bridge). Do not write tokens/system from general knowledge alone.
 
-**Files produced:** `gothamFiles/docs/DESIGN.md` (first) · `gothamFiles/docs/DESIGN-TOKENS.md` · `gothamFiles/docs/DESIGN_SYSTEM.md` · optional `DESIGN-AUDIT.md` (retrofit)
+**Files produced:** `gothamFiles/docs/DESIGN.md` (first) · `gothamFiles/docs/DESIGN-TOKENS.md` · `gothamFiles/docs/DESIGN_SYSTEM.md` · `gothamFiles/docs/PRODUCT.md` (Impeccable bridge — Fox writes from DESIGN.md when missing) · optional `DESIGN-AUDIT.md` (retrofit)
 
 **DESIGN.md required sections (Fox presence-checks):** `## References`, `## Foundation choice`, `## Layout family`, `## Anti-slop rules`, `## Quality checks`, `## Pre-flight ship checklist`. Missing sections → design-gate FAIL on UI features.
 
@@ -30,7 +30,7 @@ Read `project-status.yml` → `design_sources` (set during idea/discovery founda
 ```
 IF design_sources.status == provided:
   IF design_sources.images[] (paths or chat attachments):
-    → Load design-image-import.md — analyse each image → seed DESIGN.md + token candidates
+    → Load design-image-import.md — triage each image (asset vs UI) → fidelity → deep extract → seed DESIGN.md + token candidates
     → Gap interview asks ONLY remaining UNKNOWNs
   ELIF design_sources.figma[] AND Figma MCP detected (ENVIRONMENT-MANIFEST / orientation):
     → Call Figma MCP: get_variable_defs + get_design_context per URL
@@ -68,7 +68,7 @@ Skip entire motion block when Bruce chooses **motion depth: none**.
 
 After tone inference (`design-tone.md` Step 1), Alfred **writes** to DESIGN.md without asking when inferable:
 
-1. **Platform & surface** from `project.type` + CONSTRAINTS
+1. **Platform & surface** from `delivery_surfaces` / `project.type` + CONSTRAINTS
 2. **Foundation choice** — use decision table in `design-tone.md`; one-sentence rationale
 3. **Layout family** — primary (+ secondary only if dual-mode product)
 

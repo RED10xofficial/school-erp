@@ -31,6 +31,10 @@ import {
   featureBlock,
   findPrdPath,
   isValidFeatureId,
+  hasDeliverySurface,
+  detectDeliverySurfaces,
+  configFlag,
+  recordDemoApproval,
 } from './alfred-lib.mjs';
 import { isVerifyEvidenceStale } from './alfred-core.mjs';
 import {
@@ -249,17 +253,26 @@ function approvalEvidence(feature, statusText, config) {
   const design = runDesignGate(feature, statusText);
   const graph = runGraphCheck(feature, statusText, { preDemo: true });
   const verify = isVerifyEvidenceStale(root, feature);
-  const webApp = /^\s+type:\s*web-app\s*$/m.test(statusText);
+  const webApp =
+    hasDeliverySurface(statusText, 'web') ||
+    detectDeliverySurfaces({ statusText }).surfaces.includes('web') ||
+    /^\s+type:\s*web-app\s*$/m.test(statusText);
   return {
     gate_pass: gate.verdict === 'PASS',
     verify_fresh: !verify.stale,
     converge_pass: converge.verdict === 'PASS',
     tasks_pass: tasks.ok === true,
     design_pass: design.verdict === 'PASS',
-    graph_pass: graph.pre_demo_ready === true && graph.verdict === 'PASS',
+    graph_pass: configFlag(config, 'graph_engineering', false)
+      ? graph.pre_demo_ready === true && graph.verdict === 'PASS'
+      : true,
     web_app: webApp,
-    runtime_proof: gate.verdict === 'PASS' || config.runtime_proof_required !== 'true',
-    rendered_quality: design.verdict === 'PASS' || config.rendered_quality_required !== 'true',
+    runtime_proof: configFlag(config, 'runtime_proof_required', false)
+      ? gate.verdict === 'PASS' && !verify.stale
+      : !verify.stale,
+    rendered_quality: configFlag(config, 'rendered_quality_required', true)
+      ? design.verdict === 'PASS'
+      : !webApp || design.verdict === 'PASS',
     details: {
       gate: gate.verdict,
       converge: converge.verdict,
@@ -279,19 +292,12 @@ function maybeMachineApprove(feature, state, config) {
   const decision = approvalPolicyDecision({ risk, config, evidence });
   if (decision.action !== 'machine_approve') return { ...decision, risk, evidence };
 
-  const approvalDir = join(root, 'gothamFiles', '.approvals');
-  mkdirSync(approvalDir, { recursive: true });
-  writeFileSync(
-    join(approvalDir, `${feature}.demo`),
-    [
-      `${feature} approved automatically by Alfred risk policy`,
-      `run: ${state.run_id}`,
-      `risk: ${risk}`,
-      `evidence: ${JSON.stringify(evidence.details)}`,
-      `at: ${new Date().toISOString()}`,
-      '',
-    ].join('\n')
-  );
+  const stamped = recordDemoApproval(feature, {
+    source: 'fox-machine',
+    policy: 'risk',
+    notes: `run ${state.run_id}; risk ${risk}`,
+  });
+  if (!stamped.ok) return { action: 'ask_bruce', reason: stamped.error ?? 'demo stamp failed', risk, evidence };
   updateDemoApproved(status.path, status.text, feature);
   state.approvals += 1;
   appendPatrolEvent(state, 'machine_approval', { feature, risk, evidence: evidence.details });

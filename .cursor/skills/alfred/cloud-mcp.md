@@ -8,7 +8,7 @@
 ## Detect (every platform_ops turn)
 
 1. Read `gothamFiles/docs/ENVIRONMENT-MANIFEST.yml` — `mcp.cloudflare` / `mcp.aws` status
-2. Read `orientation.json → environment_mcp_detected`
+2. Read `orientation.json → environment_mcp_detected` and `environment_plugins_detected`
 3. Infer hosting from `CONSTRAINTS.md` / `ARCHITECTURE.md` / `project.stack.hosting`
 
 | Hosting signal | Preferred MCP |

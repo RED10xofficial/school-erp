@@ -12,7 +12,8 @@
 | Compare options | *monolith vs microservices*, *React vs Vue for this* |
 | Investigate | *explore*, *help me decide*, *pros and cons* |
 
-**Not explore:** clear build brief with stack + features → kickoff or discovery.
+**Not explore:** clear build brief with stack + features → kickoff or discovery.  
+**Not explore:** client/operational process pain (paper, gate, weighing, legacy devices) → `playbook-solution-forge.md`.
 
 ---
 

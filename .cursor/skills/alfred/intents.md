@@ -30,6 +30,8 @@
 | Signals | Set `project.track` | Loop |
 |---------|---------------------|------|
 | *thinking*, *not sure*, *explore*, *what if*, *pros and cons* | `explore` | `playbook-explore.md` — **no yaml** |
+| Client / ops problem narrative (manual process, paper handoff, legacy devices, gate/weighing/audit pain) without build commitment | `solution-forge` | `playbook-solution-forge.md` — **`PROPOSED-SOLUTION.md`**, no yaml |
+| *client has a problem*, *suggest a solution*, *forge a solution*, *solution forge*, *what system should they use*, *analyze this problem*, *stress-test this operation* | `solution-forge` | Same — multi-persona forge + Tower on draft v0 |
 | *fix*, *bug*, *broken*, *hotfix*, *regression* | `bat-signal` | bat-signal |
 | ≤1 file, ≤2 ACs, no security touch (typo, rename, one-liner) | `nano` | NANO — bypasses source lock |
 | Excel / spreadsheet / pasted feature table | `gotham` | **discovery only** — normalize to FEATURE_LIST · **no code** |
@@ -51,8 +53,9 @@
 | *a11y remediation* / *accessibility debt* | `bau` or gotham-lite | thin PRD + a11y gate evidence |
 | *freeze milestone* / *freeze M1 scope* | set `milestones[].frozen: true` | further adds → `cr` |
 | *schema/data migration* / *backfill* | `migrate` | `playbook-migration.md` |
-| *platform ops* / *set up production* / *hosting setup* / *deploy environment* | `platform_ops` when `devops_required` | `playbook-platform-ops.md` — skip when game-native / cli / no deploy |
+| *platform ops* / *set up production* / *hosting setup* / *deploy environment* | stay (phase `platform_ops` when `devops_required`) | `playbook-platform-ops.md` — skip when game-native / cli / no deploy |
 | *cost model* / *infra cost* / *how much will this cost* | stay | update `COST-MODEL.md` + inform Bruce before tier changes |
+| *scaling forecast* / *future infra* / *when do we need Kafka* / *when Lambda to EC2* / *when microservices* | stay | refresh `SCALING-FORECAST.md` (`scaling-forecast.md`) — phase roadmap + cost deltas + Bruce alert calendar |
 | *rewrite* / *replatform* / *strangler rewrite* / *replace the monolith* | `rewrite` | `playbook-replatform.md` |
 | *wrap legacy* / *new app on old API* / *strangler front* | `hybrid` | retrofit § Hybrid |
 | *maintenance* / *BAU* / *LTS* / *triage* / *maintenance mode* | `bau` | `playbook-bau.md` |
@@ -71,13 +74,21 @@
 
 | Bruce says | Alfred does |
 |------------|-------------|
-| *Alfred ready* / *install* | `onboarding.md` → install same turn → `session-flow.md` step `idea` |
+| *Alfred ready* / *install* | `onboarding.md` → detect upgrade vs first install → install if needed. **Upgrade:** Fox `--orient` once, continue loop — do not reset kickoff. **First install:** `session-flow.md` step `idea`. After upgrade, if `ram_profile.hanging_risk`, mention once — do not auto-apply |
+| *system is hanging* / *machine hanging* / *Cursor hanging* / *Windows frozen* / *RAM spike* / *apply RAM-safe config* / *System is hanging — can you do the needful* | Fox `--ram-safe` — pin scheduler keys in **all config layers** (`alfred.toml`, `custom.toml`, `custom.user.toml`). Never set `coverage_required`/`smoke_required`/`converge_required` false. Clears orient cache on success. Restore prior: `--ram-safe-restore` |
+| *do the needful* (alone, no hang/RAM/upgrade context) | Ask one line: hanging/RAM spike or something else? If hang/RAM → `--ram-safe` |
+| *check Alfred config* / *check my Alfred config after upgrade* | Fox `--ram-safe --check` → report `hanging_risk` + `override_sources`; apply only if Bruce then asks to fix |
+| *restore RAM-safe* / *undo RAM-safe* | Fox `--ram-safe-restore` (uses `gothamFiles/.alfred/ram-safe-backup.json`) |
 | *Alfred* / *hello* | Fox orient → read `workflow_current` → recap ≤2 lines → proceed |
-| *Where were we?* / *status?* / *What's next?* / *What do I do next?* | Read orientation `workflow_*` + `bruce_action` (full `workflow-track.json` only if `workflow_track_stale` or compact fields missing) → report current status/gate, blockers, and **Bruce's immediate next action** (≤4 lines). At demo: review it, then say *I approve* or describe changes. At `commit`: say *commit*. At `client_accept`: say *client accepted*. Do not execute work or propose the next feature. |
-| *Continue* / *Proceed* / *Go ahead* | Execute lowest incomplete sub-step **within current phase** — never skip discovery → prd → architecture → feature_loop |
+| *Where were we?* / *status?* / *What's next?* / *What do I do next?* | If `orientation.json` exists, **read it only** — do not run Fox, do not edit `scripts/alfred-*`. If missing: Fox `--orient` (never `--recompute`). Report `workflow_*` + `bruce_action` (full `workflow-track.json` only if `workflow_track_stale` or compact fields missing) ≤4 lines. At demo: review it, then say *I approve* or describe changes. At `commit`: say *commit*. At `client_accept`: say *client accepted*. Do not execute work, propose the next feature, or patch Fox to make status work. |
+| *Continue* / *Proceed* / *Go ahead* | **solution-forge** active and `PROPOSED-SOLUTION.md` missing → continue forge protocol · **solution-forge** + proposal on disk → kickoff/discovery from §8 · else execute lowest incomplete sub-step **within current phase** — never skip discovery → prd → architecture → feature_loop |
 | *Wait* / *hold* / *stop* | Pause |
 | *Why …?* / *explain* | `why-mode.md` |
-| *stress-test* / *poke holes* / *steel-man* / *tower review* / *what kills this* | `tower-review.md` — Barbara (idea or technical) → Alfred summary |
+| *cookbook* / *scenario prompts* / *cheat sheet* / *how do I say* / *open cookbook* | Append `cookbook: part2` to `gothamFiles/.gate/steering.md` → Fox `--orient` / `alfred-next` → load **only** `preflight.json → tagged_loads` (COOKBOOK pick-your-flow A–D, then Part 2). Clear `cookbook:` from steering after read. |
+| *cookbook full* / *cookbook reference* | Same with `cookbook: full` → load full COOKBOOK (Part 3 reference — still tag-only) |
+| *reference* / *yaml schema* / *ROADMAP format* / *recovery* | Append `reference: yes` to `gothamFiles/.gate/steering.md` → load `reference.md` via `preflight.tagged_loads` only |
+| *stress-test* / *poke holes* / *steel-man* / *tower review* / *what kills this* | **Context:** client/ops manual-process pain → **Solution Forge** (`playbook-solution-forge.md`) · locked FEATURE_LIST / arch / stack → `tower-review.md` — Barbara (idea or technical) → Alfred summary |
+| *stress-test this operation* / *analyze this problem* / *forge a solution* | `playbook-solution-forge.md` — not standalone Tower |
 | *stress-test the idea* / *is this idea good* / *will this solve* / *poke holes in my idea* | `tower-review.md` — **idea review** mode |
 | *stress-test the stack* / *stress-test the architecture* | `tower-review.md` — **technical review** mode |
 
@@ -116,6 +127,22 @@
 |------------|-------------|
 | *thinking about*, *not sure*, *explore*, *compare options* | `playbook-explore.md` — options only, no yaml |
 | *map the codebase* / *what's in this repo* | Fox `--map` → discuss MAP-REPORT |
+
+**Not explore:** operational client/process problems → **Solution Forge** below.
+
+---
+
+## Solution Forge (operational problem → polished proposal)
+
+| Bruce says | Alfred does |
+|------------|-------------|
+| *My client…*, *they use paper…*, *manual process…*, *legacy device…* | `playbook-solution-forge.md` — persona stress-test → Tower on v0 → `PROPOSED-SOLUTION.md` |
+| *forge a solution*, *solution forge*, *suggest a better system*, *analyze this problem* | Same |
+| *proceed* / *let's build this* after a forge run | Read `PROPOSED-SOLUTION.md` §8 → kickoff or discovery — leave `solution-forge` track |
+
+**Not Solution Forge:** *forge the idea* / *PRFAQ* → Harper Row · tech *X vs Y* → explore · existing FEATURE_LIST stress-test → Tower only.
+
+**No yaml writes** until Bruce commits to build. Writes: `gothamFiles/docs/PROPOSED-SOLUTION.md`, `OPEN_QUESTIONS.md` (assumptions), `gothamFiles/.gate/solution-forge.json`.
 
 ---
 
@@ -164,6 +191,8 @@ Install seeds **`alfred.toml`** only. Personal overrides: `gothamFiles/.alfred/c
 | *Alfred environment* / *environment setup* / *what MCP do we need* / *tooling checklist* | `environment-procurement.md` — read plan → present table → install Alfred-owned → record `ENVIRONMENT-MANIFEST.yml` |
 | *environment?* / *what tools are missing* | Read manifest + `node scripts/alfred-fox.mjs --environment-scan --json` → list pending Bruce manual steps only |
 
+**Optional slash commands** (same routing — never required): `/alfred-status` · `/alfred-proceed` · `/alfred-approve` · `/alfred-fix` · `/alfred-overnight` · `/alfred-environment` · `/alfred-ram-safe` — see `cursor-surfaces.md`.
+
 ---
 
 ## Overnight (standing order — opt-in)
@@ -202,7 +231,7 @@ Infer F-id + lowest incomplete sub-step. **Execute** — Bruce approves demo onl
 | Sub-step | Alfred does |
 |----------|-------------|
 | 0–4.5 | Playbook + Fox `--verify` after 3/4 |
-| 5 / *I approve* | `.approvals/FN.demo` + yaml |
+| 5 / *I approve* | Fox `--demo-approve --feature FN` (never Write `.approvals`) + yaml |
 
 When `orientation.json` → `wave_required: true` → dispatch Wave Tasks (no ask).
 
@@ -231,8 +260,11 @@ Repro → failing test → fix → Fox verify → **Steps to verify** → *bug f
 
 | Bruce says | Alfred does |
 |------------|-------------|
-| *Match this mockup* / *implement from screenshot* / image attached | Load `design-image-import.md` → analyse → update DESIGN.md same turn |
-| *Like [site]* / *reference: [url]* | Append DESIGN.md References → extract patterns (Step 3) |
+| Image attached + *convert to code/screen/app/page/mobile* | Load `design-image-import.md` → **triage first** (asset vs UI vs sketch) → clarify → convert |
+| Photo/logo/illustration + *convert to code* (no UI chrome) | Triage **content-asset** → place `<img>` / `Image` — do not invent a screen |
+| Login/dashboard mock + *convert* / *match this mockup* | Triage **app-ui** → fidelity ask once → deep extract → stack-native screen |
+| *Change the color* / *make it blue* (after image convert) | Patch tokens + surfaces — keep structure (`design-image-import.md` Step 11) |
+| *Like [site]* / *reference: [url]* | Append DESIGN.md References → extract patterns (`design-tone.md` Step 3) |
 | *Review animations* / *motion feels sluggish* / *snappier* | Load `design-motion.md`; brownfield → MOTION-DEBT chunk fix |
 | *No motion* / *disable animations* | DESIGN.md depth **none**; skip motion_craft layer |
 
@@ -272,6 +304,7 @@ Config SoT: `gothamFiles/.gate/design-sweep.json`. Knobs: `design_sweep_referenc
 | Bruce says | Alfred does |
 |------------|-------------|
 | *Wrap up* / *done* | done phase → suggest production readiness |
+| *Production readiness* / *Solstice* / *are we ready for production?* | `production_readiness` — load Solstice skill + `delivery-surfaces.md`; audit detected surfaces only |
 | *Production readiness* | Solstice skill |
 | Parallel in orient | `robins-auto.md` — YES → Task dispatch |
 | *Talk less* | Receipt mode |

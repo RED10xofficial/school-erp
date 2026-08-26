@@ -32,7 +32,8 @@ Bruce never picks a profile. Alfred infers and proposes; Bruce confirms on *proc
 | **api** | API-only, REST, GraphQL, backend service | discovery → prd → architecture → feature_loop | skip |
 | **cli** | CLI, terminal, command-line | discovery → prd → architecture → feature_loop | skip |
 | **library** | npm package, SDK, library | discovery → prd → architecture → feature_loop | skip |
-| **mobile** | iOS, Android, React Native, Expo (Flutter: use RN row + CONSTRAINTS note — no dedicated shard yet) | discovery → prd → architecture → **design_system** → feature_loop | required |
+| **mobile** | iOS, Android, React Native, Expo | discovery → prd → architecture → **design_system** → feature_loop | required |
+| **flutter** | Flutter / Dart mobile | Same chain as mobile — declare `stack: flutter` in CONSTRAINTS; Fox `--smoke` requires device/simulator screenshot; no dedicated shard — follow `playbook-i18n.md` when multi-locale |
 | **desktop** | Electron, Tauri, Wails, native desktop | discovery → prd → architecture → **design_system** → feature_loop | required |
 | **data-platform** | ETL/ELT, warehouse, lakehouse, dbt, Airflow, pipelines | discovery → prd → architecture → feature_loop | skip |
 | **integration** | webhooks, vendor API wrap, iPaaS, connector, event bus | discovery → prd → architecture → feature_loop | skip |

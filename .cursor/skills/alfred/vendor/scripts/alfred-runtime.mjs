@@ -250,8 +250,8 @@ export function approvalPolicyDecision({ risk = 'low', config = {}, evidence = {
   if (evidence.web_app) required.push('design_pass');
   if (configFlag(config, 'runtime_proof_required', false)) required.push('runtime_proof');
   if (configFlag(config, 'rendered_quality_required', false)) required.push('rendered_quality');
-  // Graph engineering (default on): machine approval must not skip pre-demo honesty.
-  if (configFlag(config, 'graph_engineering', true)) required.push('graph_pass');
+  // Graph engineering is opt-in; when enabled, machine approval must not skip pre-demo honesty.
+  if (configFlag(config, 'graph_engineering', false)) required.push('graph_pass');
   const missing = required.filter((key) => evidence[key] !== true);
   if (missing.length) {
     return { action: 'ask_bruce', reason: `machine approval evidence missing: ${missing.join(', ')}`, missing };
@@ -301,6 +301,13 @@ export function decidePatrolAction(orientation = {}, state = {}, config = {}) {
     };
   }
   if (orientation.stuck) return { action: 'stop', status: 'blocked', reason: 'Fox STUCK' };
+  if (orientation.graph_repair_required) {
+    return {
+      action: 'execute',
+      fresh_context: Boolean(orientation.new_chat_required),
+      reason: 'repair graph pre-demo gaps before demo',
+    };
+  }
   if (orientation.gate_verdict === 'FAIL') {
     return {
       action: 'execute',
