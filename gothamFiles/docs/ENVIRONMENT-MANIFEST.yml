@@ -4,7 +4,7 @@
 curated_at: "2026-07-16"
 approved_by_bruce: true
 
-workspace_mcp_detected: []
+workspace_mcp_detected: [codebase-memory-mcp]
 
 items:
   - id: alfred.core
@@ -110,6 +110,101 @@ items:
     bruce_confirmed: false
     notes: "Optional if MCP server already enabled another way"
 
+  - id: commands.cursor_alfred
+    category: commands
+    name: "Alfred slash commands (.cursor/commands/alfred-*)"
+    required: false
+    install: alfred
+    status: installed
+    notes: "Optional shortcuts — natural language remains primary; same intents as /alfred-status etc."
+  - id: agents.robins
+    category: agents
+    name: "Alfred Robin Cursor agents (.cursor/agents/robin-*)"
+    required: false
+    install: alfred
+    status: installed
+    notes: "Task dispatch @-references agent defs when present — robins-auto.md"
+  - id: rules.alfred_voice
+    category: rules
+    name: "Alfred voice rule"
+    required: true
+    install: alfred
+    status: installed
+  - id: rules.code_structure
+    category: rules
+    name: "Code structure rule"
+    required: true
+    install: alfred
+    status: installed
+  - id: rules.secrets_safety
+    category: rules
+    name: "Secrets safety rule"
+    required: true
+    install: alfred
+    status: installed
+  - id: rules.gate_honesty
+    category: rules
+    name: "Gate honesty rule"
+    required: true
+    install: alfred
+    status: installed
+  - id: rules.react_patterns
+    category: rules
+    name: "React patterns rule"
+    required: false
+    install: alfred
+    status: installed
+  - id: rules.api_contracts
+    category: rules
+    name: "API contracts rule"
+    required: false
+    install: alfred
+    status: installed
+  - id: rules.codebase_memory
+    category: rules
+    name: "Codebase Memory MCP context-first rule"
+    required: false
+    install: alfred
+    status: installed
+  - id: mcp.cloudflare
+    category: mcp
+    name: "Cloudflare MCP — Workers/Pages/D1/R2 deploy"
+    required: false
+    install: bruce_manual
+    status: detected
+    bruce_steps: "Cursor Settings → MCP → enable Cloudflare plugin"
+    notes: "Mandatory at platform_ops when available — see cloud-mcp.md"
+  - id: plugin.superpowers
+    category: plugin
+    name: "Superpowers plugin — TDD + verification skills"
+    required: false
+    install: bruce_manual
+    status: detected
+    bruce_steps: "Cursor marketplace → Superpowers plugin"
+    notes: "Recommended when superpowers_strict = true (default gotham/oracle)"
+  - id: mcp.codebase-memory
+    category: mcp
+    name: "Codebase Memory MCP — structural code intelligence"
+    required: false
+    install: alfred_on_approval
+    status: detected
+    bruce_steps: "Say *proceed* — Alfred runs Fox --cbm-install; reload Cursor; say *index this project* once."
+    notes: "Token-efficient trace_path/search_graph before broad grep. Docs: https://github.com/DeusData/codebase-memory-mcp?tab=readme-ov-file. Skip: *skip mcp.codebase-memory*"
+  - id: plugin.compound-engineering
+    category: plugin
+    name: "Compound Engineering plugin — review/TDD skills"
+    required: false
+    install: detect_only
+    status: detected
+    notes: "Detected in Cursor — use bundled plugin skills when task matches"
+  - id: plugin.stripe
+    category: plugin
+    name: "Stripe MCP / plugin — payment integration"
+    required: false
+    install: bruce_manual
+    status: detected
+    bruce_steps: "Cursor marketplace → Stripe plugin if available; else Stripe CLI + API keys in .env"
+    notes: "Use when PRD mentions payments/checkout"
 skipped:
   - id: mcp.shadcn
     reason: "Optional; Bruce approved required set only"

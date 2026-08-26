@@ -34,9 +34,9 @@
 - **Secrets:** GitHub Environments + Wrangler secrets — never in repo.
 - **Encryption:** TLS in transit; Cloudflare at-rest for D1/KV/R2; password hashes one-way.
 
-## Multi-tenant isolation
+## Tenancy
 
-**Skipped** — single-school deploy. All rows implicitly belong to one `schools` row; no `tenant_id` column v1.
+**Single-school deploy.** All rows belong to one `schools` row. No tenancy column.
 
 ## HTTP security headers (admin web + API CORS)
 

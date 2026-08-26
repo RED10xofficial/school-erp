@@ -45,9 +45,9 @@
 - All linkage and processing under Indian DPDP
 
 ## Tenancy
-- **Single-school deploy** — one School per ClassSync installation; no multi-tenant SaaS for now (Bruce-accepted Tower + grill)
+- **Single-school deploy** — one School per ClassSync installation. Locked: not a SaaS tenancy product.
 - Admin, Teachers, LinkedContacts, Students all belong to that one School
-- Multi-school / SaaS tenancy is **out of scope until Bruce reopens it**
+- Keep `project.multi_tenant: false`. Do not add `tenant_id`, row-level tenancy, or multi-school routing.
 
 ## Tower
 - Spine Tower accepted 2026-07-16; **full module Tower** 2026-07-16 — Barbara: proceed with **phased** FEATURE_LIST

@@ -1,6 +1,6 @@
 # ClassSync — Database
 
-> Cloudflare D1 (SQLite) · Drizzle ORM · single-school schema
+> Cloudflare D1 (SQLite) · Drizzle ORM · single-school schema · no `tenant_id`
 
 ## 1. Entities
 

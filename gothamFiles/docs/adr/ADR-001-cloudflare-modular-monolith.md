@@ -32,7 +32,7 @@ Adopt a **modular monolith** — single Hono Worker API with domain modules, **C
 | **Node/Express on VPS + Postgres** | Bruce declared Cloudflare; higher ops burden for single school |
 | **Microservices per domain** | Overkill for single-tenant; DPDP and RBAC cross-cut all modules |
 | **Supabase / Firebase BaaS** | Less control over DPDP redaction, mode boundaries, and Indian compliance narrative |
-| **Multi-tenant SaaS schema** | Explicitly out of scope — single-school v1 |
+| **Multi-school SaaS schema** | Explicitly out of scope — one school per install |
 
 ## Related
 

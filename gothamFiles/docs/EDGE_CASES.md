@@ -22,7 +22,7 @@
 - **[confirmed]** Dual-role: **explicit mode switch** (Teacher | LinkedContact); no mixed session
 - **[edge case]** Push notification while in Teacher mode for own-child LinkedContact event — must open in correct mode or force switch
 - **[edge case]** Deep link / chat notification must not bypass mode boundary (IDOR)
-- **[confirmed]** Tenancy: **single-school deploy** (not multi-tenant SaaS v1)
+- **[confirmed]** Tenancy: **single-school deploy** (not a multi-school SaaS product)
 - **[n/a v1]** LinkedContact with children in different schools — out of scope until multi-school
 
 ## Roster & class structure

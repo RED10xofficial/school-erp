@@ -4,7 +4,7 @@
 
 ## 1. Architecture pattern
 
-**Modular monolith** on Cloudflare Workers (Hono). One deployable API with domain modules (roster, attendance, chat, fees, …) sharing D1/KV/R2 bindings. Single-school deploy — no multi-tenant mesh; simpler ops for one Kerala school.
+**Modular monolith** on Cloudflare Workers (Hono). One deployable API with domain modules (roster, attendance, chat, fees, …) sharing D1/KV/R2 bindings. Single-school deploy — one school per install; simpler ops for one Kerala school.
 
 ## 2. Folder structure
 

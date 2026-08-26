@@ -6,7 +6,7 @@
 
 | Item | Why |
 |------|-----|
-| Multi-school / SaaS tenancy | Single-school deploy only |
+| Multi-school / SaaS tenancy | Locked out — single-school only; do not add `tenant_id` or tenancy routing |
 | Live bus GPS / real-time tracking | No hardware/partner; v1 = roster + requests |
 | Period-level / subject-period attendance | v1 = ClassTeacher daily only |
 | Proactive AI “care cards” on dashboard | AI is on-demand invoke only |

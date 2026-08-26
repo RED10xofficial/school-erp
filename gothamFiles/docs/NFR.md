@@ -9,7 +9,7 @@
 - Data volume estimate: academic year of attendance, chat, marks, fees for ≤2 000 students *(inferred)*
 
 ## Capacity profile
-> Single Kerala school. No multi-tenant SaaS. Inferred from Scale + FEATURE_LIST hot paths (F6 re-notify, F7 chat, F8/F10/F20/F21 announce).
+> Single Kerala school. Not a multi-school SaaS product. Inferred from Scale + FEATURE_LIST hot paths (F6 re-notify, F7 chat, F8/F10/F20/F21 announce).
 
 | Context | Peak concurrent | Write rate | Read pattern |
 |---------|-----------------|------------|--------------|
@@ -59,5 +59,5 @@
 
 ## Architecture Pattern
 - Chosen: Modular monolith on Cloudflare Workers (Hono) + D1/KV/R2
-- Rationale: single-school, one deployable API, clear domain modules (roster, attendance, chat, fees, …) without multi-tenant mesh
+- Rationale: single-school, one deployable API, clear domain modules (roster, attendance, chat, fees, …) — no tenancy mesh
 - Confirmed: stack declared in CONSTRAINTS.md; pattern locked in ADR-001

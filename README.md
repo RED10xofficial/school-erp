@@ -9,7 +9,7 @@ Teacher–parent communication for a single Kerala school — mobile for day-to-
 
 ## Overview
 
-**ClassSync** connects school staff and **LinkedContacts** (parents, guardians, caregivers) around each student: attendance, class chat, homework, fees, leave, announcements, and more. One school per deployment — no multi-tenant SaaS in v1.
+**ClassSync** connects school staff and **LinkedContacts** (parents, guardians, caregivers) around each student: attendance, class chat, homework, fees, leave, announcements, and more. One school per deployment — not a multi-school SaaS product.
 
 | Surface | Who | Role |
 |--------|-----|------|
