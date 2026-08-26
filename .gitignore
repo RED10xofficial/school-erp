@@ -44,3 +44,12 @@ Thumbs.db
 
 # Alfred CBM local binary (Fox --cbm-install)
 .cursor/bin/cbm/
+
+# Alfred — added missing patterns
+.next/
+out/
+!.env.example
+gothamFiles/.alfred/custom.user.toml
+.impeccable/config.local.json
+.cursor/bin/node-path.json
+.cursor/.cbm-install-tmp/
