@@ -69,12 +69,12 @@ export function ClassSyncMark({
   const badge =
     badgeSize ??
     (hero
-      ? Math.max(78, Math.round(typeScale.badgeHero * mockScale))
+      ? Math.max(88, Math.round(typeScale.badgeHero * mockScale))
       : compact
         ? 56
         : 64);
   const wordmarkSize = hero
-    ? Math.max(32, Math.round(typeScale.wordmark * mockScale))
+    ? Math.max(36, Math.round(typeScale.wordmark * mockScale))
     : undefined;
   const taglineSize = hero ? Math.max(14, Math.round(17 * mockScale)) : undefined;
   const taglineLine = hero ? Math.max(20, Math.round(24 * mockScale)) : undefined;

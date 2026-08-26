@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "feature": "F2",
+  "at": "2026-08-07T15:10:00.000Z",
+  "reference_fingerprint": "8be208cdc68c0edf3a1474d74ca3d27bef930bb69800559aa1033d58e9e3f728",
+  "screens": [
+    {
+      "screen": "splash",
+      "route": "Splash",
+      "navigator": "SplashScreen",
+      "ref_path": "gothamFiles/design/refs/classsync-welcome-splash-mock.png",
+      "ref_hash": "8be208cdc68c0edf3a1474d74ca3d27bef930bb69800559aa1033d58e9e3f728",
+      "triage": "composite",
+      "fidelity": "high",
+      "platform": "mobile",
+      "extract_hash": "69896afed8f4367138d708c554a94152846f097283c455e9c4af5d3743fc82c2",
+      "assumptions": [
+        "Product splash/welcome wordmark is lowercase classsync (auth.mobile.wordmark)",
+        "No Get started on splash; timed advance to welcome",
+        "Chibi boy / school / girl PNGs from Duck-ai welcome mock (cute-v3 split)"
+      ],
+      "design_system_components": [
+        "LiquidGlassSplashBase",
+        "ClassSyncMark",
+        "SplashKids"
+      ],
+      "embedded_assets": [
+        {
+          "path": "apps/mobile/src/assets/login-desk-wash.png",
+          "placement": "full-bleed atmosphere behind frost"
+        },
+        {
+          "path": "apps/mobile/src/assets/splash-boy.png",
+          "placement": "bottom-left of frost slab"
+        },
+        {
+          "path": "apps/mobile/src/assets/splash-school.png",
+          "placement": "bottom-center of frost slab"
+        },
+        {
+          "path": "apps/mobile/src/assets/splash-girl.png",
+          "placement": "bottom-right of frost slab"
+        }
+      ]
+    },
+    {
+      "screen": "welcome",
+      "route": "Welcome",
+      "navigator": "WelcomeScreen",
+      "ref_path": "gothamFiles/design/refs/classsync-welcome-splash-mock.png",
+      "ref_hash": "8be208cdc68c0edf3a1474d74ca3d27bef930bb69800559aa1033d58e9e3f728",
+      "triage": "composite",
+      "fidelity": "high",
+      "platform": "mobile",
+      "extract_hash": "d1315b6d3405c93e505426c755384ac4b65fb61e951f87b5a7fefacbe",
+      "assumptions": [
+        "Get started CTA under tagline, above kids",
+        "Same classsync hero brand stack as splash"
+      ],
+      "design_system_components": [
+        "LiquidGlassSplashBase",
+        "ClassSyncMark",
+        "GlassPrimaryButton",
+        "SplashKids"
+      ],
+      "embedded_assets": [
+        {
+          "path": "apps/mobile/src/assets/login-desk-wash.png",
+          "placement": "full-bleed atmosphere behind frost"
+        },
+        {
+          "path": "apps/mobile/src/assets/splash-boy.png",
+          "placement": "bottom-left under CTA"
+        },
+        {
+          "path": "apps/mobile/src/assets/splash-school.png",
+          "placement": "bottom-center under CTA"
+        },
+        {
+          "path": "apps/mobile/src/assets/splash-girl.png",
+          "placement": "bottom-right under CTA"
+        }
+      ]
+    }
+  ],
+  "content_assets": []
+}

@@ -40,6 +40,7 @@
 - Bruce supplied (2026-07-24 → 2026-07-26): Netflix-style **interaction** for child switcher (grid + search when N>3) — **visual chrome superseded 2026-07-29**.
 - Bruce supplied (2026-07-29): Splash sample — **tactile / liquid-glass realism** (frosted slab, soft 3D depth, school-warm classroom atmosphere, teal + mint + cream). Copy in sample (“ClassLink”) is **wrong** — product is **ClassSync**; school may set display name later (product/config, not F22).
 - Bruce supplied (2026-08-05): L3 glass sweep refs — splash / login / child-select / parent-home (`gothamFiles/design/refs/`). Cartoon splash art **in**; wordmark ClassSync. See `DESIGN-IMAGE-NOTES.md`.
+- [2026-08-07] **Image:** `gothamFiles/design/refs/classsync-welcome-splash-mock.png` · **Triage:** composite · **ref_hash:** `8be208cdc68c0edf3a1474d74ca3d27bef930bb69800559aa1033d58e9e3f728` · Platform: mobile · Screen: splash/welcome · **Fidelity:** High — splash/welcome wordmark `classsync` (lowercase); soft school doodle kids sticker; Get started on welcome only.
 - **2026-07-28:** No Figma — source of truth is ClassSync app + tokens; new work extends current patterns.
 - **2026-07-29 pivot (P001):** Mobile default flips from dark hill glass → **light liquid-glass**. Admin web unchanged.
 - Category peers (pattern only): Google Classroom parent view (clarity), Razorpay checkout (payment trust), Kerala gov/edu portals (bilingual seriousness)

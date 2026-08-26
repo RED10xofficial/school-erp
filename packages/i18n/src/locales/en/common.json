@@ -53,6 +53,7 @@
   "mode.active": "Active view",
   "mode.wrongMode.banner": "This link opens in Parent view. Switch to continue — your staff view stays separate.",
   "mode.wrongMode.switch": "Switch to Parent view",
+  "auth.mobile.wordmark": "classsync",
   "auth.mobile.splashTagline": "Bridging classrooms and homes.\nTogether, we hear each other.",
   "auth.mobile.welcomeBack": "Welcome back!",
   "auth.mobile.welcome.title": "Bridging classrooms and homes.\nTogether, we hear each other.",

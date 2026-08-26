@@ -5,7 +5,7 @@ import { splashBoySource, splashGirlSource, splashSchoolSource } from '../assets
 /** Boy + school + girl — three transparent PNGs, bottom of frost slab. */
 export function SplashKids() {
   const { height } = useWindowDimensions();
-  const kidH = Math.round(height * 0.30);
+  const kidH = Math.round(height * 0.22);
   const schoolH = Math.round(kidH * 0.78);
 
   return (
@@ -41,10 +41,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'center',
-    flexGrow: 1,
     flexShrink: 0,
-    minHeight: 140,
-    paddingBottom: 4,
+    minHeight: 100,
+    paddingBottom: 2,
     gap: 0,
   },
   side: {

@@ -161,10 +161,10 @@ export const type = {
   title: 20,
   display: 24,
   brand: 28,
-  /** Splash / welcome wordmark — mock 44px @ 576pt width. */
-  wordmark: 44,
-  /** Hero badge — mock 96px @ 576pt width. */
-  badgeHero: 112,
+  /** Splash / welcome wordmark — mock 48px @ 576pt width. */
+  wordmark: 48,
+  /** Hero badge — mock 124px @ 576pt width. */
+  badgeHero: 124,
   avatarInitial: 36,
   avatarInitialSm: 14,
 } as const;

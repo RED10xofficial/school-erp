@@ -19,33 +19,48 @@ export function MobileSplashWelcomeScreen({ onContinue }: MobileSplashWelcomeScr
 
   return (
     <LiquidGlassSplashBase size="hero">
-      <View style={styles.brand}>
-        <ClassSyncMark
-          name={t('auth.mobile.wordmark')}
-          tagline={t('auth.mobile.splashTagline')}
-          ring
-          hero
-        />
+      <View style={styles.hero}>
+        <View style={styles.top}>
+          <ClassSyncMark
+            name={t('auth.mobile.wordmark')}
+            tagline={t('auth.mobile.splashTagline')}
+            ring
+            hero
+          />
+        </View>
+        <View style={styles.bottom}>
+          <GlassPrimaryButton
+            onPress={onContinue}
+            accessibilityLabel={t('auth.mobile.welcome.cta')}
+            style={styles.cta}
+          >
+            {t('auth.mobile.welcome.cta')}
+          </GlassPrimaryButton>
+          <SplashKids />
+        </View>
       </View>
-      <GlassPrimaryButton
-        onPress={onContinue}
-        accessibilityLabel={t('auth.mobile.welcome.cta')}
-        style={styles.cta}
-      >
-        {t('auth.mobile.welcome.cta')}
-      </GlassPrimaryButton>
-      <SplashKids />
     </LiquidGlassSplashBase>
   );
 }
 
 const styles = StyleSheet.create({
-  brand: {
-    marginTop: 4,
+  hero: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  top: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 12,
+    minHeight: 0,
+  },
+  bottom: {
+    flexShrink: 0,
+    gap: 10,
+    paddingBottom: 2,
   },
   cta: {
     width: '100%',
-    marginTop: 14,
-    marginBottom: 8,
   },
 });

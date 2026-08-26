@@ -5,6 +5,7 @@ Structural analysis only. Product copy stays **ClassSync**. Do not pixel-copy sa
 ## References
 
 - [2026-08-05] **Image:** `gothamFiles/design/refs/mobile-splash-glass.png` · Platform: iOS · Screen: splash
+- [2026-08-07] **Image:** `gothamFiles/design/refs/mobile-splash-welcome-glass-v2.png` · **Triage:** composite · **ref_hash:** `8be208cdc68c0edf3a1474d74ca3d27bef930bb69800559aa1033d58e9e3f728` · Platform: mobile · Screen: splash + welcome · **Fidelity:** High
 - [2026-08-05] **Image:** `gothamFiles/design/refs/mobile-login-glass.png` · Platform: iOS · Screen: login
 - [2026-08-05] **Image:** `gothamFiles/design/refs/mobile-child-select-glass.png` · Platform: iOS · Screen: child switcher
 - [2026-08-05] **Image:** `gothamFiles/design/refs/mobile-parent-home-glass.png` · Platform: iOS · Screen: parent home / dashboard

@@ -222,9 +222,9 @@ const styles = StyleSheet.create({
   panelInnerHero: {
     flex: 1,
     paddingHorizontal: 26,
-    paddingTop: 32,
-    paddingBottom: 16,
+    paddingTop: 28,
+    paddingBottom: 12,
     justifyContent: 'flex-start',
-    gap: 6,
+    gap: 0,
   },
 });
