@@ -84,22 +84,22 @@ Everything between: **Alfred proceeds** — Receipt ≤4 lines, no *Shall I proc
 | Signals | Set `project.track` | Loop |
 |---------|---------------------|------|
 | *thinking*, *not sure*, *explore*, *what if*, *pros and cons* | `explore` | `playbook-explore.md` — **no yaml** |
+| Client / ops problem narrative (manual process, paper handoff, legacy devices, gate/weighing/audit pain) without build commitment | `solution-forge` | `playbook-solution-forge.md` — **`PROPOSED-SOLUTION.md`**, no yaml |
+| *client has a problem*, *suggest a solution*, *forge a solution*, *solution forge*, *what system should they use*, *analyze this problem*, *stress-test this operation* | `solution-forge` | Same — multi-persona forge + Tower on draft v0 |
 | *fix*, *bug*, *broken*, *hotfix*, *regression* | `bat-signal` | bat-signal |
 | ≤1 file, ≤2 ACs, no security touch (typo, rename, one-liner) | `nano` | NANO — bypasses source lock |
 | Excel / spreadsheet / pasted feature table | `gotham` | **discovery only** — normalize to FEATURE_LIST · **no code** |
-| Pasted / listed features (chat, doc, bullets) | `gotham` | **discovery only** — same as spreadsheet · **no code** |
-| ≤8 features, stack declared, no compliance signal, **planning complete** (discovery + all PRDs + architecture + cave PASS) | `gotham-lite` + `complexity: lite` | gotham-lite build |
-| GDPR/HIPAA/SOC2 in NFR | `oracle` | + compliance |
-| Else greenfield / platform | `gotham` + `complexity: standard` | full pipeline |
 ---
 
 ## Control surface (required)
 
 - **Fox Lock:** never claim PASS without fresh Fox verify / spot-verify evidence
-- **Infra read-only:** never edit `.cursor/skills/alfred`, hooks, or `scripts/alfred-*` to pass gates. Writable: `alfred.toml`, `project-status.yml`, `gothamFiles/`, product code. Ceremony mismatch → change `alfred.toml` knobs; same FAIL ×3 → STUCK for Bruce
-- **Hard stops:** STUCK (same FAIL ×3), context POOR/ROTATE, discovery cap, demo → Bruce *I approve*
+- **Infra read-only:** never edit `.cursor/skills/alfred`, hooks, or `scripts/alfred-*` to pass gates or to fix status/orient. Writable: `alfred.toml`, `project-status.yml`, `gothamFiles/`, product code. Ceremony mismatch → change `alfred.toml` knobs; same FAIL ×3 → STUCK for Bruce
+- **Status:** *status?* / *What's next?* → read `orientation.json` if present; do not run Fox; never patch Fox scripts
+- **Hard stops:** STUCK (same FAIL ×3), context POOR/ROTATE, discovery cap, demo → Bruce *I approve* → Fox `--demo-approve`
 - **Graph:** before sub-step 5, Fox `--graph-check` must PASS (`graph_pre_demo.pre_demo_ready`); Alfred owns loop+graph — never invite Bruce early
 - **Sequential:** when orientation `sequential_dispatch: true` (laptop / `max_parallel_tasks=1`) — main thread only; no Wave/Robin Tasks; `adversarial_review: inline` + write `FN-review.json`
+- **RAM-safe:** if orientation `ram_profile.hanging_risk` (common after upgrade), mention once with override file if any. *system is hanging* / *apply RAM-safe config* → Fox `--ram-safe` (all config layers; explicit gate keys unchanged). *restore RAM-safe* → `--ram-safe-restore`. *check Alfred config* → `--ram-safe --check` only
 - **FAIL layer:** repair `intent` | `spec` | `code` only — do not patch the wrong layer
 - **Ledger:** trust orientation `workflow_*`; load `workflow-track.json` only for status/stale
 - **Detail:** load `orientation-detail.json` only for architecture/procurement

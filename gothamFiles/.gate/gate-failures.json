@@ -6,24 +6,79 @@
       "last": "2026-08-05T15:19:42.076Z"
     },
     "a8ebc1ac0c743595": {
-      "count": 211,
+      "count": 514,
       "message": "F1: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-06T01:33:48.224Z"
+      "last": "2026-08-26T15:35:17.701Z"
     },
     "ab8cf7117cf46c2c": {
-      "count": 118,
+      "count": 140,
       "message": "F2: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-06T01:33:48.227Z"
+      "last": "2026-08-26T15:35:17.783Z"
     },
     "de996e70b2f10d41": {
-      "count": 211,
+      "count": 232,
       "message": "F3: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-06T01:33:48.229Z"
+      "last": "2026-08-07T13:27:42.885Z"
     },
     "43fc1fa05375434c": {
-      "count": 93,
+      "count": 96,
       "message": "F4: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-05T17:35:51.268Z"
+      "last": "2026-08-07T13:27:42.887Z"
+    },
+    "a623db9f64d6bf7e": {
+      "count": 275,
+      "message": "F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default)",
+      "last": "2026-08-26T15:12:28.801Z"
+    },
+    "382ed7f423596526": {
+      "count": 282,
+      "message": "F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
+      "last": "2026-08-26T15:35:17.767Z"
+    },
+    "66c24e55e290189d": {
+      "count": 5,
+      "message": "F1: query review — multi_tenant enabled but apps/api/src/modules/auth/user-store.ts may query tenant-owned data without tenant_id filter",
+      "last": "2026-08-15T14:13:03.340Z"
+    },
+    "e124389b6c0b39ae": {
+      "count": 12,
+      "message": "F2: OpenAPI quality — /v1/auth/forgot-password: missing success response (200/201/204/default)",
+      "last": "2026-08-26T15:14:00.625Z"
+    },
+    "a7b6a2000872c0e6": {
+      "count": 10,
+      "message": "F2: OpenAPI quality — /v1/auth/forgot-password: missing schema types on request/response bodies",
+      "last": "2026-08-26T15:14:00.643Z"
+    },
+    "d769ac84afb0df7e": {
+      "count": 7,
+      "message": "F2: OpenAPI quality — /v1/auth/reset-password: missing schema types on request/response bodies",
+      "last": "2026-08-26T15:13:31.227Z"
+    },
+    "5f7ac7036031b96a": {
+      "count": 3,
+      "message": "F2: OpenAPI quality — /v1/auth/login: missing success response (200/201/204/default)",
+      "last": "2026-08-26T15:12:28.808Z"
+    },
+    "3342c79dff82132a": {
+      "count": 3,
+      "message": "F2: OpenAPI quality — /v1/auth/login: post should declare requestBody or parameters",
+      "last": "2026-08-26T15:12:28.920Z"
+    },
+    "0b95ee6e6838284f": {
+      "count": 3,
+      "message": "F1: verify evidence is for F2, not F1",
+      "last": "2026-08-26T15:14:15.621Z"
+    },
+    "d4e19f8988c79758": {
+      "count": 1,
+      "message": "F2: query_review required when backend + database — run query review at sub-step 3 (engineering-gates §9.1)",
+      "last": "2026-08-26T15:14:15.641Z"
+    },
+    "e2230ad8fa205b4b": {
+      "count": 1,
+      "message": "F3: verify evidence is for F2, not F3",
+      "last": "2026-08-26T15:14:15.642Z"
     }
   }
 }

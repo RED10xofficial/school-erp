@@ -1,5 +1,5 @@
 {
-  "at": "2026-08-06T01:33:47.570Z",
+  "at": "2026-08-26T15:33:52.672Z",
   "activation": "lean",
   "phase": "feature_loop",
   "feature": "F10",
@@ -9,7 +9,9 @@
   "files": [
     "gothamFiles/.gate/design-sweep.json",
     "project-status.yml",
-    "gothamFiles/docs/DESIGN.md"
+    "gothamFiles/docs/DESIGN.md",
+    "gothamFiles/docs/DESIGN_SYSTEM.md",
+    "gothamFiles/docs/DESIGN-TOKENS.md"
   ],
   "file_slices": [
     {
@@ -34,61 +36,49 @@
   "instruction_hint": "Default Alfred lean — butler identity, Bat-Loop gates, distilled shards.",
   "suggested_model_tier": "code",
   "context_audit_due": true,
+  "delivery_profile": "enterprise",
+  "delivery_token": {
+    "max_context_files": 5,
+    "secondary_budget_bytes": 64000,
+    "lean": false
+  },
   "skills": [
     "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/verification-before-completion/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md"
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md",
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/systematic-debugging/SKILL.md",
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/finishing-a-development-branch/SKILL.md"
   ],
-  "skill_slices": [
-    {
-      "path": "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/systematic-debugging/SKILL.md",
-      "sections": [
-        "# ",
-        "## Hard",
-        "## Anti",
-        "## Gate",
-        "## Receipt"
-      ],
-      "max_chars": 2000,
-      "distilled_hint": "SKILL.md"
-    },
-    {
-      "path": "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/finishing-a-development-branch/SKILL.md",
-      "sections": [
-        "# ",
-        "## Hard",
-        "## Anti",
-        "## Gate",
-        "## Receipt"
-      ],
-      "max_chars": 1744,
-      "distilled_hint": "SKILL.md"
-    }
-  ],
-  "secondary_budget_bytes": 24000,
-  "secondary_bytes": 24000,
+  "skill_slices": [],
+  "secondary_budget_bytes": 64000,
+  "secondary_budget_applied": 64000,
+  "secondary_bytes": 37034,
   "secondary_over_budget": false,
-  "secondary_warnings": [
-    "skill /Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/systematic-debugging/SKILL.md sliced to 2000 chars (secondary budget)",
-    "skill /Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/finishing-a-development-branch/SKILL.md sliced to 1744 chars (secondary budget)"
-  ],
+  "secondary_warnings": [],
   "orientation_path": "gothamFiles/.gate/orientation.json",
+  "cookbook_requested": false,
+  "cookbook_part": null,
+  "reference_requested": false,
+  "tagged_loads": [],
   "skip_load": [
     "character.md STEPS 1-5",
     "standing-orders.md",
-    "reference.md",
     "playbook-new.md",
-    "COOKBOOK.md",
     "fox.md",
     "autonomy.md",
     "voice-economy.md",
     "intents.md",
     "concerns-capture.md",
     "workflow-track.json",
-    "orientation-detail.json"
+    "orientation-detail.json",
+    "HOW-TO-USE.md",
+    "DAY-1.md",
+    "INSTALL.md",
+    "COOKBOOK.md",
+    "reference.md"
   ],
   "next": "Fix Gatekeeper",
-  "bruce_action": "design_sweep_approve_direction",
-  "bruce_next_action": "Review the shared shell and reference screens, then say “I approve” or list patches.",
+  "bruce_action": "block",
+  "bruce_next_action": "Resolve the current blocker (spec layer): F1: source changed since last verify — re-run Fox --verify.",
   "fresh_chat_prompt": null,
   "new_chat_required": false,
   "recommend_fresh_chat": false

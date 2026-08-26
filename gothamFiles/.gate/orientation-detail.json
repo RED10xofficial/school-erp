@@ -1,5 +1,5 @@
 {
-  "at": "2026-08-06T01:33:49.020Z",
+  "at": "2026-08-26T15:26:42.816Z",
   "config": {
     "fox_lock": "true",
     "enforcement": "strict",
@@ -42,8 +42,8 @@
     "impeccable_required": "true",
     "max_context_files": "3",
     "secret_scan_required": "true",
-    "license_policy_block": "[\"GPL-3.0\",",
-    "license_policy_warn": "[\"LGPL-2.1\",",
+    "license_policy_block": "GPL-3.0,AGPL-3.0,SSPL",
+    "license_policy_warn": "LGPL-2.1,LGPL-3.0,MPL-2.0,CDDL-1.0",
     "reservation_stale_hours": "4",
     "ceremony_tier": "",
     "loop_mode": "bat-loop",
@@ -73,7 +73,16 @@
     "graphify_offer_threshold_files": "200",
     "graphify_code_only": "true",
     "graphify_enabled": "false",
-    "max_parallel_tasks": "1"
+    "max_parallel_tasks": "1",
+    "migration_review_required": "true",
+    "query_review_required": "true",
+    "external_api_resilience_required": "true",
+    "codebase_memory_auto_offer": "true",
+    "codebase_memory_enabled": "true",
+    "codebase_memory_skipped": "false",
+    "codebase_memory_query_first": "true",
+    "codebase_memory_strict": "true",
+    "engineering_gates_compile": "true"
   },
   "workflow_checklist": [
     {
@@ -280,6 +289,24 @@
       "notes": ""
     },
     {
+      "id": "commands.cursor_alfred",
+      "category": "commands",
+      "name": "Alfred slash commands (.cursor/commands/alfred-*)",
+      "required": false,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": "Optional shortcuts — natural language remains primary; same intents as /alfred-status etc."
+    },
+    {
+      "id": "agents.robins",
+      "category": "agents",
+      "name": "Alfred Robin Cursor agents (.cursor/agents/robin-*)",
+      "required": false,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": "Task dispatch @-references agent defs when present — robins-auto.md"
+    },
+    {
       "id": "mcp.context7",
       "category": "mcp",
       "name": "Context7 — current library docs",
@@ -352,6 +379,15 @@
       "notes": ""
     },
     {
+      "id": "rules.codebase_memory",
+      "category": "rules",
+      "name": "Codebase Memory MCP context-first rule",
+      "required": false,
+      "install": "alfred",
+      "bruce_steps": null,
+      "notes": ""
+    },
+    {
       "id": "mcp.browser",
       "category": "mcp",
       "name": "Cursor IDE Browser — demo smoke",
@@ -377,6 +413,24 @@
       "install": "bruce_manual",
       "bruce_steps": "Install gh CLI + gh auth login; optional GitHub MCP in Cursor Settings",
       "notes": ""
+    },
+    {
+      "id": "plugin.stripe",
+      "category": "plugin",
+      "name": "Stripe MCP / plugin — payment integration",
+      "required": false,
+      "install": "bruce_manual",
+      "bruce_steps": "Cursor marketplace → Stripe plugin if available; else Stripe CLI + API keys in .env",
+      "notes": "Use when PRD mentions payments/checkout"
+    },
+    {
+      "id": "plugin.observability",
+      "category": "plugin",
+      "name": "Observability MCP (Datadog / Sentry) — alerts and dashboards",
+      "required": false,
+      "install": "bruce_manual",
+      "bruce_steps": "Cursor marketplace → Datadog or Sentry plugin; configure API token in Plugins → Configure",
+      "notes": "Optional at platform_ops when NFR observability targets exist"
     },
     {
       "id": "mcp.cloudflare",
@@ -415,6 +469,15 @@
       "notes": ""
     },
     {
+      "id": "plugin.superpowers",
+      "category": "plugin",
+      "name": "Superpowers plugin — TDD + verification skills",
+      "required": false,
+      "install": "bruce_manual",
+      "bruce_steps": "Cursor marketplace → Superpowers plugin",
+      "notes": "Recommended when superpowers_strict = true (default gotham/oracle)"
+    },
+    {
       "id": "cli.playwright",
       "category": "cli",
       "name": "Playwright browsers installed",
@@ -424,13 +487,22 @@
       "notes": ""
     },
     {
-      "id": "tooling.graphify",
-      "category": "tooling",
-      "name": "Graphify — codebase knowledge graph (token-efficient context)",
+      "id": "mcp.codebase-memory",
+      "category": "mcp",
+      "name": "Codebase Memory MCP — structural code intelligence",
       "required": false,
-      "install": "alfred",
-      "bruce_steps": "Say *proceed* — Alfred runs Fox --graphify-install; reload Cursor after.",
-      "notes": "Estate ~178 source files (medium); reason: many_features. Python 3.10+ required."
+      "install": "alfred_on_approval",
+      "bruce_steps": "Say *proceed* — Alfred runs Fox --cbm-install; reload Cursor; say *index this project* once.",
+      "notes": "Token-efficient trace_path/search_graph before broad grep. Docs: https://github.com/DeusData/codebase-memory-mcp?tab=readme-ov-file. Skip: *skip mcp.codebase-memory*"
+    },
+    {
+      "id": "plugin.compound-engineering",
+      "category": "plugin",
+      "name": "Compound Engineering plugin — review/TDD skills",
+      "required": false,
+      "install": "detect_only",
+      "bruce_steps": null,
+      "notes": "Detected in Cursor — use bundled plugin skills when task matches"
     }
   ],
   "kickoff_research_payloads": null,

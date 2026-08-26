@@ -6936,3 +6936,1409 @@ notes:
 - Repeated gate FAIL (×92): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
 
 - Repeated gate FAIL (×93): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×94): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×95): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×96): F4: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×75): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×75): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×76): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×76): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×77): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×77): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×78): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×78): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×79): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×79): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×80): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×80): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×81): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×81): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×82): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×82): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×83): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×83): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×84): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×84): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×85): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×317): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×85): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×86): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×318): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×86): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×87): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×319): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×87): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×88): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×320): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×88): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×89): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×321): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×89): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×90): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×322): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×90): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×91): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×323): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×91): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×92): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×324): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×92): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×93): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×325): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×93): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×94): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×326): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×94): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×95): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×327): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×95): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×96): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×328): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×96): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×97): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×329): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×97): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×98): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×330): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×98): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×99): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×331): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×99): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×100): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×332): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×100): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×101): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×333): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×101): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×102): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×334): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×102): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×103): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×335): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×103): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×104): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×336): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×104): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×105): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×337): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×105): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×106): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×338): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×106): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×107): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×339): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×107): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×108): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×340): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×108): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×109): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×341): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×109): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×110): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×342): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×110): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×111): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×343): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×111): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×112): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×344): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×112): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×113): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×345): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×113): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×114): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×346): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×114): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×115): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×347): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×115): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×116): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×348): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×116): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×117): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×349): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×117): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×118): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×350): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×118): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×119): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×351): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×119): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×120): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×352): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×120): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×121): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×353): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×121): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×122): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×354): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×122): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×123): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×355): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×123): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×124): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×356): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×124): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×125): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×357): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×125): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×126): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×358): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×126): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×127): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×359): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×127): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×128): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×360): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×128): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×129): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×361): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×129): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×130): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×362): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×130): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×131): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×363): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×131): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×132): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×364): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×132): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×133): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×365): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×133): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×134): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×366): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×134): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×135): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×367): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×135): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×136): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×368): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×136): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×137): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×369): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×137): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×138): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×370): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×138): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×139): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×371): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×139): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×140): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×372): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×140): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×141): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×373): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×141): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×142): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×374): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×142): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×143): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×375): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×143): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×144): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×376): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×144): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×145): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×377): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×145): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×146): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×378): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×146): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×147): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×379): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×147): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×148): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×380): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×148): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×149): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×381): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×149): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×150): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×382): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×150): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×151): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×383): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×151): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×152): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×384): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×152): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×153): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×385): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×153): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×154): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×386): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×154): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×155): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×387): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×155): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×156): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×388): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×156): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×157): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×389): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×157): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×158): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×390): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×158): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×159): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×391): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×159): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×160): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×392): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×160): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×161): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×393): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×161): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×162): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×394): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×162): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×163): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×395): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×163): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×164): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×396): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×164): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×165): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×397): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×165): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×166): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×398): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×166): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×167): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×399): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×167): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×168): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×400): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×168): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×169): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×401): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×169): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×170): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×402): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×170): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×171): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×403): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×171): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×172): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×404): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×172): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×173): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×405): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×173): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×174): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×406): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×174): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×175): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×407): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×175): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×176): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×408): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×176): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×177): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×409): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×177): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×178): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×410): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×178): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×179): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×411): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×179): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×180): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×412): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×180): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×181): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×413): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×181): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×182): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×414): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×182): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×183): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×415): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×183): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×184): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×416): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×184): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×185): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×417): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×185): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×186): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×418): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×186): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×187): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×419): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×187): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×188): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×420): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×188): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×189): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×421): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×189): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×190): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×422): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×190): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×191): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×423): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×191): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×192): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×424): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×192): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×193): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×425): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×193): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×194): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×426): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×194): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×195): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×427): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×195): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×196): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×428): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×196): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×197): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×429): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×197): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×198): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×430): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×198): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×199): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×431): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×199): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×200): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×432): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×200): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×201): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×433): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×201): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×202): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×434): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×202): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×203): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×435): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×203): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×204): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×436): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×204): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×205): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×437): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×205): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×206): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×438): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×206): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×207): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×439): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×207): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×208): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×440): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×208): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×209): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×441): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×209): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×210): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×442): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×210): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×211): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×443): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×211): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×212): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×444): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×212): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×213): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×445): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×213): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×214): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×446): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×214): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×215): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×447): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×215): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×216): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×448): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×216): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×217): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×449): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×217): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×218): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×450): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×218): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×219): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×451): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×219): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×220): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×452): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×220): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×221): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×453): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×221): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×222): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×454): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×222): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×223): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×455): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×223): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×224): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×456): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×224): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×225): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×457): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×225): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×226): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×458): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×226): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×227): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×459): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×227): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×228): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×460): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×228): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×229): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×461): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×229): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×230): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×462): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×230): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×231): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×463): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×231): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×232): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×464): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×232): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×233): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×465): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×233): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×234): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×466): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×234): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×235): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×467): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×235): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×236): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×468): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×236): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×237): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×469): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×237): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×238): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×470): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×238): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×239): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×471): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×239): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×240): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×472): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×240): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×241): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×473): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×241): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×242): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×474): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×242): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×243): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×475): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×243): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×244): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×476): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×244): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×245): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×477): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×245): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×246): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×478): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×246): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×247): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×479): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×247): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×248): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×480): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×248): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×249): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×481): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×249): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×250): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×482): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×250): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×251): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×483): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×251): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×252): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×484): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×252): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×253): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×485): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×253): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×254): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×486): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×254): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×255): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×487): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×255): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×256): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×488): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×256): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×257): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×489): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×257): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×258): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×490): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×258): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×259): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×491): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×259): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×260): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×492): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×260): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×261): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×493): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×261): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×262): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×494): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×262): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×263): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×495): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×263): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×264): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×496): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×264): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×265): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×497): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×265): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×266): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×498): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×266): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×499): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×267): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×500): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×268): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×501): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×269): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F1: query review — multi_tenant enabled but apps/api/src/modules/auth/user-store.ts may query tenant-owned data without tenant_id filter — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×502): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×270): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F1: query review — multi_tenant enabled but apps/api/src/modules/auth/user-store.ts may query tenant-owned data without tenant_id filter — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F1: query review — multi_tenant enabled but apps/api/src/modules/auth/user-store.ts may query tenant-owned data without tenant_id filter — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×503): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×271): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×267): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×504): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×272): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×268): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×505): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×273): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×269): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×506): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×274): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×270): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×507): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×275): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×271): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×508): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×276): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×509): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×277): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×272): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×510): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×278): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×273): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F2: OpenAPI quality — /v1/auth/reset-password: missing schema types on request/response bodies — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×274): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F2: OpenAPI quality — /v1/auth/reset-password: missing schema types on request/response bodies — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F2: OpenAPI quality — /v1/auth/reset-password: missing schema types on request/response bodies — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F2: OpenAPI quality — /v1/auth/reset-password: missing schema types on request/response bodies — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×275): F1: OpenAPI quality — /v1/health: missing success response (200/201/204/default) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F2: OpenAPI quality — /v1/auth/login: post should declare requestBody or parameters — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F2: OpenAPI quality — /v1/auth/reset-password: missing schema types on request/response bodies — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F1: verify evidence is for F2, not F1 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×511): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×279): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×512): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×280): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×513): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×281): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×514): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×282): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol

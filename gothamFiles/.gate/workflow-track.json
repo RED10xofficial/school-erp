@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-08-06T01:33:48.931Z",
+  "updated_at": "2026-08-26T15:25:32.859Z",
   "project": {
     "name": "ClassSync",
     "mode": "NEW",
@@ -8,7 +8,7 @@
     "track": "oracle",
     "workflow_profile": "saas-web",
     "status": "blocked",
-    "progress_percent": 58
+    "progress_percent": 59
   },
   "current": {
     "type": "feature_sub_step",
@@ -259,7 +259,7 @@
       "id": "feature_loop",
       "label": "feature loop",
       "status": "in_progress",
-      "progress_percent": 44,
+      "progress_percent": 47,
       "steps": [
         {
           "id": "feature_loop.started",
@@ -313,10 +313,10 @@
       "id": "F1",
       "title": "F1",
       "risk": "low",
-      "status": "pending",
-      "progress_percent": 89,
+      "status": "done",
+      "progress_percent": 100,
       "current_sub_step": null,
-      "next_action": "Select F1 as current_feature",
+      "next_action": null,
       "steps": [
         {
           "id": "F1.0",
@@ -393,7 +393,7 @@
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -401,10 +401,10 @@
       "id": "F2",
       "title": "F2",
       "risk": "medium",
-      "status": "pending",
-      "progress_percent": 89,
+      "status": "done",
+      "progress_percent": 100,
       "current_sub_step": null,
-      "next_action": "Select F2 as current_feature",
+      "next_action": null,
       "steps": [
         {
           "id": "F2.0",
@@ -481,7 +481,7 @@
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -489,10 +489,10 @@
       "id": "F3",
       "title": "F3",
       "risk": "high",
-      "status": "pending",
-      "progress_percent": 90,
+      "status": "done",
+      "progress_percent": 100,
       "current_sub_step": null,
-      "next_action": "Select F3 as current_feature",
+      "next_action": null,
       "steps": [
         {
           "id": "F3.0",
@@ -569,7 +569,7 @@
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -577,10 +577,10 @@
       "id": "F4",
       "title": "F4",
       "risk": "high",
-      "status": "pending",
-      "progress_percent": 90,
+      "status": "done",
+      "progress_percent": 100,
       "current_sub_step": null,
-      "next_action": "Select F4 as current_feature",
+      "next_action": null,
       "steps": [
         {
           "id": "F4.0",
@@ -657,7 +657,7 @@
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -665,10 +665,10 @@
       "id": "F5",
       "title": "F5",
       "risk": "medium",
-      "status": "pending",
-      "progress_percent": 89,
+      "status": "done",
+      "progress_percent": 100,
       "current_sub_step": null,
-      "next_action": "Select F5 as current_feature",
+      "next_action": null,
       "steps": [
         {
           "id": "F5.0",
@@ -745,7 +745,7 @@
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -753,10 +753,10 @@
       "id": "F6",
       "title": "F6",
       "risk": "medium",
-      "status": "pending",
-      "progress_percent": 89,
+      "status": "done",
+      "progress_percent": 100,
       "current_sub_step": null,
-      "next_action": "Select F6 as current_feature",
+      "next_action": null,
       "steps": [
         {
           "id": "F6.0",
@@ -833,7 +833,7 @@
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },

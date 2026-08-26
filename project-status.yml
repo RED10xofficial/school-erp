@@ -36,7 +36,11 @@ project:
     cicd: "GitHub Actions + Wrangler"
   created_at: "2026-07-16"
   last_updated: "2026-08-07"
-
+  delivery_surfaces: [web, api, mobile]
+  surface_paths:
+    web: apps/admin
+    api: apps/api
+    mobile: apps/mobile
 phases:
   kickoff:
     status: done
@@ -152,6 +156,7 @@ features:
     tests: true
     e2e: false
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -437,6 +442,10 @@ notes:
   - "2026-08-05: Bruce — keep current mobile liquid-glass design as-is; do not revert UI residue"
   - "2026-08-05: L3 mobile glass sweep proposed — 4 refs (splash/login/child-select/home); F10.4 paused until direction lock"
 decisions:
+  - date: "2026-08-15"
+    decision: "Tenancy locked off — single-school only; keep multi_tenant: false; do not add tenant_id or multi-school routing in future work"
+    reason: "Bruce — not targeting multi-school SaaS; future development stays one school per install"
+    adr: ""
   - date: "2026-08-05"
     decision: "L3 mobile glass sweep — splash cartoon art adapted in-house; wordmark ClassSync not ClassLink; admin web unchanged"
     reason: "Bruce illustration lock during sweep proposal"
@@ -542,7 +551,7 @@ environment_manifest:
 design_sweep:
   status: active
   path: gothamFiles/.gate/design-sweep.json
-  stage: direction_demo
+  stage: propagate
 
 design_sources:
   status: provided
@@ -551,8 +560,26 @@ design_sources:
   web: []
   images:
     - path: gothamFiles/design/refs/mobile-splash-glass.png
+      ref_hash: b5e57a5d6469211321cbd604fbf3dd40639e5994bab268144976a901a8e8857d
       platform: mobile
       screen: splash
+      triage: composite
+      fidelity: high
+      feature: F2
+    - path: gothamFiles/design/refs/mobile-splash-welcome-glass-v2.png
+      ref_hash: 8be208cdc68c0edf3a1474d74ca3d27bef930bb69800559aa1033d58e9e3f728
+      platform: mobile
+      screen: welcome
+      triage: composite
+      fidelity: high
+      feature: F2
+    - path: gothamFiles/design/refs/classsync-welcome-splash-mock.png
+      ref_hash: 8be208cdc68c0edf3a1474d74ca3d27bef930bb69800559aa1033d58e9e3f728
+      platform: mobile
+      screen: welcome
+      triage: composite
+      fidelity: high
+      feature: F2
     - path: gothamFiles/design/refs/mobile-login-glass.png
       platform: mobile
       screen: login
@@ -563,7 +590,7 @@ design_sources:
       platform: mobile
       screen: parent-home
   xd: []
-  notes: "2026-08-05 L3 glass sweep refs; ClassLink sample copy is not product copy. Admin web unchanged."
+  notes: "2026-08-07 Bruce: splash/welcome match glass mock — lowercase classsync wordmark, soft school doodle kids sticker, Get started on welcome. ClassLink sample rejected. Admin web unchanged."
 
 schedule:
   production_target: null

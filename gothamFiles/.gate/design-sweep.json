@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "active",
-  "stage": "direction_demo",
+  "stage": "propagate",
   "tier": "L3",
   "brief": "Mobile glassmorphism reskin from Bruce refs (splash, login, child select, parent home) + teal/cream token system. Admin web unchanged. No new F-id. Pause F10.4 until direction lock.",
   "from_revision": 2,
@@ -63,7 +63,7 @@
       "route": "WelcomeScreen",
       "feature": "F2",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "forgot-password",
@@ -173,12 +173,12 @@
   ],
   "checkpoint": {
     "every": 3,
-    "completed_in_chunk": 0,
-    "total_done": 7,
-    "total_pending": 16
+    "completed_in_chunk": 1,
+    "total_done": 8,
+    "total_pending": 15
   },
-  "bruce_next": "Review splash, login, child select, and parent home on device. Say I approve to propagate, or send patches.",
-  "updated_at": "2026-08-05T15:32:00.000Z",
+  "bruce_next": "Direction locked — splash layout approved. Say continue for propagate chunk 1: forgot-password, reset-password, mode-select.",
+  "updated_at": "2026-08-14T16:40:00.000Z",
   "notes": [
     "Refs stored at gothamFiles/design/refs/mobile-{splash,login,child-select,parent-home}-glass.png",
     "Bruce glass skill + token sheet to land in DESIGN-TOKENS.md at direction_lock",
@@ -188,6 +188,9 @@
     "Reference count 4 (Bruce mockups) vs alfred.toml default 2",
     "F10.4 paused while sweep is active",
     "2026-08-05 Bruce: splash cartoon art in — wordmark ClassSync (not ClassLink)",
-    "2026-08-05: DESIGN_SYSTEM §12 is the one-theme + iOS/Android rule card for propagate"
+    "2026-08-05: DESIGN_SYSTEM §12 is the one-theme + iOS/Android rule card for propagate",
+    "2026-08-07 Bruce: re-attached splash/welcome glass mock — CTA under tagline on welcome; F2-image-map.json",
+    "2026-08-07 Bruce: splash-kids cute-v2 — smaller inset (no L/R clip) + school doodle restored in middle",
+    "2026-08-14 Bruce: I approve — splash/welcome direction (bigger logo, CTA + stickers bottom cluster); stage propagate"
   ]
 }
