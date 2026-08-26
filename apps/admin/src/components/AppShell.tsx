@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   GraduationCap,
   LayoutDashboard,
+  Megaphone,
   PanelLeft,
   PanelLeftClose,
   School,
@@ -42,6 +43,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
       { to: '/admin/classes', key: 'roster.nav.classes', icon: School },
       { to: '/admin/subjects', key: 'roster.nav.subjects', icon: BookOpen },
       { to: '/admin/attendance', key: 'roster.nav.attendance', icon: CalendarCheck },
+      { to: '/admin/announcements', key: 'roster.nav.announcements', icon: Megaphone },
     ],
   },
 ];

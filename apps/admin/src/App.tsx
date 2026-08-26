@@ -30,6 +30,9 @@ const SubjectsPage = lazy(() =>
 const AttendancePage = lazy(() =>
   import('./routes/AttendancePage').then((module) => ({ default: module.AttendancePage })),
 );
+const AnnouncementsPage = lazy(() =>
+  import('./routes/AnnouncementsPage').then((module) => ({ default: module.AnnouncementsPage })),
+);
 const AccountPage = lazy(() =>
   import('./routes/AccountPage').then((module) => ({ default: module.AccountPage })),
 );
@@ -131,6 +134,16 @@ export function App() {
             path="/admin/attendance"
             element={
               user ? <AttendancePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/announcements"
+            element={
+              user ? (
+                <AnnouncementsPage user={user} onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
             }
           />
           <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />
