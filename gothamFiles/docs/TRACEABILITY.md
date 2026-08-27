@@ -77,7 +77,7 @@
 | F9 | 6. Partial publish per subject | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/linked-contact/marks |
 | F9 | 7. Frozen LinkedContact → 403 | apps/api/src/modules/marks/f9-marks.test.ts | GET /v1/linked-contact/marks |
 | F9 | 8. No assignment → 403 write | apps/api/src/modules/marks/f9-marks.test.ts | PUT /v1/teacher/marks/assignments/{assignmentId}/entries/{studentId} |
-| F10 | 1. Admin create audience school \| class \| division \| student | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements, GET /v1/admin/announcements |
+| F10 | 1. Admin create audience school \| class \| division \| student \| all_teachers \| teacher | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements, GET /v1/admin/announcements, GET /v1/teacher/announcements/inbox |
 | F10 | 2. Non-frozen LinkedContacts of targeted students see announcement | apps/api/src/modules/announcements/f10-admin-announce.test.ts | GET /v1/linked-contact/announcements |
 | F10 | 3. Frozen contacts skipped; Admin sees skipped/undeliverable count | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements |
 | F10 | 4. Non-Admin receives 403 on create | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements |

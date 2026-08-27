@@ -1,10 +1,10 @@
 # F10 — Admin announcements
 
 ## User Story
-As an Admin, I want to announce to the whole school, a class, a division, or an individual student so that the right LinkedContacts are informed.
+As an Admin, I want to announce to the whole school, a class, a division, an individual student, or teachers so that the right LinkedContacts and staff are informed.
 
 ## Acceptance Criteria
-1. Admin can create announcements with audience: school | class | division | student.
+1. Admin can create announcements with audience: school | class | division | student | all_teachers | teacher.
 2. Non-frozen LinkedContacts of targeted students see the announcement.
 3. Frozen contacts are skipped; Admin sees skipped/undeliverable count.
 4. Non-Admin receives 403 on create.
@@ -51,6 +51,10 @@ As an Admin, I want to announce to the whole school, a class, a division, or an 
 ## Out of Scope (this feature)
 - ClassTeacher announce (F8)
 - SMS gateway
+- Dynamic operational segments (F25 — overdue fees, etc.)
+
+## Related
+- **F25** — smart segments (fee overdue reminders) extends F10 create path; ships M3 with F14
 
 ## Risk
 - Level: low

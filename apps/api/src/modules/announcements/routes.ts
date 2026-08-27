@@ -10,7 +10,12 @@ import {
   hasLinkedStudentsForContact,
   selectableStudentIdsForContact,
 } from '../roster/roster-store';
-import { listVisibleAdminAnnouncements } from './admin-announce-store';
+import { findTeacherByUserId } from '../roster/roster-store';
+import {
+  listVisibleAdminAnnouncements,
+  listVisibleAdminAnnouncementsForTeacher,
+  toAdminAnnouncementSummary,
+} from './admin-announce-store';
 import {
   createTeacherAnnouncement,
   listLinkedContactAnnouncements,
@@ -99,6 +104,26 @@ export async function getTeacherAnnouncementsRoute(c: Context<{ Bindings: Env; V
     class_id: result.class_id,
     division_id: result.division_id,
     data: result.data.map(toAnnouncementSummary),
+    next_cursor: null,
+  });
+}
+
+export async function getTeacherAnnouncementInboxRoute(
+  c: Context<{ Bindings: Env; Variables: AuthVars }>,
+) {
+  const start = Date.now();
+  const teacher = await findTeacherByUserId(c.env.KV, c.get('userId'));
+  if (!teacher) {
+    logAuthFailure(c, 'NOT_TEACHER', 'announce inbox');
+    return c.json(err('FORBIDDEN', 'Not a teacher'), 403);
+  }
+  const rows = await listVisibleAdminAnnouncementsForTeacher(c.env.KV, teacher.id);
+  logFeatureSuccess(c, FEATURE, 'inbox_teacher', {
+    count: rows.length,
+    duration_ms: Date.now() - start,
+  });
+  return c.json({
+    data: rows.map(toAdminAnnouncementSummary),
     next_cursor: null,
   });
 }

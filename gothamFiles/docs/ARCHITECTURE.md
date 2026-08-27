@@ -216,6 +216,7 @@ Payment create and webhook handlers require `Idempotency-Key` header or Razorpay
 | F14 | fees | `/admin/fees`, `/parent/fees` | Fees |
 | F15 | bus | `/admin/bus`, `/parent/bus` | Bus |
 | F16 | ai | `/admin/ai-consent` | `/parent/ai` |
+| F24 | copilot | `/admin/copilot`, `/admin/copilot/inbox` | — |
 
 ## Feature architecture registry
 
@@ -238,6 +239,7 @@ School-scale (≤2 000 users, ~100–200 concurrent). Query-time fan-out and R
 | F14 | crud | fee pay | D1 payment + Razorpay webhook KV idempotency | REST fee status poll | ADR-001 | — |
 | F15 | crud | bus roster/request | bus enrolment + request records | REST bus status poll | ADR-001 | — |
 | F16 | crud | AI invoke (low QPS) | scrubbed provider call + local metadata | REST AI history | ADR-001 | — |
+| F24 | crud | copilot invoke + proposal approve (low QPS) | on-device intent client-side; server proposal store + tool routes; optional scrubbed copy provider | REST copilot thread + inbox | ADR-001 | — |
 | F17 | crud | theme pref | user preference put | REST/local theme read | ADR-001 | — |
 | F18 | crud | home compose | no dedicated write path — reads F6/F19/F20/F21 | REST home briefing compose | ADR-001 | — |
 | F19 | crud | calendar month view | none (reads F6/F11) | REST month attendance poll | ADR-001 | — |

@@ -275,6 +275,20 @@ export type TeacherAnnouncementPage = {
   next_cursor: string | null;
 };
 
+export type AdminAnnouncementInboxSummary = {
+  id: string;
+  title: string;
+  body: string;
+  published_at: string;
+  audience: string;
+  author_display_name?: string;
+};
+
+export type TeacherAnnouncementInboxPage = {
+  data: AdminAnnouncementInboxSummary[];
+  next_cursor: string | null;
+};
+
 export type TeacherAnnouncementCreateResult = {
   announcement: AnnouncementSummary;
   delivered_count: number;
@@ -289,6 +303,10 @@ export type LinkedContactAnnouncementPage = {
 
 export async function listTeacherAnnouncementsMobile(token: string) {
   return apiFetch('/v1/teacher/announcements', { method: 'GET' }, token);
+}
+
+export async function listTeacherAnnouncementInboxMobile(token: string) {
+  return apiFetch('/v1/teacher/announcements/inbox', { method: 'GET' }, token);
 }
 
 export async function createTeacherAnnouncementMobile(
@@ -425,6 +443,56 @@ export async function getLinkedContactMarkDetailMobile(token: string, subjectId:
   return apiFetch(
     `/v1/linked-contact/marks/${encodeURIComponent(subjectId)}`,
     { method: 'GET' },
+    token,
+  );
+}
+
+export type LeaveApplicationStatus = 'pending' | 'approved' | 'rejected';
+
+export type LeaveApplication = {
+  id: string;
+  student_id: string;
+  student_display_name: string;
+  class_name: string;
+  division_name: string;
+  start_date: string;
+  end_date: string;
+  reason: string;
+  status: LeaveApplicationStatus;
+  submitted_at: string;
+  admin_override?: boolean;
+};
+
+export type LeaveApplicationPage = {
+  data: LeaveApplication[];
+};
+
+export async function listLinkedContactLeaveApplicationsMobile(token: string) {
+  return apiFetch('/v1/linked-contact/leave-applications', { method: 'GET' }, token);
+}
+
+export async function createLinkedContactLeaveApplicationMobile(
+  token: string,
+  payload: { start_date: string; end_date: string; reason: string },
+) {
+  return apiFetch('/v1/linked-contact/leave-applications', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }, token);
+}
+
+export async function listTeacherLeaveApplicationsMobile(token: string) {
+  return apiFetch('/v1/teacher/leave-applications?status=pending', { method: 'GET' }, token);
+}
+
+export async function decideTeacherLeaveApplicationMobile(
+  token: string,
+  applicationId: string,
+  decision: 'approve' | 'reject',
+) {
+  return apiFetch(
+    `/v1/teacher/leave-applications/${encodeURIComponent(applicationId)}/decision`,
+    { method: 'POST', body: JSON.stringify({ decision }) },
     token,
   );
 }

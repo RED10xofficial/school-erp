@@ -22,13 +22,12 @@
 - [x] **F8** ClassTeacher class announce — demo approved 2026-07-28
 
 - [x] **F9** Marks & reports publish — demo approved 2026-07-29
+- [x] **F10** Admin announcements — demo approved 2026-08-27
 
 ## Out of scope
 
 - [ ] ~~**F22** Mobile liquid-glass layout redesign~~ — dropped 2026-08-05 (design change ≠ product feature)
 
 ## In progress
-
-- [ ] **F10** Admin announcements
 
 PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.

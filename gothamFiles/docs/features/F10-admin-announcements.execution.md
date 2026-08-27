@@ -8,7 +8,7 @@ Admin publishes school / class / division / student announcements; active Linked
 
 ## Done when
 
-- [AC 1] Admin can create announcements with audience: school | class | division | student.
+- [AC 1] Admin can create announcements with audience: school | class | division | student | all_teachers | teacher.
 - [AC 2] Non-frozen LinkedContacts of targeted students see the announcement.
 - [AC 3] Frozen contacts are skipped; Admin sees skipped/undeliverable count.
 - [AC 4] Non-Admin receives 403 on create.

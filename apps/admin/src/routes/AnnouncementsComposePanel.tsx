@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { FieldSelect } from '../components/FieldSelect';
+import { StudentSearchField } from '../components/StudentSearchField';
 import { Input } from '../components/Input';
 import { SidePanel, SidePanelFooter } from '../components/SidePanel';
 import { FieldLabel } from '../components/FieldLabel';
@@ -12,15 +13,25 @@ import {
   type AdminAnnouncementSummary,
   type AdminAudience,
 } from '../lib/announcements-api';
-import { apiErrorMessage, type ClassWithDivisions, type StudentAdmin } from '../lib/roster-api';
+import type { AnnounceComposePreset } from '../lib/announcements-display';
+import { apiErrorMessage, type ClassWithDivisions, type StudentAdmin, type Teacher } from '../lib/roster-api';
 import { useValidatedForm } from '../hooks/useValidatedForm';
 
-const AUDIENCES: AdminAudience[] = ['school', 'class', 'division', 'student'];
+const AUDIENCES: AdminAudience[] = [
+  'school',
+  'class',
+  'division',
+  'student',
+  'all_teachers',
+  'teacher',
+];
 
 type AnnouncementsComposePanelProps = {
   classes: ClassWithDivisions[];
   students: StudentAdmin[];
+  teachers: Teacher[];
   inReplyTo: AdminAnnouncementSummary | null;
+  preset?: AnnounceComposePreset | null;
   onClose: () => void;
   onPublished: (message: string) => void;
 };
@@ -28,20 +39,25 @@ type AnnouncementsComposePanelProps = {
 export function AnnouncementsComposePanel({
   classes,
   students,
+  teachers,
   inReplyTo,
+  preset,
   onClose,
   onPublished,
 }: AnnouncementsComposePanelProps) {
   const { t } = useTranslation();
   const validation = useValidatedForm();
-  const [audience, setAudience] = useState<AdminAudience>(inReplyTo?.audience ?? 'school');
+  const [audience, setAudience] = useState<AdminAudience>(
+    inReplyTo?.audience ?? preset?.audience ?? 'school',
+  );
   const [classId, setClassId] = useState(inReplyTo?.class_id ?? '');
   const [divisionId, setDivisionId] = useState(inReplyTo?.division_id ?? '');
   const [studentId, setStudentId] = useState(inReplyTo?.student_id ?? '');
+  const [teacherId, setTeacherId] = useState(inReplyTo?.teacher_id ?? '');
   const [title, setTitle] = useState(
-    inReplyTo ? t('admin.announce.correctionTitle', { title: inReplyTo.title }) : '',
+    inReplyTo ? t('admin.announce.correctionTitle', { title: inReplyTo.title }) : preset?.title ?? '',
   );
-  const [body, setBody] = useState('');
+  const [body, setBody] = useState(preset?.body ?? '');
   const [submitting, setSubmitting] = useState(false);
 
   const divisions = useMemo(
@@ -66,6 +82,9 @@ export function AnnouncementsComposePanel({
       if (audience === 'student') {
         rules.push({ key: 'studentId', value: studentId, message: t('admin.announce.error.studentRequired') });
       }
+      if (audience === 'teacher') {
+        rules.push({ key: 'teacherId', value: teacherId, message: t('admin.announce.error.teacherRequired') });
+      }
     }
     if (!validation.validateFields(rules)) return;
 
@@ -80,6 +99,7 @@ export function AnnouncementsComposePanel({
         : {}),
       ...(effectiveAudience === 'division' ? { division_id: inReplyTo?.division_id ?? divisionId } : {}),
       ...(effectiveAudience === 'student' ? { student_id: inReplyTo?.student_id ?? studentId } : {}),
+      ...(effectiveAudience === 'teacher' ? { teacher_id: inReplyTo?.teacher_id ?? teacherId } : {}),
       ...(inReplyTo ? { in_reply_to: inReplyTo.id } : {}),
     };
     const res = await announcementsApi.create(payload);
@@ -135,9 +155,11 @@ export function AnnouncementsComposePanel({
                 setClassId('');
                 setDivisionId('');
                 setStudentId('');
+                setTeacherId('');
                 validation.clearField('classId');
                 validation.clearField('divisionId');
                 validation.clearField('studentId');
+                validation.clearField('teacherId');
               }}
               options={AUDIENCES.map((value) => ({
                 value,
@@ -176,18 +198,38 @@ export function AnnouncementsComposePanel({
               />
             ) : null}
             {audience === 'student' ? (
-              <FieldSelect
+              <StudentSearchField
+                id="student"
                 label={t('admin.announce.field.student')}
+                classes={classes}
+                students={students}
                 value={studentId}
                 onChange={(value) => {
                   setStudentId(value);
                   validation.clearField('studentId');
                 }}
-                options={students.map((s) => ({ value: s.id, label: `${s.name} (${s.admission_no})` }))}
                 emptyMessage={t('admin.announce.noStudents')}
                 error={validation.fieldError('studentId')}
                 highlighted={validation.isHighlighted('studentId')}
                 shakeKey={validation.shakeKey('studentId')}
+              />
+            ) : null}
+            {audience === 'teacher' ? (
+              <FieldSelect
+                label={t('admin.announce.field.teacher')}
+                value={teacherId}
+                onChange={(value) => {
+                  setTeacherId(value);
+                  validation.clearField('teacherId');
+                }}
+                options={teachers.map((teacher) => ({
+                  value: teacher.id,
+                  label: teacher.display_name,
+                }))}
+                emptyMessage={t('admin.announce.noTeachers')}
+                error={validation.fieldError('teacherId')}
+                highlighted={validation.isHighlighted('teacherId')}
+                shakeKey={validation.shakeKey('teacherId')}
               />
             ) : null}
           </>

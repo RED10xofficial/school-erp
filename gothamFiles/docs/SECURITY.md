@@ -69,3 +69,4 @@ Set in Cloudflare Pages `_headers` and Worker middleware:
 | Chat (F7) | XSS sanitize, IDOR on thread_id |
 | Fees (F14) | webhook HMAC, idempotency, atomic ledger |
 | AI (F16) | redaction, consent gate, rate limit |
+| Admin AI copilot (F24) | Admin-only, tool allowlist, proposal HITL, prompt injection guards, on-device STT, no names in model prompts |

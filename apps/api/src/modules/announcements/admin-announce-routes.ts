@@ -43,6 +43,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     class_id?: string;
     division_id?: string;
     student_id?: string;
+    teacher_id?: string;
     in_reply_to?: string;
   };
   try {
@@ -60,6 +61,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     class_id: body.class_id,
     division_id: body.division_id,
     student_id: body.student_id,
+    teacher_id: body.teacher_id,
     in_reply_to: body.in_reply_to,
   });
 

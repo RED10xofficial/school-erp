@@ -29,11 +29,11 @@ Office staff work mainly on the **website**.
 - **Name a primary guardian** when a student is added (required for privacy rules)
 - **Freeze family access** if that primary consent is withdrawn, until a new primary guardian is set
 - **Correct attendance** when needed (with a clear record of who changed what)
-- **Send school announcements** to the whole school, a class, a division, or one student
+- **Send school announcements** to the whole school, a class, a division, one student, all teachers, or one teacher; **fee overdue reminders** when fees are enabled (F25)
 - **Override leave decisions** when the office must step in
 - **Publish the school calendar** (official events families can see)
 - **Offer optional school services** (with capacity and waitlist); payment for those is handled offline / by the office
-- **Manage fees** — create what is owed, record cash paid at the office
+- **Manage fees** — create what is owed, record cash paid at the office; **send fee reminders** to overdue families (F25, with F14)
 - **Manage buses** — routes and stops, and approve family requests to join or change a bus (no live GPS tracking)
 - **Name the year’s exams** so teachers publish marks against a shared list
 
@@ -50,6 +50,7 @@ Teachers work mainly on the **mobile app**.
 - **Mark today’s attendance** for your main class
 - **Fix a mistake** later — the change is logged and families can be notified again
 - **Send a class announcement** to your class only
+- **Read announcements from the school office** (staff messages)
 - **Approve or reject leave** requests from parents
 - **See an overview of marks** for your class
 

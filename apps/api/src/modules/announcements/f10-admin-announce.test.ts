@@ -197,6 +197,21 @@ async function parentSession(env: ReturnType<typeof createEnv>, email: string) {
   return auth;
 }
 
+async function teacherSession(env: ReturnType<typeof createEnv>, email: string) {
+  const auth = await loginMobile(env, email);
+  const mode = await app.request(
+    '/v1/mode',
+    {
+      method: 'POST',
+      headers: jsonHeaders(auth),
+      body: JSON.stringify({ mode: 'Teacher' }),
+    },
+    env,
+  );
+  expect(mode.status).toBe(200);
+  return auth;
+}
+
 async function createAdminAnnouncement(
   admin: Record<string, string>,
   env: ReturnType<typeof createEnv>,
@@ -440,5 +455,61 @@ describe('F10 Admin announcements', () => {
     expect(page.data.some((a) => a.id === corrBody.announcement.id && a.in_reply_to === origId)).toBe(
       true,
     );
+  });
+
+  it('F10-teacher: Admin can announce to all teachers and a teacher inbox receives it.', async () => {
+    const fx = await seedClass(env, 'ADM-F10-TEACH-ALL');
+    const teacher = await createTeacher(fx.admin, env, 'teacher.all@classsync.school');
+    const teacherAuth = await teacherSession(env, teacher.email);
+
+    const created = await createAdminAnnouncement(fx.admin, env, {
+      title: 'Staff meeting',
+      body: 'Friday 3pm in the hall.',
+      audience: 'all_teachers',
+    });
+    expect(created.status).toBe(201);
+    const body = (await created.json()) as CreateResult;
+    expect(body.delivered_count).toBeGreaterThanOrEqual(1);
+
+    const inbox = await app.request('/v1/teacher/announcements/inbox', { headers: teacherAuth }, env);
+    expect(inbox.status).toBe(200);
+    const page = (await inbox.json()) as { data: Array<{ id: string; title: string }> };
+    expect(page.data.some((row) => row.id === body.announcement.id)).toBe(true);
+  }, 60_000);
+
+  it('F10-teacher: Admin can announce to one teacher; other teachers do not see it.', async () => {
+    const fx = await seedClass(env, 'ADM-F10-TEACH-ONE');
+    const teacherA = await createTeacher(fx.admin, env, 'teacher.a@classsync.school');
+    const teacherB = await createTeacher(fx.admin, env, 'teacher.b@classsync.school');
+    const authA = await teacherSession(env, teacherA.email);
+    const authB = await teacherSession(env, teacherB.email);
+
+    const created = await createAdminAnnouncement(fx.admin, env, {
+      title: 'Private note',
+      body: 'Please see the office.',
+      audience: 'teacher',
+      teacher_id: teacherA.id,
+    });
+    expect(created.status).toBe(201);
+    const body = (await created.json()) as CreateResult;
+    expect(body.delivered_count).toBe(1);
+
+    const inboxA = await app.request('/v1/teacher/announcements/inbox', { headers: authA }, env);
+    const inboxB = await app.request('/v1/teacher/announcements/inbox', { headers: authB }, env);
+    const pageA = (await inboxA.json()) as { data: Array<{ id: string }> };
+    const pageB = (await inboxB.json()) as { data: Array<{ id: string }> };
+    expect(pageA.data.some((row) => row.id === body.announcement.id)).toBe(true);
+    expect(pageB.data.some((row) => row.id === body.announcement.id)).toBe(false);
+  }, 90_000);
+
+  it('F10-teacher: invalid teacher audience reference returns 422.', async () => {
+    const fx = await seedClass(env, 'ADM-F10-TEACH-422');
+    const res = await createAdminAnnouncement(fx.admin, env, {
+      title: 'Bad teacher',
+      body: 'Should fail.',
+      audience: 'teacher',
+      teacher_id: 'teacher_does_not_exist',
+    });
+    expect(res.status).toBe(422);
   });
 });

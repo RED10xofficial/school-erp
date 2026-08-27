@@ -66,7 +66,7 @@ phases:
 
   prd:
     status: done
-    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21]
+    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F24]
 
   architecture:
     status: done
@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F10
+current_feature: F11
 
 milestones:
   - id: M0
@@ -139,8 +139,8 @@ milestones:
     name: Fees and bus
     features: [F14, F15]
   - id: M4
-    name: AI assistant
-    features: [F16]
+    name: AI suite (jackpot)
+    features: [F16, F24]
 
 features:
   - id: F1
@@ -335,20 +335,38 @@ features:
     tests: true
     backend: true
     observability: true
-    demo_approved: false
+    frontend: true
+    demo_approved: true
     notes:
       - "sub-0: Bruce proceed 2026-08-05 — intent lock; screen map + execution packet"
       - "sub-1: OpenAPI f10.yaml — admin create/list + parent feed extend; swagger-cli valid"
       - "sub-2: AC tests red — f10-admin-announce.test.ts (auth + AC1–7)"
       - "sub-3: admin create/list + parent feed scopes; 8/8 AC + 85 API tests green"
       - "sub-3.5: INFO/ERROR + admin_announce.create / create_denied audit"
+      - "sub-4: overview dashboard + history tab; compose presets; teacher inbox; student search"
+      - "sub-4 verify: f10-admin-announce 11/11 green; admin typecheck PASS"
+      - "sub-5: Bruce demo approved 2026-08-27 — overview dashboard + history tab"
+      - "sub-5.1: Bruce commit gate 2026-08-27 — ROADMAP + CHANGELOG + feature commit"
   - id: F11
     name: Leave applications
     type: product
     status: pending
     risk: medium
     milestone: M2
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    frontend: true
     demo_approved: false
+    notes:
+      - "sub-0: Bruce proceed 2026-08-27 — intent lock"
+      - "sub-1: OpenAPI f11.yaml + execution packet"
+      - "sub-2: AC tests f11-leave.test.ts 8/8 green"
+      - "sub-3: leave module + attendance sync on approve"
+      - "sub-4: admin /admin/leave + mobile parent/teacher leave screens"
   - id: F12
     name: School calendar & teacher notes
     type: product
@@ -370,6 +388,13 @@ features:
     risk: medium
     milestone: M3
     demo_approved: false
+  - id: F25
+    name: Smart announcement segments
+    type: product
+    status: pending
+    risk: medium
+    milestone: M3
+    demo_approved: false
   - id: F15
     name: Bus roster & requests
     type: product
@@ -383,6 +408,14 @@ features:
     status: pending
     risk: medium
     milestone: M4
+    demo_approved: false
+  - id: F24
+    name: Admin AI copilot
+    type: product
+    status: pending
+    risk: high
+    milestone: M4
+    spike: true
     demo_approved: false
   - id: F17
     name: Appearance theme switcher
@@ -689,7 +722,7 @@ interview:
       status: resolved
     - q: 18
       asked: "Admin announcements — audience model?"
-      answer: "A — Admin school/class/division/student; ClassTeacher main class"
+      answer: "A — Admin school/class/division/student/teachers; ClassTeacher main class; custom groups → F23"
       status: resolved
     - q: 19
       asked: "Extra services opt-in model?"

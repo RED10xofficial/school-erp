@@ -13,7 +13,13 @@ function jsonHeaders(): HeadersInit {
   return { 'Content-Type': 'application/json' };
 }
 
-export type AdminAudience = 'school' | 'class' | 'division' | 'student';
+export type AdminAudience =
+  | 'school'
+  | 'class'
+  | 'division'
+  | 'student'
+  | 'all_teachers'
+  | 'teacher';
 
 export type AdminAnnouncementSummary = {
   id: string;
@@ -24,6 +30,7 @@ export type AdminAnnouncementSummary = {
   class_id: string | null;
   division_id: string | null;
   student_id: string | null;
+  teacher_id: string | null;
   in_reply_to: string | null;
   author_user_id: string;
   author_display_name?: string;
@@ -41,6 +48,7 @@ export type CreateAdminAnnouncementRequest = {
   class_id?: string;
   division_id?: string;
   student_id?: string;
+  teacher_id?: string;
   in_reply_to?: string;
 };
 

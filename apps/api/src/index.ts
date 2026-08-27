@@ -77,6 +77,7 @@ import {
 } from './modules/announcements/admin-announce-routes';
 import {
   getLinkedContactAnnouncementsRoute,
+  getTeacherAnnouncementInboxRoute,
   getTeacherAnnouncementsRoute,
   postTeacherAnnouncementRoute,
 } from './modules/announcements/routes';
@@ -247,6 +248,7 @@ app.post(
 );
 
 app.get('/v1/teacher/announcements', ...teacherAttendance, getTeacherAnnouncementsRoute);
+app.get('/v1/teacher/announcements/inbox', ...teacherAttendance, getTeacherAnnouncementInboxRoute);
 app.post(
   '/v1/teacher/announcements',
   ...teacherAttendance,

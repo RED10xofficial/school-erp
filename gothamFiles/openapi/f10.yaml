@@ -161,7 +161,7 @@ components:
   schemas:
     AdminAudience:
       type: string
-      enum: [school, class, division, student]
+      enum: [school, class, division, student, all_teachers, teacher]
 
     CreateAdminAnnouncementRequest:
       type: object
@@ -186,6 +186,9 @@ components:
         student_id:
           type: string
           description: Required when audience is student
+        teacher_id:
+          type: string
+          description: Required when audience is teacher
         in_reply_to:
           type: string
           description: Original announcement id for correction follow-up (AC 7)
@@ -219,6 +222,9 @@ components:
           type: string
           nullable: true
         student_id:
+          type: string
+          nullable: true
+        teacher_id:
           type: string
           nullable: true
         in_reply_to:

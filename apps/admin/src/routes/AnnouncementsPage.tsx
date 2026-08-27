@@ -1,60 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
-import { MessageSquareReply } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
-import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
-import {
-  DataTable,
-  PageHeader,
-  PageLayout,
-  TableEmptyRow,
-  TableHead,
-  TableHeadCell,
-  TableSkeletonRows,
-} from '../components/PageLayout';
-import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
+import { PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
 import type { MeUser } from '../lib/auth-api';
 import { announcementsApi, type AdminAnnouncementSummary } from '../lib/announcements-api';
-import { rosterApi, type ClassWithDivisions, type StudentAdmin } from '../lib/roster-api';
+import {
+  audienceScopeLabel,
+  summarizeAnnouncements,
+  type AnnounceComposePreset,
+} from '../lib/announcements-display';
+import { matchesTableSearch } from '../lib/table-search';
+import { rosterApi, type ClassWithDivisions, type StudentAdmin, type Teacher } from '../lib/roster-api';
 import { AnnouncementsComposePanel } from './AnnouncementsComposePanel';
+import { AnnouncementsHistoryTab } from './AnnouncementsHistoryTab';
+import { AnnouncementsOverviewTab } from './AnnouncementsOverviewTab';
 
 type AnnouncementsPageProps = { user: MeUser; onLogout: () => void };
+type AnnounceTab = 'overview' | 'history';
 
-function formatWhen(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function audienceScopeLabel(
-  row: AdminAnnouncementSummary,
-  classes: ClassWithDivisions[],
-  students: StudentAdmin[],
-  t: (key: string, opts?: Record<string, string>) => string,
-) {
-  if (row.audience === 'school') return t('admin.announce.audience.school');
-  const cls = classes.find((c) => c.id === row.class_id);
-  if (row.audience === 'class') {
-    return cls ? t('admin.announce.scope.class', { name: cls.name }) : row.class_id ?? '—';
-  }
-  const div = cls?.divisions.find((d) => d.id === row.division_id);
-  if (row.audience === 'division') {
-    return div && cls
-      ? t('admin.announce.scope.division', { className: cls.name, divisionName: div.name })
-      : row.division_id ?? '—';
-  }
-  const student = students.find((s) => s.id === row.student_id);
-  return student ? student.name : row.student_id ?? '—';
-}
+const LIST_LIMIT = 50;
 
 export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
   const { t } = useTranslation();
+  const [tab, setTab] = useState<AnnounceTab>('overview');
   const [items, setItems] = useState<AdminAnnouncementSummary[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,8 +32,27 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [correctTarget, setCorrectTarget] = useState<AdminAnnouncementSummary | null | undefined>(undefined);
+  const [composePreset, setComposePreset] = useState<AnnounceComposePreset | null>(null);
   const [classes, setClasses] = useState<ClassWithDivisions[]>([]);
   const [students, setStudents] = useState<StudentAdmin[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [search, setSearch] = useState('');
+
+  const filteredItems = useMemo(
+    () =>
+      items.filter((row) =>
+        matchesTableSearch(
+          search,
+          row.title,
+          row.body,
+          audienceScopeLabel(row, classes, students, teachers, t),
+          row.author_display_name,
+        ),
+      ),
+    [classes, items, search, students, teachers, t],
+  );
+
+  const stats = useMemo(() => summarizeAnnouncements(items), [items]);
 
   const loadPage = useCallback(async (cursor?: string | null, append = false) => {
     if (append) setLoadingMore(true);
@@ -71,7 +60,7 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
       setLoading(true);
       setError(null);
     }
-    const res = await announcementsApi.list(cursor);
+    const res = await announcementsApi.list(cursor, LIST_LIMIT);
     if (!res.ok) {
       setError(t('admin.announce.error.load'));
       setLoading(false);
@@ -92,19 +81,35 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
     void rosterApi.listStudents().then((res) => {
       if (res.ok) setStudents(res.body.items);
     });
+    void rosterApi.listTeachers().then((res) => {
+      if (res.ok) setTeachers(res.body.items);
+    });
   }, [loadPage]);
 
   const composeOpen = correctTarget !== undefined;
+
+  function openCompose(preset?: AnnounceComposePreset) {
+    setCorrectTarget(null);
+    setComposePreset(preset ?? null);
+  }
+
+  function openCorrection(row: AdminAnnouncementSummary) {
+    setCorrectTarget(row);
+    setComposePreset(null);
+  }
+
+  function closeCompose() {
+    setCorrectTarget(undefined);
+    setComposePreset(null);
+  }
 
   return (
     <AppShell user={user} onLogout={onLogout}>
       <PageLayout>
         <PageHeader
           title={t('admin.announce.title')}
-          subtitle={t('admin.announce.subtitle')}
-          action={
-            <Button onClick={() => setCorrectTarget(null)}>{t('admin.announce.compose')}</Button>
-          }
+          subtitle={t('admin.announce.dashboard.subtitle')}
+          action={<Button onClick={() => openCompose()}>{t('admin.announce.compose')}</Button>}
         />
         {error ? <ErrorState message={error} onRetry={() => void loadPage()} /> : null}
         {success ? (
@@ -115,80 +120,83 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
             {success}
           </p>
         ) : null}
-        <DataTable>
-          <TableHead>
-            <tr>
-              <TableHeadCell>{t('admin.announce.col.title')}</TableHeadCell>
-              <TableHeadCell>{t('admin.announce.col.audience')}</TableHeadCell>
-              <TableHeadCell>{t('admin.announce.col.published')}</TableHeadCell>
-              <TableHeadCell className="w-12">
-                <span className="sr-only">{t('admin.announce.rowActions')}</span>
-              </TableHeadCell>
-            </tr>
-          </TableHead>
-          <tbody>
-            {loading ? (
-              <TableSkeletonRows columns={4} rows={5} />
-            ) : items.length === 0 ? (
-              <TableEmptyRow
-                colSpan={4}
-                message={t('admin.announce.empty')}
-                actionLabel={t('admin.announce.compose')}
-                onAction={() => setCorrectTarget(null)}
-              />
-            ) : (
-              items.map((row) => (
-                <tr key={row.id} className="border-b border-border/60 last:border-0">
-                  <td className="px-4 py-3 align-top">
-                    <div className="flex flex-col gap-1">
-                      <span className="font-medium text-text">{row.title}</span>
-                      <p className="line-clamp-2 text-sm text-muted-foreground">{row.body}</p>
-                      {row.in_reply_to ? (
-                        <Badge tone="muted">{t('admin.announce.correction')}</Badge>
-                      ) : null}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 align-top text-sm text-muted-foreground">
-                    {audienceScopeLabel(row, classes, students, t)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 align-top text-sm text-muted-foreground">
-                    {formatWhen(row.published_at)}
-                  </td>
-                  <td className="px-4 py-3 align-top">
-                    <TableRowActionsMenu
-                      triggerLabel={t('admin.announce.actionsFor', { title: row.title })}
-                      actions={[
-                        {
-                          id: 'correct',
-                          label: t('admin.announce.correct'),
-                          icon: MessageSquareReply,
-                          onSelect: () => setCorrectTarget(row),
-                        },
-                      ]}
-                    />
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </DataTable>
-        {nextCursor ? (
-          <div className="flex justify-center">
-            <Button variant="secondary" disabled={loadingMore} onClick={() => void loadPage(nextCursor, true)}>
-              {loadingMore ? t('roster.loading') : t('admin.announce.loadMore')}
-            </Button>
+
+        <PageSurface className="p-1">
+          <div
+            role="tablist"
+            aria-label={t('admin.announce.tab.label')}
+            className="flex gap-1"
+          >
+            {(['overview', 'history'] as const).map((value) => {
+              const selected = tab === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  id={`announce-tab-${value}`}
+                  aria-selected={selected}
+                  aria-controls={`announce-panel-${value}`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setTab(value)}
+                  className={
+                    selected
+                      ? 'rounded-md bg-primary-muted px-4 py-2 text-sm font-medium text-primary'
+                      : 'rounded-md px-4 py-2 text-sm text-muted-foreground transition-colors duration-[var(--duration-fast)] hover:bg-surface-sunken hover:text-text'
+                  }
+                >
+                  {t(`admin.announce.tab.${value}`)}
+                </button>
+              );
+            })}
           </div>
-        ) : null}
+        </PageSurface>
+
+        <div
+          role="tabpanel"
+          id={`announce-panel-${tab}`}
+          aria-labelledby={`announce-tab-${tab}`}
+        >
+          {tab === 'overview' ? (
+            <AnnouncementsOverviewTab
+              loading={loading}
+              stats={stats}
+              classes={classes}
+              students={students}
+              teachers={teachers}
+              onCompose={openCompose}
+              onViewHistory={() => setTab('history')}
+            />
+          ) : (
+            <AnnouncementsHistoryTab
+              items={items}
+              filteredItems={filteredItems}
+              loading={loading}
+              loadingMore={loadingMore}
+              nextCursor={nextCursor}
+              search={search}
+              onSearchChange={setSearch}
+              classes={classes}
+              students={students}
+              teachers={teachers}
+              onCompose={() => openCompose()}
+              onCorrect={openCorrection}
+              onLoadMore={() => void loadPage(nextCursor, true)}
+            />
+          )}
+        </div>
       </PageLayout>
 
       {composeOpen ? (
         <AnnouncementsComposePanel
           classes={classes}
           students={students}
+          teachers={teachers}
           inReplyTo={correctTarget}
-          onClose={() => setCorrectTarget(undefined)}
+          preset={composePreset}
+          onClose={closeCompose}
           onPublished={(message) => {
-            setCorrectTarget(undefined);
+            closeCompose();
             setSuccess(message);
             void loadPage();
           }}
