@@ -337,6 +337,7 @@ features:
     observability: true
     frontend: true
     demo_approved: true
+    git_committed: true
     notes:
       - "sub-0: Bruce proceed 2026-08-05 — intent lock; screen map + execution packet"
       - "sub-1: OpenAPI f10.yaml — admin create/list + parent feed extend; swagger-cli valid"
