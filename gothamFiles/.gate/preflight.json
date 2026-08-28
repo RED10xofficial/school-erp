@@ -1,21 +1,21 @@
 {
-  "at": "2026-08-28T09:50:40.507Z",
+  "at": "2026-08-28T12:57:41.556Z",
   "activation": "lean",
   "phase": "feature_loop",
-  "feature": "F12",
+  "feature": "F13",
   "sub_step": "0",
   "preflight_max": 5,
-  "playbook": ".cursor/skills/alfred/design-sweep.md",
+  "playbook": "gothamFiles/.gate/playbook-current.md",
   "files": [
-    "gothamFiles/.gate/design-sweep.json",
-    "project-status.yml",
-    "gothamFiles/docs/DESIGN.md",
+    "gothamFiles/.gate/STATE.md",
+    "gothamFiles/docs/features/F13-extra-services.md",
     "gothamFiles/docs/DESIGN_SYSTEM.md",
-    "gothamFiles/docs/DESIGN-TOKENS.md"
+    "gothamFiles/docs/DESIGN.md",
+    ".cursor/skills/alfred/playbook-i18n.md"
   ],
   "file_slices": [
     {
-      "path": "gothamFiles/docs/features/F12-calendar.md",
+      "path": "gothamFiles/docs/features/F13-extra-services.md",
       "sections": [
         "## Acceptance Criteria",
         "## User stories"
@@ -42,7 +42,7 @@
   "skill_slices": [],
   "secondary_budget_bytes": 64000,
   "secondary_budget_applied": 64000,
-  "secondary_bytes": 20317,
+  "secondary_bytes": 17131,
   "secondary_over_budget": false,
   "secondary_warnings": [],
   "orientation_path": "gothamFiles/.gate/orientation.json",

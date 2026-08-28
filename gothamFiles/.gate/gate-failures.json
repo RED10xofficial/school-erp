@@ -6,14 +6,14 @@
       "last": "2026-08-05T15:19:42.076Z"
     },
     "a8ebc1ac0c743595": {
-      "count": 623,
+      "count": 657,
       "message": "F1: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-28T11:19:05.980Z"
+      "last": "2026-08-28T12:53:19.093Z"
     },
     "ab8cf7117cf46c2c": {
-      "count": 198,
+      "count": 232,
       "message": "F2: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-28T11:19:05.987Z"
+      "last": "2026-08-28T12:53:19.155Z"
     },
     "de996e70b2f10d41": {
       "count": 232,
@@ -31,9 +31,9 @@
       "last": "2026-08-26T15:12:28.801Z"
     },
     "382ed7f423596526": {
-      "count": 363,
+      "count": 397,
       "message": "F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
-      "last": "2026-08-28T11:19:05.984Z"
+      "last": "2026-08-28T12:53:19.129Z"
     },
     "66c24e55e290189d": {
       "count": 5,
@@ -66,19 +66,19 @@
       "last": "2026-08-26T15:12:28.920Z"
     },
     "0b95ee6e6838284f": {
-      "count": 3,
+      "count": 11,
       "message": "F1: verify evidence is for F2, not F1",
-      "last": "2026-08-26T15:14:15.621Z"
+      "last": "2026-08-28T12:26:56.244Z"
     },
     "d4e19f8988c79758": {
-      "count": 1,
+      "count": 3,
       "message": "F2: query_review required when backend + database — run query review at sub-step 3 (engineering-gates §9.1)",
-      "last": "2026-08-26T15:14:15.641Z"
+      "last": "2026-08-28T11:40:41.017Z"
     },
     "e2230ad8fa205b4b": {
-      "count": 1,
+      "count": 9,
       "message": "F3: verify evidence is for F2, not F3",
-      "last": "2026-08-26T15:14:15.642Z"
+      "last": "2026-08-28T12:26:56.256Z"
     },
     "03ec6246af8a8453": {
       "count": 43,
@@ -94,6 +94,51 @@
       "count": 74,
       "message": "F25: missing from Feature architecture registry",
       "last": "2026-08-28T04:06:22.753Z"
+    },
+    "299825fff58b7f40": {
+      "count": 2,
+      "message": "F2: verify evidence is for F1, not F2",
+      "last": "2026-08-28T12:17:49.377Z"
+    },
+    "d8fc85bce4cfcbc0": {
+      "count": 2,
+      "message": "F2: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
+      "last": "2026-08-28T12:17:49.517Z"
+    },
+    "0bc21459b933ee61": {
+      "count": 1,
+      "message": "F3: verify evidence is for F1, not F3",
+      "last": "2026-08-28T12:17:49.518Z"
+    },
+    "d435554567926b04": {
+      "count": 7,
+      "message": "F3: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
+      "last": "2026-08-28T12:26:56.263Z"
+    },
+    "07e65bca8a1bf01c": {
+      "count": 2,
+      "message": "F1: verify evidence is for F3, not F1",
+      "last": "2026-08-28T12:57:40.676Z"
+    },
+    "06dea839dda36405": {
+      "count": 2,
+      "message": "F2: verify evidence is for F3, not F2",
+      "last": "2026-08-28T12:57:40.722Z"
+    },
+    "55e56f00f43c63c4": {
+      "count": 3,
+      "message": "F4: verify evidence is for F3, not F4",
+      "last": "2026-08-28T12:58:54.117Z"
+    },
+    "affcdd953df021ff": {
+      "count": 1,
+      "message": "F4: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
+      "last": "2026-08-28T12:58:54.167Z"
+    },
+    "778a3476e5c2d070": {
+      "count": 1,
+      "message": "F4: query_review required when backend + database — run query review at sub-step 3 (engineering-gates §9.1)",
+      "last": "2026-08-28T12:58:54.171Z"
     }
   }
 }

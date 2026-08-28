@@ -1,6 +1,6 @@
 # Playbook (compiled)
 
-> Fox sub-step 4 only — full shard: `.cursor/skills/alfred/playbook-feature-loop.md`
+> Fox sub-step 0 only — full shard: `.cursor/skills/alfred/playbook-feature-loop.md`
 
 ## Prerequisites (hard stop — Fox enforces)
 
@@ -11,48 +11,42 @@ Alfred must **not** write scaffold, folders, `package.json`, or product code unt
 | Discovery | `phases.discovery.status: done` · `FEATURE_LIST.md` exists · **F1 = foundation** |
 | Open questions | `OPEN_QUESTIONS.md` has
 
-### Sub-step 4 — Frontend loop
+### Sub-step 0 — Design prep (stack-native — no HTML throwaways)
 
-*"The interface is what Master Bruce shows the world. Make it count."*
+*"The interface intent is decided before the foundation, Master Bruce. We build it once in React — not twice in HTML."*
 
-**Skip when:** `project.type: api / cli / library` OR this specific feature has no screen ACs (pure backend endpoint, background job, webhook handler). Set `features[FN].frontend: skipped` in yaml — not false.
+**Skip when:** no UI delivery surface (`delivery_surfaces` lacks `web`/`mobile`/`desktop`, or type is api/cli/library-only) OR PRD has no `## Screens` ACs (feature is backend-only with no user-facing surface). Set `features[FN].design: skipped` in yaml.
 
-**Patrol mode** (same as sub-step 2): `sequential_dispatch: true` → implement pending frontend tasks in this chat one at a time (no Task fan-out); `Fox --tasks --pass Tn` after each. Else when `wave_opportunity` set → one fresh Task per pending entry → `--pass` → `--wave-barrier` (auto on last pass).
+**Executor:** **Stephanie Brown** — briefing in `robins.md`. Alfred synthesises when she reports back.
+
+Read **`design-tone.md`** (Steps 5–6). **Do not** create HTML mockups. Map screens in PRD; visual approval happens at demo (sub-step 5).
+
+**When `design_sources.images[]` or refs exist under `gothamFiles/design/refs/`:** load **`design-image-import.md` first** — persist uploads → triage → fidelity ask → deep extract → write `gothamFiles/.gate/FN-image-map.json` → map PRD screens.
 
 ```
-Alfred, read @gothamFiles/docs/features/FN-[name].md @gothamFiles/openapi/fN.yaml @gothamFiles/docs/DESIGN_SYSTEM.md @gothamFiles/docs/DESIGN-TOKENS.md @gothamFiles/docs/CONSTRAINTS.md
-(After architecture: use @.agents/skills/[project]/SKILL.md)
+Alfred, read @.cursor/skills/alfred/design-tone.md @.cursor/skills/alfred/design-image-import.md @gothamFiles/docs/DESIGN.md
+       @gothamFiles/docs/features/FN-[name].md @gothamFiles/docs/DESIGN_SYSTEM.md
+       @.cursor/skills/impeccable/SKILL.md   # when impeccable_required (default)
 
-Before implementing: read `context7.md` → query Context7 MCP for the selected UI framework, styling system, router, state library, etc. if MCP available.
-When the selected stack uses Tailwind, read `.cursor/rules/tailwind-design.mdc` — Tailwind v4 default, semantic tokens only.
+For each screen implied by acceptance criteria:
+1. Update PRD screens: field — route + DESIGN_SYSTEM components + linked ACs (design-tone.md Step 5)
+2. **No Figma / sparse references:** run `/impeccable shape <feature>` — confirm UX brief before intent lock. Do not invent screens from generic SaaS templates.
+3. High visual risk only: optional dev preview route with real React components + @theme tokens — not HTML
+4. Flag any AC with no matching screen element
 
-Implement FN frontend — **primary design surface** (selected project stack; no throwaway mockups):
-- Screens and UI units for FN only — per PRD screens: mapping
-- Keep handwritten source files at or below 300 lines; split by responsibility before the limit
-- One primary UI unit per file using the selected framework's native convention (component, view, widget, screen, page, or equivalent), including private helpers
-- **Follow CONSTRAINTS.md:** feature-sliced structure, state library, Tailwind v4 CSS-first + `@theme` tokens
-- Use DESIGN_SYSTEM components throughout — no one-off primitives per screen
-- **No hardcoded styling:** no arbitrary values (`pt-[10px]`), no raw palette (`bg-red-500`), no inline hex — tokens only
-- API calls matching gothamFiles/openapi/fN.yaml exactly — no invented endpoints
-- Follow DESIGN_SYSTEM.md: layout, components, spacing, patterns
-- `{/* AC-N: description */}` comments on blocks tied to acceptance criteria
-- Loading, error, and empty states for every async operation
-- WCAG level from NFR.md — apply to all interactive elements
-- If NFR.md i18n = Y: all user-visible strings must use the i18n library — no hardcoded text
+If Bruce provides Figma URLs: record in screens: field; skip mockups; still load Impeccable for anti-slop at build.
 
-Alfred, flag any API call not in gothamFiles/openapi/fN.yaml.
-Alfred, flag any hardcoded Tailwind value or missing token.
-Alfred, flag any hardcoded string if i18n = Y.
-No screens for other features.
-Stop when: build passes and smoke test for FN is green.
+Update project-status.yml features[FN].design: true when screen mapping is complete.
 
-**Impeccable audit (mandatory when impeccable_required — default):**
-1. Load @.cursor/skills/impeccable/SKILL.md → `/impeccable audit` on FN screens/routes
-2. Fix P0/P1 findings (or rework via polish/typeset/colorize/layout)
-3. Stamp: `node scripts/alfred-fox.mjs --impeccable-audit --feature FN --verdict PASS --summary "one line"`
-Do not set frontend: true without the audit stamp when impeccable_required — Fox design-gate blocks demo.
+**Intent lock (before sub-step 1):**
+1. Five-bullet reflect-back to Bruce: what · who · done-when · out of scope · security touch
+2. Write `gothamFiles/docs/reflect-back/FN-reflect-back.md` (Fox gate requires disk file)
+3. Bruce *proceed* or one correction — then set `requirements_clarity: pass`
+4. Write `gothamFiles/docs/features/FN-[name].execution.md` from template (`templates/FN.execution.md.stub`) — LEAN loops `@` this instead of full PRD when present
+5. Set `execution_doc: true` in yaml
 
-Update project-status.yml features[FN].frontend: true
+Visual sign-off: demo sub-step 5 — Bruce patches via design-tone.md Step 6.
+Optional: gothamFiles/.approvals/FN.design after Bruce approves at demo.
 ```
 
 ---

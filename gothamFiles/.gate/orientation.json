@@ -1,5 +1,5 @@
 {
-  "at": "2026-08-28T09:50:34.833Z",
+  "at": "2026-08-28T12:55:22.092Z",
   "mode": "RESUME",
   "engagement_mode": "greenfield",
   "devops_required": true,
@@ -51,9 +51,9 @@
   },
   "dual_track_freeze_offer": false,
   "design_sweep": {
-    "active": true,
-    "status": "active",
-    "stage": "propagate",
+    "active": false,
+    "status": "done",
+    "stage": "done",
     "tier": "L3",
     "brief": "Mobile glassmorphism reskin from Bruce refs (splash, login, child select, parent home) + teal/cream token system. Admin web unchanged. No new F-id. Pause F10.4 until direction lock.",
     "path": "gothamFiles/.gate/design-sweep.json",
@@ -70,11 +70,11 @@
       "F20",
       "F21"
     ],
-    "screens_done": 16,
-    "screens_pending": 7,
+    "screens_done": 23,
+    "screens_pending": 0,
     "reference_screens": 4,
     "checkpoint_every": 3,
-    "bruce_next": "Checkpoint 16/23. Say continue for parent-more, teacher-attendance, teacher-announce-list.",
+    "bruce_next": "Design sweep complete (23/23). Approve on device, then resume feature loop (F10.4 / Fox verify).",
     "bruce_action": null
   },
   "incident_prior_engagement": null,
@@ -88,7 +88,7 @@
   "cr_approved": false,
   "bau_queue_depth": 0,
   "phase": "feature_loop",
-  "feature": "F12",
+  "feature": "F13",
   "sub_step": "0",
   "track": "oracle",
   "complexity": "enterprise",
@@ -245,7 +245,7 @@
     },
     {
       "level": "fail",
-      "message": "F2: query_review required when backend + database — run query review at sub-step 3 (engineering-gates §9.1)"
+      "message": "F3: source changed since last verify — re-run Fox --verify"
     }
   ],
   "parallel_opportunity": null,
@@ -256,7 +256,7 @@
   "wave_auto_dispatch": false,
   "rework": null,
   "demo_rejections": {
-    "feature": "F12",
+    "feature": "F13",
     "count": 0,
     "events": []
   },
@@ -390,7 +390,7 @@
   "max_parallel_tasks": 1,
   "sequential_dispatch": true,
   "adversarial_review": "inline",
-  "status_mtime": 1787905227959.8276,
+  "status_mtime": 1787919924016.144,
   "session_sub_step_count": 0,
   "recommend_fresh_chat": false,
   "superpowers_strict": true,
@@ -418,8 +418,8 @@
   "auto_track_applied": false,
   "loop_mode": "bat-loop",
   "context_quality": "PEAK",
-  "context_bytes": 0,
-  "context_tokens": 0,
+  "context_bytes": 51770,
+  "context_tokens": 12943,
   "context_signal": "OK",
   "context_warn_at": 50000,
   "context_rotate_at": 60000,
@@ -451,24 +451,24 @@
   "project_workflow_progress": 59,
   "workflow_current": {
     "type": "feature_sub_step",
-    "id": "F12.0",
+    "id": "F13.0",
     "label": "Design prep — PRD screen mapping (sub-step 0)",
-    "feature": "F12",
+    "feature": "F13",
     "sub_step": "0",
     "status": "in_progress"
   },
   "workflow_active": [
     {
       "type": "feature_sub_step",
-      "id": "F12.0",
+      "id": "F13.0",
       "label": "Design prep — PRD screen mapping (sub-step 0)",
-      "feature": "F12",
+      "feature": "F13",
       "sub_step": "0",
       "status": "in_progress"
     }
   ],
   "workflow_next": {
-    "id": "F12.1",
+    "id": "F13.1",
     "sub_step": "1",
     "field": "openapi",
     "label": "OpenAPI contract (sub-step 1)",
@@ -476,7 +476,7 @@
   },
   "workflow_up_next": [
     {
-      "id": "F12.1",
+      "id": "F13.1",
       "sub_step": "1",
       "field": "openapi",
       "label": "OpenAPI contract (sub-step 1)",
@@ -689,7 +689,7 @@
     "configured": true,
     "indexed": true,
     "project": "Users-anuj-Projects-SchoolErp-school-erp",
-    "node_count": 19050,
+    "node_count": 19085,
     "ready": true,
     "rule_exists": true,
     "launcher_path": "scripts/alfred-cbm-launch.mjs",
@@ -713,7 +713,7 @@
       "configured": true,
       "indexed": true,
       "project": "Users-anuj-Projects-SchoolErp-school-erp",
-      "node_count": 19050,
+      "node_count": 19085,
       "ready": true,
       "rule_exists": true,
       "launcher_path": "scripts/alfred-cbm-launch.mjs",
@@ -823,7 +823,7 @@
   "graph_topology_reasons": null,
   "graph_repair_required": false,
   "graph_repair_steps": null,
-  "graph_id": "F12",
+  "graph_id": "F13",
   "graph_run_id": null,
   "org_graph_source": null,
   "graph_health": null,
@@ -833,14 +833,14 @@
     "by_tier": {},
     "by_kind": {},
     "over_budget": [],
-    "graph_id": "F12",
+    "graph_id": "F13",
     "run_id": null
   },
   "graph_pre_demo": null,
   "cookbook_requested": false,
   "cookbook_part": null,
   "cookbook_load": null,
-  "context_fingerprint": "c6bc4410d632",
+  "context_fingerprint": "8d5b4dea6668",
   "patrol_state": "gothamFiles/.gate/STATE.md",
   "workflow_checklist_path": "gothamFiles/.gate/workflow-checklist.md",
   "workflow_checklist_summary": [

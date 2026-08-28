@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-08-28T11:22:07.911Z",
+  "updated_at": "2026-08-28T12:53:19.518Z",
   "project": {
     "name": "ClassSync",
     "mode": "NEW",
@@ -12,24 +12,24 @@
   },
   "current": {
     "type": "feature_sub_step",
-    "id": "F12.0",
+    "id": "F13.0",
     "label": "Design prep — PRD screen mapping (sub-step 0)",
-    "feature": "F12",
+    "feature": "F13",
     "sub_step": "0",
     "status": "in_progress"
   },
   "active": [
     {
       "type": "feature_sub_step",
-      "id": "F12.0",
+      "id": "F13.0",
       "label": "Design prep — PRD screen mapping (sub-step 0)",
-      "feature": "F12",
+      "feature": "F13",
       "sub_step": "0",
       "status": "in_progress"
     }
   ],
   "next": {
-    "id": "F12.1",
+    "id": "F13.1",
     "sub_step": "1",
     "field": "openapi",
     "label": "OpenAPI contract (sub-step 1)",
@@ -37,7 +37,7 @@
   },
   "up_next": [
     {
-      "id": "F12.1",
+      "id": "F13.1",
       "sub_step": "1",
       "field": "openapi",
       "label": "OpenAPI contract (sub-step 1)",
@@ -259,7 +259,7 @@
       "id": "feature_loop",
       "label": "feature loop",
       "status": "in_progress",
-      "progress_percent": 48,
+      "progress_percent": 49,
       "steps": [
         {
           "id": "feature_loop.started",
@@ -1281,17 +1281,17 @@
       "id": "F12",
       "title": "F12",
       "risk": "low",
-      "status": "in_progress",
-      "progress_percent": 0,
-      "current_sub_step": "0",
-      "next_action": "Design prep — PRD screen mapping (sub-step 0)",
+      "status": "done",
+      "progress_percent": 22,
+      "current_sub_step": null,
+      "next_action": null,
       "steps": [
         {
           "id": "F12.0",
           "sub_step": "0",
           "field": "design",
           "label": "Design prep — PRD screen mapping (sub-step 0)",
-          "status": "in_progress"
+          "status": "pending"
         },
         {
           "id": "F12.0.5",
@@ -1354,14 +1354,14 @@
           "sub_step": "5",
           "field": "demo_approved",
           "label": "Demo and Bruce approval (sub-step 5)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F12.5.1",
           "sub_step": "5.1",
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -1369,17 +1369,17 @@
       "id": "F13",
       "title": "F13",
       "risk": "low",
-      "status": "pending",
+      "status": "in_progress",
       "progress_percent": 0,
-      "current_sub_step": null,
-      "next_action": "Select F13 as current_feature",
+      "current_sub_step": "0",
+      "next_action": "Design prep — PRD screen mapping (sub-step 0)",
       "steps": [
         {
           "id": "F13.0",
           "sub_step": "0",
           "field": "design",
           "label": "Design prep — PRD screen mapping (sub-step 0)",
-          "status": "pending"
+          "status": "in_progress"
         },
         {
           "id": "F13.0.5",
