@@ -9246,3 +9246,5 @@ notes:
 - Repeated gate FAIL (×397): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
 
 - Repeated gate FAIL (×3): F4: verify evidence is for F3, not F4 — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F4: verify evidence is for F3, not F4 — Fox switched to sequential patrol

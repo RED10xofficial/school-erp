@@ -126,19 +126,19 @@
       "last": "2026-08-28T12:57:40.722Z"
     },
     "55e56f00f43c63c4": {
-      "count": 3,
+      "count": 4,
       "message": "F4: verify evidence is for F3, not F4",
-      "last": "2026-08-28T12:58:54.117Z"
+      "last": "2026-08-28T12:59:54.482Z"
     },
     "affcdd953df021ff": {
-      "count": 1,
+      "count": 2,
       "message": "F4: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
-      "last": "2026-08-28T12:58:54.167Z"
+      "last": "2026-08-28T12:59:54.491Z"
     },
     "778a3476e5c2d070": {
-      "count": 1,
+      "count": 2,
       "message": "F4: query_review required when backend + database — run query review at sub-step 3 (engineering-gates §9.1)",
-      "last": "2026-08-28T12:58:54.171Z"
+      "last": "2026-08-28T12:59:54.492Z"
     }
   }
 }
