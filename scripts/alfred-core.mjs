@@ -576,7 +576,12 @@ export function isVerifyEvidenceStale(projectRoot, feature = null) {
   } catch {
     return { stale: true, reason: 'verify-last.json unreadable' };
   }
-  const last = data.last ?? data.entries?.[data.entries.length - 1];
+  const entries = Array.isArray(data.entries) ? data.entries : data.last ? [data.last] : [];
+  let last = data.last ?? entries[entries.length - 1];
+  if (feature) {
+    const forFeature = [...entries].reverse().find((entry) => entry.feature === feature);
+    if (forFeature) last = forFeature;
+  }
   if (!last?.at) return { stale: true, reason: 'verify evidence has no timestamp' };
   const current = computeCodeFingerprint(projectRoot);
   if (last.code_fingerprint && last.code_fingerprint !== current) {
