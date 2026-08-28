@@ -175,6 +175,7 @@ features:
     tests: true
     e2e: false
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -194,6 +195,7 @@ features:
     tests: true
     e2e: false
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
