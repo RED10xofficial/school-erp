@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "items": [],
+  "scope": "development",
+  "feature": "F1",
+  "ok": true,
+  "graph_id": "F1",
+  "run_id": "run-mtcx3ef9-kd9bw4",
+  "node_id": "F1:development",
+  "node_kind": "deterministic",
+  "at": "2026-08-28T12:17:57.961Z"
+}
