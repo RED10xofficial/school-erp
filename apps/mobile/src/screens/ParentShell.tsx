@@ -1,10 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
-import { ParentTabBar, type ParentTabId } from '../components/ParentTabBar';
+import { ParentTabBar } from '../components/ParentTabBar';
+import { invalidateParentCache, parentCacheKey } from '../lib/screen-cache';
+import {
+  PARENT_NAV_ITEMS,
+  splitParentNav,
+  type ParentNavId,
+} from '../navigation/parentNav';
 import type { ChatThread, LinkedChildSummary, MeUser, LeaveApplication } from '../lib/api';
 import {
   getMeMobile,
@@ -12,7 +19,7 @@ import {
   setActiveChildMobile,
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
-import { ChatListScreen } from './ChatListScreen';
+import { ParentChatListScreen } from './ParentChatListScreen';
 import { ChatThreadScreen } from './ChatThreadScreen';
 import { ParentHomeScreen } from './ParentHomeScreen';
 import { ParentAttendanceScreen } from './ParentAttendanceScreen';
@@ -20,11 +27,10 @@ import { ParentAnnouncementsScreen } from './ParentAnnouncementsScreen';
 import { ParentMarksScreen } from './ParentMarksScreen';
 import { ParentLeaveApplyScreen } from './ParentLeaveApplyScreen';
 import { ParentLeaveListScreen } from './ParentLeaveListScreen';
+import { ParentCalendarScreen } from './ParentCalendarScreen';
 import { ParentMoreScreen } from './ParentMoreScreen';
 import { ChildPickerSheet } from './ChildPickerSheet';
 import { ParentSwitchScreen } from './ParentSwitchScreen';
-import { colors, spacing, type as typeScale } from '../theme/tokens';
-import { fonts } from '../theme/typography';
 
 type ParentShellProps = {
   user: MeUser;
@@ -40,9 +46,48 @@ type ParentScreen =
   | 'marks'
   | 'leave'
   | 'leave-apply'
+  | 'calendar'
   | 'chat'
   | 'chat-thread'
   | 'more';
+
+type ParentTabRoot = Exclude<ParentScreen, 'leave-apply' | 'chat-thread'>;
+
+const TAB_ROOT_SCREENS = new Set<ParentScreen>([
+  'home',
+  'chat',
+  'calendar',
+  'attendance',
+  'announcements',
+  'marks',
+  'leave',
+  'more',
+]);
+
+const NAV_TO_SCREEN: Record<ParentNavId, ParentScreen> = {
+  home: 'home',
+  chat: 'chat',
+  calendar: 'calendar',
+  attendance: 'attendance',
+  announcements: 'announcements',
+  marks: 'marks',
+  leave: 'leave',
+  fees: 'home',
+  settings: 'more',
+};
+
+function TabPane({ visible, children }: { visible: boolean; children: ReactNode }) {
+  return (
+    <View
+      style={[StyleSheet.absoluteFill, !visible && styles.tabHidden]}
+      pointerEvents={visible ? 'auto' : 'none'}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+    >
+      {children}
+    </View>
+  );
+}
 
 export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellProps) {
   const { t } = useTranslation();
@@ -51,23 +96,52 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   const [activeChild, setActiveChild] = useState<LinkedChildSummary | null>(null);
   const [multiChild, setMultiChild] = useState(false);
   const [searchEnabled, setSearchEnabled] = useState(false);
-  const [tab, setTab] = useState<ParentTabId>('home');
+  const [nav, setNav] = useState<ParentNavId>('home');
   const [screen, setScreen] = useState<ParentScreen>('home');
+  const [mountedTabs, setMountedTabs] = useState<Set<ParentTabRoot>>(() => new Set(['home']));
   const [leaveEdit, setLeaveEdit] = useState<LeaveApplication | null>(null);
   const [leaveListKey, setLeaveListKey] = useState(0);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [homeKey, setHomeKey] = useState(0);
+
+  const studentId = activeChild?.student_id;
+  const navSplit = useMemo(() => splitParentNav(windowWidth), [windowWidth]);
+
+  const mountTab = useCallback((tab: ParentTabRoot) => {
+    setMountedTabs((prev) => {
+      if (prev.has(tab)) return prev;
+      const next = new Set(prev);
+      next.add(tab);
+      return next;
+    });
+  }, []);
+
+  const goToNav = useCallback(
+    (next: ParentNavId) => {
+      if (next === 'fees') {
+        Alert.alert(t('shell.page.comingSoon'));
+        return;
+      }
+      const target = NAV_TO_SCREEN[next];
+      if (TAB_ROOT_SCREENS.has(target)) mountTab(target as ParentTabRoot);
+      setNav(next);
+      setActiveThread(null);
+      setScreen(target);
+    },
+    [mountTab, t],
+  );
 
   const applyChild = useCallback(
     (child: LinkedChildSummary) => {
+      invalidateParentCache();
       setActiveChild(child);
       setGate('tabs');
-      setHomeKey((k) => k + 1);
+      setMountedTabs(new Set(['home']));
       setActiveThread(null);
       setScreen((prev) =>
         prev === 'chat' || prev === 'chat-thread' ? 'chat' : 'home',
       );
+      setNav((prev) => (prev === 'chat' ? 'chat' : 'home'));
       onSessionRefresh();
     },
     [onSessionRefresh],
@@ -109,7 +183,6 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
       }
 
       if (page.total_active === 1 && page.items[0]) {
-        // AC 1: single active link — auto-select and skip switcher
         const pick = await setActiveChildMobile(token, page.items[0].student_id);
         if (!cancelled && pick.ok) {
           applyChild(page.items[0]);
@@ -126,136 +199,19 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     };
   }, [applyChild, user.id]);
 
-  function handleTabChange(next: ParentTabId) {
-    if (next === 'fees') {
-      Alert.alert(t('shell.page.comingSoon'));
-      return;
-    }
-    setTab(next);
-    setActiveThread(null);
-    if (next === 'chat') setScreen('chat');
-    else if (next === 'more') setScreen('more');
-    else setScreen('home');
-  }
-
-  function handleCenterPress() {
-    Alert.alert(t('parent.dock.compose'), undefined, [
-      {
-        text: t('parent.dashboard.quick.chat'),
-        onPress: () => {
-          setTab('chat');
-          setScreen('chat');
-        },
-      },
-      {
-        text: t('parent.dashboard.quick.announcements'),
-        onPress: () => setScreen('announcements'),
-      },
-      {
-        text: t('parent.attendance.title'),
-        onPress: () => setScreen('attendance'),
-      },
-      {
-        text: t('parent.marks.title'),
-        onPress: () => setScreen('marks'),
-      },
-      {
-        text: t('parent.dashboard.quick.leave'),
-        onPress: () => setScreen('leave'),
-      },
+  function handleOverflowPress() {
+    const buttons = navSplit.overflow.map((id) => ({
+      text: t(PARENT_NAV_ITEMS[id].labelKey),
+      onPress: () => goToNav(id),
+    }));
+    Alert.alert(t('parent.tab.overflow'), undefined, [
+      ...buttons,
       { text: t('common.close'), style: 'cancel' },
     ]);
   }
 
-  let body = null;
-  if (gate === 'loading') {
-    body = <View style={styles.fill} />;
-  } else if (gate === 'switch') {
-    body = <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />;
-  } else if (screen === 'announcements') {
-    body = <ParentAnnouncementsScreen onBack={() => setScreen('home')} />;
-  } else if (screen === 'marks') {
-    body = <ParentMarksScreen onBack={() => setScreen('home')} />;
-  } else if (screen === 'leave') {
-    body = (
-      <ParentLeaveListScreen
-        key={leaveListKey}
-        onBack={() => setScreen('home')}
-        onApply={() => {
-          setLeaveEdit(null);
-          setScreen('leave-apply');
-        }}
-        onEdit={(application) => {
-          setLeaveEdit(application);
-          setScreen('leave-apply');
-        }}
-      />
-    );
-  } else if (screen === 'leave-apply') {
-    body = (
-      <ParentLeaveApplyScreen
-        editApplication={leaveEdit}
-        onBack={() => {
-          setLeaveEdit(null);
-          setScreen('leave');
-        }}
-        onSaved={() => {
-          setLeaveEdit(null);
-          setLeaveListKey((k) => k + 1);
-          setScreen('leave');
-        }}
-      />
-    );
-  } else if (screen === 'attendance' && activeChild) {
-    body = <ParentAttendanceScreen child={activeChild} onBack={() => setScreen('home')} />;
-  } else if (screen === 'chat-thread' && activeThread) {
-    body = (
-      <ChatThreadScreen
-        thread={activeThread}
-        currentUserId={user.id}
-        onBack={() => {
-          setActiveThread(null);
-          setScreen('chat');
-        }}
-      />
-    );
-  } else if (screen === 'chat') {
-    body = (
-      <ChatListScreen
-        titleKey="parent.chat.title"
-        onOpenThread={(thread) => {
-          setActiveThread(thread);
-          setScreen('chat-thread');
-        }}
-      />
-    );
-  } else if (screen === 'more') {
-    body = <ParentMoreScreen onLogout={onLogout} onOpenAnnouncements={() => setScreen('announcements')} onOpenLeave={() => setScreen('leave')} />;
-  } else if (tab === 'home') {
-    body = (
-      <ParentHomeScreen
-        key={homeKey}
-        guardianName={user.display_name}
-        multiChild={multiChild}
-        onOpenAttendance={() => setScreen('attendance')}
-        onOpenAnnouncements={() => setScreen('announcements')}
-        onOpenMarks={() => setScreen('marks')}
-        onSwitchChild={() => setPickerOpen(true)}
-      />
-    );
-  }
-
-  const showTabs =
-    gate === 'tabs' &&
-    (screen === 'home' || screen === 'chat' || screen === 'more');
-  const showHeader =
-    gate === 'tabs' &&
-    screen !== 'home' &&
-    screen !== 'attendance' &&
-    screen !== 'announcements' &&
-    screen !== 'marks' &&
-    screen !== 'leave' &&
-    screen !== 'leave-apply';
+  const showTabs = gate === 'tabs' && TAB_ROOT_SCREENS.has(screen);
+  const stackScreen = screen === 'leave-apply' || screen === 'chat-thread';
 
   if (gate === 'switch') {
     return (
@@ -275,29 +231,144 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     <MobileAmbientBackground>
       <GlassShellFrame
         footerFloating
-        header={
-          showHeader ? (
-            <View style={styles.header}>
-              <Text style={styles.appName}>
-                {screen === 'chat' || screen === 'chat-thread'
-                  ? t('parent.chat.title')
-                  : t('parent.tab.more')}
-              </Text>
-            </View>
-          ) : undefined
-        }
         footer={
           showTabs ? (
             <ParentTabBar
               width={windowWidth}
-              active={tab}
-              onChange={handleTabChange}
-              onCenterPress={handleCenterPress}
+              active={nav}
+              onChange={goToNav}
+              onOverflowPress={handleOverflowPress}
             />
           ) : undefined
         }
       >
-        {body}
+        {gate === 'loading' ? (
+          <View style={styles.fill} />
+        ) : (
+          <View style={styles.fill}>
+            {mountedTabs.has('home') ? (
+              <TabPane visible={screen === 'home'}>
+                <ParentHomeScreen
+                  studentId={studentId}
+                  active={screen === 'home'}
+                  guardianName={user.display_name}
+                  multiChild={multiChild}
+                  onOpenAttendance={() => goToNav('attendance')}
+                  onOpenAnnouncements={() => goToNav('announcements')}
+                  onOpenMarks={() => goToNav('marks')}
+                  onOpenCalendar={() => goToNav('calendar')}
+                  onSwitchChild={() => setPickerOpen(true)}
+                />
+              </TabPane>
+            ) : null}
+
+            {mountedTabs.has('chat') ? (
+              <TabPane visible={screen === 'chat'}>
+                <ParentChatListScreen
+                  cacheKey={parentCacheKey('chat', studentId)}
+                  active={screen === 'chat'}
+                  onOpenThread={(thread) => {
+                    setActiveThread(thread);
+                    setScreen('chat-thread');
+                  }}
+                />
+              </TabPane>
+            ) : null}
+
+            {mountedTabs.has('calendar') ? (
+              <TabPane visible={screen === 'calendar'}>
+                <ParentCalendarScreen
+                  studentId={studentId}
+                  active={screen === 'calendar'}
+                />
+              </TabPane>
+            ) : null}
+
+            {mountedTabs.has('attendance') && activeChild ? (
+              <TabPane visible={screen === 'attendance'}>
+                <ParentAttendanceScreen
+                  child={activeChild}
+                  studentId={studentId}
+                  active={screen === 'attendance'}
+                />
+              </TabPane>
+            ) : null}
+
+            {mountedTabs.has('announcements') ? (
+              <TabPane visible={screen === 'announcements'}>
+                <ParentAnnouncementsScreen
+                  studentId={studentId}
+                  active={screen === 'announcements'}
+                />
+              </TabPane>
+            ) : null}
+
+            {mountedTabs.has('marks') ? (
+              <TabPane visible={screen === 'marks'}>
+                <ParentMarksScreen studentId={studentId} active={screen === 'marks'} />
+              </TabPane>
+            ) : null}
+
+            {mountedTabs.has('leave') ? (
+              <TabPane visible={screen === 'leave'}>
+                <ParentLeaveListScreen
+                  key={leaveListKey}
+                  studentId={studentId}
+                  active={screen === 'leave'}
+                  onApply={() => {
+                    setLeaveEdit(null);
+                    setScreen('leave-apply');
+                  }}
+                  onEdit={(application) => {
+                    setLeaveEdit(application);
+                    setScreen('leave-apply');
+                  }}
+                />
+              </TabPane>
+            ) : null}
+
+            {mountedTabs.has('more') ? (
+              <TabPane visible={screen === 'more'}>
+                <ParentMoreScreen
+                  onLogout={onLogout}
+                  onOpenAnnouncements={() => goToNav('announcements')}
+                  onOpenLeave={() => goToNav('leave')}
+                  onOpenCalendar={() => goToNav('calendar')}
+                />
+              </TabPane>
+            ) : null}
+
+            {stackScreen ? (
+              <View style={styles.stackLayer}>
+                {screen === 'leave-apply' ? (
+                  <ParentLeaveApplyScreen
+                    editApplication={leaveEdit}
+                    onBack={() => {
+                      setLeaveEdit(null);
+                      setScreen('leave');
+                    }}
+                    onSaved={() => {
+                      setLeaveEdit(null);
+                      setLeaveListKey((k) => k + 1);
+                      invalidateParentCache(studentId);
+                      setScreen('leave');
+                    }}
+                  />
+                ) : null}
+                {screen === 'chat-thread' && activeThread ? (
+                  <ChatThreadScreen
+                    thread={activeThread}
+                    currentUserId={user.id}
+                    onBack={() => {
+                      setActiveThread(null);
+                      setScreen('chat');
+                    }}
+                  />
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        )}
       </GlassShellFrame>
 
       <ChildPickerSheet
@@ -311,18 +382,12 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 4,
-    gap: spacing.sm,
-  },
-  appName: {
-    fontSize: typeScale.input,
-    fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
-  },
   fill: { flex: 1 },
+  tabHidden: {
+    opacity: 0,
+  },
+  stackLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 10,
+  },
 });

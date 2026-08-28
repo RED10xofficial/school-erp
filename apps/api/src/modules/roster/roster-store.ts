@@ -210,6 +210,17 @@ export async function findClassTeacherForTeacher(
   return rows.find((row) => row.teacher_id === teacherId) ?? null;
 }
 
+export async function findClassTeacherForDivision(
+  kv: KVNamespace,
+  classId: string,
+  divisionId: string,
+): Promise<ClassTeacherRecord | null> {
+  const rows = await listClassTeachers(kv);
+  return (
+    rows.find((row) => row.class_id === classId && row.division_id === divisionId) ?? null
+  );
+}
+
 export async function listStudentsInDivision(
   kv: KVNamespace,
   divisionId: string,

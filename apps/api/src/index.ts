@@ -68,6 +68,7 @@ import {
   getChatThreadRoute,
   listChatMessagesRoute,
   listChatThreadsRoute,
+  listLinkedContactChatTargetsRoute,
   sendChatMessageRoute,
 } from './modules/chat/routes';
 import {
@@ -89,6 +90,7 @@ import {
   putTeacherMarksEntryRoute,
 } from './modules/marks/routes';
 import { registerLeaveRoutes } from './modules/leave/routes';
+import { registerCalendarRoutes } from './modules/calendar/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
@@ -216,6 +218,11 @@ app.get('/v1/linked-contact/children', ...linkedContactParent, listLinkedContact
 app.put('/v1/me/active-child', ...linkedContactParent, putActiveChildRoute);
 app.get('/v1/linked-contact/dashboard', ...linkedContactParent, getLinkedContactDashboardRoute);
 app.get('/v1/linked-contact/attendance', ...linkedContactParent, getLinkedContactAttendanceRoute);
+app.get(
+  '/v1/linked-contact/chat/targets',
+  ...linkedContactParent,
+  listLinkedContactChatTargetsRoute,
+);
 
 const teacherAttendance = [
   sessionAuth,
@@ -289,5 +296,6 @@ app.get(
 );
 
 registerLeaveRoutes(app);
+registerCalendarRoutes(app);
 
 export default app;

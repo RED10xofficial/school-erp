@@ -15,6 +15,7 @@ import { TeacherMarksAssignmentsScreen } from './TeacherMarksAssignmentsScreen';
 import { TeacherMarksClassOverviewScreen } from './TeacherMarksClassOverviewScreen';
 import { TeacherMarksRosterScreen } from './TeacherMarksRosterScreen';
 import { TeacherLeaveScreen } from './TeacherLeaveScreen';
+import { TeacherCalendarScreen } from './TeacherCalendarScreen';
 import { TeacherMoreScreen } from './TeacherMoreScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -31,7 +32,8 @@ type TeacherMoreView =
   | 'marks-assignments'
   | 'marks-roster'
   | 'marks-overview'
-  | 'leave';
+  | 'leave'
+  | 'calendar';
 
 export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   const { t } = useTranslation();
@@ -113,12 +115,15 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
     );
   } else if (moreView === 'leave') {
     body = <TeacherLeaveScreen onBack={() => setMoreView(null)} />;
+  } else if (moreView === 'calendar') {
+    body = <TeacherCalendarScreen onBack={() => setMoreView(null)} />;
   } else if (tab === 'more') {
     body = (
       <TeacherMoreScreen
         onOpenAnnouncements={() => setMoreView('announce-list')}
         onOpenMarks={() => setMoreView('marks-assignments')}
         onOpenLeave={() => setMoreView('leave')}
+        onOpenCalendar={() => setMoreView('calendar')}
         onLogout={onLogout}
       />
     );
@@ -155,11 +160,11 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   teacherName: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
 });

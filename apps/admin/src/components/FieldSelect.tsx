@@ -21,6 +21,7 @@ type FieldSelectProps = {
   error?: string | null;
   highlighted?: boolean;
   shakeKey?: number;
+  disabled?: boolean;
 };
 
 export function FieldSelect({
@@ -36,6 +37,7 @@ export function FieldSelect({
   error = null,
   highlighted = false,
   shakeKey = 0,
+  disabled = false,
 }: FieldSelectProps) {
   const { t } = useTranslation();
   const inputId = label.replace(/\s+/g, '-').toLowerCase();
@@ -52,6 +54,7 @@ export function FieldSelect({
     >
       <FieldLabel htmlFor={inputId} label={label} required={required} />
       <Select
+        disabled={disabled}
         value={value || (!required && !isEmpty ? CLEAR_VALUE : undefined)}
         onValueChange={(next) => onChange(next === CLEAR_VALUE ? '' : next)}
         required={required}

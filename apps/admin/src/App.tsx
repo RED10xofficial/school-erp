@@ -36,6 +36,9 @@ const AnnouncementsPage = lazy(() =>
 const LeavePage = lazy(() =>
   import('./routes/LeavePage').then((module) => ({ default: module.LeavePage })),
 );
+const CalendarPage = lazy(() =>
+  import('./routes/CalendarPage').then((module) => ({ default: module.CalendarPage })),
+);
 const AccountPage = lazy(() =>
   import('./routes/AccountPage').then((module) => ({ default: module.AccountPage })),
 );
@@ -153,6 +156,12 @@ export function App() {
             path="/admin/leave"
             element={
               user ? <LeavePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/calendar"
+            element={
+              user ? <CalendarPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />

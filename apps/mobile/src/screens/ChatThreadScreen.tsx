@@ -1,15 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
+  KeyboardAvoidingView,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
+import { GlassSurface } from '../components/GlassSurface';
 import type { ChatMessage, ChatThread } from '../lib/api';
 import {
   getChatThreadMobile,
@@ -17,7 +22,7 @@ import {
   sendChatMessageMobile,
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, glass, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type ChatThreadScreenProps = {
@@ -28,6 +33,7 @@ type ChatThreadScreenProps = {
 
 export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadScreenProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [meta, setMeta] = useState<ChatThread>(thread);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,8 +41,10 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
+  const listRef = useRef<FlatList<ChatMessage>>(null);
 
   const title = threadTitle(meta);
+  const canSend = meta.can_write && draft.trim().length > 0 && !sending;
 
   const load = useCallback(async () => {
     setError(null);
@@ -70,7 +78,6 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
 
     const page = msgRes.body as { data?: ChatMessage[] };
     const rows = page.data ?? [];
-    // API may return oldest-first; keep chronological for chat UI
     setMessages([...rows].sort((a, b) => a.created_at.localeCompare(b.created_at)));
     return true;
   }, [t, thread.id]);
@@ -111,36 +118,59 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
   }
 
   return (
-    <View style={styles.root}>
-      <View style={styles.topBar}>
-        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t('chat.back')}>
-          <Text style={styles.back}>{t('chat.back')}</Text>
-        </Pressable>
-        <Text style={styles.title} numberOfLines={1}>
-          {title}
-        </Text>
-      </View>
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <GlassSurface variant="chrome" borderRadius={0} liquid={false} tinted={false}>
+        <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
+          <GlassPressable
+            haptic="light"
+            onPress={onBack}
+            style={styles.backButton}
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.back')}
+          >
+            <Text style={styles.back}>‹ {t('chat.back')}</Text>
+          </GlassPressable>
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
+        </View>
+      </GlassSurface>
 
       {banner ? (
-        <View style={styles.banner} accessibilityRole="alert">
+        <GlassPanel style={styles.banner} accessibilityRole="alert">
           <Text style={styles.bannerText}>{banner}</Text>
-        </View>
+        </GlassPanel>
       ) : null}
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryBrand} />
         </View>
       ) : error ? (
         <View style={styles.center}>
-          <Text style={styles.error}>{error}</Text>
+          <GlassPanel style={styles.errorPanel}>
+            <Text style={styles.error}>{error}</Text>
+          </GlassPanel>
         </View>
       ) : (
         <FlatList
+          ref={listRef}
           style={styles.list}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            messages.length === 0 ? styles.listContentEmpty : null,
+          ]}
           data={messages}
           keyExtractor={(item) => item.id}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          nestedScrollEnabled
+          onContentSizeChange={() => {
+            if (messages.length > 0) listRef.current?.scrollToEnd({ animated: false });
+          }}
           ListEmptyComponent={
             <Text style={styles.empty}>{t('chat.threadEmpty')}</Text>
           }
@@ -157,28 +187,33 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
         />
       )}
 
-      <View style={styles.composer}>
-        <TextInput
-          style={styles.input}
-          value={draft}
-          onChangeText={setDraft}
-          editable={meta.can_write && !sending}
-          placeholder={t('chat.composer.placeholder')}
-          placeholderTextColor={colors.textMuted}
-          maxLength={4000}
-          accessibilityLabel={t('chat.composer.placeholder')}
-        />
-        <Pressable
-          style={[styles.send, (!meta.can_write || !draft.trim() || sending) && styles.sendDisabled]}
-          onPress={() => void handleSend()}
-          disabled={!meta.can_write || !draft.trim() || sending}
-          accessibilityRole="button"
-          accessibilityLabel={t('chat.send')}
-        >
-          <Text style={styles.sendLabel}>{t('chat.send')}</Text>
-        </Pressable>
-      </View>
-    </View>
+      <GlassSurface variant="chrome" borderRadius={0} liquid={false} tinted={false}>
+        <View style={[styles.composer, { paddingBottom: insets.bottom + spacing.sm }]}>
+          <GlassSurface variant="field" borderRadius={radius.lg} liquid={false} tinted={false} style={styles.inputShell}>
+            <TextInput
+              style={styles.input}
+              value={draft}
+              onChangeText={setDraft}
+              editable={meta.can_write && !sending}
+              placeholder={t('chat.composer.placeholder')}
+              placeholderTextColor={colors.fieldPlaceholder}
+              maxLength={4000}
+              accessibilityLabel={t('chat.composer.placeholder')}
+            />
+          </GlassSurface>
+          <GlassPressable
+            haptic="medium"
+            style={[styles.send, !canSend && styles.sendDisabled]}
+            onPress={() => void handleSend()}
+            disabled={!canSend}
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.send')}
+          >
+            <Text style={styles.sendLabel}>{t('chat.send')}</Text>
+          </GlassPressable>
+        </View>
+      </GlassSurface>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -192,46 +227,57 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   topBar: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingBottom: spacing.sm,
     gap: spacing.sm,
   },
+  backButton: {
+    minHeight: touch.min,
+    justifyContent: 'center',
+  },
   back: {
-    fontSize: typeScale.link,
+    fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primary,
+    color: colors.primaryBrand,
   },
   title: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
     color: colors.text,
+    paddingBottom: spacing.sm,
   },
   banner: {
     marginHorizontal: spacing.md,
-    marginBottom: spacing.sm,
-    backgroundColor: colors.warningMuted,
-    borderRadius: radius.md,
+    marginTop: spacing.sm,
     padding: spacing.md,
   },
   bannerText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
     color: colors.warning,
+    textAlign: 'center',
   },
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
   },
+  errorPanel: { padding: spacing.md, alignSelf: 'stretch' },
   error: {
     fontSize: typeScale.link,
     color: colors.error,
     fontFamily: fonts.regular,
+    textAlign: 'center',
   },
   list: { flex: 1 },
   listContent: {
     paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
     paddingBottom: spacing.md,
-    gap: spacing.sm,
+  },
+  listContentEmpty: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   empty: {
     textAlign: 'center',
@@ -245,16 +291,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+    marginBottom: spacing.sm,
   },
   bubbleMine: {
     alignSelf: 'flex-end',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryBrand,
   },
   bubbleOther: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: glass.panelFill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: glass.chromeBorder,
   },
   bubbleText: {
     fontSize: typeScale.input,
@@ -269,17 +316,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surfaceElevated,
+    paddingTop: spacing.sm,
   },
+  inputShell: { flex: 1 },
   input: {
     flex: 1,
     minHeight: touch.min,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     fontSize: typeScale.input,
     fontFamily: fonts.regular,
@@ -289,8 +331,8 @@ const styles = StyleSheet.create({
     minHeight: touch.min,
     minWidth: touch.min,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primaryBrand,
     alignItems: 'center',
     justifyContent: 'center',
   },

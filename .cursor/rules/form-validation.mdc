@@ -20,4 +20,6 @@ Two tiers:
 
 Shared: `noValidate` on `<form>`, i18n messages, `.field-shake`, `clearField` on field edit.
 
+**Controls:** use `Input`, `FieldSelect`, `DatePickerField` — not native `<select>` / `<input type="date">` in routes. See `admin-form-components.mdc`.
+
 Non-field blockers (missing reset token) use `ErrorState` outside the form.

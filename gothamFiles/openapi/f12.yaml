@@ -1,0 +1,100 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F12 School calendar
+  version: 0.12.0
+  description: Official school/class calendar events and teacher-private notes.
+paths:
+  /v1/admin/calendar/events:
+    get:
+      summary: List all calendar events (admin)
+      operationId: listAdminCalendarEvents
+      x-ac-ids: ['1']
+      tags: [calendar, admin]
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Events newest first
+    post:
+      summary: Publish official calendar event
+      operationId: createAdminCalendarEvent
+      x-ac-ids: ['1', '4', '5']
+      tags: [calendar, admin]
+      security:
+        - cookieAuth: []
+      responses:
+        '201':
+          description: Event published
+        '422':
+          description: Validation or publish=false
+  /v1/admin/calendar/events/{eventId}:
+    delete:
+      summary: Delete calendar event
+      operationId: deleteAdminCalendarEvent
+      tags: [calendar, admin]
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Deleted
+  /v1/linked-contact/calendar/events:
+    get:
+      summary: Official events for active child
+      operationId: listLinkedContactCalendarEvents
+      x-ac-ids: ['2']
+      tags: [calendar, linked-contact]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Published official events only
+  /v1/teacher/calendar/events:
+    get:
+      summary: Official events visible to teacher
+      operationId: listTeacherCalendarEvents
+      tags: [calendar, teacher]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: School + class/division official events
+  /v1/teacher/calendar/notes:
+    get:
+      summary: List teacher private notes
+      operationId: listTeacherCalendarNotes
+      x-ac-ids: ['3']
+      tags: [calendar, teacher]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Private notes for authenticated teacher
+    post:
+      summary: Create private note
+      operationId: createTeacherCalendarNote
+      x-ac-ids: ['3', '4', '5']
+      tags: [calendar, teacher]
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Note created
+  /v1/teacher/calendar/notes/{noteId}:
+    patch:
+      summary: Update private note
+      operationId: updateTeacherCalendarNote
+      tags: [calendar, teacher]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete private note
+      operationId: deleteTeacherCalendarNote
+      tags: [calendar, teacher]
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted

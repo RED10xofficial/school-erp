@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import {
-  ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -9,18 +7,44 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
+import { SkeletonList } from '../components/SkeletonBlock';
+import { useCachedFetch } from '../hooks/useCachedFetch';
 import type { LinkedChildSummary, LinkedContactAttendancePage } from '../lib/api';
 import { getLinkedContactAttendanceMobile } from '../lib/api';
+import { parentCacheKey } from '../lib/screen-cache';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, type as typeScale } from '../theme/tokens';
+import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
+
+type AttendanceCache = {
+  frozen: boolean;
+  data: LinkedContactAttendancePage | null;
+};
 
 type ParentAttendanceScreenProps = {
   child: LinkedChildSummary;
-  onBack: () => void;
+  studentId?: string;
+  active?: boolean;
+  onBack?: () => void;
 };
+
+function statusStyle(status: string) {
+  if (status === 'present') {
+    return { badge: styles.badgePresent, text: colors.success };
+  }
+  if (status === 'absent') {
+    return { badge: styles.badgeAbsent, text: colors.error };
+  }
+  if (status === 'leave') {
+    return { badge: styles.badgeLeave, text: colors.warning };
+  }
+  return { badge: styles.badgeUnmarked, text: colors.textMuted };
+}
 
 function statusLabel(status: string, t: (key: string) => string) {
   if (status === 'present') return t('teacher.attendance.status.present');
@@ -29,95 +53,103 @@ function statusLabel(status: string, t: (key: string) => string) {
   return t('teacher.attendance.status.unmarked');
 }
 
-export function ParentAttendanceScreen({ child, onBack }: ParentAttendanceScreenProps) {
+export function ParentAttendanceScreen({
+  child,
+  studentId,
+  active = true,
+  onBack,
+}: ParentAttendanceScreenProps) {
   const { t } = useTranslation();
-  const [data, setData] = useState<LinkedContactAttendancePage | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [frozen, setFrozen] = useState(false);
+  const insets = useSafeAreaInsets();
 
-  const load = useCallback(async () => {
-    setError(null);
-    setFrozen(false);
+  const fetcher = useCallback(async (): Promise<AttendanceCache> => {
     const token = await getSessionToken();
-    if (!token) {
-      setError(t('parent.error.load'));
-      return false;
-    }
+    if (!token) throw new Error('auth');
     const result = await getLinkedContactAttendanceMobile(token);
-    if (result.status === 403) {
-      setFrozen(true);
-      setData(null);
-      return true;
-    }
-    if (!result.ok) {
-      setError(t('parent.error.load'));
-      return false;
-    }
-    setData(result.body as LinkedContactAttendancePage);
-    return true;
-  }, [t]);
+    if (result.status === 403) return { frozen: true, data: null };
+    if (!result.ok) throw new Error('load');
+    return { frozen: false, data: result.body as LinkedContactAttendancePage };
+  }, []);
 
-  useEffect(() => {
-    void load().finally(() => setLoading(false));
-  }, [load]);
+  const { data: cache, loading, refreshing, error, refresh } = useCachedFetch({
+    cacheKey: parentCacheKey('attendance', studentId),
+    fetcher,
+    active,
+    enabled: Boolean(studentId),
+  });
 
-  async function handleRefresh() {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
-  }
-
+  const frozen = cache?.frozen ?? false;
+  const data = cache?.data ?? null;
   const todayIso = new Date().toISOString().slice(0, 10);
 
   return (
     <View style={styles.root}>
+      {onBack ? (
+        <GlassPressable
+          haptic="light"
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('parent.attendance.back')}
+          style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
+        >
+          <Text style={styles.backLabel}>‹ {t('parent.attendance.back')}</Text>
+        </GlassPressable>
+      ) : null}
+
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          glassScrollInsets({ tabBar: false, logout: false }),
-          styles.scrollContent,
-        ]}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
-        }
+        contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
         keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={colors.primaryAccent}
+            colors={[colors.primaryAccent]}
+          />
+        }
       >
-        <View style={styles.topBar}>
-          <Pressable onPress={onBack} accessibilityRole="button">
-            <Text style={styles.back}>{t('parent.attendance.back')}</Text>
-          </Pressable>
+        <View style={styles.stack}>
           <Text style={styles.title}>{t('parent.attendance.title')}</Text>
           <Text style={styles.subtitle}>
             {child.display_name} · {child.class_name}
           </Text>
-        </View>
 
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator color={colors.primary} />
-          </View>
-        ) : frozen ? (
-          <View style={styles.frozen}>
-            <Text style={styles.frozenText}>{t('parent.attendance.frozen')}</Text>
-          </View>
-        ) : error || !data ? (
-          <View style={styles.center}>
-            <Text style={styles.error}>{error ?? t('parent.error.load')}</Text>
-          </View>
-        ) : (
-          <>
-            {data.items.map((row) => (
-              <View key={row.date} style={styles.row}>
-                <Text style={styles.rowDate}>
-                  {row.date === todayIso ? t('parent.attendance.today') : row.date}
-                </Text>
-                <Text style={styles.rowStatus}>{statusLabel(row.status, t)}</Text>
-              </View>
-            ))}
-          </>
-        )}
+          {error ? (
+            <GlassPanel style={styles.banner} accessibilityLiveRegion="polite">
+              <Text style={styles.errorText}>{t('parent.error.load')}</Text>
+            </GlassPanel>
+          ) : null}
+
+          {loading ? (
+            <SkeletonList count={4} />
+          ) : frozen ? (
+            <GlassPanel style={styles.banner}>
+              <Text style={styles.warningText}>{t('parent.attendance.frozen')}</Text>
+            </GlassPanel>
+          ) : !data ? (
+            <Text style={styles.empty}>{t('parent.error.load')}</Text>
+          ) : data.items.length === 0 ? (
+            <Text style={styles.empty}>{t('parent.attendance.empty')}</Text>
+          ) : (
+            data.items.map((row) => {
+              const tone = statusStyle(row.status);
+              return (
+                <GlassPanel key={row.date} style={styles.card}>
+                  <Text style={styles.rowDate}>
+                    {row.date === todayIso ? t('parent.attendance.today') : row.date}
+                  </Text>
+                  <View style={[styles.badge, tone.badge]}>
+                    <Text style={[styles.badgeLabel, { color: tone.text }]}>
+                      {statusLabel(row.status, t)}
+                    </Text>
+                  </View>
+                </GlassPanel>
+              );
+            })
+          )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -126,33 +158,71 @@ export function ParentAttendanceScreen({ child, onBack }: ParentAttendanceScreen
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
-  scrollContent: { gap: spacing.md },
-  topBar: { gap: spacing.sm },
-  back: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primaryOnDark },
-  title: { fontSize: typeScale.input, fontFamily: fonts.semibold, color: colors.profileSheetText },
-  subtitle: { fontSize: typeScale.link, color: colors.profileSheetMuted },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  error: { fontSize: typeScale.link, color: colors.errorOnDark, textAlign: 'center' },
-  frozen: {
-    flex: 1,
+  stack: { gap: spacing.md },
+  backRow: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
+    minHeight: touch.min,
     justifyContent: 'center',
-    padding: spacing.lg,
-    backgroundColor: colors.warningOnDarkBg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.profileSheetInputBorder,
   },
-  frozenText: { fontSize: typeScale.input, color: colors.warningOnDark, textAlign: 'center' },
-  row: {
+  backLabel: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+    color: colors.primaryBrand,
+  },
+  title: {
+    fontSize: typeScale.display,
+    fontFamily: fonts.semibold,
+    color: colors.text,
+  },
+  subtitle: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+  },
+  banner: { padding: spacing.md },
+  errorText: {
+    color: colors.error,
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    textAlign: 'center',
+  },
+  warningText: {
+    color: colors.warning,
+    fontSize: typeScale.input,
+    fontFamily: fonts.regular,
+    textAlign: 'center',
+  },
+  empty: {
+    color: colors.textMuted,
+    fontSize: typeScale.input,
+    textAlign: 'center',
+    paddingVertical: spacing.lg,
+  },
+  card: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.profileSheetGlass,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.profileSheetInputBorder,
-    padding: spacing.md,
+    justifyContent: 'space-between',
+    padding: spacing.lg,
+    gap: spacing.sm,
   },
-  rowDate: { fontSize: typeScale.input, color: colors.profileSheetText },
-  rowStatus: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primaryOnDark },
+  rowDate: {
+    flex: 1,
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+    color: colors.text,
+  },
+  badge: {
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 4,
+  },
+  badgePresent: { backgroundColor: colors.successMuted },
+  badgeAbsent: { backgroundColor: colors.errorMuted },
+  badgeLeave: { backgroundColor: colors.warningMuted },
+  badgeUnmarked: { backgroundColor: colors.primaryMuted },
+  badgeLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: typeScale.caption,
+  },
 });

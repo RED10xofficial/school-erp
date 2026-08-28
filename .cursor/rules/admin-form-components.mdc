@@ -1,0 +1,29 @@
+---
+description: Admin web — use design-system form components, not native HTML controls
+globs: apps/admin/**/*.tsx
+alwaysApply: false
+---
+
+# Admin form components
+
+In `apps/admin`, use project wrappers and shadcn/ui in routes, dialogs, and pages — **not** raw native form controls.
+
+| Need | Use | Avoid in routes |
+|------|-----|-----------------|
+| Text field | `Input` (`@/components/Input`) | `<input>` |
+| Password | `PasswordInput` | `<input type="password">` |
+| Dropdown | `FieldSelect` (`@/components/FieldSelect`) | `<select>` / `<option>` |
+| Date | `DatePickerField` | `<input type="date">` |
+| Actions | `Button` (`@/components/Button`) | styled `<button>` |
+| Modal | `Dialog` (`@/components/ui/dialog`) | custom overlay markup |
+
+## Rules
+
+- Primitives live in `apps/admin/src/components/ui/` (shadcn). Prefer **`Input`**, **`FieldSelect`**, **`DatePickerField`** — they include `FieldLabel`, inline errors, and validation styling.
+- **`FieldSelect`**: `options={[{ value, label }]}`, `disabled` for read-only, `required={false}` when optional (empty placeholder).
+- Multi-line text: match `Input` border/spacing classes or add a shared `Textarea` under `components/ui/` — do not drop in unstyled `<textarea>`.
+- Validation UX: follow `form-validation.mdc` (`noValidate`, `validation.fieldError`, `ErrorState`).
+
+## Exception
+
+`components/ui/*` and field wrappers may wrap native elements internally — that is fine. **Routes must not bypass the wrappers.**

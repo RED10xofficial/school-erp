@@ -245,6 +245,7 @@ School-scale (≤2 000 users, ~100–200 concurrent). Query-time fan-out and R
 | F19 | crud | calendar month view | none (reads F6/F11) | REST month attendance poll | ADR-001 | — |
 | F20 | fan-out | exam catalog + ad-hoc Marks announce | defined-exam CRUD + marks publish; auto Marks announce record | REST exam/marks + F21 inbox | ADR-001 | — |
 | F21 | fan-out | inbox read of F8/F10/F20 | none (writes owned by F8/F10/F20) | REST paginated inbox + search/chips | ADR-001 | — |
+| F25 | fan-out | segment query + F10 publish | F14 overdue query → snapshot student ids on announcement row | parent feed unchanged; admin preview counts | ADR-001 | — |
 
 ## Flags / notes
 

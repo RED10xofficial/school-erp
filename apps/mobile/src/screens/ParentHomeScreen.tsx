@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -14,20 +13,31 @@ import { ChildAvatarMark } from '../components/ChildAvatarTile';
 import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
 import { ParentHomeHero } from '../components/ParentHomeHero';
+import { ParentHomeSkeleton } from '../components/ParentScreenSkeletons';
 import { SwitchChildIcon } from '../components/TabIcons';
+import { useCachedFetch } from '../hooks/useCachedFetch';
 import type { AttendanceStatus, DashboardSection, DashboardShell, LinkedContactMarksSubjectRow } from '../lib/api';
 import { getDashboardMobile, listLinkedContactMarksMobile } from '../lib/api';
+import { parentCacheKey } from '../lib/screen-cache';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, glass, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
+type HomeCache = {
+  dashboard: DashboardShell;
+  marksSummary: string | null;
+};
+
 type ParentHomeScreenProps = {
+  studentId?: string;
+  active?: boolean;
   guardianName?: string;
   multiChild?: boolean;
   onOpenAttendance?: () => void;
   onOpenAnnouncements?: () => void;
   onOpenMarks?: () => void;
+  onOpenCalendar?: () => void;
   onSwitchChild?: () => void;
 };
 
@@ -58,78 +68,64 @@ function statusTone(status: AttendanceStatus | undefined) {
 }
 
 export function ParentHomeScreen({
+  studentId,
+  active = true,
   guardianName,
   multiChild = false,
   onOpenAttendance,
   onOpenAnnouncements,
   onOpenMarks,
+  onOpenCalendar,
   onSwitchChild,
 }: ParentHomeScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [data, setData] = useState<DashboardShell | null>(null);
-  const [marksSummary, setMarksSummary] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setError(null);
+  const fetcher = useCallback(async (): Promise<HomeCache> => {
     const token = await getSessionToken();
-    if (!token) {
-      setError(t('parent.error.load'));
-      return false;
-    }
+    if (!token) throw new Error('auth');
     const [dash, marks] = await Promise.all([
       getDashboardMobile(token),
       listLinkedContactMarksMobile(token),
     ]);
-    if (!dash.ok) {
-      setError(t('parent.error.load'));
-      return false;
-    }
-    setData(dash.body as DashboardShell);
-    // AC-2 / AC-3: home card from published marks only
+    if (!dash.ok) throw new Error('dash');
+    let marksSummary: string | null = null;
     if (marks.ok) {
       const page = marks.body as { subjects?: LinkedContactMarksSubjectRow[] };
       const published = (page.subjects ?? []).filter((s) => s.status === 'published' && s.score != null);
       if (published.length > 0) {
         const avg = published.reduce((sum, s) => sum + (s.score ?? 0), 0) / published.length;
-        setMarksSummary(String(Math.round(avg)));
-      } else {
-        setMarksSummary(null);
+        marksSummary = String(Math.round(avg));
       }
-    } else if (marks.status === 403) {
-      setMarksSummary(null);
     }
-    return true;
-  }, [t]);
+    return { dashboard: dash.body as DashboardShell, marksSummary };
+  }, []);
 
-  useEffect(() => {
-    void load().finally(() => setLoading(false));
-  }, [load]);
+  const { data, loading, refreshing, error, refresh } = useCachedFetch({
+    cacheKey: parentCacheKey('home', studentId),
+    fetcher,
+    active,
+    enabled: Boolean(studentId),
+  });
 
-  async function handleRefresh() {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
-  }
+  const dashboard = data?.dashboard ?? null;
+  const marksSummary = data?.marksSummary ?? null;
 
   const achievement = useMemo(
-    () => (data ? sectionById(data.sections, 'overall_score') : undefined),
-    [data],
+    () => (dashboard ? sectionById(dashboard.sections, 'overall_score') : undefined),
+    [dashboard],
   );
   const attendance = useMemo(
-    () => (data ? sectionById(data.sections, 'attendance') : undefined),
-    [data],
+    () => (dashboard ? sectionById(dashboard.sections, 'attendance') : undefined),
+    [dashboard],
   );
   const todayCovered = useMemo(
-    () => (data ? sectionById(data.sections, 'today_covered') : undefined),
-    [data],
+    () => (dashboard ? sectionById(dashboard.sections, 'today_covered') : undefined),
+    [dashboard],
   );
   const assignments = useMemo(
-    () => (data ? sectionById(data.sections, 'home_assignments') : undefined),
-    [data],
+    () => (dashboard ? sectionById(dashboard.sections, 'home_assignments') : undefined),
+    [dashboard],
   );
 
   const trend = achievement?.trend ?? EMPTY_TREND;
@@ -137,17 +133,25 @@ export function ParentHomeScreen({
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color={colors.primaryAccent} />
-        <Text style={styles.loadingHint}>{t('parent.switch.loading')}</Text>
-      </View>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.scroll,
+          {
+            ...glassScrollInsets(),
+            paddingTop: Math.max(insets.top, spacing.md) + spacing.lg,
+          },
+        ]}
+      >
+        <ParentHomeSkeleton />
+      </ScrollView>
     );
   }
 
-  if (error || !data) {
+  if (error || !dashboard) {
     return (
       <View style={styles.center}>
-        <Text style={styles.error}>{error ?? t('parent.error.load')}</Text>
+        <Text style={styles.error}>{t('parent.error.load')}</Text>
       </View>
     );
   }
@@ -155,7 +159,7 @@ export function ParentHomeScreen({
   const status = (attendance?.today_status ?? 'unmarked') as AttendanceStatus;
   const tone = statusTone(status);
   const statusLabel = t(STATUS_KEYS[status]);
-  const classLine = `${data.student.class_name} · ${data.student.division_name}`;
+  const classLine = `${dashboard.student.class_name} · ${dashboard.student.division_name}`;
   const achievementValue =
     marksSummary ?? achievement?.placeholder ?? t('parent.dashboard.placeholderScore');
 
@@ -172,14 +176,14 @@ export function ParentHomeScreen({
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          onRefresh={() => void handleRefresh()}
+          onRefresh={refresh}
           tintColor={colors.primaryAccent}
           colors={[colors.primaryAccent]}
         />
       }
     >
       <ParentHomeHero
-        greetingName={guardianName || data.student.display_name}
+        greetingName={guardianName || dashboard.student.display_name}
         achievementValue={achievementValue}
         statusLabel={statusLabel}
         classLine={classLine}
@@ -189,10 +193,10 @@ export function ParentHomeScreen({
 
       <GlassPanel style={styles.profileCard}>
         <View style={styles.profileRow}>
-          <ChildAvatarMark child={data.student} size={56} />
+          <ChildAvatarMark child={dashboard.student} size={56} />
           <View style={styles.profileText}>
             <Text style={styles.profileName} numberOfLines={1}>
-              {data.student.display_name}
+              {dashboard.student.display_name}
             </Text>
             <Text style={styles.profileMeta} numberOfLines={1}>
               {classLine}
@@ -269,6 +273,19 @@ export function ParentHomeScreen({
       >
         <GlassPanel style={styles.attendanceRow}>
           <Text style={styles.attendanceLabel}>{t('parent.dashboard.quick.announcements')}</Text>
+          <Text style={styles.announceChevron}>›</Text>
+        </GlassPanel>
+      </GlassPressable>
+
+      <GlassPressable
+        haptic="light"
+        onPress={onOpenCalendar}
+        disabled={!onOpenCalendar}
+        accessibilityRole={onOpenCalendar ? 'button' : undefined}
+        accessibilityLabel={t('parent.dashboard.quick.calendar')}
+      >
+        <GlassPanel style={styles.attendanceRow}>
+          <Text style={styles.attendanceLabel}>{t('parent.dashboard.quick.calendar')}</Text>
           <Text style={styles.announceChevron}>›</Text>
         </GlassPanel>
       </GlassPressable>

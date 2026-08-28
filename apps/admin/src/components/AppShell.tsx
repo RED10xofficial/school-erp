@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
   CalendarCheck,
+  CalendarDays,
   ClipboardList,
   GraduationCap,
   LayoutDashboard,
@@ -45,6 +46,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
       { to: '/admin/subjects', key: 'roster.nav.subjects', icon: BookOpen },
       { to: '/admin/attendance', key: 'roster.nav.attendance', icon: CalendarCheck },
       { to: '/admin/leave', key: 'roster.nav.leave', icon: ClipboardList },
+      { to: '/admin/calendar', key: 'roster.nav.calendar', icon: CalendarDays },
       { to: '/admin/announcements', key: 'roster.nav.announcements', icon: Megaphone },
     ],
   },

@@ -1,192 +1,213 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-
-import { GlassPressable } from './GlassPressable';
-import { GlassBackdrop } from './GlassSurface';
-
-import {
-  ChatTabIcon,
-  FeesTabIcon,
-  HomeTabIcon,
-  MoreTabIcon,
-  PlusTabIcon,
-} from './TabIcons';
-import { colors, glass, spacing, touch } from '../theme/tokens';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export type ParentTabId = 'home' | 'chat' | 'fees' | 'more';
+import { GlassPressable } from './GlassPressable';
+import { GlassBackdrop } from './GlassSurface';
+import { MoreTabIcon } from './TabIcons';
+import {
+  isParentNavOverflowed,
+  PARENT_NAV_ITEMS,
+  splitParentNav,
+  type ParentNavId,
+} from '../navigation/parentNav';
+import { colors, glass, spacing, touch, type as typeScale } from '../theme/tokens';
+import { fonts } from '../theme/typography';
 
-/** Total vertical space the dock occupies (for scroll insets). */
-export const PARENT_DOCK_SCROLL_INSET = 92;
+/** Pill body height (excludes safe-area padding below the dock). */
+export const PARENT_DOCK_PILL_HEIGHT = 56;
+const DOCK_H_MARGIN = 14;
+const DOCK_BOTTOM_GAP = 8;
+const PILL_RADIUS = 28;
+
+/** Scroll padding: pill + float gap + typical home-indicator inset. */
+export const PARENT_DOCK_SCROLL_INSET =
+  PARENT_DOCK_PILL_HEIGHT + DOCK_BOTTOM_GAP + DOCK_H_MARGIN + 28;
 
 type ParentTabBarProps = {
-  active: ParentTabId;
-  onChange: (tab: ParentTabId) => void;
-  onCenterPress: () => void;
+  active: ParentNavId;
   width: number;
+  onChange: (tab: ParentNavId) => void;
+  onOverflowPress: () => void;
 };
 
-const SIDE_TABS = [
-  { id: 'home' as const, labelKey: 'parent.tab.home', Icon: HomeTabIcon },
-  { id: 'chat' as const, labelKey: 'parent.tab.chat', Icon: ChatTabIcon },
-  { id: 'fees' as const, labelKey: 'parent.tab.fees', Icon: FeesTabIcon },
-  { id: 'more' as const, labelKey: 'parent.tab.more', Icon: MoreTabIcon },
-];
-
-const FAB = 58;
-const NOTCH_R = 34;
-const TOP_RADIUS = 28;
-const BAR_BODY = 56;
-
-/** Top edge semicircle notch — reference dock cutout. */
-function dockShapePath(width: number, totalHeight: number) {
-  const cx = width / 2;
-  const top = 0;
-  const h = totalHeight;
-  const r = TOP_RADIUS;
-  const nr = NOTCH_R;
+function dockTopPath(width: number) {
+  const r = PILL_RADIUS;
+  const h = 3;
   return [
-    `M 0 ${h}`,
-    `L 0 ${top + r}`,
-    `Q 0 ${top} ${r} ${top}`,
-    `L ${cx - nr} ${top}`,
-    `A ${nr} ${nr} 0 0 1 ${cx + nr} ${top}`,
-    `L ${width - r} ${top}`,
-    `Q ${width} ${top} ${width} ${top + r}`,
-    `L ${width} ${h}`,
-    `Z`,
+    `M 0 ${h + r}`,
+    `Q 0 ${h} ${r} ${h}`,
+    `L ${width - r} ${h}`,
+    `Q ${width} ${h} ${width} ${h + r}`,
   ].join(' ');
 }
 
-/** Reference-style dock: full width, flush bottom, center notch + FAB. */
-export function ParentTabBar({ active, onChange, onCenterPress, width }: ParentTabBarProps) {
+function ParentTabButton({
+  id,
+  selected,
+  onPress,
+}: {
+  id: ParentNavId;
+  selected: boolean;
+  onPress: () => void;
+}) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const left = SIDE_TABS.slice(0, 2);
-  const right = SIDE_TABS.slice(2);
-  const safeBottom = Math.max(insets.bottom, spacing.sm);
-  const totalHeight = BAR_BODY + safeBottom;
-  const path = dockShapePath(width, totalHeight);
+  const { Icon, labelKey } = PARENT_NAV_ITEMS[id];
+  const tint = selected ? colors.primaryAccent : colors.textMuted;
 
   return (
-    <View style={[styles.wrap, { width, height: totalHeight + FAB / 2 }]}>
-      <View style={[styles.dockLayer, { height: totalHeight }]}>
+    <GlassPressable
+      style={styles.tab}
+      haptic="selection"
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      accessibilityLabel={t(labelKey)}
+    >
+      {selected ? <View style={styles.activePill} pointerEvents="none" /> : null}
+      <Icon color={tint} size={22} />
+      <Text style={[styles.label, selected ? styles.labelActive : null]} numberOfLines={1}>
+        {t(labelKey)}
+      </Text>
+    </GlassPressable>
+  );
+}
+
+/** Floating glass pill dock — curved, separated from content, flush above home indicator. */
+export function ParentTabBar({ active, width, onChange, onOverflowPress }: ParentTabBarProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const pillWidth = width - DOCK_H_MARGIN * 2;
+  const { visible, overflow } = splitParentNav(pillWidth);
+  const overflowSelected = isParentNavOverflowed(active, overflow);
+  const safeBottom = Math.max(insets.bottom, spacing.sm);
+
+  return (
+    <View
+      style={[styles.anchor, { paddingBottom: safeBottom + DOCK_BOTTOM_GAP, paddingHorizontal: DOCK_H_MARGIN }]}
+      pointerEvents="box-none"
+    >
+      <View style={[styles.pill, { width: pillWidth }]}>
         <GlassBackdrop variant="chrome" />
-        <Svg width={width} height={totalHeight} style={StyleSheet.absoluteFill}>
-          <Path d={path} fill={glass.dockFill} stroke={glass.chromeBorder} strokeWidth={1} />
+        <View pointerEvents="none" style={styles.liquidSheen} />
+        <Svg width={pillWidth} height={6} style={styles.topArc} pointerEvents="none">
+          <Path d={dockTopPath(pillWidth)} fill="none" stroke={glass.chromeShine} strokeWidth={1.5} />
         </Svg>
+        <View pointerEvents="none" style={styles.rim} />
 
-        <View style={[styles.row, { paddingBottom: safeBottom }]}>
-          {left.map((tab) => {
-            const selected = tab.id === active;
-            const { Icon } = tab;
-            return (
-              <GlassPressable
-                key={tab.id}
-                style={styles.tab}
-                haptic="selection"
-                onPress={() => onChange(tab.id)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                accessibilityLabel={t(tab.labelKey)}
+        <View style={styles.bar}>
+          {visible.map((id) => (
+            <ParentTabButton
+              key={id}
+              id={id}
+              selected={active === id}
+              onPress={() => onChange(id)}
+            />
+          ))}
+
+          {overflow.length > 0 ? (
+            <GlassPressable
+              style={styles.tab}
+              haptic="selection"
+              onPress={onOverflowPress}
+              accessibilityRole="button"
+              accessibilityState={{ selected: overflowSelected }}
+              accessibilityLabel={t('parent.tab.overflow')}
+            >
+              {overflowSelected ? <View style={styles.activePill} pointerEvents="none" /> : null}
+              <MoreTabIcon
+                color={overflowSelected ? colors.primaryAccent : colors.textMuted}
+                size={22}
+              />
+              <Text
+                style={[styles.label, overflowSelected ? styles.labelActive : null]}
+                numberOfLines={1}
               >
-                <Icon
-                  color={selected ? colors.primaryAccent : colors.textMuted}
-                  size={24}
-                />
-              </GlassPressable>
-            );
-          })}
-
-          <View style={styles.centerSlot} />
-
-          {right.map((tab) => {
-            const selected = tab.id === active;
-            const { Icon } = tab;
-            return (
-              <GlassPressable
-                key={tab.id}
-                style={styles.tab}
-                haptic="selection"
-                onPress={() => onChange(tab.id)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                accessibilityLabel={t(tab.labelKey)}
-              >
-                <Icon
-                  color={selected ? colors.primaryAccent : colors.textMuted}
-                  size={24}
-                />
-              </GlassPressable>
-            );
-          })}
+                {t('parent.tab.more')}
+              </Text>
+            </GlassPressable>
+          ) : null}
         </View>
       </View>
-
-      <GlassPressable
-        style={[
-          styles.fab,
-          { left: width / 2 - FAB / 2, top: NOTCH_R - FAB / 2 },
-        ]}
-        haptic="medium"
-        onPress={onCenterPress}
-        accessibilityRole="button"
-        accessibilityLabel={t('parent.dock.compose')}
-      >
-        <PlusTabIcon color={colors.primaryForeground} size={26} />
-      </GlassPressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
+  anchor: {
     alignSelf: 'stretch',
   },
-  dockLayer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+  pill: {
+    height: PARENT_DOCK_PILL_HEIGHT,
+    borderRadius: PILL_RADIUS,
     overflow: 'hidden',
+    borderCurve: 'continuous',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0A4F48',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.22,
+        shadowRadius: 20,
+      },
+      android: { elevation: 14 },
+    }),
   },
-  row: {
+  liquidSheen: {
+    position: 'absolute',
+    top: 0,
+    left: '10%',
+    right: '10%',
+    height: '42%',
+    backgroundColor: glass.liquidSpecular,
+    borderBottomLeftRadius: 9999,
+    borderBottomRightRadius: 9999,
+    opacity: 0.85,
+  },
+  topArc: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
+  rim: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: PILL_RADIUS,
+    borderWidth: 1,
+    borderColor: glass.chromeBorder,
+  },
+  bar: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: touch.min,
+    gap: 2,
+    minHeight: touch.comfort,
+    paddingVertical: 4,
+    paddingHorizontal: 2,
   },
-  tabPressed: { opacity: 0.75 },
-  centerSlot: {
-    width: NOTCH_R * 2 + spacing.sm,
-  },
-  fab: {
+  activePill: {
     position: 'absolute',
-    width: FAB,
-    height: FAB,
-    borderRadius: FAB / 2,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: glass.ambientBase,
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.4,
-        shadowRadius: 12,
-      },
-      android: { elevation: 10 },
-    }),
+    top: 4,
+    bottom: 4,
+    left: 2,
+    right: 2,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0, 117, 110, 0.1)',
+    borderCurve: 'continuous',
   },
-  fabPressed: { opacity: 0.92, transform: [{ scale: 0.96 }] },
+  label: {
+    fontSize: typeScale.caption,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  labelActive: {
+    fontFamily: fonts.semibold,
+    color: colors.primaryAccent,
+  },
 });

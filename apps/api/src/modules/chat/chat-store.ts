@@ -1,7 +1,9 @@
 import {
+  findClassTeacherForDivision,
   findTeacherByUserId,
   getStudent,
   getSubject,
+  getTeacher,
   linkedContactStudentView,
   listTeachingAssignments,
   type StudentRecord,
@@ -567,4 +569,109 @@ export async function listChatThreads(
   }
 
   return { ok: true, threads: out };
+}
+
+export type ChatTargetRow = {
+  student_id: string;
+  subject_id: string;
+  subject_name: string;
+  teacher_id: string;
+  teacher_name: string;
+  thread_id: string | null;
+};
+
+export type ListChatTargetsResult =
+  | {
+      ok: true;
+      /** One chat target: class teacher + the subject she teaches in this class. */
+      class_teacher: ChatTargetRow | null;
+      /** Other subject teachers — excludes the class teacher row above. */
+      subject_teachers: ChatTargetRow[];
+    }
+  | { ok: false; code: 'FORBIDDEN' | 'WRONG_MODE' | 'NOT_FOUND' };
+
+/** Active TeachingAssignments for linked contact's active child — parent chat initiation (F7 AC4). */
+export async function listLinkedContactChatTargets(
+  kv: KVNamespace,
+  input: {
+    userId: string;
+    activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
+    activeStudentId: string | null | undefined;
+  },
+): Promise<ListChatTargetsResult> {
+  if (input.activeMode !== 'LinkedContact') {
+    return { ok: false, code: 'WRONG_MODE' };
+  }
+  if (!input.activeStudentId) {
+    return { ok: true, class_teacher: null, subject_teachers: [] };
+  }
+
+  const view = await linkedContactStudentView(kv, input.userId, input.activeStudentId);
+  if (!view.ok) {
+    return { ok: false, code: view.code === 'NOT_FOUND' ? 'NOT_FOUND' : 'FORBIDDEN' };
+  }
+
+  const student = await getStudent(kv, input.activeStudentId);
+  if (!student) return { ok: false, code: 'NOT_FOUND' };
+
+  const classTeacherRow = await findClassTeacherForDivision(
+    kv,
+    student.class_id,
+    student.division_id,
+  );
+
+  const assignments = await listTeachingAssignments(kv);
+  const activeForClass = assignments.filter(
+    (a) =>
+      isActiveAssignment(a) &&
+      a.class_id === student.class_id &&
+      a.division_id === student.division_id,
+  );
+
+  const rows: ChatTargetRow[] = [];
+  for (const assignment of activeForClass) {
+    const subject = await getSubject(kv, assignment.subject_id);
+    const teacher = await getTeacher(kv, assignment.teacher_id);
+    if (!subject || !teacher) continue;
+
+    const existing = await getChatThreadByPair(kv, student.id, assignment.subject_id);
+    rows.push({
+      student_id: student.id,
+      subject_id: assignment.subject_id,
+      subject_name: subject.name,
+      teacher_id: teacher.id,
+      teacher_name: teacher.display_name,
+      thread_id: existing?.id ?? null,
+    });
+  }
+
+  rows.sort((a, b) => a.subject_name.localeCompare(b.subject_name));
+
+  let classTeacher: ChatTargetRow | null = null;
+  const subjectTeachers: ChatTargetRow[] = [];
+
+  if (classTeacherRow) {
+    const ctRows = rows.filter((r) => r.teacher_id === classTeacherRow.teacher_id);
+    if (ctRows.length > 0) {
+      classTeacher = ctRows[0]!;
+      const primarySubjectId = classTeacher.subject_id;
+      for (const row of rows) {
+        if (row.subject_id === primarySubjectId && row.teacher_id === classTeacherRow.teacher_id) {
+          continue;
+        }
+        subjectTeachers.push(row);
+      }
+    } else {
+      const teacher = await getTeacher(kv, classTeacherRow.teacher_id);
+      if (teacher) {
+        // ponytail: CT roster role without TeachingAssignment — no F7 thread until admin assigns
+        classTeacher = null;
+      }
+      subjectTeachers.push(...rows);
+    }
+  } else {
+    subjectTeachers.push(...rows);
+  }
+
+  return { ok: true, class_teacher: classTeacher, subject_teachers: subjectTeachers };
 }

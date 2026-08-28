@@ -1,0 +1,81 @@
+{
+  "feature": "F12",
+  "at": "2026-08-28T11:25:00.000Z",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "[AC 1] Admin creates published official events (school/class/division scope).",
+      "passes": true,
+      "ac": "1",
+      "inputs": [
+        "gothamFiles/docs/features/F12-calendar.execution.md",
+        "gothamFiles/openapi/f12.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "gothamFiles/openapi/f12.yaml"
+      ],
+      "done_when": "[AC 1] Admin creates published official events (school/class/division scope)."
+    },
+    {
+      "id": "T2",
+      "title": "[AC 2] LinkedContact sees official events for active child's school/class/division.",
+      "passes": true,
+      "ac": "2",
+      "inputs": [
+        "gothamFiles/docs/features/F12-calendar.execution.md",
+        "gothamFiles/openapi/f12.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "gothamFiles/openapi/f12.yaml"
+      ],
+      "done_when": "[AC 2] LinkedContact sees official events for active child's school/class/division."
+    },
+    {
+      "id": "T3",
+      "title": "[AC 3] Teacher CRUD private notes scoped to self only.",
+      "passes": true,
+      "ac": "3",
+      "inputs": [
+        "gothamFiles/docs/features/F12-calendar.execution.md",
+        "gothamFiles/openapi/f12.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "gothamFiles/openapi/f12.yaml"
+      ],
+      "done_when": "[AC 3] Teacher CRUD private notes scoped to self only."
+    },
+    {
+      "id": "T4",
+      "title": "[AC 4–5] Private note routes separate; no publish/audience on note endpoints.",
+      "passes": true,
+      "ac": "4",
+      "inputs": [
+        "gothamFiles/docs/features/F12-calendar.execution.md",
+        "gothamFiles/openapi/f12.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "gothamFiles/openapi/f12.yaml"
+      ],
+      "done_when": "[AC 4–5] Private note routes separate; no publish/audience on note endpoints."
+    },
+    {
+      "id": "T5",
+      "title": "[AC 6] Past class events remain visible (v1: no enrollment-date filter).",
+      "passes": true,
+      "ac": "6",
+      "inputs": [
+        "gothamFiles/docs/features/F12-calendar.execution.md",
+        "gothamFiles/openapi/f12.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "gothamFiles/openapi/f12.yaml"
+      ],
+      "done_when": "[AC 6] Past class events remain visible (v1: no enrollment-date filter)."
+    }
+  ]
+}

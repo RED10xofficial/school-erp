@@ -158,7 +158,7 @@ function AppRoot() {
             </View>
           </GlassShellFrame>
         </MobileAmbientBackground>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </View>
     );
   }
@@ -176,7 +176,7 @@ function AppRoot() {
         ) : (
           <TeacherShell user={user} onLogout={handleLogout} />
         )}
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </View>
     );
   }

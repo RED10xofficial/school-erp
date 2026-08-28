@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,13 +10,15 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
 import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import { GlassSurface } from '../components/GlassSurface';
 import type { TeacherAnnouncementCreateResult } from '../lib/api';
 import { createTeacherAnnouncementMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
-import { glassFieldStyles } from '../theme/glassFieldStyles';
-import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
+import { glassScrollInsets } from '../theme/glassInsets';
+import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type TeacherAnnounceComposeScreenProps = {
@@ -70,53 +71,65 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
 
   return (
     <View style={styles.root}>
-      <Pressable
+      <GlassPressable
+        haptic="light"
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={t('teacher.announce.back')}
-        hitSlop={12}
         style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
       >
-        <Text style={styles.back}>{t('teacher.announce.back')}</Text>
-      </Pressable>
+        <Text style={styles.backLabel}>‹ {t('teacher.announce.back')}</Text>
+      </GlassPressable>
 
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + spacing.xl }]}
+        style={styles.scroll}
+        contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
         keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
       >
-        <Text style={styles.title}>{t('teacher.announce.compose')}</Text>
+        <View style={styles.stack}>
+          <Text style={styles.title}>{t('teacher.announce.compose')}</Text>
 
-        <View style={glassFieldStyles.group}>
-          <Text style={glassFieldStyles.label}>{t('teacher.announce.fieldTitle')}</Text>
-          <GlassSurface variant="field" liquid={false} style={glassFieldStyles.shell}>
-            <TextInput
-              value={title}
-              onChangeText={setTitle}
-              style={glassFieldStyles.input}
-              placeholderTextColor={colors.fieldPlaceholder}
-              accessibilityLabel={t('teacher.announce.fieldTitle')}
-            />
-          </GlassSurface>
+          <GlassPanel style={styles.form}>
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>{t('teacher.announce.fieldTitle')}</Text>
+            <GlassSurface variant="field" borderRadius={radius.lg} liquid={false} tinted={false}>
+              <TextInput
+                value={title}
+                onChangeText={setTitle}
+                style={styles.input}
+                placeholderTextColor={colors.fieldPlaceholder}
+                accessibilityLabel={t('teacher.announce.fieldTitle')}
+              />
+            </GlassSurface>
+          </View>
+
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>{t('teacher.announce.fieldBody')}</Text>
+            <GlassSurface
+              variant="field"
+              borderRadius={radius.lg}
+              liquid={false}
+              tinted={false}
+              style={styles.bodySurface}
+            >
+              <TextInput
+                value={body}
+                onChangeText={setBody}
+                style={[styles.input, styles.bodyInput]}
+                multiline
+                textAlignVertical="top"
+                placeholderTextColor={colors.fieldPlaceholder}
+                accessibilityLabel={t('teacher.announce.fieldBody')}
+              />
+            </GlassSurface>
+          </View>
+
+          <GlassPrimaryButton onPress={() => void handleSend()} loading={submitting} disabled={!canSend}>
+            {t('teacher.announce.send')}
+          </GlassPrimaryButton>
+          </GlassPanel>
         </View>
-
-        <View style={glassFieldStyles.group}>
-          <Text style={glassFieldStyles.label}>{t('teacher.announce.fieldBody')}</Text>
-          <GlassSurface variant="field" liquid={false} style={[glassFieldStyles.shell, styles.bodyShell]}>
-            <TextInput
-              value={body}
-              onChangeText={setBody}
-              style={[glassFieldStyles.input, styles.bodyInput]}
-              multiline
-              textAlignVertical="top"
-              placeholderTextColor={colors.fieldPlaceholder}
-              accessibilityLabel={t('teacher.announce.fieldBody')}
-            />
-          </GlassSurface>
-        </View>
-
-        <GlassPrimaryButton onPress={() => void handleSend()} loading={submitting} disabled={!canSend}>
-          {t('teacher.announce.send')}
-        </GlassPrimaryButton>
       </ScrollView>
     </View>
   );
@@ -124,29 +137,43 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
+  stack: { gap: spacing.md },
   backRow: {
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
-    minHeight: touch.comfort,
-    minWidth: touch.min,
+    minHeight: touch.min,
     justifyContent: 'center',
-    zIndex: 2,
   },
-  scroll: {
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-  },
-  back: {
-    fontSize: typeScale.link,
+  backLabel: {
+    fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
+    color: colors.primaryBrand,
   },
   title: {
-    fontSize: typeScale.title,
+    fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
-  bodyShell: { minHeight: 160, alignItems: 'flex-start' },
-  bodyInput: { minHeight: 120, paddingTop: spacing.sm },
+  form: { gap: spacing.lg, padding: spacing.lg },
+  fieldGroup: { gap: spacing.sm },
+  label: {
+    fontFamily: fonts.semibold,
+    color: colors.primaryBrand,
+    fontSize: typeScale.link,
+  },
+  input: {
+    flex: 1,
+    fontSize: typeScale.input,
+    fontFamily: fonts.regular,
+    color: colors.text,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 4,
+    minHeight: touch.comfort,
+  },
+  bodySurface: { minHeight: 160 },
+  bodyInput: {
+    minHeight: 120,
+    paddingTop: spacing.md,
+  },
 });

@@ -55,12 +55,18 @@ export function GlassSurface({
   return (
     <View style={[styles.wrap, { borderRadius }, style]}>
       {Platform.OS === 'ios' ? (
-        <BlurView intensity={intensity} tint={glass.blurTint} style={StyleSheet.absoluteFill} />
+        <BlurView
+          intensity={intensity}
+          tint={glass.blurTint}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
       ) : (
         <BlurView
           intensity={intensity + 8}
           tint={glass.blurTint}
           experimentalBlurMethod="dimezisBlurView"
+          pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
       )}

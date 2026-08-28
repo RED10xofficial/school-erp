@@ -24,6 +24,7 @@ export function GlassPressable({
   return (
     <Pressable
       {...rest}
+      unstable_pressDelay={rest.unstable_pressDelay ?? 64}
       onPressIn={(e) => {
         if (haptic === 'light') void tactileImpact('light');
         else if (haptic === 'medium') void tactileImpact('medium');

@@ -1,9 +1,11 @@
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassPressable } from '../components/GlassPressable';
+import { GlassSurface } from '../components/GlassSurface';
 import type { LinkedChildSummary } from '../lib/api';
-import { colors, glassLight, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 import { ParentSwitchScreen } from './ParentSwitchScreen';
 
@@ -21,30 +23,24 @@ export function ChildPickerSheet({
   onSelected,
 }: ChildPickerSheetProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.panel}>
-          {Platform.OS === 'ios' ? (
-            <BlurView intensity={glassLight.blurIntensity} tint="light" style={StyleSheet.absoluteFill} />
-          ) : null}
-          <View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                backgroundColor:
-                  Platform.OS === 'ios' ? glassLight.sheetFill : glassLight.chromeFillAndroid,
-              },
-            ]}
-          />
-          <View style={styles.panelInner}>
+        <GlassSurface variant="chrome" borderRadius={radius.xl} style={styles.panel}>
+          <View style={[styles.panelInner, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <View style={styles.header}>
               <Text style={styles.headerTitle}>{t('parent.switch.title')}</Text>
-              <Pressable onPress={onClose} accessibilityRole="button">
+              <GlassPressable
+                haptic="light"
+                onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close')}
+                style={styles.closeHit}
+              >
                 <Text style={styles.close}>{t('common.close')}</Text>
-              </Pressable>
+              </GlassPressable>
             </View>
             <ParentSwitchScreen
               embedded
@@ -55,7 +51,7 @@ export function ChildPickerSheet({
               }}
             />
           </View>
-        </View>
+        </GlassSurface>
       </View>
     </Modal>
   );
@@ -69,12 +65,8 @@ const styles = StyleSheet.create({
   },
   panel: {
     maxHeight: '80%',
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    overflow: 'hidden',
   },
   panelInner: {
-    flex: 1,
     padding: spacing.md,
     minHeight: 360,
   },
@@ -83,17 +75,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.sm,
+    gap: spacing.sm,
   },
   headerTitle: {
+    flex: 1,
     fontSize: typeScale.title,
     fontFamily: fonts.semibold,
     color: colors.text,
+  },
+  closeHit: {
+    minHeight: touch.min,
+    minWidth: touch.min,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
   },
   close: {
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
     color: colors.primaryAccent,
-    minHeight: touch.min,
-    textAlignVertical: 'center',
   },
 });

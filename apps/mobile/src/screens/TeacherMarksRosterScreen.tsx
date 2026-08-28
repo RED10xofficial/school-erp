@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +10,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
 import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import type { MarksEntry, TeacherMarksAssignmentSummary } from '../lib/api';
 import {
@@ -20,7 +21,7 @@ import {
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 import { TeacherMarksRosterRow } from './TeacherMarksRosterRow';
 
@@ -100,7 +101,6 @@ export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRos
       setSavingId(null);
       return;
     }
-    // AC-1: upsert draft
     const result = await upsertTeacherMarksEntryMobile(
       token,
       assignment.assignment_id,
@@ -130,7 +130,6 @@ export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRos
       setPublishing(false);
       return;
     }
-    // AC-3 / AC-5: publish + notify
     const result = await publishTeacherMarksAssignmentMobile(token, assignment.assignment_id);
     if (result.status === 403) {
       setForbidden(true);
@@ -156,69 +155,75 @@ export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRos
 
   return (
     <View style={styles.root}>
-      <Pressable
+      <GlassPressable
+        haptic="light"
         onPress={onBack}
-        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
         accessibilityRole="button"
         accessibilityLabel={t('teacher.marks.back')}
-        hitSlop={12}
+        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
       >
-        <Text style={styles.back}>{t('teacher.marks.back')}</Text>
-      </Pressable>
+        <Text style={styles.backLabel}>‹ {t('teacher.marks.back')}</Text>
+      </GlassPressable>
 
       <ScrollView
-        contentContainerStyle={[
-          glassScrollInsets({ tabBar: true, logout: false }),
-          styles.scroll,
-        ]}
+        style={styles.scroll}
+        contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
         keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
       >
-        <Text style={styles.title}>{subjectName}</Text>
+        <View style={styles.stack}>
+          <Text style={styles.title}>{subjectName}</Text>
 
-        {hasDrafts ? (
-          <View style={styles.banner} accessibilityRole="text">
-            <Text style={styles.bannerText}>{t('teacher.marks.draftBanner')}</Text>
-          </View>
-        ) : null}
+          {hasDrafts ? (
+            <GlassPanel style={styles.banner} accessibilityRole="text">
+              <Text style={styles.warningText}>{t('teacher.marks.draftBanner')}</Text>
+            </GlassPanel>
+          ) : null}
 
-        {error && !forbidden ? <Text style={styles.error}>{error}</Text> : null}
+          {error && !forbidden ? (
+            <GlassPanel style={styles.banner} accessibilityLiveRegion="polite">
+              <Text style={styles.errorText}>{error}</Text>
+            </GlassPanel>
+          ) : null}
 
-        {loading ? (
-          <ActivityIndicator
-            color={colors.primary}
-            accessibilityLabel={t('teacher.marks.loading')}
-          />
-        ) : forbidden ? (
-          <View style={styles.banner}>
-            <Text style={styles.bannerText}>{t('teacher.marks.notAssigned')}</Text>
-          </View>
-        ) : entries.length === 0 && !error ? (
-          <Text style={styles.empty}>{t('teacher.marks.rosterEmpty')}</Text>
-        ) : (
-          entries.map((row) => (
-            <TeacherMarksRosterRow
-              key={row.student_id}
-              entry={row}
-              draft={drafts[row.student_id] ?? { score: '', feedback: '' }}
-              saving={savingId === row.student_id}
-              onChange={(next) =>
-                setDrafts((prev) => ({ ...prev, [row.student_id]: next }))
-              }
-              onSave={() => void saveRow(row.student_id)}
+          {loading ? (
+            <ActivityIndicator
+              color={colors.primaryBrand}
+              style={styles.loader}
+              accessibilityLabel={t('teacher.marks.loading')}
             />
-          ))
-        )}
+          ) : forbidden ? (
+            <GlassPanel style={styles.banner}>
+              <Text style={styles.warningText}>{t('teacher.marks.notAssigned')}</Text>
+            </GlassPanel>
+          ) : entries.length === 0 && !error ? (
+            <Text style={styles.empty}>{t('teacher.marks.rosterEmpty')}</Text>
+          ) : (
+            entries.map((row) => (
+              <TeacherMarksRosterRow
+                key={row.student_id}
+                entry={row}
+                draft={drafts[row.student_id] ?? { score: '', feedback: '' }}
+                saving={savingId === row.student_id}
+                onChange={(next) =>
+                  setDrafts((prev) => ({ ...prev, [row.student_id]: next }))
+                }
+                onSave={() => void saveRow(row.student_id)}
+              />
+            ))
+          )}
 
-        {!forbidden && !loading ? (
-          <GlassPrimaryButton
-            onPress={() => void handlePublish()}
-            disabled={!hasDrafts}
-            loading={publishing}
-            accessibilityLabel={t('teacher.marks.publish')}
-          >
-            {t('teacher.marks.publish')}
-          </GlassPrimaryButton>
-        ) : null}
+          {!forbidden && !loading ? (
+            <GlassPrimaryButton
+              onPress={() => void handlePublish()}
+              disabled={!hasDrafts}
+              loading={publishing}
+              accessibilityLabel={t('teacher.marks.publish')}
+            >
+              {t('teacher.marks.publish')}
+            </GlassPrimaryButton>
+          ) : null}
+        </View>
       </ScrollView>
     </View>
   );
@@ -226,43 +231,43 @@ export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRos
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
+  stack: { gap: spacing.md },
   backRow: {
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
-    minHeight: touch.comfort,
-    minWidth: touch.min,
+    minHeight: touch.min,
     justifyContent: 'center',
-    zIndex: 2,
   },
-  back: {
-    fontSize: typeScale.link,
+  backLabel: {
+    fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
+    color: colors.primaryBrand,
   },
-  scroll: { gap: spacing.md, paddingBottom: spacing.xl },
   title: {
-    fontSize: typeScale.title,
+    fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
-  banner: {
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.warningOnDarkBg,
-  },
-  bannerText: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.regular,
-    color: colors.warningOnDark,
-  },
+  banner: { padding: spacing.md },
   empty: {
-    fontSize: typeScale.link,
+    fontSize: typeScale.input,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
+    textAlign: 'center',
+    paddingVertical: spacing.lg,
   },
-  error: {
+  loader: { marginTop: spacing.lg },
+  errorText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.errorOnDark,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  warningText: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.warning,
+    textAlign: 'center',
   },
 });

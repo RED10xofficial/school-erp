@@ -13,5 +13,6 @@ alwaysApply: false
 - Colocate types with the component; shared types in a dedicated types module
 - Data fetching at the boundary the stack declares in `CONSTRAINTS.md` — do not invent a parallel pattern
 - Accessibility: semantic HTML, labels on inputs, keyboard focus — WCAG tier from `NFR.md`
+- Admin web forms: use `Input`, `FieldSelect`, `DatePickerField` — not native controls (`admin-form-components.mdc`)
 
 Stack detail: `.cursor/skills/alfred/playbook-architecture.md` and procured React skills.

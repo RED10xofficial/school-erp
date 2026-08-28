@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -20,7 +19,7 @@ import {
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type TeacherMarksAssignmentsScreenProps = {
@@ -76,84 +75,96 @@ export function TeacherMarksAssignmentsScreen({
 
   return (
     <View style={styles.root}>
-      <Pressable
+      <GlassPressable
+        haptic="light"
         onPress={onBack}
-        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
         accessibilityRole="button"
         accessibilityLabel={t('teacher.marks.back')}
-        hitSlop={12}
+        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
       >
-        <Text style={styles.back}>{t('teacher.marks.back')}</Text>
-      </Pressable>
+        <Text style={styles.backLabel}>‹ {t('teacher.marks.back')}</Text>
+      </GlassPressable>
 
       <ScrollView
-        contentContainerStyle={[
-          glassScrollInsets({ tabBar: true, logout: false }),
-          styles.scroll,
-        ]}
+        style={styles.scroll}
+        contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
+        keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void handleRefresh()}
+            tintColor={colors.primaryAccent}
+            colors={[colors.primaryAccent]}
+          />
         }
       >
-        <Text style={styles.title}>{t('teacher.marks.title')}</Text>
+        <View style={styles.stack}>
+          <Text style={styles.title}>{t('teacher.marks.title')}</Text>
 
-        {/* AC-4: ClassTeacher overview entry */}
-        {showOverview ? (
-          <GlassPressable
-            haptic="light"
-            onPress={onOpenOverview}
-            accessibilityRole="button"
-            accessibilityLabel={t('teacher.marks.overviewTitle')}
-          >
-            <GlassPanel style={styles.row}>
-              <Text style={styles.rowLabel}>{t('teacher.marks.overviewTitle')}</Text>
-              <Text style={styles.chevron}>›</Text>
+          {error ? (
+            <GlassPanel style={styles.banner} accessibilityLiveRegion="polite">
+              <Text style={styles.errorText}>{error}</Text>
             </GlassPanel>
-          </GlassPressable>
-        ) : null}
+          ) : null}
 
-        {loading ? (
-          <ActivityIndicator
-            color={colors.primary}
-            accessibilityLabel={t('teacher.marks.loading')}
-          />
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : items.length === 0 ? (
-          /* AC-8: no TeachingAssignment */
-          <View style={styles.banner}>
-            <Text style={styles.bannerText}>{t('teacher.marks.notAssigned')}</Text>
-          </View>
-        ) : (
-          items.map((row) => {
-            const mixed = row.draft_count > 0 && row.published_count > 0;
-            const badge =
-              row.draft_count > 0
-                ? t('teacher.marks.draftBadge', { count: row.draft_count })
-                : t('teacher.marks.published');
-            return (
+          {showOverview ? (
+            <GlassPanel style={styles.row}>
               <GlassPressable
-                key={row.assignment_id}
                 haptic="light"
-                onPress={() => onOpenRoster(row)}
+                onPress={onOpenOverview}
                 accessibilityRole="button"
-                accessibilityLabel={row.subject_name}
+                accessibilityLabel={t('teacher.marks.overviewTitle')}
+                style={styles.rowHit}
               >
-                <GlassPanel style={styles.row}>
-                  <View style={styles.rowText}>
-                    <Text style={styles.rowLabel}>{row.subject_name}</Text>
-                    {/* AC-6: published vs draft labels */}
-                    <Text style={[styles.meta, mixed ? styles.metaMixed : undefined]}>
-                      {badge}
-                      {mixed ? ` · ${t('teacher.marks.publishedCount', { count: row.published_count })}` : null}
-                    </Text>
-                  </View>
-                  <Text style={styles.chevron}>›</Text>
-                </GlassPanel>
+                <Text style={styles.rowLabel}>{t('teacher.marks.overviewTitle')}</Text>
+                <Text style={styles.chevron}>›</Text>
               </GlassPressable>
-            );
-          })
-        )}
+            </GlassPanel>
+          ) : null}
+
+          {loading ? (
+            <ActivityIndicator
+              color={colors.primaryBrand}
+              style={styles.loader}
+              accessibilityLabel={t('teacher.marks.loading')}
+            />
+          ) : items.length === 0 ? (
+            <GlassPanel style={styles.banner}>
+              <Text style={styles.warningText}>{t('teacher.marks.notAssigned')}</Text>
+            </GlassPanel>
+          ) : (
+            items.map((row) => {
+              const mixed = row.draft_count > 0 && row.published_count > 0;
+              const badge =
+                row.draft_count > 0
+                  ? t('teacher.marks.draftBadge', { count: row.draft_count })
+                  : t('teacher.marks.published');
+              return (
+                <GlassPanel key={row.assignment_id} style={styles.row}>
+                  <GlassPressable
+                    haptic="light"
+                    onPress={() => onOpenRoster(row)}
+                    accessibilityRole="button"
+                    accessibilityLabel={row.subject_name}
+                    style={styles.rowHit}
+                  >
+                    <View style={styles.rowText}>
+                      <Text style={styles.rowLabel}>{row.subject_name}</Text>
+                      <Text style={[styles.meta, mixed ? styles.metaMixed : undefined]}>
+                        {badge}
+                        {mixed
+                          ? ` · ${t('teacher.marks.publishedCount', { count: row.published_count })}`
+                          : null}
+                      </Text>
+                    </View>
+                    <Text style={styles.chevron}>›</Text>
+                  </GlassPressable>
+                </GlassPanel>
+              );
+            })
+          )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -161,30 +172,31 @@ export function TeacherMarksAssignmentsScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
+  stack: { gap: spacing.md },
   backRow: {
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
-    minHeight: touch.comfort,
-    minWidth: touch.min,
+    minHeight: touch.min,
     justifyContent: 'center',
-    zIndex: 2,
   },
-  back: {
-    fontSize: typeScale.link,
+  backLabel: {
+    fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
+    color: colors.primaryBrand,
   },
-  scroll: { gap: spacing.md },
   title: {
-    fontSize: typeScale.title,
+    fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
-  row: {
+  banner: { padding: spacing.md },
+  row: { padding: 0, overflow: 'hidden' },
+  rowHit: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: spacing.md,
+    padding: spacing.lg,
     minHeight: touch.comfort,
     gap: spacing.sm,
   },
@@ -192,37 +204,30 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   meta: {
     fontSize: typeScale.caption,
     fontFamily: fonts.regular,
-    color: colors.warningOnDark,
+    color: colors.warning,
   },
-  metaMixed: { color: colors.profileSheetMuted },
+  metaMixed: { color: colors.textMuted },
   chevron: {
     fontSize: typeScale.title,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
-  empty: {
+  loader: { marginTop: spacing.lg },
+  errorText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.error,
+    textAlign: 'center',
   },
-  error: {
+  warningText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.errorOnDark,
-  },
-  banner: {
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.warningOnDarkBg,
-  },
-  bannerText: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.regular,
-    color: colors.warningOnDark,
+    color: colors.warning,
+    textAlign: 'center',
   },
 });

@@ -69,6 +69,114 @@ export function MoreTabIcon({ color, size = 24 }: TabIconProps) {
   );
 }
 
+export function CalendarTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Rect
+        x={4.5}
+        y={5.5}
+        width={15}
+        height={14}
+        rx={2}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+      />
+      <Path
+        d="M8 4v3M16 4v3M4.5 10h15"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function AttendanceTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path
+        d="M7.5 12.5 10.5 15.5 16.5 9.5"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Rect
+        x={4.5}
+        y={5}
+        width={15}
+        height={15}
+        rx={2.5}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+      />
+    </Svg>
+  );
+}
+
+export function AnnouncementsTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path
+        d="M6 10.5v3.2c0 .6.5 1.1 1.1 1.1h.4l3.6 2.4V7l-3.6 2.4h-.4A1.1 1.1 0 0 1 6 10.5Z"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M15.5 9.5a3 3 0 0 1 0 5"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function MarksTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path
+        d="M6 17V9M12 17V7M18 17v-5"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function LeaveTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path
+        d="M8 7h8M8 11h5M8 15h8"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+      />
+      <Rect
+        x={5}
+        y={4.5}
+        width={14}
+        height={16}
+        rx={2}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+      />
+    </Svg>
+  );
+}
+
 export function PlusTabIcon({ color, size = 28 }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>

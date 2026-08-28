@@ -9,6 +9,7 @@ import {
   getAuthorizedChatThread,
   listChatMessages,
   listChatThreads,
+  listLinkedContactChatTargets,
   sendChatMessage,
   toChatMessageResponse,
   toChatThreadResponse,
@@ -55,6 +56,37 @@ export async function listChatThreadsRoute(c: Context<{ Bindings: Env; Variables
       }),
     ),
     next_cursor: null,
+  });
+}
+
+/** GET /v1/linked-contact/chat/targets — subjects/teachers parent may start a thread with (F7 AC4). */
+export async function listLinkedContactChatTargetsRoute(
+  c: Context<{ Bindings: Env; Variables: AuthVars }>,
+) {
+  const start = Date.now();
+  const result = await listLinkedContactChatTargets(c.env.KV, {
+    userId: c.get('userId'),
+    activeMode: c.get('activeMode'),
+    activeStudentId: c.get('session').activeStudentId,
+  });
+
+  if (!result.ok) {
+    if (result.code === 'WRONG_MODE') return denyMode(c, 'list_targets');
+    if (result.code === 'NOT_FOUND') {
+      return c.json(err('NOT_FOUND', 'Active child not found'), 404);
+    }
+    logAuthFailure(c, result.code, 'chat list_targets');
+    return c.json(err('FORBIDDEN', 'Not authorized to list chat targets'), 403);
+  }
+
+  logFeatureSuccess(c, FEATURE, 'list_targets', {
+    count: result.subject_teachers.length + (result.class_teacher ? 1 : 0),
+    duration_ms: Date.now() - start,
+  });
+
+  return c.json({
+    class_teacher: result.class_teacher,
+    subject_teachers: result.subject_teachers,
   });
 }
 

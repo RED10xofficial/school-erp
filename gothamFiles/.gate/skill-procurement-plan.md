@@ -1,4 +1,4 @@
-# Skill procurement plan — 2026-08-26
+# Skill procurement plan — 2026-08-28
 
 **Preset:** express-api
 

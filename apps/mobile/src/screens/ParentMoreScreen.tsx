@@ -1,88 +1,121 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, glass, radius, spacing, type as typeScale } from '../theme/tokens';
+import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type ParentMoreScreenProps = {
   onLogout: () => void;
   onOpenLeave: () => void;
   onOpenAnnouncements: () => void;
+  onOpenCalendar: () => void;
 };
 
 export function ParentMoreScreen({
   onLogout,
   onOpenLeave,
   onOpenAnnouncements,
+  onOpenCalendar,
 }: ParentMoreScreenProps) {
   const { t } = useTranslation();
 
   return (
-    <View style={[styles.root, glassScrollInsets({ tabBar: true, logout: false })]}>
-      <Text style={styles.title}>{t('parent.tab.more')}</Text>
-      <GlassPressable haptic="light" onPress={onOpenAnnouncements} accessibilityRole="button">
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
+      keyboardShouldPersistTaps="handled"
+      nestedScrollEnabled
+    >
+      <View style={styles.stack}>
+        <Text style={styles.title}>{t('parent.tab.more')}</Text>
+
         <GlassPanel style={styles.row}>
-          <Text style={styles.rowLabel}>{t('parent.announce.title')}</Text>
-          <Text style={styles.chevron}>›</Text>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenAnnouncements}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={styles.rowLabel}>{t('parent.announce.title')}</Text>
+            <Text style={styles.chevron}>›</Text>
+          </GlassPressable>
         </GlassPanel>
-      </GlassPressable>
-      <GlassPressable haptic="light" onPress={onOpenLeave} accessibilityRole="button">
+
         <GlassPanel style={styles.row}>
-          <Text style={styles.rowLabel}>{t('parent.leave.title')}</Text>
-          <Text style={styles.chevron}>›</Text>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenCalendar}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={styles.rowLabel}>{t('parent.calendar.title')}</Text>
+            <Text style={styles.chevron}>›</Text>
+          </GlassPressable>
         </GlassPanel>
-      </GlassPressable>
-      <View style={styles.spacer} />
-      <GlassPressable
-        haptic="medium"
-        onPress={onLogout}
-        accessibilityRole="button"
-        accessibilityLabel={t('auth.logout')}
-      >
+
         <GlassPanel style={styles.row}>
-          <Text style={styles.logoutLabel}>{t('auth.logout')}</Text>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenLeave}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={styles.rowLabel}>{t('parent.leave.title')}</Text>
+            <Text style={styles.chevron}>›</Text>
+          </GlassPressable>
         </GlassPanel>
-      </GlassPressable>
-    </View>
+
+        <View style={styles.spacer} />
+
+        <GlassPanel style={styles.row}>
+          <GlassPressable
+            haptic="medium"
+            onPress={onLogout}
+            accessibilityRole="button"
+            accessibilityLabel={t('auth.logout')}
+            style={styles.rowHit}
+          >
+            <Text style={styles.logoutLabel}>{t('auth.logout')}</Text>
+          </GlassPressable>
+        </GlassPanel>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    gap: spacing.md,
-  },
+  scroll: { flex: 1 },
+  stack: { gap: spacing.md, flexGrow: 1 },
   spacer: { flex: 1, minHeight: spacing.lg },
   title: {
-    fontSize: typeScale.title,
+    fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
-  row: {
+  row: { padding: 0, overflow: 'hidden' },
+  rowHit: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: glass.chromeBorder,
+    padding: spacing.lg,
+    minHeight: touch.comfort,
   },
   rowLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   logoutLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.errorOnDark,
+    color: colors.error,
   },
   chevron: {
     fontSize: typeScale.title,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
 });

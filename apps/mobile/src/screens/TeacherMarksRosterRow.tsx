@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
+import { GlassSurface } from '../components/GlassSurface';
 import type { MarksEntry } from '../lib/api';
 import { colors, glass, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -31,50 +33,62 @@ export function TeacherMarksRosterRow({
       <View style={styles.cardHeader}>
         <Text style={styles.name}>{entry.student_display_name ?? entry.student_id}</Text>
         <View style={[styles.badge, published ? styles.badgePublished : styles.badgeDraft]}>
-          <Text
-            style={[
-              styles.badgeText,
-              published ? styles.badgeTextPublished : styles.badgeTextDraft,
-            ]}
-          >
+          <Text style={[styles.badgeText, published ? styles.badgeTextPublished : styles.badgeTextDraft]}>
             {published ? t('teacher.marks.published') : t('teacher.marks.draft')}
           </Text>
         </View>
       </View>
-      <TextInput
-        style={styles.score}
-        value={draft.score}
-        onChangeText={(score) => onChange({ ...draft, score })}
-        keyboardType="decimal-pad"
-        placeholder={t('teacher.marks.scorePlaceholder')}
-        placeholderTextColor={colors.profileSheetMuted}
-        accessibilityLabel={t('teacher.marks.scorePlaceholder')}
-      />
-      <TextInput
-        style={styles.feedback}
-        value={draft.feedback}
-        onChangeText={(feedback) => onChange({ ...draft, feedback })}
-        placeholder={t('teacher.marks.feedbackPlaceholder')}
-        placeholderTextColor={colors.profileSheetMuted}
-        accessibilityLabel={t('teacher.marks.feedbackPlaceholder')}
-        multiline
-      />
-      <Pressable
+
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>{t('teacher.marks.scorePlaceholder')}</Text>
+        <GlassSurface variant="field" borderRadius={radius.lg} liquid={false} tinted={false}>
+          <TextInput
+            style={styles.input}
+            value={draft.score}
+            onChangeText={(score) => onChange({ ...draft, score })}
+            keyboardType="decimal-pad"
+            placeholder={t('teacher.marks.scorePlaceholder')}
+            placeholderTextColor={colors.fieldPlaceholder}
+            accessibilityLabel={t('teacher.marks.scorePlaceholder')}
+          />
+        </GlassSurface>
+      </View>
+
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>{t('teacher.marks.feedbackPlaceholder')}</Text>
+        <GlassSurface variant="field" borderRadius={radius.lg} liquid={false} tinted={false} style={styles.feedbackSurface}>
+          <TextInput
+            style={[styles.input, styles.feedbackInput]}
+            value={draft.feedback}
+            onChangeText={(feedback) => onChange({ ...draft, feedback })}
+            placeholder={t('teacher.marks.feedbackPlaceholder')}
+            placeholderTextColor={colors.fieldPlaceholder}
+            accessibilityLabel={t('teacher.marks.feedbackPlaceholder')}
+            multiline
+            textAlignVertical="top"
+          />
+        </GlassSurface>
+      </View>
+
+      <GlassPressable
+        haptic="light"
         onPress={onSave}
         disabled={saving}
         accessibilityRole="button"
-        style={styles.saveRow}
+        accessibilityLabel={t('teacher.marks.saveDraft')}
       >
-        <Text style={styles.save}>
-          {saving ? t('teacher.marks.saving') : t('teacher.marks.saveDraft')}
-        </Text>
-      </Pressable>
+        <View style={styles.saveBtn}>
+          <Text style={styles.saveLabel}>
+            {saving ? t('teacher.marks.saving') : t('teacher.marks.saveDraft')}
+          </Text>
+        </View>
+      </GlassPressable>
     </GlassPanel>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: spacing.md, gap: spacing.sm },
+  card: { padding: spacing.lg, gap: spacing.md },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -85,44 +99,52 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 4,
+    borderRadius: radius.full,
   },
-  badgeDraft: { backgroundColor: colors.warningOnDarkBg },
-  badgePublished: { backgroundColor: colors.successOnDarkBg },
+  badgeDraft: { backgroundColor: colors.warningMuted },
+  badgePublished: { backgroundColor: colors.successMuted },
   badgeText: { fontSize: typeScale.caption, fontFamily: fonts.semibold },
-  badgeTextDraft: { color: colors.warningOnDark },
-  badgeTextPublished: { color: colors.successOnDark },
-  score: {
-    minHeight: touch.min,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: glass.chromeBorder,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    fontSize: typeScale.input,
+  badgeTextDraft: { color: colors.warning },
+  badgeTextPublished: { color: colors.success },
+  fieldGroup: { gap: spacing.sm },
+  label: {
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.primaryBrand,
+    fontSize: typeScale.link,
+  },
+  input: {
+    flex: 1,
+    fontSize: typeScale.input,
+    fontFamily: fonts.regular,
+    color: colors.text,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 4,
+    minHeight: touch.comfort,
     fontVariant: ['tabular-nums'],
   },
-  feedback: {
+  feedbackSurface: { minHeight: 88 },
+  feedbackInput: {
+    minHeight: 88,
+    paddingTop: spacing.md,
+    fontVariant: [],
+  },
+  saveBtn: {
     minHeight: touch.comfort,
+    borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: glass.chromeBorder,
-    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: typeScale.link,
-    fontFamily: fonts.regular,
-    color: colors.profileSheetText,
   },
-  saveRow: { minHeight: touch.min, justifyContent: 'center' },
-  save: {
-    fontSize: typeScale.link,
+  saveLabel: {
+    fontSize: typeScale.button,
     fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
+    color: colors.text,
   },
 });

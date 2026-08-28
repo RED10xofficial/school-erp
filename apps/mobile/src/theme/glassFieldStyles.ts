@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, glass, radius, spacing, touch, type as typeScale } from './tokens';
 import { fonts } from './typography';
 
-/** Layout for inputs on dark glass — fill/blur from GlassSurface. */
+/** Field layout on light glass — fill/blur from GlassSurface (matches leave apply). */
 export const glassFieldStyles = StyleSheet.create({
   group: {
     alignSelf: 'stretch',
@@ -13,18 +13,18 @@ export const glassFieldStyles = StyleSheet.create({
   label: {
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.primaryBrand,
   },
   shell: {
     alignSelf: 'stretch',
     width: '100%',
     minHeight: touch.comfort,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
   },
   shellFocused: {
     borderWidth: glass.focusRingWidth,
-    borderColor: colors.primaryOnDark,
+    borderColor: colors.primaryBrand,
   },
   row: {
     flexDirection: 'row',
@@ -48,7 +48,7 @@ export const glassFieldStyles = StyleSheet.create({
     fontSize: typeScale.input,
     lineHeight: typeScale.input * 1.35,
     fontFamily: fonts.regular,
-    color: colors.profileSheetText,
+    color: colors.text,
     paddingVertical: spacing.sm,
   },
   toggle: {

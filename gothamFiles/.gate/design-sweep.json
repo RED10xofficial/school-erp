@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "status": "active",
-  "stage": "propagate",
+  "status": "done",
+  "stage": "done",
   "tier": "L3",
   "brief": "Mobile glassmorphism reskin from Bruce refs (splash, login, child select, parent home) + teal/cream token system. Admin web unchanged. No new F-id. Pause F10.4 until direction lock.",
   "from_revision": 2,
@@ -70,115 +70,115 @@
       "route": "ForgotPasswordScreen",
       "feature": "F2",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "reset-password",
       "route": "ResetPasswordScreen",
       "feature": "F2",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "mode-select",
       "route": "ModeSelectScreen",
       "feature": "F3",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "child-picker-sheet",
       "route": "ChildPickerSheet",
       "feature": "F5",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "parent-attendance",
       "route": "ParentAttendance",
       "feature": "F6",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "parent-marks",
       "route": "ParentMarks",
       "feature": "F9",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "parent-announcements",
       "route": "ParentAnnouncements",
       "feature": "F21",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "parent-more",
       "route": "ParentMore",
       "feature": "F5",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "teacher-attendance",
       "route": "TeacherAttendance",
       "feature": "F6",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "teacher-announce-list",
       "route": "TeacherAnnounceList",
       "feature": "F8",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "teacher-announce-compose",
       "route": "TeacherAnnounceCompose",
       "feature": "F8",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "teacher-marks",
       "route": "TeacherMarks*",
       "feature": "F9",
       "kind": "unique",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "teacher-more",
       "route": "TeacherMore",
       "feature": "F3",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "chat-list",
       "route": "ChatList",
       "feature": "F7",
       "kind": "inherited",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "chat-thread",
       "route": "ChatThread",
       "feature": "F7",
       "kind": "unique",
-      "status": "pending"
+      "status": "done"
     }
   ],
   "checkpoint": {
     "every": 3,
     "completed_in_chunk": 1,
-    "total_done": 8,
-    "total_pending": 15
+    "total_done": 23,
+    "total_pending": 0
   },
-  "bruce_next": "Direction locked — splash layout approved. Say continue for propagate chunk 1: forgot-password, reset-password, mode-select.",
-  "updated_at": "2026-08-14T16:40:00.000Z",
+  "bruce_next": "Design sweep complete (23/23). Approve on device, then resume feature loop (F10.4 / Fox verify).",
+  "updated_at": "2026-08-28T11:20:00.000Z",
   "notes": [
     "Refs stored at gothamFiles/design/refs/mobile-{splash,login,child-select,parent-home}-glass.png",
     "Bruce glass skill + token sheet to land in DESIGN-TOKENS.md at direction_lock",
@@ -191,6 +191,7 @@
     "2026-08-05: DESIGN_SYSTEM §12 is the one-theme + iOS/Android rule card for propagate",
     "2026-08-07 Bruce: re-attached splash/welcome glass mock — CTA under tagline on welcome; F2-image-map.json",
     "2026-08-07 Bruce: splash-kids cute-v2 — smaller inset (no L/R clip) + school doodle restored in middle",
-    "2026-08-14 Bruce: I approve — splash/welcome direction (bigger logo, CTA + stickers bottom cluster); stage propagate"
+    "2026-08-14 Bruce: I approve — splash/welcome direction (bigger logo, CTA + stickers bottom cluster); stage propagate",
+    "2026-08-28 Bruce: forgot-password, reset-password, mode-select are the pattern — do not rework; propagate to remaining screens"
   ]
 }

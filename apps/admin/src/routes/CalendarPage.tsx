@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { AppShell } from '../components/AppShell';
+import { ErrorState } from '../components/ErrorState';
+import { PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
+import type { MeUser } from '../lib/auth-api';
+import { calendarApi, type CalendarEvent } from '../lib/calendar-api';
+import { rosterApi, type ClassWithDivisions } from '../lib/roster-api';
+import { AdminCalendarGrid } from './AdminCalendarGrid';
+import { CalendarEventPanel, type CalendarEventDraft } from './CalendarEventPanel';
+
+type CalendarPageProps = { user: MeUser; onLogout: () => void };
+
+function todayIso(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function CalendarPage({ user, onLogout }: CalendarPageProps) {
+  const { t } = useTranslation();
+  const [items, setItems] = useState<CalendarEvent[]>([]);
+  const [classes, setClasses] = useState<ClassWithDivisions[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [seedDate, setSeedDate] = useState(todayIso);
+  const [selected, setSelected] = useState<CalendarEvent | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const res = await calendarApi.list();
+    if (!res.ok) {
+      setError(t('admin.calendar.error.load'));
+      setLoading(false);
+      return;
+    }
+    setItems(res.body.data);
+    setLoading(false);
+  }, [t]);
+
+  useEffect(() => {
+    void load();
+    void rosterApi.listClasses().then((res) => {
+      if (res.ok) setClasses(res.body.items);
+    });
+  }, [load]);
+
+  function openCreate(date: string) {
+    setSelected(null);
+    setSeedDate(date);
+    setPanelOpen(true);
+  }
+
+  function openEdit(event: CalendarEvent) {
+    setSelected(event);
+    setSeedDate(event.start_date);
+    setPanelOpen(true);
+  }
+
+  async function handlePublish(draft: CalendarEventDraft) {
+    setBusy(true);
+    setError(null);
+    setSuccess(null);
+    const res = await calendarApi.create(draft);
+    setBusy(false);
+    if (!res.ok) {
+      setError(t('admin.calendar.error.create'));
+      return;
+    }
+    setItems((prev) => [res.body.event, ...prev.filter((row) => row.id !== res.body.event.id)]);
+    setPanelOpen(false);
+    setSuccess(t('admin.calendar.success.created'));
+  }
+
+  async function handleDelete(event: CalendarEvent) {
+    setBusy(true);
+    const res = await calendarApi.remove(event.id);
+    setBusy(false);
+    if (!res.ok) {
+      setError(t('admin.calendar.error.delete'));
+      return;
+    }
+    setItems((prev) => prev.filter((row) => row.id !== event.id));
+    setPanelOpen(false);
+  }
+
+  return (
+    <AppShell user={user} onLogout={onLogout}>
+      <PageLayout>
+        <PageHeader title={t('admin.calendar.title')} subtitle={t('admin.calendar.subtitleGrid')} />
+        {error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
+        {success ? (
+          <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            {success}
+          </p>
+        ) : null}
+
+        <PageSurface className="p-2 sm:p-4">
+          {loading ? <p className="p-4 text-sm text-muted-foreground">{t('roster.loading')}</p> : null}
+          {!loading ? (
+            <AdminCalendarGrid
+              events={items}
+              onDateClick={openCreate}
+              onEventClick={openEdit}
+            />
+          ) : null}
+        </PageSurface>
+
+        {panelOpen ? (
+          <CalendarEventPanel
+            seedDate={seedDate}
+            existing={selected}
+            events={items}
+            classes={classes}
+            busy={busy}
+            onClose={() => setPanelOpen(false)}
+            onSelectEvent={setSelected}
+            onPublish={handlePublish}
+            onDelete={selected ? handleDelete : undefined}
+          />
+        ) : null}
+      </PageLayout>
+    </AppShell>
+  );
+}

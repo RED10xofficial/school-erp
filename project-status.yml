@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F11
+current_feature: F13
 
 milestones:
   - id: M0
@@ -377,7 +377,15 @@ features:
     status: pending
     risk: low
     milestone: M2
-    demo_approved: false
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "sub-0: spec reflect-back — Bruce proceed 2026-08-28"
+      - "sub-1: OpenAPI f12.yaml + execution packet — done"
+      - "sub-2: calendar module — f12-calendar.test.ts 4/4 green"
+      - "sub-3: admin /admin/calendar + mobile parent/teacher calendar — wired; glass polish"
+      - "sub-5: Bruce demo approved 2026-08-28"
+      - "sub-5.1: Bruce commit gate 2026-08-28 — CHANGELOG + feature commit"
   - id: F13
     name: Extra services opt-in
     type: product
@@ -586,9 +594,9 @@ environment_manifest:
   manifest_file: gothamFiles/docs/ENVIRONMENT-MANIFEST.yml
 
 design_sweep:
-  status: active
+  status: done
   path: gothamFiles/.gate/design-sweep.json
-  stage: propagate
+  stage: done
 
 design_sources:
   status: provided

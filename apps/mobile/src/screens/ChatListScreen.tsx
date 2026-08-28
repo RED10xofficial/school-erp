@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -10,19 +8,36 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
+import { SkeletonList } from '../components/SkeletonBlock';
+import { useCachedFetch } from '../hooks/useCachedFetch';
 import type { ChatThread } from '../lib/api';
 import { listChatThreadsMobile } from '../lib/api';
+import { CACHE_STALE_MS } from '../lib/screen-cache';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
+type ChatCache = {
+  frozen: boolean;
+  threads: ChatThread[];
+};
+
 type ChatListScreenProps = {
   titleKey: string;
   onOpenThread: (thread: ChatThread) => void;
+  cacheKey?: string;
+  active?: boolean;
 };
 
-export function ChatListScreen({ titleKey, onOpenThread }: ChatListScreenProps) {
+export function ChatListScreen({
+  titleKey,
+  onOpenThread,
+  cacheKey,
+  active = true,
+}: ChatListScreenProps) {
   const { t } = useTranslation();
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,36 +45,65 @@ export function ChatListScreen({ titleKey, onOpenThread }: ChatListScreenProps) 
   const [error, setError] = useState<string | null>(null);
   const [frozen, setFrozen] = useState(false);
 
-  const load = useCallback(async () => {
+  const fetcher = useCallback(async (): Promise<ChatCache> => {
+    const token = await getSessionToken();
+    if (!token) throw new Error('auth');
+    const result = await listChatThreadsMobile(token);
+    if (result.status === 403) return { frozen: true, threads: [] };
+    if (!result.ok) throw new Error('load');
+    const page = result.body as ChatThreadPageLike;
+    return { frozen: false, threads: page.data ?? [] };
+  }, []);
+
+  const cached = useCachedFetch({
+    cacheKey: cacheKey ?? `chat:${titleKey}`,
+    fetcher,
+    staleMs: CACHE_STALE_MS.chat,
+    active: cacheKey ? active : true,
+    enabled: Boolean(cacheKey) || true,
+  });
+
+  const loadLegacy = useCallback(async () => {
     setError(null);
     setFrozen(false);
     const token = await getSessionToken();
     if (!token) {
       setError(t('chat.error.load'));
-      return false;
+      return;
     }
     const result = await listChatThreadsMobile(token);
     if (result.status === 403) {
       setFrozen(true);
       setThreads([]);
-      return true;
+      return;
     }
     if (!result.ok) {
       setError(t('chat.error.load'));
-      return false;
+      return;
     }
     const page = result.body as ChatThreadPageLike;
     setThreads(page.data ?? []);
-    return true;
   }, [t]);
 
   useEffect(() => {
-    void load().finally(() => setLoading(false));
-  }, [load]);
+    if (cacheKey) return;
+    void loadLegacy().finally(() => setLoading(false));
+  }, [cacheKey, loadLegacy]);
+
+  const usingCache = Boolean(cacheKey);
+  const displayThreads = usingCache ? (cached.data?.threads ?? []) : threads;
+  const displayFrozen = usingCache ? (cached.data?.frozen ?? false) : frozen;
+  const displayLoading = usingCache ? cached.loading : loading;
+  const displayRefreshing = usingCache ? cached.refreshing : refreshing;
+  const displayError = usingCache ? cached.error : error;
 
   async function handleRefresh() {
+    if (usingCache) {
+      cached.refresh();
+      return;
+    }
     setRefreshing(true);
-    await load();
+    await loadLegacy();
     setRefreshing(false);
   }
 
@@ -67,50 +111,56 @@ export function ChatListScreen({ titleKey, onOpenThread }: ChatListScreenProps) 
     <View style={styles.root}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          glassScrollInsets({ tabBar: true, logout: false }),
-          styles.scrollContent,
-        ]}
+        contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
+        keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
+          <RefreshControl
+            refreshing={displayRefreshing}
+            onRefresh={() => void handleRefresh()}
+            tintColor={colors.primaryAccent}
+            colors={[colors.primaryAccent]}
+          />
         }
       >
+        <View style={styles.stack}>
         <Text style={styles.title}>{t(titleKey)}</Text>
 
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator color={colors.primary} accessibilityLabel={t('chat.loading')} />
-          </View>
-        ) : frozen ? (
-          <View style={styles.banner}>
+        {displayLoading ? (
+          <SkeletonList count={4} />
+        ) : displayFrozen ? (
+          <GlassPanel style={styles.banner}>
             <Text style={styles.bannerText}>{t('chat.frozen')}</Text>
-          </View>
-        ) : error ? (
-          <View style={styles.center}>
-            <Text style={styles.error}>{error}</Text>
-          </View>
-        ) : threads.length === 0 ? (
-          <View style={styles.center}>
+          </GlassPanel>
+        ) : displayError ? (
+          <GlassPanel style={styles.errorBox}>
+            <Text style={styles.error}>{t('chat.error.load')}</Text>
+          </GlassPanel>
+        ) : displayThreads.length === 0 ? (
+          <GlassPanel style={styles.banner}>
             <Text style={styles.empty}>{t('chat.empty')}</Text>
-          </View>
+          </GlassPanel>
         ) : (
-          threads.map((thread) => (
-            <Pressable
-              key={thread.id}
-              style={styles.row}
-              onPress={() => onOpenThread(thread)}
-              accessibilityRole="button"
-              accessibilityLabel={rowLabel(thread)}
-            >
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle}>{rowLabel(thread)}</Text>
-                <Text style={styles.rowMeta}>
-                  {thread.can_write ? t('chat.canWrite') : t('chat.readOnly')}
-                </Text>
-              </View>
-            </Pressable>
+          displayThreads.map((thread) => (
+            <GlassPanel key={thread.id} style={styles.row}>
+              <GlassPressable
+                haptic="light"
+                onPress={() => onOpenThread(thread)}
+                accessibilityRole="button"
+                accessibilityLabel={rowLabel(thread)}
+                style={styles.rowPress}
+              >
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>{rowLabel(thread)}</Text>
+                  <Text style={styles.rowMeta}>
+                    {thread.can_write ? t('chat.canWrite') : t('chat.readOnly')}
+                  </Text>
+                </View>
+              </GlassPressable>
+            </GlassPanel>
           ))
         )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -127,63 +177,56 @@ function rowLabel(thread: ChatThread) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
-  scrollContent: {
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
+  stack: { gap: spacing.md },
   title: {
-    fontSize: typeScale.input,
+    fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
     marginBottom: spacing.sm,
   },
-  center: {
-    minHeight: touch.comfort * 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.lg,
-  },
   empty: {
-    fontSize: typeScale.link,
+    fontSize: typeScale.input,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
     textAlign: 'center',
+  },
+  errorBox: {
+    padding: spacing.md,
   },
   error: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.errorOnDark,
+    color: colors.error,
     textAlign: 'center',
   },
   banner: {
-    backgroundColor: colors.warningOnDarkBg,
-    borderRadius: radius.md,
     padding: spacing.md,
+    borderRadius: radius.md,
   },
   bannerText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.warningOnDark,
+    color: colors.warning,
+    textAlign: 'center',
   },
   row: {
     minHeight: touch.comfort,
-    backgroundColor: colors.profileSheetGlass,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.profileSheetInputBorder,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 4,
+  },
+  rowPress: {
+    minHeight: touch.comfort,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     justifyContent: 'center',
   },
-  rowText: { gap: 2 },
+  rowText: { gap: spacing.sm },
   rowTitle: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   rowMeta: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
 });

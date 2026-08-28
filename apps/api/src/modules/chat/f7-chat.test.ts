@@ -611,4 +611,53 @@ describe('F7 Subject chat', () => {
     const page = (await history.json()) as { data: Array<{ body: string }> };
     expect(page.data.some((m) => m.body === 'In-flight after freeze')).toBe(false);
   });
+
+  it('F7-parent-init: linked contact lists chat targets and can ensure thread', async () => {
+    const fx = await seedChatFixture(env);
+    const targets = await app.request(
+      '/v1/linked-contact/chat/targets',
+      { headers: fx.motherAuth },
+      env,
+    );
+    expect(targets.status).toBe(200);
+    const body = (await targets.json()) as {
+      class_teacher: { subject_id: string; teacher_name: string } | null;
+      subject_teachers: Array<{ subject_id: string; teacher_name: string }>;
+    };
+    const listed =
+      (body.class_teacher ? 1 : 0) + body.subject_teachers.length;
+    expect(listed).toBeGreaterThan(0);
+    const hasSubject =
+      body.class_teacher?.subject_id === fx.subjectId ||
+      body.subject_teachers.some((t) => t.subject_id === fx.subjectId);
+    expect(hasSubject).toBe(true);
+
+    const ensure = await app.request(
+      '/v1/chat/threads',
+      {
+        method: 'POST',
+        headers: jsonHeaders(fx.motherAuth),
+        body: JSON.stringify({ student_id: fx.studentId, subject_id: fx.subjectId }),
+      },
+      env,
+    );
+    expect(ensure.status).toBe(201);
+    const thread = (await ensure.json()) as { id: string };
+    expect(thread.id).toBeTruthy();
+
+    const targetsAfter = await app.request(
+      '/v1/linked-contact/chat/targets',
+      { headers: fx.motherAuth },
+      env,
+    );
+    const after = (await targetsAfter.json()) as {
+      class_teacher: { subject_id: string; thread_id: string | null } | null;
+      subject_teachers: Array<{ subject_id: string; thread_id: string | null }>;
+    };
+    const row =
+      after.class_teacher?.subject_id === fx.subjectId
+        ? after.class_teacher
+        : after.subject_teachers.find((t) => t.subject_id === fx.subjectId);
+    expect(row?.thread_id).toBe(thread.id);
+  });
 });

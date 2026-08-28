@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
+import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import type { AttendanceMarkStatus, TeacherAttendanceSheet } from '../lib/api';
 import {
   getTeacherAttendanceMobile,
@@ -16,9 +19,8 @@ import {
   putTeacherAttendanceMobile,
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
-import { formStyles } from '../theme/formStyles';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, type as typeScale } from '../theme/tokens';
+import { colors, glass, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 function todayIso() {
@@ -43,6 +45,7 @@ type MarkMap = Record<string, AttendanceMarkStatus | null>;
 
 export function TeacherAttendanceScreen() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [date, setDate] = useState(todayIso);
   const [sheet, setSheet] = useState<TeacherAttendanceSheet | null>(null);
   const [marks, setMarks] = useState<MarkMap>({});
@@ -149,7 +152,7 @@ export function TeacherAttendanceScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryBrand} />
         <Text style={styles.muted}>{t('teacher.attendance.loading')}</Text>
       </View>
     );
@@ -157,16 +160,20 @@ export function TeacherAttendanceScreen() {
 
   if (blocked) {
     return (
-      <View style={styles.bannerWrap}>
-        <Text style={styles.banner}>{t('teacher.attendance.noClassTeacher')}</Text>
+      <View style={[styles.center, glassScrollInsets()]}>
+        <GlassPanel style={styles.banner}>
+          <Text style={styles.warningText}>{t('teacher.attendance.noClassTeacher')}</Text>
+        </GlassPanel>
       </View>
     );
   }
 
   if (error || !sheet) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.error}>{error ?? t('teacher.attendance.error.load')}</Text>
+      <View style={[styles.center, glassScrollInsets()]}>
+        <GlassPanel style={styles.banner}>
+          <Text style={styles.errorText}>{error ?? t('teacher.attendance.error.load')}</Text>
+        </GlassPanel>
       </View>
     );
   }
@@ -176,64 +183,69 @@ export function TeacherAttendanceScreen() {
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={[glassScrollInsets(), styles.scrollContent]}
+      contentContainerStyle={[
+        glassScrollInsets(),
+        { paddingTop: Math.max(insets.top, spacing.md) + spacing.sm },
+      ]}
       keyboardShouldPersistTaps="handled"
+      nestedScrollEnabled
     >
-      <View style={styles.dateRow}>
-        <Pressable
-          style={styles.dateBtn}
+      <View style={styles.stack}>
+        <Text style={styles.title}>{t('teacher.attendance.title')}</Text>
+
+        <GlassPanel style={styles.dateRow}>
+        <GlassPressable
+          haptic="light"
           onPress={() => setDate((d) => shiftDate(d, -1))}
           accessibilityRole="button"
+          style={styles.dateBtn}
         >
           <Text style={styles.dateBtnText}>‹</Text>
-        </Pressable>
+        </GlassPressable>
         <View style={styles.dateCenter}>
           <Text style={styles.classLabel}>{header}</Text>
           <Text style={styles.dateLabel}>{formatDateLabel(date)}</Text>
         </View>
-        <Pressable
-          style={styles.dateBtn}
+        <GlassPressable
+          haptic="light"
           onPress={() => setDate((d) => shiftDate(d, 1))}
           accessibilityRole="button"
+          style={styles.dateBtn}
         >
           <Text style={styles.dateBtnText}>›</Text>
-        </Pressable>
-      </View>
+        </GlassPressable>
+        </GlassPanel>
 
-      {sheet.students.map((row) => (
-        <View key={row.student_id} style={styles.studentRow}>
-          <Text style={styles.studentName}>{row.display_name}</Text>
-          {row.editable ? (
-            <StatusPicker
-              value={marks[row.student_id]}
-              onChange={(status) =>
-                setMarks((prev) => ({ ...prev, [row.student_id]: status }))
-              }
-            />
-          ) : (
-            <Text style={styles.unmarked}>{t('teacher.attendance.status.unmarked')}</Text>
-          )}
-        </View>
-      ))}
+        {sheet.students.map((row) => (
+          <GlassPanel key={row.student_id} style={styles.studentRow}>
+            <Text style={styles.studentName}>{row.display_name}</Text>
+            {row.editable ? (
+              <StatusPicker
+                value={marks[row.student_id]}
+                onChange={(status) =>
+                  setMarks((prev) => ({ ...prev, [row.student_id]: status }))
+                }
+              />
+            ) : (
+              <Text style={styles.unmarked}>{t('teacher.attendance.status.unmarked')}</Text>
+            )}
+          </GlassPanel>
+        ))}
 
-      <View style={styles.footer}>
-        {!allMarked ? (
-          <Text style={styles.hint}>{t('teacher.attendance.allMarked')}</Text>
-        ) : null}
-        <Pressable
-          style={[
-            formStyles.primaryButton,
-            (!allMarked || submitting) && formStyles.primaryButtonDisabled,
-          ]}
-          disabled={!allMarked || submitting}
-          onPress={() => void handleSubmit()}
-        >
-          <Text style={formStyles.primaryButtonText}>
+        <View style={styles.footer}>
+          {!allMarked ? (
+            <Text style={styles.hint}>{t('teacher.attendance.allMarked')}</Text>
+          ) : null}
+          <GlassPrimaryButton
+            onPress={() => void handleSubmit()}
+            disabled={!allMarked || submitting}
+            loading={submitting}
+          >
             {sheet.submitted
               ? t('teacher.attendance.saveCorrections')
               : t('teacher.attendance.submit')}
-          </Text>
-        </Pressable>
+          </GlassPrimaryButton>
+        </View>
       </View>
     </ScrollView>
   );
@@ -259,17 +271,18 @@ function StatusPicker({
       {options.map((opt) => {
         const selected = value === opt;
         return (
-          <Pressable
+          <GlassPressable
             key={opt}
-            style={[styles.chip, selected ? styles.chipSelected : null]}
+            haptic="selection"
             onPress={() => onChange(opt)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
+            style={[styles.chip, selected ? styles.chipSelected : null]}
           >
             <Text style={[styles.chipText, selected ? styles.chipTextSelected : null]}>
               {labels[opt].charAt(0)}
             </Text>
-          </Pressable>
+          </GlassPressable>
         );
       })}
     </View>
@@ -278,51 +291,71 @@ function StatusPicker({
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  scrollContent: { gap: spacing.md },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  muted: { fontSize: typeScale.link, color: colors.textMuted },
-  error: { fontSize: typeScale.link, color: colors.error, textAlign: 'center' },
-  bannerWrap: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.lg,
-    backgroundColor: colors.warningMuted,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+  stack: { gap: spacing.md },
+  title: {
+    fontSize: typeScale.display,
+    fontFamily: fonts.semibold,
+    color: colors.text,
   },
-  banner: { fontSize: typeScale.input, fontFamily: fonts.semibold, color: colors.warning },
+  banner: { padding: spacing.md, alignSelf: 'stretch' },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  muted: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+  },
+  errorText: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  warningText: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.regular,
+    color: colors.warning,
+    textAlign: 'center',
+  },
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.sm,
+    padding: spacing.md,
   },
   dateBtn: {
-    minWidth: spacing.touch,
-    minHeight: spacing.touch,
+    minWidth: touch.min,
+    minHeight: touch.min,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dateBtnText: { fontSize: typeScale.input, color: colors.primary, fontFamily: fonts.semibold },
-  dateCenter: { flex: 1, alignItems: 'center', gap: 2 },
-  classLabel: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.text },
-  dateLabel: { fontSize: typeScale.link, color: colors.textMuted },
-  list: { gap: spacing.sm },
+  dateBtnText: {
+    fontSize: typeScale.input,
+    color: colors.primaryBrand,
+    fontFamily: fonts.semibold,
+  },
+  dateCenter: { flex: 1, alignItems: 'center', gap: spacing.sm },
+  classLabel: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.semibold,
+    color: colors.text,
+  },
+  dateLabel: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+  },
   studentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
+    padding: spacing.lg,
   },
   studentName: {
     flex: 1,
@@ -330,21 +363,37 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: colors.text,
   },
-  unmarked: { fontSize: typeScale.link, color: colors.textMuted },
+  unmarked: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+  },
   picker: { flexDirection: 'row', gap: spacing.sm },
   chip: {
-    minWidth: spacing.touch,
-    minHeight: spacing.touch,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    minWidth: touch.min,
+    minHeight: touch.min,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: glass.chromeBorder,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.textMuted },
+  chipSelected: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
+  },
+  chipText: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.semibold,
+    color: colors.textMuted,
+  },
   chipTextSelected: { color: colors.primaryForeground },
-  footer: { gap: spacing.sm, paddingTop: spacing.sm },
-  hint: { fontSize: typeScale.link, color: colors.textMuted, textAlign: 'center' },
+  footer: { gap: spacing.md, paddingTop: spacing.sm },
+  hint: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
 });

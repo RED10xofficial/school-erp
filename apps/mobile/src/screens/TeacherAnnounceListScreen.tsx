@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -11,8 +10,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassPressable } from '../components/GlassPressable';
 import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
 import type {
   AdminAnnouncementInboxSummary,
   AnnouncementSummary,
@@ -25,7 +24,7 @@ import {
 } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type TeacherAnnounceListScreenProps = {
@@ -126,15 +125,15 @@ export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounce
   return (
     <View style={styles.root}>
       <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
-        <Pressable
+        <GlassPressable
+          haptic="light"
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel={t('teacher.announce.back')}
-          hitSlop={12}
           style={styles.backHit}
         >
-          <Text style={styles.back}>{t('teacher.announce.back')}</Text>
-        </Pressable>
+          <Text style={styles.backLabel}>‹ {t('teacher.announce.back')}</Text>
+        </GlassPressable>
         {canCompose ? (
           <GlassPressable
             haptic="light"
@@ -143,60 +142,74 @@ export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounce
             accessibilityLabel={t('teacher.announce.compose')}
             style={styles.composeHit}
           >
-            <Text style={styles.compose}>{t('teacher.announce.compose')}</Text>
+            <Text style={styles.composeLabel}>{t('teacher.announce.compose')}</Text>
           </GlassPressable>
         ) : null}
       </View>
 
       <ScrollView
-        contentContainerStyle={[
-          glassScrollInsets({ tabBar: true, logout: false }),
-          styles.scroll,
-          { paddingTop: spacing.md },
-        ]}
+        style={styles.scroll}
+        contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
+        keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void handleRefresh()}
+            tintColor={colors.primaryAccent}
+            colors={[colors.primaryAccent]}
+          />
         }
       >
-        <Text style={styles.title}>{t('teacher.announce.title')}</Text>
+        <View style={styles.stack}>
+          <Text style={styles.title}>{t('teacher.announce.title')}</Text>
 
-        {loading ? (
-          <ActivityIndicator color={colors.primary} accessibilityLabel={t('teacher.announce.loading')} />
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : empty ? (
-          <Text style={styles.empty}>{t('teacher.announce.empty')}</Text>
-        ) : (
-          <>
-            {inboxItems.length > 0 ? (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>{t('teacher.announce.inboxTitle')}</Text>
-                {inboxItems.map((row) => (
-                  <AnnouncementCard
-                    key={row.id}
-                    title={row.title}
-                    body={row.body}
-                    publishedAt={row.published_at}
-                    meta={row.author_display_name}
-                  />
-                ))}
-              </View>
-            ) : null}
-            {sentItems.length > 0 ? (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>{t('teacher.announce.sentTitle')}</Text>
-                {sentItems.map((row) => (
-                  <AnnouncementCard
-                    key={row.id}
-                    title={row.title}
-                    body={row.body}
-                    publishedAt={row.published_at}
-                  />
-                ))}
-              </View>
-            ) : null}
-          </>
-        )}
+          {error ? (
+            <GlassPanel style={styles.banner} accessibilityLiveRegion="polite">
+              <Text style={styles.errorText}>{error}</Text>
+            </GlassPanel>
+          ) : null}
+
+          {loading ? (
+            <ActivityIndicator
+              color={colors.primaryBrand}
+              style={styles.loader}
+              accessibilityLabel={t('teacher.announce.loading')}
+            />
+          ) : empty ? (
+            <Text style={styles.empty}>{t('teacher.announce.empty')}</Text>
+          ) : (
+            <>
+              {inboxItems.length > 0 ? (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>{t('teacher.announce.inboxTitle')}</Text>
+                  {inboxItems.map((row) => (
+                    <AnnouncementCard
+                      key={row.id}
+                      title={row.title}
+                      body={row.body}
+                      publishedAt={row.published_at}
+                      meta={row.author_display_name}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {sentItems.length > 0 ? (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>{t('teacher.announce.sentTitle')}</Text>
+                  {sentItems.map((row) => (
+                    <AnnouncementCard
+                      key={row.id}
+                      title={row.title}
+                      body={row.body}
+                      publishedAt={row.published_at}
+                    />
+                  ))}
+                </View>
+              ) : null}
+            </>
+          )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -204,18 +217,18 @@ export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounce
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
+  stack: { gap: spacing.md },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
-    minHeight: touch.comfort,
-    zIndex: 2,
+    minHeight: touch.min,
   },
   backHit: {
     minHeight: touch.min,
-    minWidth: touch.min,
     justifyContent: 'center',
     paddingRight: spacing.md,
   },
@@ -224,52 +237,57 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingLeft: spacing.md,
   },
-  back: {
+  backLabel: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+    color: colors.primaryBrand,
+  },
+  composeLabel: {
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
+    color: colors.primaryBrand,
   },
-  compose: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
-  },
-  scroll: { gap: spacing.md },
   title: {
-    fontSize: typeScale.title,
+    fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
+  banner: { padding: spacing.md },
   section: { gap: spacing.md },
   sectionTitle: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
-  card: { padding: spacing.md, gap: spacing.sm },
+  card: { padding: spacing.lg, gap: spacing.sm },
   cardTitle: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   cardMeta: {
     fontSize: typeScale.caption,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
   },
   cardBody: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetText,
+    color: colors.text,
+    lineHeight: 22,
   },
   empty: {
-    fontSize: typeScale.link,
+    fontSize: typeScale.input,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
+    textAlign: 'center',
+    paddingVertical: spacing.lg,
   },
-  error: {
+  loader: { marginTop: spacing.lg },
+  errorText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.errorOnDark,
+    color: colors.error,
+    textAlign: 'center',
   },
 });

@@ -1,4 +1,4 @@
-# Environment procurement plan — 2026-08-26
+# Environment procurement plan — 2026-08-28
 
 **Profile:** mobile
 **Preset:** react-native-mobile

@@ -8342,3 +8342,727 @@ notes:
 - Repeated gate FAIL (×514): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
 
 - Repeated gate FAIL (×282): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×515): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×283): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×516): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×284): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×517): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×285): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×518): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×286): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×519): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×287): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×520): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×288): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×521): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×289): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×522): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×290): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×523): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×291): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×524): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×292): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×525): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×293): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×526): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×294): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×527): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×295): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×528): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×296): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×529): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×297): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×530): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×298): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×531): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×299): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×532): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×300): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×533): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×301): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×534): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×302): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×535): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×303): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×536): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×304): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×537): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×305): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×538): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×306): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×539): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×307): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×540): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×308): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×541): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×309): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×542): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×310): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×543): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×311): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×544): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×312): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×545): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×313): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×546): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×314): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×547): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×315): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×548): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×316): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×549): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×317): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×550): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×318): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×551): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×319): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×552): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×320): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×553): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×321): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×554): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×322): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×555): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×323): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×556): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×324): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×557): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×558): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×559): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×560): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×561): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×562): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×563): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×564): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×565): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×566): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×18): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×19): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×20): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×21): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×22): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×23): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×24): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×25): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×26): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×27): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×28): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×29): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×30): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×31): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×32): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×33): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×34): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×567): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×35): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×568): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×36): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×569): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×37): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×570): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×38): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×571): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×39): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×572): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×40): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×573): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×41): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×574): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×42): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×575): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×43): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×576): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×44): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×577): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×45): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×578): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×46): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×579): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×47): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×580): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×48): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×581): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×49): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×582): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×50): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×583): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): F14: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×51): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×584): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×52): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×585): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×325): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×53): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×586): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×326): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×54): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×587): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×327): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×55): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×588): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×328): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×56): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×589): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×329): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×57): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×590): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×330): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×58): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×591): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×331): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×59): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×592): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×332): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×60): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×593): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×333): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×61): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×594): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×334): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×62): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×595): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×335): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×63): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×596): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×336): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×64): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×597): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×337): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×65): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×598): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×338): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×66): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×599): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×339): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×67): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×600): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×340): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×68): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×601): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×341): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×69): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×602): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×342): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×70): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×603): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×343): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×71): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×604): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×344): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×72): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×605): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×345): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×73): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×606): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×346): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×74): F25: missing from Feature architecture registry — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×607): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×347): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×608): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×348): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×609): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×349): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×610): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×350): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×611): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×351): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×612): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×352): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×613): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×353): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×614): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×354): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×615): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×355): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×616): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×356): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×617): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×357): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×618): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×358): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×619): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×359): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×620): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×360): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×621): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×361): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×622): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×362): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×623): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×363): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol

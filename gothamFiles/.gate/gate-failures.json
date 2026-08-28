@@ -6,14 +6,14 @@
       "last": "2026-08-05T15:19:42.076Z"
     },
     "a8ebc1ac0c743595": {
-      "count": 514,
+      "count": 623,
       "message": "F1: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-26T15:35:17.701Z"
+      "last": "2026-08-28T11:19:05.980Z"
     },
     "ab8cf7117cf46c2c": {
-      "count": 140,
+      "count": 198,
       "message": "F2: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-26T15:35:17.783Z"
+      "last": "2026-08-28T11:19:05.987Z"
     },
     "de996e70b2f10d41": {
       "count": 232,
@@ -31,9 +31,9 @@
       "last": "2026-08-26T15:12:28.801Z"
     },
     "382ed7f423596526": {
-      "count": 282,
+      "count": 363,
       "message": "F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
-      "last": "2026-08-26T15:35:17.767Z"
+      "last": "2026-08-28T11:19:05.984Z"
     },
     "66c24e55e290189d": {
       "count": 5,
@@ -79,6 +79,21 @@
       "count": 1,
       "message": "F3: verify evidence is for F2, not F3",
       "last": "2026-08-26T15:14:15.642Z"
+    },
+    "03ec6246af8a8453": {
+      "count": 43,
+      "message": "F24: risk high with no spike flag/doc — mark spike in FEATURE_LIST / yaml or lower risk",
+      "last": "2026-08-27T09:47:34.476Z"
+    },
+    "5bdfabb309fa99b5": {
+      "count": 61,
+      "message": "F14: edge-case harvest — missing ## Edge Cases & Error States section",
+      "last": "2026-08-27T13:49:24.767Z"
+    },
+    "1eefdbcbad4d21ee": {
+      "count": 74,
+      "message": "F25: missing from Feature architecture registry",
+      "last": "2026-08-28T04:06:22.753Z"
     }
   }
 }

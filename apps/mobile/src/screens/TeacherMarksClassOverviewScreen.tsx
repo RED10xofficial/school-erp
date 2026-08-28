@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -12,11 +11,12 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPanel } from '../components/GlassPanel';
+import { GlassPressable } from '../components/GlassPressable';
 import type { TeacherMarksClassOverview } from '../lib/api';
 import { getTeacherMarksClassOverviewMobile } from '../lib/api';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type TeacherMarksClassOverviewScreenProps = {
@@ -40,7 +40,6 @@ export function TeacherMarksClassOverviewScreen({ onBack }: TeacherMarksClassOve
       setError(t('teacher.marks.error.load'));
       return false;
     }
-    // AC-4: ClassTeacher read-only overview
     const result = await getTeacherMarksClassOverviewMobile(token);
     if (result.status === 403) {
       setForbidden(true);
@@ -67,71 +66,79 @@ export function TeacherMarksClassOverviewScreen({ onBack }: TeacherMarksClassOve
 
   return (
     <View style={styles.root}>
-      <Pressable
+      <GlassPressable
+        haptic="light"
         onPress={onBack}
-        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
         accessibilityRole="button"
         accessibilityLabel={t('teacher.marks.back')}
-        hitSlop={12}
+        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
       >
-        <Text style={styles.back}>{t('teacher.marks.back')}</Text>
-      </Pressable>
+        <Text style={styles.backLabel}>‹ {t('teacher.marks.back')}</Text>
+      </GlassPressable>
 
       <ScrollView
-        contentContainerStyle={[
-          glassScrollInsets({ tabBar: true, logout: false }),
-          styles.scroll,
-        ]}
+        style={styles.scroll}
+        contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
+        keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void handleRefresh()}
+            tintColor={colors.primaryAccent}
+            colors={[colors.primaryAccent]}
+          />
         }
       >
-        <Text style={styles.title}>{t('teacher.marks.overviewTitle')}</Text>
-        <View style={styles.banner}>
-          <Text style={styles.bannerText}>{t('teacher.marks.overviewReadOnly')}</Text>
-        </View>
+        <View style={styles.stack}>
+          <Text style={styles.title}>{t('teacher.marks.overviewTitle')}</Text>
 
-        {loading ? (
-          <ActivityIndicator
-            color={colors.primary}
-            accessibilityLabel={t('teacher.marks.loading')}
-          />
-        ) : forbidden ? (
-          <Text style={styles.empty}>{t('teacher.marks.overviewForbidden')}</Text>
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : !data || data.students.length === 0 ? (
-          <Text style={styles.empty}>{t('teacher.marks.overviewEmpty')}</Text>
-        ) : (
-          data.students.map((student) => (
-            <GlassPanel key={student.student_id} style={styles.card}>
-              <Text style={styles.name}>{student.display_name}</Text>
-              {student.cells.map((cell) => {
-                const subject =
-                  data.subjects.find((s) => s.subject_id === cell.subject_id)?.subject_name ??
-                  cell.subject_id;
-                const published = cell.status === 'published';
-                return (
-                  <View key={`${student.student_id}-${cell.subject_id}`} style={styles.cell}>
-                    <Text style={styles.subject}>{subject}</Text>
-                    <Text
-                      style={[
-                        styles.cellMeta,
-                        published ? styles.published : styles.draft,
-                      ]}
-                    >
-                      {published
-                        ? cell.score == null
-                          ? t('teacher.marks.published')
-                          : String(cell.score)
-                        : t('teacher.marks.draft')}
-                    </Text>
-                  </View>
-                );
-              })}
+          <GlassPanel style={styles.banner}>
+            <Text style={styles.warningText}>{t('teacher.marks.overviewReadOnly')}</Text>
+          </GlassPanel>
+
+          {error ? (
+            <GlassPanel style={styles.banner} accessibilityLiveRegion="polite">
+              <Text style={styles.errorText}>{error}</Text>
             </GlassPanel>
-          ))
-        )}
+          ) : null}
+
+          {loading ? (
+            <ActivityIndicator
+              color={colors.primaryBrand}
+              style={styles.loader}
+              accessibilityLabel={t('teacher.marks.loading')}
+            />
+          ) : forbidden ? (
+            <Text style={styles.empty}>{t('teacher.marks.overviewForbidden')}</Text>
+          ) : !data || data.students.length === 0 ? (
+            <Text style={styles.empty}>{t('teacher.marks.overviewEmpty')}</Text>
+          ) : (
+            data.students.map((student) => (
+              <GlassPanel key={student.student_id} style={styles.card}>
+                <Text style={styles.name}>{student.display_name}</Text>
+                {student.cells.map((cell) => {
+                  const subject =
+                    data.subjects.find((s) => s.subject_id === cell.subject_id)?.subject_name ??
+                    cell.subject_id;
+                  const published = cell.status === 'published';
+                  return (
+                    <View key={`${student.student_id}-${cell.subject_id}`} style={styles.cell}>
+                      <Text style={styles.subject}>{subject}</Text>
+                      <Text style={[styles.cellMeta, published ? styles.published : styles.draft]}>
+                        {published
+                          ? cell.score == null
+                            ? t('teacher.marks.published')
+                            : String(cell.score)
+                          : t('teacher.marks.draft')}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </GlassPanel>
+            ))
+          )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -139,40 +146,30 @@ export function TeacherMarksClassOverviewScreen({ onBack }: TeacherMarksClassOve
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
+  stack: { gap: spacing.md },
   backRow: {
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
-    minHeight: touch.comfort,
-    minWidth: touch.min,
+    minHeight: touch.min,
     justifyContent: 'center',
-    zIndex: 2,
   },
-  back: {
-    fontSize: typeScale.link,
+  backLabel: {
+    fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryOnDark,
+    color: colors.primaryBrand,
   },
-  scroll: { gap: spacing.md },
   title: {
-    fontSize: typeScale.title,
+    fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
-  banner: {
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.warningOnDarkBg,
-  },
-  bannerText: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.regular,
-    color: colors.warningOnDark,
-  },
-  card: { padding: spacing.md, gap: spacing.sm },
+  banner: { padding: spacing.md },
+  card: { padding: spacing.lg, gap: spacing.sm },
   name: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   cell: {
     flexDirection: 'row',
@@ -185,23 +182,33 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.profileSheetText,
+    color: colors.text,
   },
   cellMeta: {
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
     fontVariant: ['tabular-nums'],
   },
-  draft: { color: colors.warningOnDark },
-  published: { color: colors.successOnDark },
+  draft: { color: colors.warning },
+  published: { color: colors.success },
   empty: {
-    fontSize: typeScale.link,
+    fontSize: typeScale.input,
     fontFamily: fonts.regular,
-    color: colors.profileSheetMuted,
+    color: colors.textMuted,
+    textAlign: 'center',
+    paddingVertical: spacing.lg,
   },
-  error: {
+  loader: { marginTop: spacing.lg },
+  errorText: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
-    color: colors.errorOnDark,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  warningText: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.warning,
+    textAlign: 'center',
   },
 });

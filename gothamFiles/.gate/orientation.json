@@ -1,5 +1,5 @@
 {
-  "at": "2026-08-26T15:26:42.816Z",
+  "at": "2026-08-28T09:50:34.833Z",
   "mode": "RESUME",
   "engagement_mode": "greenfield",
   "devops_required": true,
@@ -70,11 +70,11 @@
       "F20",
       "F21"
     ],
-    "screens_done": 8,
-    "screens_pending": 15,
+    "screens_done": 16,
+    "screens_pending": 7,
     "reference_screens": 4,
     "checkpoint_every": 3,
-    "bruce_next": "Direction locked — splash layout approved. Say continue for propagate chunk 1: forgot-password, reset-password, mode-select.",
+    "bruce_next": "Checkpoint 16/23. Say continue for parent-more, teacher-attendance, teacher-announce-list.",
     "bruce_action": null
   },
   "incident_prior_engagement": null,
@@ -88,8 +88,8 @@
   "cr_approved": false,
   "bau_queue_depth": 0,
   "phase": "feature_loop",
-  "feature": "F10",
-  "sub_step": "4",
+  "feature": "F12",
+  "sub_step": "0",
   "track": "oracle",
   "complexity": "enterprise",
   "team_state": {
@@ -103,7 +103,7 @@
   "ceremony_tier": "enterprise",
   "delivery_profile": "enterprise",
   "delivery_mode": "auto",
-  "delivery_summary": "enterprise delivery (compliance signal, features:21, oracle track)",
+  "delivery_summary": "enterprise delivery (compliance signal, features:23, oracle track)",
   "delivery_phases": {
     "discovery": {
       "id": "discovery",
@@ -212,7 +212,7 @@
   ],
   "delivery_reasons": [
     "compliance signal",
-    "features:21",
+    "features:23",
     "oracle track"
   ],
   "inferred_track": "oracle",
@@ -256,7 +256,7 @@
   "wave_auto_dispatch": false,
   "rework": null,
   "demo_rejections": {
-    "feature": "F10",
+    "feature": "F12",
     "count": 0,
     "events": []
   },
@@ -264,7 +264,7 @@
   "bruce_action": "block",
   "bruce_next_action": "Resolve the current blocker (spec layer): F1: source changed since last verify — re-run Fox --verify.",
   "track_redirect": null,
-  "workflow_track_stale": false,
+  "workflow_track_stale": true,
   "patrol_executor_missing": false,
   "requirements_review": {
     "sufficient": false,
@@ -390,16 +390,14 @@
   "max_parallel_tasks": 1,
   "sequential_dispatch": true,
   "adversarial_review": "inline",
-  "status_mtime": 1786803839589.2776,
-  "session_sub_step_count": 5,
+  "status_mtime": 1787905227959.8276,
+  "session_sub_step_count": 0,
   "recommend_fresh_chat": false,
   "superpowers_strict": true,
   "superpowers_bundle": false,
   "superpowers_skills": [
     "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/verification-before-completion/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/systematic-debugging/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/finishing-a-development-branch/SKILL.md"
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md"
   ],
   "superpowers_missing": false,
   "context_budget": {
@@ -407,7 +405,7 @@
     "wave_pending": 0,
     "wave_required": false,
     "recommend_fresh_chat": false,
-    "session_sub_steps": 5,
+    "session_sub_steps": 0,
     "utilization": "ok"
   },
   "stack_preset": "react-native-mobile",
@@ -419,9 +417,9 @@
   "foundation_skip": null,
   "auto_track_applied": false,
   "loop_mode": "bat-loop",
-  "context_quality": "GOOD",
-  "context_bytes": 77780,
-  "context_tokens": 19445,
+  "context_quality": "PEAK",
+  "context_bytes": 0,
+  "context_tokens": 0,
   "context_signal": "OK",
   "context_warn_at": 50000,
   "context_rotate_at": 60000,
@@ -453,35 +451,35 @@
   "project_workflow_progress": 59,
   "workflow_current": {
     "type": "feature_sub_step",
-    "id": "F10.4",
-    "label": "Frontend loop (sub-step 4)",
-    "feature": "F10",
-    "sub_step": "4",
+    "id": "F12.0",
+    "label": "Design prep — PRD screen mapping (sub-step 0)",
+    "feature": "F12",
+    "sub_step": "0",
     "status": "in_progress"
   },
   "workflow_active": [
     {
       "type": "feature_sub_step",
-      "id": "F10.4",
-      "label": "Frontend loop (sub-step 4)",
-      "feature": "F10",
-      "sub_step": "4",
+      "id": "F12.0",
+      "label": "Design prep — PRD screen mapping (sub-step 0)",
+      "feature": "F12",
+      "sub_step": "0",
       "status": "in_progress"
     }
   ],
   "workflow_next": {
-    "id": "F10.4.5",
-    "sub_step": "4.5",
-    "field": "code_review",
-    "label": "Code review gate (sub-step 4.5)",
+    "id": "F12.1",
+    "sub_step": "1",
+    "field": "openapi",
+    "label": "OpenAPI contract (sub-step 1)",
     "status": "pending"
   },
   "workflow_up_next": [
     {
-      "id": "F10.4.5",
-      "sub_step": "4.5",
-      "field": "code_review",
-      "label": "Code review gate (sub-step 4.5)",
+      "id": "F12.1",
+      "sub_step": "1",
+      "field": "openapi",
+      "label": "OpenAPI contract (sub-step 1)",
       "status": "pending"
     }
   ],
@@ -676,8 +674,8 @@
   "cursor_surfaces_missing": false,
   "cursor_surfaces_install_hint": null,
   "environment_manifest_status": "approved",
-  "estate_source_files": 182,
-  "estate_size_bucket": "medium",
+  "estate_source_files": 222,
+  "estate_size_bucket": "large",
   "codebase_memory": {
     "enabled": "true",
     "skipped": "false",
@@ -691,7 +689,7 @@
     "configured": true,
     "indexed": true,
     "project": "Users-anuj-Projects-SchoolErp-school-erp",
-    "node_count": 17913,
+    "node_count": 19050,
     "ready": true,
     "rule_exists": true,
     "launcher_path": "scripts/alfred-cbm-launch.mjs",
@@ -715,7 +713,7 @@
       "configured": true,
       "indexed": true,
       "project": "Users-anuj-Projects-SchoolErp-school-erp",
-      "node_count": 17913,
+      "node_count": 19050,
       "ready": true,
       "rule_exists": true,
       "launcher_path": "scripts/alfred-cbm-launch.mjs",
@@ -727,21 +725,15 @@
     }
   },
   "lean_compact": true,
-  "context_profile": "standard",
+  "context_profile": "frontier",
   "context_profile_source": "auto",
-  "scaffolding_level": "medium",
-  "instruction_hint": "Default Alfred lean — butler identity, Bat-Loop gates, distilled shards.",
-  "suggested_model_tier": "code",
+  "scaffolding_level": "low",
+  "instruction_hint": "Outcome over process. Gates, Fox verify, secrets, and CONSTRAINTS stay mandatory.",
+  "suggested_model_tier": "reasoning",
   "context_audit_due": true,
   "plan_check_required": true,
   "impeccable_required": true,
-  "plan_check": {
-    "ok": true,
-    "uncovered": [],
-    "missing": [],
-    "total": 7,
-    "covered": 7
-  },
+  "plan_check": null,
   "kickoff_research": null,
   "skip_observability": false,
   "schedule": {
@@ -813,12 +805,13 @@
     },
     {
       "id": "M4",
-      "name": "AI assistant",
+      "name": "AI suite (jackpot)",
       "status": "pending",
       "target_date": null,
       "date_source": "",
       "features": [
-        "F16"
+        "F16",
+        "F24"
       ],
       "frozen": false
     }
@@ -830,51 +823,24 @@
   "graph_topology_reasons": null,
   "graph_repair_required": false,
   "graph_repair_steps": null,
-  "graph_id": "F10",
+  "graph_id": "F12",
   "graph_run_id": null,
   "org_graph_source": null,
   "graph_health": null,
   "graph_node_telemetry": {
-    "runs": 3,
-    "by_node": {
-      "T1": {
-        "runs": 2,
-        "total_tokens": 0,
-        "duration_ms": 0,
-        "node_kind": "agent"
-      },
-      "F10:wave-barrier:4": {
-        "runs": 1,
-        "total_tokens": 0,
-        "duration_ms": 0,
-        "node_kind": "join"
-      }
-    },
-    "by_tier": {
-      "code": {
-        "runs": 3,
-        "total_tokens": 0
-      }
-    },
-    "by_kind": {
-      "agent": {
-        "runs": 2,
-        "total_tokens": 0
-      },
-      "join": {
-        "runs": 1,
-        "total_tokens": 0
-      }
-    },
+    "runs": 0,
+    "by_node": {},
+    "by_tier": {},
+    "by_kind": {},
     "over_budget": [],
-    "graph_id": "F10",
-    "run_id": "run-msg6ttal-mz6ab9"
+    "graph_id": "F12",
+    "run_id": null
   },
   "graph_pre_demo": null,
   "cookbook_requested": false,
   "cookbook_part": null,
   "cookbook_load": null,
-  "context_fingerprint": "407cf17a89ee",
+  "context_fingerprint": "c6bc4410d632",
   "patrol_state": "gothamFiles/.gate/STATE.md",
   "workflow_checklist_path": "gothamFiles/.gate/workflow-checklist.md",
   "workflow_checklist_summary": [

@@ -400,7 +400,7 @@ export async function decideLeaveApplication(
       start_date: app.start_date,
       end_date: app.end_date,
       decision: input.decision,
-      admin_override: input.role === 'admin',
+      admin_override: input.role === 'admin' ? 'true' : 'false',
     },
   });
 

@@ -1,10 +1,10 @@
 {
   "feature": "F10",
-  "at": "2026-08-26T15:24:26.625Z",
+  "at": "2026-08-27T13:39:02.998Z",
   "tasks": [
     {
       "id": "T1",
-      "title": "[AC 1] Admin can create announcements with audience: school | class | division | student.",
+      "title": "[AC 1] Admin can create announcements with audience: school | class | division | student | all_teachers | teacher.",
       "passes": true,
       "ac": "1",
       "inputs": [
@@ -15,7 +15,7 @@
       "outputs": [
         "gothamFiles/openapi/f10.yaml"
       ],
-      "done_when": "[AC 1] Admin can create announcements with audience: school | class | division | student."
+      "done_when": "[AC 1] Admin can create announcements with audience: school | class | division | student | all_teachers | teacher."
     },
     {
       "id": "T2",
