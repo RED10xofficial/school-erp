@@ -88,6 +88,7 @@ import {
   postPublishMarksAssignmentRoute,
   putTeacherMarksEntryRoute,
 } from './modules/marks/routes';
+import { registerLeaveRoutes } from './modules/leave/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
@@ -286,5 +287,7 @@ app.get(
   ...linkedContactParent,
   getLinkedContactMarkDetailRoute,
 );
+
+registerLeaveRoutes(app);
 
 export default app;

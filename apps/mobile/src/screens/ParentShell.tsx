@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
 import { ParentTabBar, type ParentTabId } from '../components/ParentTabBar';
-import type { ChatThread, LinkedChildSummary, MeUser } from '../lib/api';
+import type { ChatThread, LinkedChildSummary, MeUser, LeaveApplication } from '../lib/api';
 import {
   getMeMobile,
   listChildrenMobile,
@@ -18,6 +18,8 @@ import { ParentHomeScreen } from './ParentHomeScreen';
 import { ParentAttendanceScreen } from './ParentAttendanceScreen';
 import { ParentAnnouncementsScreen } from './ParentAnnouncementsScreen';
 import { ParentMarksScreen } from './ParentMarksScreen';
+import { ParentLeaveApplyScreen } from './ParentLeaveApplyScreen';
+import { ParentLeaveListScreen } from './ParentLeaveListScreen';
 import { ParentMoreScreen } from './ParentMoreScreen';
 import { ChildPickerSheet } from './ChildPickerSheet';
 import { ParentSwitchScreen } from './ParentSwitchScreen';
@@ -36,6 +38,8 @@ type ParentScreen =
   | 'attendance'
   | 'announcements'
   | 'marks'
+  | 'leave'
+  | 'leave-apply'
   | 'chat'
   | 'chat-thread'
   | 'more';
@@ -49,6 +53,8 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   const [searchEnabled, setSearchEnabled] = useState(false);
   const [tab, setTab] = useState<ParentTabId>('home');
   const [screen, setScreen] = useState<ParentScreen>('home');
+  const [leaveEdit, setLeaveEdit] = useState<LeaveApplication | null>(null);
+  const [leaveListKey, setLeaveListKey] = useState(0);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [homeKey, setHomeKey] = useState(0);
@@ -155,7 +161,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
       },
       {
         text: t('parent.dashboard.quick.leave'),
-        onPress: () => Alert.alert(t('shell.page.comingSoon')),
+        onPress: () => setScreen('leave'),
       },
       { text: t('common.close'), style: 'cancel' },
     ]);
@@ -170,6 +176,36 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     body = <ParentAnnouncementsScreen onBack={() => setScreen('home')} />;
   } else if (screen === 'marks') {
     body = <ParentMarksScreen onBack={() => setScreen('home')} />;
+  } else if (screen === 'leave') {
+    body = (
+      <ParentLeaveListScreen
+        key={leaveListKey}
+        onBack={() => setScreen('home')}
+        onApply={() => {
+          setLeaveEdit(null);
+          setScreen('leave-apply');
+        }}
+        onEdit={(application) => {
+          setLeaveEdit(application);
+          setScreen('leave-apply');
+        }}
+      />
+    );
+  } else if (screen === 'leave-apply') {
+    body = (
+      <ParentLeaveApplyScreen
+        editApplication={leaveEdit}
+        onBack={() => {
+          setLeaveEdit(null);
+          setScreen('leave');
+        }}
+        onSaved={() => {
+          setLeaveEdit(null);
+          setLeaveListKey((k) => k + 1);
+          setScreen('leave');
+        }}
+      />
+    );
   } else if (screen === 'attendance' && activeChild) {
     body = <ParentAttendanceScreen child={activeChild} onBack={() => setScreen('home')} />;
   } else if (screen === 'chat-thread' && activeThread) {
@@ -194,7 +230,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
       />
     );
   } else if (screen === 'more') {
-    body = <ParentMoreScreen onLogout={onLogout} />;
+    body = <ParentMoreScreen onLogout={onLogout} onOpenAnnouncements={() => setScreen('announcements')} onOpenLeave={() => setScreen('leave')} />;
   } else if (tab === 'home') {
     body = (
       <ParentHomeScreen
@@ -207,12 +243,6 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         onSwitchChild={() => setPickerOpen(true)}
       />
     );
-  } else {
-    body = (
-      <View style={styles.center}>
-        <Text style={styles.placeholderText}>{t('shell.page.comingSoon')}</Text>
-      </View>
-    );
   }
 
   const showTabs =
@@ -223,7 +253,9 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
     screen !== 'home' &&
     screen !== 'attendance' &&
     screen !== 'announcements' &&
-    screen !== 'marks';
+    screen !== 'marks' &&
+    screen !== 'leave' &&
+    screen !== 'leave-apply';
 
   if (gate === 'switch') {
     return (
@@ -293,6 +325,4 @@ const styles = StyleSheet.create({
     color: colors.profileSheetText,
   },
   fill: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  placeholderText: { fontSize: typeScale.link, color: colors.profileSheetMuted },
 });

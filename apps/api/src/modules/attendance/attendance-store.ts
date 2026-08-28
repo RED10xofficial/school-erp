@@ -631,3 +631,80 @@ export async function getAdminSchoolAttendanceRange(
     },
   };
 }
+
+export type AttendanceCorrectionRow = {
+  student_id: string;
+  date: string;
+  previous_status: AttendanceStatus;
+  status: 'leave';
+};
+
+function eachInclusiveIsoDate(start: string, end: string): string[] {
+  const dates: string[] = [];
+  const cursor = new Date(`${start}T12:00:00.000Z`);
+  const last = new Date(`${end}T12:00:00.000Z`);
+  while (cursor <= last) {
+    dates.push(cursor.toISOString().slice(0, 10));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return dates;
+}
+
+export async function syncLeaveApprovalToAttendance(
+  kv: KVNamespace,
+  input: {
+    student_id: string;
+    start_date: string;
+    end_date: string;
+    actor_user_id: string;
+    changed_by: 'class_teacher' | 'admin';
+    audit_action: string;
+  },
+) {
+  const student = await getStudent(kv, input.student_id);
+  if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
+
+  const corrections: AttendanceCorrectionRow[] = [];
+  const now = new Date().toISOString();
+
+  for (const date of eachInclusiveIsoDate(input.start_date, input.end_date)) {
+    if (isBeforeAdmission(student, date)) continue;
+
+    const previous = await getMark(kv, student.division_id, date, student.id);
+    const previousStatus: AttendanceStatus = previous?.status ?? 'unmarked';
+
+    const stored: StoredMark = {
+      student_id: student.id,
+      division_id: student.division_id,
+      date,
+      status: 'leave',
+      updated_at: now,
+      updated_by_user_id: input.actor_user_id,
+      changed_by: input.changed_by,
+    };
+    await putJson(kv, markKey(student.division_id, date, student.id), stored);
+
+    await appendAuditEvent(kv, {
+      actorUserId: input.actor_user_id,
+      action: input.audit_action,
+      meta: {
+        student_id: student.id,
+        date,
+        previous_status: previousStatus,
+        status: 'leave',
+      },
+    });
+
+    if (previousStatus !== 'leave') {
+      corrections.push({
+        student_id: student.id,
+        date,
+        previous_status: previousStatus,
+        status: 'leave',
+      });
+      enqueueRenotify(kv, student.id, date);
+    }
+  }
+
+  return { ok: true as const, corrections };
+}

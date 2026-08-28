@@ -10,12 +10,14 @@ import { fonts } from '../theme/typography';
 type TeacherMoreScreenProps = {
   onOpenAnnouncements: () => void;
   onOpenMarks: () => void;
+  onOpenLeave: () => void;
   onLogout: () => void;
 };
 
 export function TeacherMoreScreen({
   onOpenAnnouncements,
   onOpenMarks,
+  onOpenLeave,
   onLogout,
 }: TeacherMoreScreenProps) {
   const { t } = useTranslation();
@@ -33,6 +35,12 @@ export function TeacherMoreScreen({
       <GlassPressable haptic="light" onPress={onOpenMarks} accessibilityRole="button">
         <GlassPanel style={styles.row}>
           <Text style={styles.rowLabel}>{t('teacher.marks.title')}</Text>
+          <Text style={styles.chevron}>›</Text>
+        </GlassPanel>
+      </GlassPressable>
+      <GlassPressable haptic="light" onPress={onOpenLeave} accessibilityRole="button">
+        <GlassPanel style={styles.row}>
+          <Text style={styles.rowLabel}>{t('teacher.leave.title')}</Text>
           <Text style={styles.chevron}>›</Text>
         </GlassPanel>
       </GlassPressable>

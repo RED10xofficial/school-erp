@@ -453,6 +453,7 @@ export type LeaveApplication = {
   id: string;
   student_id: string;
   student_display_name: string;
+  admission_no?: string;
   class_name: string;
   division_name: string;
   start_date: string;
@@ -479,6 +480,29 @@ export async function createLinkedContactLeaveApplicationMobile(
     method: 'POST',
     body: JSON.stringify(payload),
   }, token);
+}
+
+export async function updateLinkedContactLeaveApplicationMobile(
+  token: string,
+  applicationId: string,
+  payload: { start_date: string; end_date: string; reason: string },
+) {
+  return apiFetch(
+    `/v1/linked-contact/leave-applications/${encodeURIComponent(applicationId)}`,
+    { method: 'PATCH', body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export async function deleteLinkedContactLeaveApplicationMobile(
+  token: string,
+  applicationId: string,
+) {
+  return apiFetch(
+    `/v1/linked-contact/leave-applications/${encodeURIComponent(applicationId)}`,
+    { method: 'DELETE' },
+    token,
+  );
 }
 
 export async function listTeacherLeaveApplicationsMobile(token: string) {

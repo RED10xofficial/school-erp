@@ -14,6 +14,7 @@ import { TeacherAttendanceScreen } from './TeacherAttendanceScreen';
 import { TeacherMarksAssignmentsScreen } from './TeacherMarksAssignmentsScreen';
 import { TeacherMarksClassOverviewScreen } from './TeacherMarksClassOverviewScreen';
 import { TeacherMarksRosterScreen } from './TeacherMarksRosterScreen';
+import { TeacherLeaveScreen } from './TeacherLeaveScreen';
 import { TeacherMoreScreen } from './TeacherMoreScreen';
 import { colors, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
@@ -29,7 +30,8 @@ type TeacherMoreView =
   | 'announce-compose'
   | 'marks-assignments'
   | 'marks-roster'
-  | 'marks-overview';
+  | 'marks-overview'
+  | 'leave';
 
 export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   const { t } = useTranslation();
@@ -109,11 +111,14 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
         }}
       />
     );
+  } else if (moreView === 'leave') {
+    body = <TeacherLeaveScreen onBack={() => setMoreView(null)} />;
   } else if (tab === 'more') {
     body = (
       <TeacherMoreScreen
         onOpenAnnouncements={() => setMoreView('announce-list')}
         onOpenMarks={() => setMoreView('marks-assignments')}
+        onOpenLeave={() => setMoreView('leave')}
         onLogout={onLogout}
       />
     );
