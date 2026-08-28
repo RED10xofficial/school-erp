@@ -13,6 +13,7 @@ import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
 import { ClassTeacherChatCard, SubjectTeacherList } from '../components/ParentChatTargetCards';
 import { SkeletonList } from '../components/SkeletonBlock';
+import { ChatTabIcon, ChevronRightIcon } from '../components/TabIcons';
 import { useCachedFetch } from '../hooks/useCachedFetch';
 import type { ChatTarget, ChatTargetsPage, ChatThread } from '../lib/api';
 import {
@@ -44,7 +45,7 @@ export function ParentChatListScreen({
   active = true,
   onOpenThread,
 }: ParentChatListScreenProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [startingId, setStartingId] = useState<string | null>(null);
 
@@ -161,56 +162,60 @@ export function ParentChatListScreen({
           </GlassPanel>
         ) : (
           <>
-            <Text style={styles.sectionTitle}>{t('parent.chat.startSection')}</Text>
-            <Text style={styles.sectionHint}>{t('parent.chat.startHint')}</Text>
+            <View style={styles.teachersBlock}>
+              {classTeacher ? (
+                <ClassTeacherChatCard
+                  target={classTeacher}
+                  busy={startingId === classTeacher.subject_id}
+                  onStart={() => void startChat(classTeacher)}
+                />
+              ) : null}
 
-            {classTeacher ? (
-              <ClassTeacherChatCard
-                target={classTeacher}
-                busy={startingId === classTeacher.subject_id}
-                onStart={() => void startChat(classTeacher)}
+              <SubjectTeacherList
+                targets={subjectTeachers}
+                busySubjectId={startingId}
+                onStart={(target) => void startChat(target)}
               />
+
+              {!classTeacher && subjectTeachers.length === 0 ? (
+                <View style={styles.center}>
+                  <Text style={styles.empty}>{t('parent.chat.noTargets')}</Text>
+                </View>
+              ) : null}
+            </View>
+
+            {classTeacher || subjectTeachers.length > 0 ? (
+              <View style={styles.recentDivider} />
             ) : null}
 
-            <SubjectTeacherList
-              targets={subjectTeachers}
-              busySubjectId={startingId}
-              onStart={(target) => void startChat(target)}
-            />
-
-            {!classTeacher && subjectTeachers.length === 0 ? (
-              <View style={styles.center}>
-                <Text style={styles.empty}>{t('parent.chat.noTargets')}</Text>
-              </View>
-            ) : null}
-
-            <Text style={styles.sectionTitle}>
-              {t('parent.chat.recentSection')}
-            </Text>
-            {recentThreads.length === 0 ? (
-              <View style={styles.centerCompact}>
-                <Text style={styles.empty}>{t('chat.empty')}</Text>
-              </View>
-            ) : (
-              recentThreads.map((thread) => (
-                <GlassPanel key={thread.id} style={styles.row}>
-                  <GlassPressable
-                    haptic="light"
-                    onPress={() => onOpenThread(thread)}
-                    accessibilityRole="button"
-                    accessibilityLabel={rowLabel(thread)}
-                    style={styles.rowPress}
-                  >
-                    <View style={styles.rowText}>
-                      <Text style={styles.rowTitle}>{rowLabel(thread)}</Text>
-                      <Text style={styles.rowMeta}>
-                        {thread.can_write ? t('chat.canWrite') : t('chat.readOnly')}
-                      </Text>
-                    </View>
-                  </GlassPressable>
-                </GlassPanel>
-              ))
-            )}
+            <View style={styles.recentBlock}>
+              {recentThreads.length === 0 ? (
+                <View style={styles.centerCompact}>
+                  <Text style={styles.empty}>{t('chat.empty')}</Text>
+                </View>
+              ) : (
+                recentThreads.map((thread) => (
+                  <GlassPanel key={thread.id} style={styles.row}>
+                    <GlassPressable
+                      haptic="light"
+                      onPress={() => onOpenThread(thread)}
+                      accessibilityRole="button"
+                      accessibilityLabel={rowAccessibilityLabel(thread, t, i18n.language)}
+                      style={styles.rowPress}
+                    >
+                      <View style={styles.rowLeadIcon}>
+                        <ChatTabIcon color={colors.primaryBrand} size={22} />
+                      </View>
+                      <View style={styles.rowText}>
+                        <Text style={styles.rowTitle}>{rowLabel(thread)}</Text>
+                        <Text style={styles.rowMeta}>{rowMeta(thread, t, i18n.language)}</Text>
+                      </View>
+                      <ChevronRightIcon color={colors.textMuted} size={20} />
+                    </GlassPressable>
+                  </GlassPanel>
+                ))
+              )}
+            </View>
           </>
         )}
         </View>
@@ -225,6 +230,41 @@ function rowLabel(thread: ChatThread) {
   return student ? `${student} · ${subject}` : subject;
 }
 
+function rowMeta(
+  thread: ChatThread,
+  t: (key: string) => string,
+  locale: string,
+) {
+  const status = thread.can_write ? t('chat.canWrite') : t('chat.readOnly');
+  if (!thread.last_message_at) return status;
+  return `${status} · ${formatChatTime(thread.last_message_at, locale)}`;
+}
+
+function rowAccessibilityLabel(
+  thread: ChatThread,
+  t: (key: string) => string,
+  locale: string,
+) {
+  return `${rowLabel(thread)}, ${rowMeta(thread, t, locale)}`;
+}
+
+function formatChatTime(iso: string, locale: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const now = new Date();
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+
+  if (sameDay) {
+    return date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  }
+
+  return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
@@ -234,16 +274,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.text,
   },
-  sectionTitle: {
-    fontSize: typeScale.input,
-    fontFamily: fonts.semibold,
-    color: colors.text,
+  teachersBlock: { gap: spacing.sm },
+  recentDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.border,
+    marginVertical: spacing.sm,
   },
-  sectionHint: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.regular,
-    color: colors.textMuted,
-  },
+  recentBlock: { gap: spacing.sm },
   center: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -280,12 +317,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rowPress: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     minHeight: touch.comfort,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  rowLeadIcon: {
+    width: touch.min,
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  rowText: { gap: spacing.sm },
+  rowText: { flex: 1, gap: 2 },
   rowTitle: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
