@@ -30,7 +30,7 @@ export function ParentMoreScreen({
       nestedScrollEnabled
     >
       <View style={styles.stack}>
-        <Text style={styles.title}>{t('parent.tab.more')}</Text>
+        <Text style={styles.title}>{t('parent.tab.settings')}</Text>
 
         <GlassPanel style={styles.row}>
           <GlassPressable

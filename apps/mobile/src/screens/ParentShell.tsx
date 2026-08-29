@@ -7,11 +7,7 @@ import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
 import { ParentTabBar } from '../components/ParentTabBar';
 import { invalidateParentCache, parentCacheKey } from '../lib/screen-cache';
-import {
-  PARENT_NAV_ITEMS,
-  splitParentNav,
-  type ParentNavId,
-} from '../navigation/parentNav';
+import { splitParentNav, type ParentNavId } from '../navigation/parentNav';
 import type { ChatThread, LinkedChildSummary, MeUser, LeaveApplication } from '../lib/api';
 import {
   getMeMobile,
@@ -29,6 +25,7 @@ import { ParentLeaveApplyScreen } from './ParentLeaveApplyScreen';
 import { ParentLeaveListScreen } from './ParentLeaveListScreen';
 import { ParentCalendarScreen } from './ParentCalendarScreen';
 import { ParentMoreScreen } from './ParentMoreScreen';
+import { ParentOverflowSheet } from './ParentOverflowSheet';
 import { ChildPickerSheet } from './ChildPickerSheet';
 import { ParentSwitchScreen } from './ParentSwitchScreen';
 
@@ -103,6 +100,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   const [leaveListKey, setLeaveListKey] = useState(0);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [overflowOpen, setOverflowOpen] = useState(false);
 
   const studentId = activeChild?.student_id;
   const navSplit = useMemo(() => splitParentNav(windowWidth), [windowWidth]);
@@ -200,14 +198,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   }, [applyChild, user.id]);
 
   function handleOverflowPress() {
-    const buttons = navSplit.overflow.map((id) => ({
-      text: t(PARENT_NAV_ITEMS[id].labelKey),
-      onPress: () => goToNav(id),
-    }));
-    Alert.alert(t('parent.tab.overflow'), undefined, [
-      ...buttons,
-      { text: t('common.close'), style: 'cancel' },
-    ]);
+    setOverflowOpen(true);
   }
 
   const showTabs = gate === 'tabs' && TAB_ROOT_SCREENS.has(screen);
@@ -375,6 +366,14 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
         searchEnabled={searchEnabled}
         onClose={() => setPickerOpen(false)}
         onSelected={applyChild}
+      />
+
+      <ParentOverflowSheet
+        visible={overflowOpen}
+        items={navSplit.overflow}
+        active={nav}
+        onClose={() => setOverflowOpen(false)}
+        onSelect={goToNav}
       />
     </MobileAmbientBackground>
   );

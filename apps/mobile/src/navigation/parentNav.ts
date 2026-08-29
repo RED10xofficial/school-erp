@@ -10,6 +10,7 @@ import {
   LeaveTabIcon,
   MarksTabIcon,
   MoreTabIcon,
+  SettingsTabIcon,
 } from '../components/TabIcons';
 
 /** Parent bottom-nav order — first items get priority on narrow screens. */
@@ -48,7 +49,7 @@ export const PARENT_NAV_ITEMS: Record<ParentNavId, ParentNavItem> = {
   marks: { id: 'marks', labelKey: 'parent.tab.marks', Icon: MarksTabIcon },
   leave: { id: 'leave', labelKey: 'parent.tab.leave', Icon: LeaveTabIcon },
   fees: { id: 'fees', labelKey: 'parent.tab.fees', Icon: FeesTabIcon },
-  settings: { id: 'settings', labelKey: 'parent.tab.more', Icon: MoreTabIcon },
+  settings: { id: 'settings', labelKey: 'parent.tab.settings', Icon: SettingsTabIcon },
 };
 
 const TAB_MIN_WIDTH = 68;
