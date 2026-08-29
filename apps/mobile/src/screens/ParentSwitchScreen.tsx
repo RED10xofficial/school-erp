@@ -14,6 +14,11 @@ import { useTranslation } from 'react-i18next';
 
 import { ChildAvatarTile } from '../components/ChildAvatarTile';
 import { ChildSelectCarousel } from '../components/ChildSelectCarousel';
+import {
+  ContinueArrowIcon,
+  PeopleIcon,
+  ShieldCheckIcon,
+} from '../components/ChildPickerIcons';
 import { ClassSyncMark } from '../components/ClassSyncMark';
 import { GlassPrimaryButton } from '../components/GlassPrimaryButton';
 import { LiquidGlassSplashBase } from '../components/LiquidGlassSplashBase';
@@ -91,6 +96,13 @@ export function ParentSwitchScreen({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (items.length === 0 || pendingId != null) return;
+    const pick = items.length >= 2 ? items[1]! : items[0]!;
+    setPendingId(pick.student_id);
+    if (items.length >= 3) setCarouselStart(0);
+  }, [items, pendingId]);
 
   async function handleSelect(child: LinkedChildSummary) {
     setSelecting(child.student_id);
@@ -193,7 +205,12 @@ export function ParentSwitchScreen({
       return (
         <LiquidGlassSplashBase art="form" lift="form">
           <ClassSyncMark name={t('app.name')} />
-          <Text style={styles.caption}>{t('parent.switch.title')}</Text>
+          <View style={styles.subtitleRow}>
+            <Text style={styles.caption}>{t('parent.switch.title')}</Text>
+            <Text style={styles.heart} accessibilityElementsHidden>
+              ♥
+            </Text>
+          </View>
           <ActivityIndicator color={colors.primaryAccent} />
           <Text style={styles.meta}>{t('parent.switch.loading')}</Text>
         </LiquidGlassSplashBase>
@@ -273,7 +290,12 @@ export function ParentSwitchScreen({
   return (
     <LiquidGlassSplashBase art="form" lift="form">
       <ClassSyncMark name={t('app.name')} compact />
-      <Text style={styles.caption}>{t('parent.switch.title')}</Text>
+      <View style={styles.subtitleRow}>
+        <Text style={styles.caption}>{t('parent.switch.title')}</Text>
+        <Text style={styles.heart} accessibilityElementsHidden>
+          ♥
+        </Text>
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {gateCarousel}
       <GlassPrimaryButton
@@ -283,18 +305,30 @@ export function ParentSwitchScreen({
         }}
         loading={selecting != null}
         disabled={items.length === 0}
+        style={styles.continueBtn}
       >
-        {t('parent.switch.continue')}
+        <View style={styles.continueRow}>
+          <View style={styles.continueArrowCircle}>
+            <ContinueArrowIcon />
+          </View>
+          <Text style={styles.continueLabel}>{t('parent.switch.continue')}</Text>
+        </View>
       </GlassPrimaryButton>
-      <Text style={styles.secure}>{t('parent.switch.secure')}</Text>
+      <View style={styles.secureRow}>
+        <ShieldCheckIcon />
+        <Text style={styles.secure}>{t('parent.switch.secure')}</Text>
+      </View>
       <Pressable
         onPress={() => setMode('browse')}
         accessibilityRole="button"
         accessibilityLabel={t('parent.switch.manage')}
         style={styles.manage}
       >
-        <Text style={styles.manageTitle}>{t('parent.switch.manage')}</Text>
-        <Text style={styles.manageHint}>{t('parent.switch.manageHint')}</Text>
+        <PeopleIcon />
+        <View style={styles.manageCopy}>
+          <Text style={styles.manageTitle}>{t('parent.switch.manage')}</Text>
+          <Text style={styles.manageHint}>{t('parent.switch.manageHint')}</Text>
+        </View>
       </Pressable>
     </LiquidGlassSplashBase>
   );
@@ -305,11 +339,22 @@ export { SearchChildTile } from '../components/ChildAvatarTile';
 
 
 const styles = StyleSheet.create({
+  subtitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   caption: {
-    fontFamily: fonts.semibold,
-    fontSize: typeScale.title,
+    fontFamily: fonts.regular,
+    fontSize: typeScale.input,
     color: colors.textMuted,
     textAlign: 'center',
+  },
+  heart: {
+    fontSize: typeScale.caption,
+    color: colors.primaryAccent,
+    marginTop: 1,
   },
   gateGrid: {
     gap: GRID_GAP,
@@ -405,15 +450,56 @@ const styles = StyleSheet.create({
     color: colors.error,
     textAlign: 'center',
   },
+  continueBtn: {
+    marginTop: spacing.md,
+  },
+  continueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    width: '100%',
+  },
+  continueArrowCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.full,
+    backgroundColor: colors.primaryForeground,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  continueLabel: {
+    color: colors.primaryForeground,
+    fontSize: 17,
+    fontFamily: fonts.semibold,
+    letterSpacing: 0.2,
+  },
+  secureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: -4,
+  },
   secure: {
     fontSize: typeScale.caption,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
+    color: colors.textTertiary,
     textAlign: 'center',
   },
   manage: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     minHeight: touch.min,
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: glassLight.chromeBorder,
+  },
+  manageCopy: {
+    alignItems: 'flex-start',
     gap: 2,
   },
   manageTitle: {

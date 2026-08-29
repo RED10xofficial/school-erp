@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ChildAvatarTile, SearchChildTile } from './ChildAvatarTile';
 import type { LinkedChildSummary } from '../lib/api';
 import { colors, glassLight, radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
+import { ChildPickerCard } from './ChildPickerCard';
+import { SearchChildTile } from './ChildAvatarTile';
 
 type ChildSelectCarouselProps = {
   items: LinkedChildSummary[];
@@ -17,9 +18,7 @@ type ChildSelectCarouselProps = {
   startIndex: number;
 };
 
-const CARD = 96;
-
-/** Horizontal glass child cards + chevrons (rev 3 switcher). */
+/** Horizontal glass child cards + chevrons (ref child-select mock). */
 export function ChildSelectCarousel({
   items,
   selectedId,
@@ -48,12 +47,9 @@ export function ChildSelectCarousel({
       </Pressable>
       <View style={styles.cards}>
         {window.map((child) => (
-          <ChildAvatarTile
+          <ChildPickerCard
             key={child.student_id}
             child={child}
-            size={CARD}
-            theme="light"
-            variant="netflix"
             selected={selectedId === child.student_id}
             selecting={selectingId === child.student_id}
             disabled={selectingId != null}
@@ -62,7 +58,7 @@ export function ChildSelectCarousel({
         ))}
         {hasMore && window.length < 3 ? (
           <SearchChildTile
-            size={CARD}
+            size={104}
             theme="light"
             label={searchLabel}
             disabled={selectingId != null}
@@ -71,7 +67,10 @@ export function ChildSelectCarousel({
         ) : null}
       </View>
       <Pressable
-        onPress={() => (canRight || hasMore) && (hasMore && startIndex + 3 >= items.length ? onSearch() : onShift(1))}
+        onPress={() =>
+          (canRight || hasMore) &&
+          (hasMore && startIndex + 3 >= items.length ? onSearch() : onShift(1))
+        }
         disabled={!canRight && !hasMore}
         style={[styles.chevron, !canRight && !hasMore && styles.chevronOff]}
         accessibilityRole="button"
@@ -94,23 +93,26 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   chevron: {
-    width: touch.min,
-    height: touch.min,
+    width: 36,
+    height: 36,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: glassLight.fieldFill,
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: glassLight.chromeBorder,
+    minWidth: touch.min,
+    minHeight: touch.min,
   },
   chevronOff: { opacity: 0.35 },
   chevronLabel: {
-    fontSize: typeScale.display,
+    fontSize: 22,
     fontFamily: fonts.semibold,
     color: colors.primaryAccent,
-    lineHeight: typeScale.display + 2,
+    lineHeight: 24,
+    marginTop: -2,
   },
 });
