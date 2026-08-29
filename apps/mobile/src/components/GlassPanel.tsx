@@ -1,18 +1,31 @@
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 import { colors, radius } from '../theme/tokens';
 import { GlassSurface } from './GlassSurface';
 
-type GlassPanelProps = {
+type GlassPanelProps = Pick<ViewProps, 'accessibilityRole' | 'accessibilityLiveRegion' | 'accessibilityLabel'> & {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
 /** Frosted panel — light liquid glass (mobile-only). */
-export function GlassPanel({ children, style }: GlassPanelProps) {
+export function GlassPanel({
+  children,
+  style,
+  accessibilityRole,
+  accessibilityLiveRegion,
+  accessibilityLabel,
+}: GlassPanelProps) {
   return (
-    <GlassSurface variant="panel" borderRadius={radius.glass} style={style}>
+    <GlassSurface
+      variant="panel"
+      borderRadius={radius.glass}
+      style={style}
+      accessibilityRole={accessibilityRole}
+      accessibilityLiveRegion={accessibilityLiveRegion}
+      accessibilityLabel={accessibilityLabel}
+    >
       {children}
     </GlassSurface>
   );

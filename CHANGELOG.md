@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [F13] Extra services opt-in — admin publish services with audience scoping; parent opt-in/waitlist; capacity + promote; glass toast success UX; API AC tests
 - Parent dashboard rebuild — reference-mock layout; hero, stat row, quick nav, announcements card (F18 WIP)
 - Child picker polish — carousel cards, splash asset cleanup, switch-screen UX
 - Parent chat list — target cards and thread list polish

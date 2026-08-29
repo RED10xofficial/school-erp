@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Skeleton } from '@/components/ui/skeleton';
 import type { CalendarEvent } from '../lib/calendar-api';
 import { CalendarDayView, CalendarWeekView } from './CalendarTimeGridView';
 import {
@@ -26,6 +27,52 @@ type AdminCalendarGridProps = {
 
 const VIEWS: CalendarView[] = ['month', 'week', 'day'];
 const MAX_MONTH_CHIPS = 3;
+const WEEKDAY_COUNT = 7;
+const MONTH_CELL_COUNT = 42;
+
+export function CalendarGridSkeleton() {
+  return (
+    <div className="rounded-card border border-border bg-surface-elevated p-3">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Skeleton className="h-9 w-16" />
+        <Skeleton className="h-9 w-9" />
+        <Skeleton className="h-9 w-9" />
+        <Skeleton className="h-6 w-36 sm:ml-2" />
+        <div className="ml-auto flex gap-1 rounded-md border border-border p-0.5">
+          <Skeleton className="h-7 w-14" />
+          <Skeleton className="h-7 w-12" />
+          <Skeleton className="h-7 w-10" />
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <div className="grid min-w-160 grid-cols-7 border-b border-border">
+          {Array.from({ length: WEEKDAY_COUNT }, (_, index) => (
+            <div key={index} className="flex justify-center px-2 py-2">
+              <Skeleton className="h-3 w-8" />
+            </div>
+          ))}
+        </div>
+        <div className="grid min-w-160 grid-cols-7">
+          {Array.from({ length: MONTH_CELL_COUNT }, (_, index) => (
+            <div key={index} className="min-h-24 border-b border-r border-border p-1">
+              <Skeleton className="mb-1 size-7 rounded-full" />
+              {index % 5 === 1 ? <Skeleton className="h-4 w-full" /> : null}
+              {index % 8 === 3 ? <Skeleton className="mt-0.5 h-4 w-3/4" /> : null}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-3">
+        {Array.from({ length: 4 }, (_, index) => (
+          <span key={index} className="inline-flex items-center gap-1">
+            <Skeleton className="size-2.5 rounded-full" />
+            <Skeleton className="h-3 w-24" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function EventChip({
   row,
@@ -67,14 +114,14 @@ function MonthView({
 
   return (
     <div className="overflow-x-auto">
-      <div className="grid min-w-[640px] grid-cols-7 border-b border-border text-xs font-medium text-muted-foreground">
+      <div className="grid min-w-160 grid-cols-7 border-b border-border text-xs font-medium text-muted-foreground">
         {headers.map((label) => (
           <div key={label} className="px-2 py-2 text-center">
             {label}
           </div>
         ))}
       </div>
-      <div className="grid min-w-[640px] grid-cols-7">
+      <div className="grid min-w-160 grid-cols-7">
         {days.map((iso) => {
           const dayEvents = eventsForDate(instances, iso);
           const inMonth = isSameMonth(iso, anchor);

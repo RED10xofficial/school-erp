@@ -233,6 +233,7 @@ School-scale (≤2 000 users, ~100–200 concurrent). Query-time fan-out and R
 | F8 | fan-out | class/division LinkedContacts | KV announcement put + class list; query-time audience | REST teacher history + parent feed poll | ADR-001 | — |
 | F9 | crud | marks publish | D1/KV marks draft→publish | REST published marks poll | ADR-001 | — |
 | F10 | fan-out | ≤2000 LinkedContacts school-wide | KV/D1 announcement put; audience resolve at read (not per-recipient insert) | REST admin list + parent feed/inbox poll | ADR-001 | — |
+| F23 | fan-out | group ≤ school roster (~2000) | stored membership ids → F10 announce put; student-only or teacher-only per send (no dual fan-out v1) | REST reuse F10 parent/teacher feed | ADR-001 | — |
 | F11 | crud | leave apply/approve | leave record + attendance sync | REST leave list | ADR-001 | — |
 | F12 | crud | calendar events | calendar record put | REST calendar poll | ADR-001 | — |
 | F13 | crud | service opt-in | service + waitlist records | REST services poll | ADR-001 | — |

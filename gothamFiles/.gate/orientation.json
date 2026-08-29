@@ -1,5 +1,5 @@
 {
-  "at": "2026-08-29T03:24:13.950Z",
+  "at": "2026-08-29T12:38:27.144Z",
   "mode": "RESUME",
   "engagement_mode": "greenfield",
   "devops_required": true,
@@ -89,7 +89,7 @@
   "bau_queue_depth": 0,
   "phase": "feature_loop",
   "feature": "F13",
-  "sub_step": "0",
+  "sub_step": "4.5",
   "track": "oracle",
   "complexity": "enterprise",
   "team_state": {
@@ -103,7 +103,7 @@
   "ceremony_tier": "enterprise",
   "delivery_profile": "enterprise",
   "delivery_mode": "auto",
-  "delivery_summary": "enterprise delivery (compliance signal, features:23, oracle track)",
+  "delivery_summary": "enterprise delivery (compliance signal, features:24, oracle track)",
   "delivery_phases": {
     "discovery": {
       "id": "discovery",
@@ -212,7 +212,7 @@
   ],
   "delivery_reasons": [
     "compliance signal",
-    "features:23",
+    "features:24",
     "oracle track"
   ],
   "inferred_track": "oracle",
@@ -264,7 +264,7 @@
   "bruce_action": "block",
   "bruce_next_action": "Resolve the current blocker (spec layer): F1: source changed since last verify — re-run Fox --verify.",
   "track_redirect": null,
-  "workflow_track_stale": false,
+  "workflow_track_stale": true,
   "patrol_executor_missing": false,
   "requirements_review": {
     "sufficient": false,
@@ -390,14 +390,15 @@
   "max_parallel_tasks": 1,
   "sequential_dispatch": true,
   "adversarial_review": "inline",
-  "status_mtime": 1787925096880.9656,
-  "session_sub_step_count": 0,
+  "status_mtime": 1788005464271.4128,
+  "session_sub_step_count": 3,
   "recommend_fresh_chat": false,
   "superpowers_strict": true,
   "superpowers_bundle": false,
   "superpowers_skills": [
     "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/verification-before-completion/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md"
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md",
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/systematic-debugging/SKILL.md"
   ],
   "superpowers_missing": false,
   "context_budget": {
@@ -405,7 +406,7 @@
     "wave_pending": 0,
     "wave_required": false,
     "recommend_fresh_chat": false,
-    "session_sub_steps": 0,
+    "session_sub_steps": 3,
     "utilization": "ok"
   },
   "stack_preset": "react-native-mobile",
@@ -418,8 +419,8 @@
   "auto_track_applied": false,
   "loop_mode": "bat-loop",
   "context_quality": "PEAK",
-  "context_bytes": 51836,
-  "context_tokens": 12959,
+  "context_bytes": 160542,
+  "context_tokens": 40136,
   "context_signal": "OK",
   "context_warn_at": 50000,
   "context_rotate_at": 60000,
@@ -451,35 +452,35 @@
   "project_workflow_progress": 59,
   "workflow_current": {
     "type": "feature_sub_step",
-    "id": "F13.0",
-    "label": "Design prep — PRD screen mapping (sub-step 0)",
+    "id": "F13.4.5",
+    "label": "Code review gate (sub-step 4.5)",
     "feature": "F13",
-    "sub_step": "0",
+    "sub_step": "4.5",
     "status": "in_progress"
   },
   "workflow_active": [
     {
       "type": "feature_sub_step",
-      "id": "F13.0",
-      "label": "Design prep — PRD screen mapping (sub-step 0)",
+      "id": "F13.4.5",
+      "label": "Code review gate (sub-step 4.5)",
       "feature": "F13",
-      "sub_step": "0",
+      "sub_step": "4.5",
       "status": "in_progress"
     }
   ],
   "workflow_next": {
-    "id": "F13.1",
-    "sub_step": "1",
-    "field": "openapi",
-    "label": "OpenAPI contract (sub-step 1)",
+    "id": "F13.5",
+    "sub_step": "5",
+    "field": "demo_approved",
+    "label": "Demo and Bruce approval (sub-step 5)",
     "status": "pending"
   },
   "workflow_up_next": [
     {
-      "id": "F13.1",
-      "sub_step": "1",
-      "field": "openapi",
-      "label": "OpenAPI contract (sub-step 1)",
+      "id": "F13.5",
+      "sub_step": "5",
+      "field": "demo_approved",
+      "label": "Demo and Bruce approval (sub-step 5)",
       "status": "pending"
     }
   ],
@@ -674,7 +675,7 @@
   "cursor_surfaces_missing": false,
   "cursor_surfaces_install_hint": null,
   "environment_manifest_status": "approved",
-  "estate_source_files": 232,
+  "estate_source_files": 247,
   "estate_size_bucket": "large",
   "codebase_memory": {
     "enabled": "true",
@@ -689,7 +690,7 @@
     "configured": true,
     "indexed": true,
     "project": "Users-anuj-Projects-SchoolErp-school-erp",
-    "node_count": 19238,
+    "node_count": 19677,
     "ready": true,
     "rule_exists": true,
     "launcher_path": "scripts/alfred-cbm-launch.mjs",
@@ -713,7 +714,7 @@
       "configured": true,
       "indexed": true,
       "project": "Users-anuj-Projects-SchoolErp-school-erp",
-      "node_count": 19238,
+      "node_count": 19677,
       "ready": true,
       "rule_exists": true,
       "launcher_path": "scripts/alfred-cbm-launch.mjs",
@@ -725,15 +726,27 @@
     }
   },
   "lean_compact": true,
-  "context_profile": "frontier",
+  "context_profile": "standard",
   "context_profile_source": "auto",
-  "scaffolding_level": "low",
-  "instruction_hint": "Outcome over process. Gates, Fox verify, secrets, and CONSTRAINTS stay mandatory.",
-  "suggested_model_tier": "reasoning",
+  "scaffolding_level": "medium",
+  "instruction_hint": "Default Alfred lean — butler identity, Bat-Loop gates, distilled shards.",
+  "suggested_model_tier": "code",
   "context_audit_due": true,
   "plan_check_required": true,
   "impeccable_required": true,
-  "plan_check": null,
+  "plan_check": {
+    "ok": false,
+    "uncovered": [
+      "9",
+      "10"
+    ],
+    "missing": [
+      "AC-9",
+      "AC-10"
+    ],
+    "total": 10,
+    "covered": 8
+  },
   "kickoff_research": null,
   "skip_observability": false,
   "schedule": {
@@ -757,7 +770,7 @@
     {
       "id": "M1",
       "name": "Trust and daily habit",
-      "status": "pending",
+      "status": "complete",
       "target_date": null,
       "date_source": "",
       "features": [
@@ -775,7 +788,7 @@
     {
       "id": "M2",
       "name": "School ops",
-      "status": "pending",
+      "status": "in_progress",
       "target_date": null,
       "date_source": "",
       "features": [
@@ -799,7 +812,8 @@
       "date_source": "",
       "features": [
         "F14",
-        "F15"
+        "F15",
+        "F25"
       ],
       "frozen": false
     },
@@ -840,7 +854,7 @@
   "cookbook_requested": false,
   "cookbook_part": null,
   "cookbook_load": null,
-  "context_fingerprint": "8d5b4dea6668",
+  "context_fingerprint": "37dedf491173",
   "patrol_state": "gothamFiles/.gate/STATE.md",
   "workflow_checklist_path": "gothamFiles/.gate/workflow-checklist.md",
   "workflow_checklist_summary": [

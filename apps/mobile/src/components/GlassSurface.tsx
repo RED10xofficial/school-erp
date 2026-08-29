@@ -1,12 +1,12 @@
 import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 import { glass, radius as radiusTokens, colors } from '../theme/tokens';
 
 export type GlassSurfaceVariant = 'panel' | 'chrome' | 'field' | 'chip';
 
-type GlassSurfaceProps = {
+type GlassSurfaceProps = Pick<ViewProps, 'accessibilityRole' | 'accessibilityLiveRegion' | 'accessibilityLabel'> & {
   children?: ReactNode;
   variant?: GlassSurfaceVariant;
   borderRadius?: number;
@@ -48,12 +48,20 @@ export function GlassSurface({
   liquid = variant === 'panel',
   tinted = variant === 'panel',
   contentStyle,
+  accessibilityRole,
+  accessibilityLiveRegion,
+  accessibilityLabel,
 }: GlassSurfaceProps) {
   const intensity = blurIntensityForVariant(variant);
   const fill = fillForVariant(variant);
 
   return (
-    <View style={[styles.wrap, { borderRadius }, style]}>
+    <View
+      style={[styles.wrap, { borderRadius }, style]}
+      accessibilityRole={accessibilityRole}
+      accessibilityLiveRegion={accessibilityLiveRegion}
+      accessibilityLabel={accessibilityLabel}
+    >
       {Platform.OS === 'ios' ? (
         <BlurView
           intensity={intensity}

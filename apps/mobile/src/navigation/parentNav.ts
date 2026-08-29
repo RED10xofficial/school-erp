@@ -9,7 +9,7 @@ import {
   HomeTabIcon,
   LeaveTabIcon,
   MarksTabIcon,
-  MoreTabIcon,
+  ServicesTabIcon,
   SettingsTabIcon,
 } from '../components/TabIcons';
 
@@ -18,6 +18,7 @@ export const PARENT_NAV_ORDER = [
   'home',
   'chat',
   'calendar',
+  'services',
   'attendance',
   'announcements',
   'marks',
@@ -40,6 +41,7 @@ export const PARENT_NAV_ITEMS: Record<ParentNavId, ParentNavItem> = {
   home: { id: 'home', labelKey: 'parent.tab.home', Icon: HomeTabIcon },
   chat: { id: 'chat', labelKey: 'parent.tab.chat', Icon: ChatTabIcon },
   calendar: { id: 'calendar', labelKey: 'parent.tab.calendar', Icon: CalendarTabIcon },
+  services: { id: 'services', labelKey: 'parent.tab.services', Icon: ServicesTabIcon },
   attendance: { id: 'attendance', labelKey: 'parent.tab.attendance', Icon: AttendanceTabIcon },
   announcements: {
     id: 'announcements',
@@ -52,7 +54,8 @@ export const PARENT_NAV_ITEMS: Record<ParentNavId, ParentNavItem> = {
   settings: { id: 'settings', labelKey: 'parent.tab.settings', Icon: SettingsTabIcon },
 };
 
-const TAB_MIN_WIDTH = 68;
+/** ponytail: 58 fits four primary tabs (incl. services) on ~390px phones; raise if labels clip. */
+const TAB_MIN_WIDTH = 58;
 const BAR_HORIZONTAL_PAD = 16;
 
 export type ParentNavSplit = {

@@ -1,10 +1,10 @@
 {
-  "at": "2026-08-29T03:40:12.056Z",
+  "at": "2026-08-29T12:36:09.647Z",
   "causes": [
     "F1: source changed since last verify — re-run Fox --verify",
     "F2: source changed since last verify — re-run Fox --verify",
     "F3: source changed since last verify — re-run Fox --verify"
   ],
-  "count": 686,
+  "count": 739,
   "failure_layer": "spec"
 }

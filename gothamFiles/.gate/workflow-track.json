@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-08-29T03:41:23.611Z",
+  "updated_at": "2026-08-29T12:37:44.690Z",
   "project": {
     "name": "ClassSync",
     "mode": "NEW",
@@ -12,39 +12,39 @@
   },
   "current": {
     "type": "feature_sub_step",
-    "id": "F13.0",
-    "label": "Design prep — PRD screen mapping (sub-step 0)",
+    "id": "F13.4.5",
+    "label": "Code review gate (sub-step 4.5)",
     "feature": "F13",
-    "sub_step": "0",
+    "sub_step": "4.5",
     "status": "in_progress"
   },
   "active": [
     {
       "type": "feature_sub_step",
-      "id": "F13.0",
-      "label": "Design prep — PRD screen mapping (sub-step 0)",
+      "id": "F13.4.5",
+      "label": "Code review gate (sub-step 4.5)",
       "feature": "F13",
-      "sub_step": "0",
+      "sub_step": "4.5",
       "status": "in_progress"
     }
   ],
   "next": {
-    "id": "F13.1",
-    "sub_step": "1",
-    "field": "openapi",
-    "label": "OpenAPI contract (sub-step 1)",
+    "id": "F13.5",
+    "sub_step": "5",
+    "field": "demo_approved",
+    "label": "Demo and Bruce approval (sub-step 5)",
     "status": "pending"
   },
   "up_next": [
     {
-      "id": "F13.1",
-      "sub_step": "1",
-      "field": "openapi",
-      "label": "OpenAPI contract (sub-step 1)",
+      "id": "F13.5",
+      "sub_step": "5",
+      "field": "demo_approved",
+      "label": "Demo and Bruce approval (sub-step 5)",
       "status": "pending"
     }
   ],
-  "recommended_action": "Design prep — PRD screen mapping (sub-step 0)",
+  "recommended_action": "Code review gate (sub-step 4.5)",
   "planning": {
     "id": "planning",
     "label": "Idea-to-feature-list planning",
@@ -259,7 +259,7 @@
       "id": "feature_loop",
       "label": "feature loop",
       "status": "in_progress",
-      "progress_percent": 49,
+      "progress_percent": 50,
       "steps": [
         {
           "id": "feature_loop.started",
@@ -1370,16 +1370,16 @@
       "title": "F13",
       "risk": "low",
       "status": "in_progress",
-      "progress_percent": 0,
-      "current_sub_step": "0",
-      "next_action": "Design prep — PRD screen mapping (sub-step 0)",
+      "progress_percent": 67,
+      "current_sub_step": "4.5",
+      "next_action": "Code review gate (sub-step 4.5)",
       "steps": [
         {
           "id": "F13.0",
           "sub_step": "0",
           "field": "design",
           "label": "Design prep — PRD screen mapping (sub-step 0)",
-          "status": "in_progress"
+          "status": "done"
         },
         {
           "id": "F13.0.5",
@@ -1393,14 +1393,14 @@
           "sub_step": "1",
           "field": "openapi",
           "label": "OpenAPI contract (sub-step 1)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F13.2",
           "sub_step": "2",
           "field": "tests",
           "label": "Tests first — must fail (sub-step 2)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F13.2.5",
@@ -1414,28 +1414,28 @@
           "sub_step": "3",
           "field": "backend",
           "label": "Backend loop (sub-step 3)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F13.3.5",
           "sub_step": "3.5",
           "field": "observability",
           "label": "Observability wiring (sub-step 3.5)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F13.4",
           "sub_step": "4",
           "field": "frontend",
           "label": "Frontend loop (sub-step 4)",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "F13.4.5",
           "sub_step": "4.5",
           "field": "code_review",
           "label": "Code review gate (sub-step 4.5)",
-          "status": "pending"
+          "status": "in_progress"
         },
         {
           "id": "F13.5",
@@ -2330,6 +2330,94 @@
           "field": "git_committed",
           "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
           "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "F23",
+      "title": "F23",
+      "risk": "low",
+      "status": "pending",
+      "progress_percent": 0,
+      "current_sub_step": null,
+      "next_action": "Select F23 as current_feature",
+      "steps": [
+        {
+          "id": "F23.0",
+          "sub_step": "0",
+          "field": "design",
+          "label": "Design prep — PRD screen mapping (sub-step 0)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.0.5",
+          "sub_step": "0.5",
+          "field": "spike",
+          "label": "Spike (sub-step 0.5)",
+          "status": "skip"
+        },
+        {
+          "id": "F23.1",
+          "sub_step": "1",
+          "field": "openapi",
+          "label": "OpenAPI contract (sub-step 1)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.2",
+          "sub_step": "2",
+          "field": "tests",
+          "label": "Tests first — must fail (sub-step 2)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.2.5",
+          "sub_step": "2.5",
+          "field": "e2e",
+          "label": "E2E journey tests (sub-step 2.5)",
+          "status": "skip"
+        },
+        {
+          "id": "F23.3",
+          "sub_step": "3",
+          "field": "backend",
+          "label": "Backend loop (sub-step 3)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.3.5",
+          "sub_step": "3.5",
+          "field": "observability",
+          "label": "Observability wiring (sub-step 3.5)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.4",
+          "sub_step": "4",
+          "field": "frontend",
+          "label": "Frontend loop (sub-step 4)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.4.5",
+          "sub_step": "4.5",
+          "field": "code_review",
+          "label": "Code review gate (sub-step 4.5)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.5",
+          "sub_step": "5",
+          "field": "demo_approved",
+          "label": "Demo and Bruce approval (sub-step 5)",
+          "status": "pending"
+        },
+        {
+          "id": "F23.5.1",
+          "sub_step": "5.1",
+          "field": "git_committed",
+          "label": "Git commit — ROADMAP + CHANGELOG + conventional commit",
+          "status": "pending"
         }
       ]
     }

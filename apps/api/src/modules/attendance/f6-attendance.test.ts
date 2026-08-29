@@ -468,13 +468,16 @@ describe('F6 Daily attendance', () => {
     const dash = await app.request('/v1/linked-contact/dashboard', { headers: parent }, env);
     expect(dash.status).toBe(200);
     const dashBody = (await dash.json()) as {
-      sections: Array<{ id: string; today_status?: string }>;
+      stats: Array<{ id: string; value: string }>;
     };
-    const attendance = dashBody.sections.find((s) => s.id === 'attendance');
-    expect(attendance?.today_status).toBe('present');
+    const attendanceStat = dashBody.stats.find((s) => s.id === 'attendance');
+    expect(attendanceStat?.value).toBe('100%');
 
     const summary = await app.request('/v1/linked-contact/attendance', { headers: parent }, env);
     expect(summary.status).toBe(200);
+    const attBody = (await summary.json()) as { items: Array<{ date: string; status: string }> };
+    const todayItem = attBody.items.find((i) => i.date === ATTENDANCE_DATE);
+    expect(todayItem?.status).toBe('present');
   });
 
   it('F6-AC6: frozen student — staff marks OK; LinkedContact attendance → 403', async () => {

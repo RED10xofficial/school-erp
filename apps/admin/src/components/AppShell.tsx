@@ -11,6 +11,7 @@ import {
   PanelLeft,
   PanelLeftClose,
   School,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -48,6 +49,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
       { to: '/admin/leave', key: 'roster.nav.leave', icon: ClipboardList },
       { to: '/admin/calendar', key: 'roster.nav.calendar', icon: CalendarDays },
       { to: '/admin/announcements', key: 'roster.nav.announcements', icon: Megaphone },
+      { to: '/admin/services', key: 'roster.nav.services', icon: Sparkles },
     ],
   },
 ];

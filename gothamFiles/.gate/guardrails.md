@@ -9604,3 +9604,327 @@ notes:
 - Repeated gate FAIL (×689): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
 
 - Repeated gate FAIL (×429): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×3): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×4): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×5): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×6): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×7): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×8): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×9): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×10): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×11): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×12): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×13): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×14): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×15): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×16): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F23: PRD missing ## Architecture class (fan-out detected) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F23: PRD missing ## Non-functional for fan-out feature — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×17): F23: edge-case harvest — missing ## Edge Cases & Error States section — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×690): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×430): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×691): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×431): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×692): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×432): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×693): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×433): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×694): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×434): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×695): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×435): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×696): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×436): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×697): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×437): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×698): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×438): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×699): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×439): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×700): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×440): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×701): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×441): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×702): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×442): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×703): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×443): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×704): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×444): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×705): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×445): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×706): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×446): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×707): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×447): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×708): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×448): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×709): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×449): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×710): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×450): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×711): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×451): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×712): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×452): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×713): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×453): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×714): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×454): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×715): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×455): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×716): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×456): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×717): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×457): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×718): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×458): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×719): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×459): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×720): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×460): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×721): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×461): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×722): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×462): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×723): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×463): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×724): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×464): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×725): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×465): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×726): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×466): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×727): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×467): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×728): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×468): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×729): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×469): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×304): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×730): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×470): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×305): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×731): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×471): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×306): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×732): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×472): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×307): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×733): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×473): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×308): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×734): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×474): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×309): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×735): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×475): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×310): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×736): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×476): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×311): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×737): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×477): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×312): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×738): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×478): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×313): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×739): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×479): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×314): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×740): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×480): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×315): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×741): F1: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×481): F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0) — Fox switched to sequential patrol
+
+- Repeated gate FAIL (×316): F2: source changed since last verify — re-run Fox --verify — Fox switched to sequential patrol

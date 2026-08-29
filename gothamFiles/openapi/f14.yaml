@@ -1,0 +1,159 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F14 Fees & payments
+  version: 0.14.0
+  description: >
+    Student fee ledger with Razorpay and admin cash. Service-sourced dues (F13)
+    share the same due/payment model as manual admin dues.
+paths: {}
+
+components:
+  schemas:
+    FeeDueSourceType:
+      type: string
+      enum: [manual, service]
+
+    FeeDueStatus:
+      type: string
+      enum: [open, partial, paid, cancelled]
+
+    FeePaymentChannel:
+      type: string
+      enum: [razorpay, cash]
+
+    FeeDue:
+      type: object
+      required:
+        - id
+        - student_id
+        - amount_paise
+        - fine_paise
+        - status
+        - source_type
+        - title
+        - amount_paid_paise
+        - created_at
+      properties:
+        id:
+          type: string
+        student_id:
+          type: string
+        amount_paise:
+          type: integer
+          minimum: 1
+        fine_paise:
+          type: integer
+          minimum: 0
+        amount_paid_paise:
+          type: integer
+          minimum: 0
+          description: Sum of fee_payments; derived for read APIs
+        status:
+          $ref: '#/components/schemas/FeeDueStatus'
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        source_type:
+          $ref: '#/components/schemas/FeeDueSourceType'
+        source_id:
+          type: string
+          nullable: true
+          description: service_id when source_type is service
+        title:
+          type: string
+          description: Display label (e.g. service title or admin-entered due name)
+        created_at:
+          type: string
+          format: date-time
+
+    FeePayment:
+      type: object
+      required:
+        - id
+        - fee_due_id
+        - amount_paise
+        - channel
+        - recorded_at
+      properties:
+        id:
+          type: string
+        fee_due_id:
+          type: string
+        payer_linked_contact_id:
+          type: string
+          nullable: true
+          description: Set for parent Razorpay; optional for admin cash
+        amount_paise:
+          type: integer
+          minimum: 1
+        channel:
+          $ref: '#/components/schemas/FeePaymentChannel'
+        external_ref:
+          type: string
+          nullable: true
+          description: Razorpay payment id or admin receipt reference
+        note:
+          type: string
+          nullable: true
+        recorded_by_user_id:
+          type: string
+          nullable: true
+          description: Admin user when channel is cash
+        recorded_at:
+          type: string
+          format: date-time
+
+    ServiceOfferFeeFields:
+      type: object
+      properties:
+        fee_amount_paise:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Null or omitted = free service
+
+    StudentServiceEnrolmentWithPayment:
+      type: object
+      required: [service_id, title, enrolled_at, fee_amount_paise, payment]
+      properties:
+        service_id:
+          type: string
+        title:
+          type: string
+        enrolled_at:
+          type: string
+          format: date-time
+        fee_amount_paise:
+          type: integer
+          nullable: true
+        payment:
+          oneOf:
+            - type: object
+              required: [available]
+              properties:
+                available:
+                  type: boolean
+                  enum: [false]
+            - type: object
+              required: [available, due_id, status, amount_paise, amount_paid_paise]
+              properties:
+                available:
+                  type: boolean
+                  enum: [true]
+                due_id:
+                  type: string
+                status:
+                  $ref: '#/components/schemas/FeeDueStatus'
+                amount_paise:
+                  type: integer
+                amount_paid_paise:
+                  type: integer
+                last_channel:
+                  $ref: '#/components/schemas/FeePaymentChannel'
+
+  x-f13-enrolment-hook:
+    description: >
+      On service enrolment or waitlist promote, if offer.fee_amount_paise is set,
+      create fee_due(source_type=service, source_id=service_id) in the same
+      transaction. Idempotent on (student_id, source_type, source_id).

@@ -13,7 +13,6 @@ import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
 import { TableSearch } from '../components/TableSearch';
 import type { AdminAnnouncementSummary } from '../lib/announcements-api';
 import { audienceScopeLabel, formatAnnouncementWhen } from '../lib/announcements-display';
-import { matchesTableSearch } from '../lib/table-search';
 import type { ClassWithDivisions, StudentAdmin, Teacher } from '../lib/roster-api';
 
 type AnnouncementsHistoryTabProps = {

@@ -401,10 +401,31 @@ features:
   - id: F13
     name: Extra services opt-in
     type: product
-    status: pending
+    status: done
     risk: low
     milestone: M2
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    query_review: true
+    observability: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "sub-0: Bruce proceed 2026-08-29 — intent lock; screen map + execution packet"
+      - "sub-1: OpenAPI f13.yaml — admin CRUD + waitlist promote + linked-contact opt-in"
+      - "sub-2: f13-services.test.ts 9/9 green (AC1–8 + auth)"
+      - "sub-3: services module KV store + routes wired"
+      - "sub-3.5: services INFO/ERROR + services.admin_* audit; parent opt-in outcome logged"
+      - "sub-4: admin ServicesPage + mobile ParentServicesScreen + i18n en/ml"
+      - "sub-4.1: service audience school | multi-class scope + AC9 tests"
+      - "sub-4.2: parent nav discoverability + glass toast on opt-in success"
+      - "sub-5: Bruce demo approved 2026-08-29"
+      - "sub-5.1: feature commit 2026-08-29"
   - id: F14
     name: Fees & payments
     type: product

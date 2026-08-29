@@ -55,6 +55,50 @@ export type StudentAdmin = {
   };
 };
 
+export type AdminStudentProfile = {
+  student: {
+    id: string;
+    name: string;
+    admission_no: string;
+    status: string;
+    admitted_on: string;
+    frozen: boolean;
+    class_id: string;
+    division_id: string;
+    class_name: string;
+    division_name: string;
+    class_label: string;
+  };
+  primary_guardian: {
+    link_id: string;
+    linked_contact_id: string;
+    display_name: string;
+    email: string;
+    phone: string | null;
+    link_status: string;
+  };
+  class_teacher: { display_name: string; email: string } | null;
+  extra_services: {
+    enrolled: Array<{ service_id: string; title: string; enrolled_at: string }>;
+    waitlisted: Array<{ service_id: string; title: string; position: number; joined_at: string }>;
+  };
+  leave: {
+    total_applications: number;
+    approved_days: number;
+    pending_count: number;
+    approved_count: number;
+    rejected_count: number;
+    recent: Array<{
+      id: string;
+      start_date: string;
+      end_date: string;
+      status: string;
+      reason: string;
+    }>;
+  };
+  fees: { available: false };
+};
+
 export type ClassKind = 'standard' | 'special';
 
 export type ClassWithDivisions = {
@@ -121,6 +165,8 @@ export const rosterApi = {
     request<LinkedContact>(`/v1/admin/roster/linked-contacts/${id}/deactivate`, { method: 'POST' }),
 
   listStudents: () => request<{ items: StudentAdmin[] }>('/v1/admin/roster/students'),
+  getStudentProfile: (studentId: string) =>
+    request<AdminStudentProfile>(`/v1/admin/roster/students/${studentId}/profile`),
   createStudent: (body: {
     name: string;
     admission_no: string;

@@ -55,6 +55,17 @@ export async function tactileSelection() {
   }
 }
 
+export async function tactileSuccess() {
+  if (Platform.OS === 'web') return;
+  try {
+    const H = await loadHaptics();
+    if (!H) return;
+    await H.notificationAsync(H.NotificationFeedbackType.Success);
+  } catch {
+    /* haptics unavailable */
+  }
+}
+
 /** Scale + opacity press feedback; skipped when Reduce Motion is on. */
 export function tactilePressStyle(pressed: boolean): ViewStyle | null {
   if (!pressed || reduceMotionEnabled) return null;

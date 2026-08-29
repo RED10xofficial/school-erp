@@ -12,6 +12,7 @@ type ParentMoreScreenProps = {
   onOpenLeave: () => void;
   onOpenAnnouncements: () => void;
   onOpenCalendar: () => void;
+  onOpenServices: () => void;
 };
 
 export function ParentMoreScreen({
@@ -19,6 +20,7 @@ export function ParentMoreScreen({
   onOpenLeave,
   onOpenAnnouncements,
   onOpenCalendar,
+  onOpenServices,
 }: ParentMoreScreenProps) {
   const { t } = useTranslation();
 
@@ -64,6 +66,18 @@ export function ParentMoreScreen({
             style={styles.rowHit}
           >
             <Text style={styles.rowLabel}>{t('parent.leave.title')}</Text>
+            <Text style={styles.chevron}>›</Text>
+          </GlassPressable>
+        </GlassPanel>
+
+        <GlassPanel style={styles.row}>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenServices}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={styles.rowLabel}>{t('parent.services.title')}</Text>
             <Text style={styles.chevron}>›</Text>
           </GlassPressable>
         </GlassPanel>

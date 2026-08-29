@@ -84,6 +84,14 @@
 | F10 | 5. Student-targeted visible to all active LinkedContacts | apps/api/src/modules/announcements/f10-admin-announce.test.ts | GET /v1/linked-contact/announcements |
 | F10 | 6. Invalid audience reference (unknown class id) → 422 | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements |
 | F10 | 7. Correction/follow-up linked to original (no silent rewrite) | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements, GET /v1/admin/announcements |
+| F13 | 1. Admin creates service with capacity and open status | apps/api/src/modules/services/f13-services.test.ts | POST /v1/admin/services |
+| F13 | 2. LinkedContact opts in while seats remain | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
+| F13 | 3. Full capacity joins waitlist in order | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
+| F13 | 5. Two LinkedContacts same child → one enrolment | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
+| F13 | 6. Frozen contact cannot opt in → 403 | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
+| F13 | 7. Last seat race — second family waitlisted | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
+| F13 | 8. Admin promotes waitlist when seat frees | apps/api/src/modules/services/f13-services.test.ts | POST /v1/admin/services/{serviceId}/promote-waitlist |
+| F13 | 10. Class-scoped audience — eligible vs 403 | apps/api/src/modules/services/f13-services.test.ts | GET/POST /v1/linked-contact/services |
 | F21 | 1. Full announce list renders newest-first with pagination/scroll. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?cursor=&limit= |
 | F21 | 2. Search by keyword filters announcements. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?q= |
 | F21 | 3. Filter chips: All, General, Marks — filters by announcement type. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?type= |

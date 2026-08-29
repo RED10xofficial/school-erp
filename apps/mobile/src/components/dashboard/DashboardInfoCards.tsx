@@ -83,13 +83,13 @@ export function DashboardChartsRow({ subjectPerformance, recentTests }: Dashboar
         title={t('parent.dashboard.subjectPerformance')}
         kind="line"
         data={subjectPerformance}
-        emptyLabel={t('parent.dashboard.chartEmpty')}
+        emptyLabel={t('parent.dashboard.subjectPerformanceEmpty')}
       />
       <ChartCard
         title={t('parent.dashboard.recentTests')}
         kind="bar"
         data={recentTests}
-        emptyLabel={t('parent.dashboard.chartEmpty')}
+        emptyLabel={t('parent.dashboard.recentTestsEmpty')}
       />
     </View>
   );

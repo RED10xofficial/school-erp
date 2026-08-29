@@ -17,6 +17,7 @@ export async function putAdminStudentInsightsRoute(
   c: Context<{ Bindings: Env; Variables: AuthVars }>,
 ) {
   const studentId = param(c, 'studentId');
+  if (!studentId) return c.json(err('VALIDATION_ERROR', 'studentId is required'), 400);
   const student = await getStudent(c.env.KV, studentId);
   if (!student) return c.json(err('NOT_FOUND', 'Student not found'), 404);
 

@@ -375,6 +375,35 @@ export async function listLinkedContactAnnouncementsMobile(token: string) {
   return apiFetch('/v1/linked-contact/announcements', { method: 'GET' }, token);
 }
 
+export type ChildServiceState = 'none' | 'enrolled' | 'waitlisted';
+
+export type LinkedContactServiceOffer = {
+  id: string;
+  title: string;
+  description: string | null;
+  capacity: number;
+  status: 'open' | 'closed';
+  enrolled_count: number;
+  waitlist_count: number;
+  seats_remaining: number;
+  child_state: ChildServiceState;
+  waitlist_position: number | null;
+  created_at: string;
+  updated_at: string | null;
+};
+
+export async function listLinkedContactServicesMobile(token: string) {
+  return apiFetch('/v1/linked-contact/services', { method: 'GET' }, token);
+}
+
+export async function optInLinkedContactServiceMobile(token: string, serviceId: string) {
+  return apiFetch(
+    `/v1/linked-contact/services/${serviceId}/opt-in`,
+    { method: 'POST' },
+    token,
+  );
+}
+
 export type MarksStatus = 'draft' | 'published';
 
 export type TeacherMarksAssignmentSummary = {

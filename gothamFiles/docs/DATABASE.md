@@ -31,10 +31,10 @@
 | `calendar_events` | id, title, starts_at, ends_at, scope, published | official events | F12 |
 | `teacher_calendar_notes` | id, teacher_id, date, note | private — never exposed to LinkedContact | F12 |
 | `leave_applications` | id, student_id, linked_contact_id, from_date, to_date, reason, status | status pending/approved/rejected | F11 |
-| `extra_services` | id, title, capacity, status | | F13 |
-| `service_enrollments` | id, service_id, student_id, linked_contact_id, status | waitlist support | F13 |
-| `fee_dues` | id, student_id, amount_paise, fine_paise, status, due_date | atomic pay transitions | F14 |
-| `fee_payments` | id, fee_due_id, payer_linked_contact_id, amount_paise, channel, external_ref | channel razorpay/cash | F14 |
+| `extra_services` | id, title, capacity, status, **fee_amount_paise** (nullable) | null = free; payment via F14 | F13,F14 |
+| `service_enrollments` | id, service_id, student_id, linked_contact_id, status | waitlist support; no payment columns — due in F14 | F13 |
+| `fee_dues` | id, student_id, amount_paise, fine_paise, status, due_date, **source_type**, **source_id**, title | `source_type`: `manual` \| `service`; `source_id` = service_id when service; UNIQUE open due per (student_id, source_type, source_id) | F14 |
+| `fee_payments` | id, fee_due_id, payer_linked_contact_id, amount_paise, channel, external_ref, **recorded_by_user_id**, **recorded_at**, note | channel `razorpay` \| `cash`; partial payments allowed | F14 |
 | `webhook_events` | id, provider, event_id, processed_at | idempotency | F14 |
 | `bus_routes` | id, name, status | no GPS coords | F15 |
 | `bus_stops` | id, route_id, name, sequence | | F15 |

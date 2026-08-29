@@ -274,6 +274,37 @@ describe('F4 Admin roster & linkage', () => {
     expect(row?.primary_guardian.linked_contact_id).toBe(secondContact.id);
   });
 
+  it('admin student profile aggregates roster, guardian, leave, and services', async () => {
+    const admin = await loginWeb(env, USERS.admin);
+    const setup = await seedStudentWithPrimary(admin, env, 'ADM-PROFILE-001');
+
+    const res = await app.request(
+      `/v1/admin/roster/students/${setup.studentId}/profile`,
+      { headers: admin },
+      env,
+    );
+    expect(res.status).toBe(200);
+    const profile = (await res.json()) as {
+      student: { id: string; admission_no: string; class_label: string };
+      primary_guardian: { email: string; display_name: string };
+      leave: { total_applications: number; recent: unknown[] };
+      extra_services: { enrolled: unknown[]; waitlisted: unknown[] };
+      fees: { available: boolean };
+    };
+    expect(profile.student.id).toBe(setup.studentId);
+    expect(profile.student.admission_no).toBe('ADM-PROFILE-001');
+    expect(profile.primary_guardian.email).toMatch(/@classsync\.school/);
+    expect(profile.leave.total_applications).toBeGreaterThanOrEqual(0);
+    expect(profile.fees.available).toBe(false);
+
+    const missing = await app.request(
+      '/v1/admin/roster/students/nonexistent-id/profile',
+      { headers: admin },
+      env,
+    );
+    expect(missing.status).toBe(404);
+  });
+
   it('F4-AC4: admin can manage classes, subjects, ClassTeachers, and TeachingAssignments', async () => {
     const admin = await loginWeb(env, USERS.admin);
 

@@ -6,14 +6,14 @@
       "last": "2026-08-05T15:19:42.076Z"
     },
     "a8ebc1ac0c743595": {
-      "count": 689,
+      "count": 741,
       "message": "F1: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-29T03:44:35.121Z"
+      "last": "2026-08-29T12:50:39.282Z"
     },
     "ab8cf7117cf46c2c": {
-      "count": 264,
+      "count": 316,
       "message": "F2: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-29T03:44:35.136Z"
+      "last": "2026-08-29T12:50:39.296Z"
     },
     "de996e70b2f10d41": {
       "count": 232,
@@ -31,9 +31,9 @@
       "last": "2026-08-26T15:12:28.801Z"
     },
     "382ed7f423596526": {
-      "count": 429,
+      "count": 481,
       "message": "F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
-      "last": "2026-08-29T03:44:35.130Z"
+      "last": "2026-08-29T12:50:39.290Z"
     },
     "66c24e55e290189d": {
       "count": 5,
@@ -169,6 +169,21 @@
       "count": 1,
       "message": "F11: demo_approved without gothamFiles/.approvals/F11.demo — Bruce must approve",
       "last": "2026-08-28T13:57:24.623Z"
+    },
+    "c962f262e0ad4331": {
+      "count": 17,
+      "message": "F23: PRD missing ## Architecture class (fan-out detected)",
+      "last": "2026-08-29T03:57:31.034Z"
+    },
+    "40584f048d1d85a1": {
+      "count": 17,
+      "message": "F23: PRD missing ## Non-functional for fan-out feature",
+      "last": "2026-08-29T03:57:31.044Z"
+    },
+    "3e344986125cd8da": {
+      "count": 17,
+      "message": "F23: edge-case harvest — missing ## Edge Cases & Error States section",
+      "last": "2026-08-29T03:57:31.051Z"
     }
   }
 }

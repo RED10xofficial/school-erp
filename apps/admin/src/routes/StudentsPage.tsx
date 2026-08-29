@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { UserRoundCog, UserX } from 'lucide-react';
+import { Eye, UserRoundCog, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import type { MeUser } from '../lib/auth-api';
 import { Badge } from '../components/Badge';
@@ -29,6 +30,7 @@ import {
   type LinkedContact,
   type StudentAdmin,
 } from '../lib/roster-api';
+import { ReassignPrimaryPanel } from './ReassignPrimaryPanel';
 
 type StudentsPageProps = {
   user: MeUser;
@@ -121,6 +123,7 @@ function classDivisionLabel(
 
 export function StudentsPage({ user, onLogout }: StudentsPageProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [students, setStudents] = useState<StudentAdmin[]>([]);
   const [classes, setClasses] = useState<ClassWithDivisions[]>([]);
   const [contacts, setContacts] = useState<LinkedContact[]>([]);
@@ -319,7 +322,14 @@ export function StudentsPage({ user, onLogout }: StudentsPageProps) {
                   </tr>
                 ) : (
                   <tr key={row.student.id}>
-                    <td className="px-4 py-3 font-medium text-text">{row.student.name}</td>
+                    <td className="px-4 py-3 font-medium text-text">
+                      <Link
+                        to={`/admin/students/${row.student.id}`}
+                        className="text-text hover:text-primary hover:underline"
+                      >
+                        {row.student.name}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3 text-muted-foreground">{row.student.admission_no}</td>
                     {showClassColumn ? (
                       <td className="px-4 py-3 text-muted-foreground">
@@ -347,6 +357,12 @@ export function StudentsPage({ user, onLogout }: StudentsPageProps) {
                         triggerLabel={t('roster.table.openActionsFor', { name: row.student.name })}
                         triggerTitle={t('roster.table.openActions')}
                         actions={[
+                          {
+                            id: 'view',
+                            label: t('admin.studentDetail.view'),
+                            icon: Eye,
+                            onSelect: () => navigate(`/admin/students/${row.student.id}`),
+                          },
                           {
                             id: 'reassign',
                             label: t('roster.students.reassign'),
@@ -644,81 +660,6 @@ function CreateStudentPanel({
             />
           </>
         )}
-      </form>
-    </SidePanel>
-  );
-}
-
-function ReassignPrimaryPanel({
-  studentId,
-  contacts,
-  onClose,
-  onDone,
-}: {
-  studentId: string;
-  contacts: LinkedContact[];
-  onClose: () => void;
-  onDone: () => Promise<void>;
-}) {
-  const { t } = useTranslation();
-  const validation = useValidatedForm();
-  const [contactId, setContactId] = useState('');
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    validation.clear();
-    if (
-      !validation.validateFields([
-        { key: 'contactId', value: contactId, message: t('form.validation.required') },
-      ])
-    ) {
-      return;
-    }
-    if (!window.confirm(t('roster.students.confirmReassign'))) return;
-    const res = await rosterApi.reassignPrimary(studentId, contactId);
-    if (!res.ok) {
-      validation.setFormError(apiErrorMessage(res.body, t('roster.error.action')));
-      return;
-    }
-    await onDone();
-  }
-
-  return (
-    <SidePanel
-      title={t('roster.students.reassign')}
-      onClose={onClose}
-      footer={
-        <SidePanelFooter>
-          <Button variant="ghost" type="button" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          <Button type="submit" form="student-reassign-form">
-            {t('roster.save')}
-          </Button>
-        </SidePanelFooter>
-      }
-    >
-      <form id="student-reassign-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
-        {validation.formError ? <ErrorState message={validation.formError} /> : null}
-        <p className="text-sm text-muted-foreground">{t('roster.students.reassignHint')}</p>
-        <FieldSelect
-          label={t('roster.students.contact')}
-          value={contactId}
-          onChange={(v) => {
-            setContactId(v);
-            if (validation.isInvalid('contactId')) validation.clearField('contactId');
-            if (validation.formError) validation.clearFormError();
-          }}
-          error={validation.fieldError('contactId')}
-          highlighted={validation.isHighlighted('contactId')}
-          shakeKey={validation.shakeKey('contactId')}
-        >
-          {contacts.map((c) => (
-            <FieldSelectItem key={c.id} value={c.id}>
-              {c.display_name}
-            </FieldSelectItem>
-          ))}
-        </FieldSelect>
       </form>
     </SidePanel>
   );

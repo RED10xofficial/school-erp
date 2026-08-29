@@ -623,7 +623,7 @@ async function studentAdminView(kv: KVNamespace, studentId: string) {
   };
 }
 
-async function linksForStudent(kv: KVNamespace, studentId: string): Promise<StudentLinkRecord[]> {
+export async function linksForStudent(kv: KVNamespace, studentId: string): Promise<StudentLinkRecord[]> {
   const ids = await studentLinkIds(kv, studentId);
   const out: StudentLinkRecord[] = [];
   for (const lid of ids) {

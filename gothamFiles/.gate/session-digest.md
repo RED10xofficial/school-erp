@@ -2,14 +2,14 @@
 
 > Fox-maintained — Alfred reads this instead of chat history. Bruce never edits.
 
-- **When:** 2026-08-29T03:24:19.433Z
+- **When:** 2026-08-29T12:38:41.777Z
 - **Mode:** RESUME
-- **Phase / feature / sub-step:** feature_loop / F13 / 0
+- **Phase / feature / sub-step:** feature_loop / F13 / 4.5
 - **Track:** oracle
 - **Next:** fix gate
 - **Gate:** FAIL
-- **Context fingerprint:** `8d5b4dea6668`
-- **Context load:** 12959 tokens (51836 bytes) · signal **OK**
+- **Context fingerprint:** `37dedf491173`
+- **Context load:** 40136 tokens (160542 bytes) · signal **OK**
 
 ## Blockers
 - F1: source changed since last verify — re-run Fox --verify

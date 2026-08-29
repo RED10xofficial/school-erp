@@ -111,6 +111,7 @@ Deferred for v1 beyond per-feature lists (attendance day, marks publish, parent 
 | F7 | realtime | ~100 concurrent; ~5 msg/s chat | KV message store; REST poll (no WS/SSE v1) |
 | F8 | fan-out | class/division recipients | query-time delivery; skip frozen |
 | F10 | fan-out | school / class / division / student / teachers; **F25 segment snapshot** | same store family as F8; Admin audience |
+| F23 | fan-out | stored group → F10 send (student-only or teacher-only) | no dual fan-out v1; CRUD UI deferred |
 | F20 | fan-out | ad-hoc marks → Marks announce | write via F20; inbox read via F21 |
 | F21 | fan-out | inbox read of F8/F10/F20 | paginated REST + search/chips |
 

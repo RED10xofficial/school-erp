@@ -25,6 +25,7 @@ import { ParentLeaveApplyScreen } from './ParentLeaveApplyScreen';
 import { ParentLeaveListScreen } from './ParentLeaveListScreen';
 import { ParentCalendarScreen } from './ParentCalendarScreen';
 import { ParentMoreScreen } from './ParentMoreScreen';
+import { ParentServicesScreen } from './ParentServicesScreen';
 import { ParentOverflowSheet } from './ParentOverflowSheet';
 import { ChildPickerSheet } from './ChildPickerSheet';
 import { ParentSwitchScreen } from './ParentSwitchScreen';
@@ -46,6 +47,7 @@ type ParentScreen =
   | 'calendar'
   | 'chat'
   | 'chat-thread'
+  | 'services'
   | 'more';
 
 type ParentTabRoot = Exclude<ParentScreen, 'leave-apply' | 'chat-thread'>;
@@ -58,6 +60,7 @@ const TAB_ROOT_SCREENS = new Set<ParentScreen>([
   'announcements',
   'marks',
   'leave',
+  'services',
   'more',
 ]);
 
@@ -65,6 +68,7 @@ const NAV_TO_SCREEN: Record<ParentNavId, ParentScreen> = {
   home: 'home',
   chat: 'chat',
   calendar: 'calendar',
+  services: 'services',
   attendance: 'attendance',
   announcements: 'announcements',
   marks: 'marks',
@@ -247,6 +251,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
                   onOpenMarks={() => goToNav('marks')}
                   onOpenCalendar={() => goToNav('calendar')}
                   onOpenFees={() => goToNav('fees')}
+                  onOpenServices={() => goToNav('services')}
                   onSwitchChild={() => setPickerOpen(true)}
                 />
               </TabPane>
@@ -317,6 +322,15 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
               </TabPane>
             ) : null}
 
+            {mountedTabs.has('services') ? (
+              <TabPane visible={screen === 'services'}>
+                <ParentServicesScreen
+                  studentId={studentId}
+                  active={screen === 'services'}
+                />
+              </TabPane>
+            ) : null}
+
             {mountedTabs.has('more') ? (
               <TabPane visible={screen === 'more'}>
                 <ParentMoreScreen
@@ -324,6 +338,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
                   onOpenAnnouncements={() => goToNav('announcements')}
                   onOpenLeave={() => goToNav('leave')}
                   onOpenCalendar={() => goToNav('calendar')}
+                  onOpenServices={() => goToNav('services')}
                 />
               </TabPane>
             ) : null}

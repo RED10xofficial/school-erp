@@ -240,6 +240,16 @@ Tone: calm institutional trust — school name + logo as brand anchor; no market
 
 Screen map: `gothamFiles/design/F10/screen-map.md`.
 
+### F13 — Extra services opt-in (sub-step 0)
+
+| Screen | Route | Platform | Components | AC |
+|--------|-------|----------|------------|----|
+| Admin services list + create/edit | `/admin/services` | Admin web | AppShell, PageLayout, DataTable, SidePanel (title, description, capacity, status), Badge (open/closed/full), ConfirmDialog, Toast, ErrorState | 1, 4, 8 |
+| Admin waitlist promote | same route · row action | Admin web | SidePanel or inline action — promote next waitlisted child | 8 |
+| Parent services browse + opt-in | `/parent/services` | Mobile | ChildSwitcherChip, glass service cards, seats/waitlist Badge, GlassPrimaryButton, Banner (frozen), Toast, EmptyState, ErrorState | 2–3, 5–7 |
+
+**UX shape:** Admin CRUD under existing AppShell — capacity shown as enrolled/waitlist counts in DataTable. Parent cards show seats left or waitlist position; frozen child shows blocked Banner (DPDP). Last-seat race resolves server-side — UI shows waitlist or 409 toast, never double enrolment.
+
 ## 11. Admin web — implementation rules
 
 > Source of truth in code: `apps/admin/src/index.css` (`@theme` + motion utilities), `apps/admin/src/components/`.

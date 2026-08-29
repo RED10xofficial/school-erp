@@ -1,5 +1,7 @@
 import type { Context } from 'hono';
 
+import { getAdminStudentProfile } from './student-profile-store';
+
 import type { Env } from '../../env';
 import type { AuthVars } from '../../middleware/session-auth';
 import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
@@ -503,6 +505,13 @@ export async function deleteTeachingAssignmentRoute(c: Context<{ Bindings: Env; 
   });
   logFeatureSuccess(c, FEATURE, 'delete_teaching_assignment', { assignment_id: assignmentId });
   return c.body(null, 204);
+}
+
+export async function getAdminStudentProfileRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const profile = await getAdminStudentProfile(c.env.KV, pathId(c, 'studentId'));
+  if (!profile) return c.json(err('NOT_FOUND', 'Student not found'), 404);
+  logFeatureSuccess(c, FEATURE, 'student_profile');
+  return c.json(profile);
 }
 
 export async function getLinkedContactStudentRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

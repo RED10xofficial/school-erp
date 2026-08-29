@@ -37,18 +37,18 @@ type ParentHomeScreenProps = {
   onOpenMarks?: () => void;
   onOpenCalendar?: () => void;
   onOpenFees?: () => void;
+  onOpenServices?: () => void;
   onSwitchChild?: () => void;
 };
 
 export function ParentHomeScreen({
   studentId,
   active = true,
-  multiChild: _multiChild,
   onOpenAnnouncements,
   onOpenMarks,
   onOpenCalendar,
   onOpenFees,
-  onSwitchChild: _onSwitchChild,
+  onOpenServices,
 }: ParentHomeScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -138,7 +138,9 @@ export function ParentHomeScreen({
         onTimetable={onOpenCalendar}
         onHomework={onOpenMarks}
         onFees={onOpenFees}
+        onServices={onOpenServices}
       />
+      <View style={styles.scrollSpacer} />
     </ScrollView>
   );
 }
@@ -146,8 +148,10 @@ export function ParentHomeScreen({
 const styles = StyleSheet.create({
   scrollView: { flex: 1, backgroundColor: 'transparent' },
   scroll: { gap: spacing.md },
+  scrollSpacer: { height: spacing.lg },
   infoRow: {
     flexDirection: 'row',
+    alignItems: 'stretch',
     gap: spacing.sm,
   },
   center: {

@@ -1,33 +1,40 @@
 {
-  "at": "2026-08-29T03:24:19.582Z",
+  "at": "2026-08-29T12:38:42.023Z",
   "activation": "lean",
   "phase": "feature_loop",
   "feature": "F13",
-  "sub_step": "0",
+  "sub_step": "4.5",
   "preflight_max": 5,
   "playbook": "gothamFiles/.gate/playbook-current.md",
   "files": [
     "gothamFiles/.gate/STATE.md",
-    "gothamFiles/docs/features/F13-extra-services.md",
+    "gothamFiles/docs/features/F13-extra-services.execution.md",
+    "gothamFiles/openapi/f13.yaml",
     "gothamFiles/docs/DESIGN_SYSTEM.md",
-    "gothamFiles/docs/DESIGN.md",
-    ".cursor/skills/alfred/playbook-i18n.md"
+    "gothamFiles/docs/DESIGN.md"
   ],
   "file_slices": [
     {
       "path": "gothamFiles/docs/features/F13-extra-services.md",
       "sections": [
         "## Acceptance Criteria",
-        "## User stories"
+        "screens:",
+        "## UI"
+      ]
+    },
+    {
+      "path": "gothamFiles/openapi/f13.yaml",
+      "sections": [
+        "paths"
       ]
     }
   ],
   "lean_manifest": "gothamFiles/.gate/alfred-lean.md",
-  "context_profile": "frontier",
+  "context_profile": "standard",
   "context_profile_source": "auto",
-  "scaffolding_level": "low",
-  "instruction_hint": "Outcome over process. Gates, Fox verify, secrets, and CONSTRAINTS stay mandatory.",
-  "suggested_model_tier": "reasoning",
+  "scaffolding_level": "medium",
+  "instruction_hint": "Default Alfred lean — butler identity, Bat-Loop gates, distilled shards.",
+  "suggested_model_tier": "code",
   "context_audit_due": true,
   "delivery_profile": "enterprise",
   "delivery_token": {
@@ -37,12 +44,13 @@
   },
   "skills": [
     "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/verification-before-completion/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md"
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md",
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/systematic-debugging/SKILL.md"
   ],
   "skill_slices": [],
   "secondary_budget_bytes": 64000,
   "secondary_budget_applied": 64000,
-  "secondary_bytes": 17131,
+  "secondary_bytes": 34456,
   "secondary_over_budget": false,
   "secondary_warnings": [],
   "orientation_path": "gothamFiles/.gate/orientation.json",

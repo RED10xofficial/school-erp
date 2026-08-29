@@ -32,6 +32,7 @@ import {
   deactivateAdminRoute,
   deactivateLinkedContactRoute,
   deactivateTeacherRoute,
+  getAdminStudentProfileRoute,
   getLinkedContactStudentRoute,
   listAdminsRoute,
   listClassTeachersRoute,
@@ -92,6 +93,7 @@ import {
 } from './modules/marks/routes';
 import { registerLeaveRoutes } from './modules/leave/routes';
 import { registerCalendarRoutes } from './modules/calendar/routes';
+import { registerServicesRoutes } from './modules/services/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
@@ -174,6 +176,11 @@ app.post(
 );
 
 app.get('/v1/admin/roster/students', ...adminRoster, listStudentsRoute);
+app.get(
+  '/v1/admin/roster/students/:studentId/profile',
+  ...adminRoster,
+  getAdminStudentProfileRoute,
+);
 app.post('/v1/admin/roster/students', ...adminRoster, createStudentRoute);
 app.put(
   '/v1/admin/roster/students/:studentId/insights',
@@ -303,5 +310,6 @@ app.get(
 
 registerLeaveRoutes(app);
 registerCalendarRoutes(app);
+registerServicesRoutes(app);
 
 export default app;

@@ -7,7 +7,7 @@ import { PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
 import type { MeUser } from '../lib/auth-api';
 import { calendarApi, type CalendarEvent } from '../lib/calendar-api';
 import { rosterApi, type ClassWithDivisions } from '../lib/roster-api';
-import { AdminCalendarGrid } from './AdminCalendarGrid';
+import { AdminCalendarGrid, CalendarGridSkeleton } from './AdminCalendarGrid';
 import { CalendarEventPanel, type CalendarEventDraft } from './CalendarEventPanel';
 
 type CalendarPageProps = { user: MeUser; onLogout: () => void };
@@ -103,14 +103,17 @@ export function CalendarPage({ user, onLogout }: CalendarPageProps) {
         ) : null}
 
         <PageSurface className="p-2 sm:p-4">
-          {loading ? <p className="p-4 text-sm text-muted-foreground">{t('roster.loading')}</p> : null}
-          {!loading ? (
+          {loading ? (
+            <div role="status" aria-busy="true" aria-label={t('admin.calendar.loading')}>
+              <CalendarGridSkeleton />
+            </div>
+          ) : (
             <AdminCalendarGrid
               events={items}
               onDateClick={openCreate}
               onEventClick={openEdit}
             />
-          ) : null}
+          )}
         </PageSurface>
 
         {panelOpen ? (

@@ -173,6 +173,21 @@ export function MarksTabIcon({ color, size = 24 }: TabIconProps) {
   );
 }
 
+/** Optional add-ons / extra school services. */
+export function ServicesTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path
+        d="M12 3 14.2 8.8 20.5 9.3l-4.7 3.8 1.5 6L12 16.8 6.7 19.1l1.5-6L3.5 9.3 9.8 8.8 12 3Z"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 export function LeaveTabIcon({ color, size = 24 }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>

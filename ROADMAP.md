@@ -24,10 +24,10 @@
 - [x] **F10** Admin announcements — demo approved 2026-08-27
 - [x] **F11** Leave applications — demo approved 2026-08-28
 - [x] **F12** School calendar & teacher notes — demo approved 2026-08-28
+- [x] **F13** Extra services opt-in — demo approved 2026-08-29
 
 ## In progress (M2)
 
-- [ ] **F13** Extra services opt-in — current feature
 - [ ] **F17** Appearance theme switcher — tokens ready; user toggle not shipped
 - [ ] **F18** Parent home briefing — dashboard rebuilt; AC polish ongoing
 - [ ] **F19** Parent attendance glass calendar — list exists; calendar UX incomplete

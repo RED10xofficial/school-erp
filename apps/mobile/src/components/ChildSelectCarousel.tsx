@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LinkedChildSummary } from '../lib/api';
-import { colors, glassLight, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, glassLight, radius, spacing, touch } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 import { ChildPickerCard } from './ChildPickerCard';
 import { SearchChildTile } from './ChildAvatarTile';

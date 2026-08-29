@@ -18,6 +18,9 @@ const ResetPasswordPage = lazy(() =>
 const StudentsPage = lazy(() =>
   import('./routes/StudentsPage').then((module) => ({ default: module.StudentsPage })),
 );
+const StudentDetailPage = lazy(() =>
+  import('./routes/StudentDetailPage').then((module) => ({ default: module.StudentDetailPage })),
+);
 const ContactsPage = lazy(() =>
   import('./routes/ContactsPage').then((module) => ({ default: module.ContactsPage })),
 );
@@ -38,6 +41,9 @@ const LeavePage = lazy(() =>
 );
 const CalendarPage = lazy(() =>
   import('./routes/CalendarPage').then((module) => ({ default: module.CalendarPage })),
+);
+const ServicesPage = lazy(() =>
+  import('./routes/ServicesPage').then((module) => ({ default: module.ServicesPage })),
 );
 const AccountPage = lazy(() =>
   import('./routes/AccountPage').then((module) => ({ default: module.AccountPage })),
@@ -119,6 +125,12 @@ export function App() {
             }
           />
           <Route
+            path="/admin/students/:studentId"
+            element={
+              user ? <StudentDetailPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
             path="/admin/contacts"
             element={
               user ? <ContactsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
@@ -162,6 +174,12 @@ export function App() {
             path="/admin/calendar"
             element={
               user ? <CalendarPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/services"
+            element={
+              user ? <ServicesPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />

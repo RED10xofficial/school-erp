@@ -1,12 +1,12 @@
 {
   "last_phase": "feature_loop",
   "last_feature": "F13",
-  "sub_step_count": 0,
-  "context_bytes": 103688,
+  "sub_step_count": 3,
+  "context_bytes": 160542,
   "rotate_pending": true,
   "graph_run_id": "run-mtcx3g3x-8p5d02",
   "graph_run_feature": "F13",
-  "last_sub_step": "0",
+  "last_sub_step": "4.5",
   "discovery_turn_count": 0,
-  "at": "2026-08-29T03:40:12.054Z"
+  "at": "2026-08-29T12:36:09.645Z"
 }
