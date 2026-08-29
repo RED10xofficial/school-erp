@@ -35,7 +35,7 @@ project:
     hosting: "Cloudflare"
     cicd: "GitHub Actions + Wrangler"
   created_at: "2026-07-16"
-  last_updated: "2026-08-07"
+  last_updated: "2026-08-29"
   delivery_surfaces: [web, api, mobile]
   surface_paths:
     web: apps/admin
@@ -66,7 +66,7 @@ phases:
 
   prd:
     status: done
-    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F24]
+    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F24, F25]
 
   architecture:
     status: done
@@ -132,12 +132,14 @@ milestones:
   - id: M1
     name: Trust and daily habit
     features: [F2, F3, F4, F5, F6, F7, F8, F9]
+    status: complete
   - id: M2
     name: School ops
     features: [F10, F11, F12, F13, F17, F18, F19, F20, F21]
+    status: in_progress
   - id: M3
     name: Fees and bus
-    features: [F14, F15]
+    features: [F14, F15, F25]
   - id: M4
     name: AI suite (jackpot)
     features: [F16, F24]
@@ -215,6 +217,7 @@ features:
     tests: true
     e2e: false
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -233,6 +236,7 @@ features:
     tests: true
     e2e: false
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -251,6 +255,7 @@ features:
     tests: true
     e2e: false
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -268,6 +273,7 @@ features:
     openapi: true
     tests: true
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -293,6 +299,7 @@ features:
     tests: true
     e2e: false
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -314,6 +321,7 @@ features:
     openapi: true
     tests: true
     backend: true
+    query_review: true
     observability: true
     frontend: true
     code_review: true
@@ -327,7 +335,7 @@ features:
   - id: F10
     name: Admin announcements
     type: product
-    status: pending
+    status: done
     risk: low
     milestone: M2
     design: true
@@ -336,6 +344,7 @@ features:
     openapi: true
     tests: true
     backend: true
+    query_review: true
     observability: true
     frontend: true
     demo_approved: true
@@ -353,7 +362,7 @@ features:
   - id: F11
     name: Leave applications
     type: product
-    status: pending
+    status: done
     risk: medium
     milestone: M2
     design: true
@@ -362,6 +371,7 @@ features:
     openapi: true
     tests: true
     backend: true
+    query_review: true
     frontend: true
     demo_approved: true
     git_committed: true
@@ -376,7 +386,7 @@ features:
   - id: F12
     name: School calendar & teacher notes
     type: product
-    status: pending
+    status: done
     risk: low
     milestone: M2
     demo_approved: true
@@ -445,6 +455,8 @@ features:
     risk: medium
     milestone: M2
     demo_approved: false
+    notes:
+      - "2026-08-29: dashboard rebuilt from reference mock — hero, stats, quick nav; AC polish ongoing"
   - id: F19
     name: Parent attendance glass calendar
     type: product
@@ -469,16 +481,30 @@ features:
     milestone: M2
     demo_approved: true
     git_committed: true
+    notes:
+      - "list shipped; search + filter chips (All/General/Marks) pending"
+
+  - id: F23
+    name: Announcement custom groups
+    type: product
+    status: deferred
+    risk: low
+    milestone: M2
+    demo_approved: false
+    notes:
+      - "Planned — deferred post-F10; spec gothamFiles/docs/features/F23-announcement-custom-groups.md"
+      - "v1 alternative: F10 student/class/division or all_teachers audiences"
 
 parallel: []
 roadmap:
   file_exists: true
-  last_synced: "2026-07-29"
+  last_synced: "2026-08-29"
 
 tech_debt: []
 open_questions: []
 # Blocking gaps live in gothamFiles/docs/OPEN_QUESTIONS.md (yaml multi-item parse stops at line-end $)
 notes:
+  - "2026-08-29: ROADMAP, CHANGELOG, featurelist, project-status synced to delivery (F10–F12 done; F13 current; F17–F21 partial)"
   - "2026-08-07: Alfred upgrade backfill — stub keys already present; git_committed set F1–F6 from git SHAs + .approvals + existing Fox stamps (F7–F9, F21)"
   - "2026-07-16: Kickoff brief + Tower idea grill requested before FEATURE_LIST"
   - "2026-07-16: Alfred concern — parent-facing AI (Q16-C) elevates DPDP risk; consent/retention must be locked before FEATURE_LIST"
