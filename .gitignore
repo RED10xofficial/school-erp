@@ -50,6 +50,10 @@ Thumbs.db
 out/
 !.env.example
 gothamFiles/.alfred/custom.user.toml
+gothamFiles/.alfred/backups/
+
+# Alfred gate — local preview artifacts (not shared)
+gothamFiles/.gate/_*.jpg
 .impeccable/config.local.json
 .cursor/bin/node-path.json
 .cursor/.cbm-install-tmp/

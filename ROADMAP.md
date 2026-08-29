@@ -1,14 +1,14 @@
 # ClassSync — Roadmap
 
-> From Tower-phased FEATURE_LIST. Single-school. No code until PRDs + architecture + cave PASS.
+> From Tower-phased FEATURE_LIST. Single-school. PRDs + architecture + cave PASS.
 
 | Milestone | Features | Outcome |
 |-----------|----------|---------|
 | **M0** ✅ | F1 | Scaffold ready (RN + React admin + Hono/CF) |
-| **M1** | F2–F9 | Parents/teachers can trust roster, chat by subject, see attendance & published marks |
-| **M2** | F10–F13, F17–F21 | School ops + parent home (F18–F21) + theme (F17) |
-| **M3** | F14–F15 | Fees + bus requests (no GPS) |
-| **M4** | F16 | On-demand AI with DPDP guardrails |
+| **M1** ✅ | F2–F9 | Parents/teachers can trust roster, chat by subject, see attendance & published marks |
+| **M2** 🔄 | F10–F13, F17–F21 | School ops + parent home (F18–F21) + theme (F17) |
+| **M3** | F14–F15, F25 | Fees + bus requests (no GPS) + smart fee-reminder segments |
+| **M4** | F16, F24 | On-demand AI + admin copilot (DPDP guardrails) |
 
 ## Completed
 
@@ -20,14 +20,31 @@
 - [x] **F6** Daily attendance — demo approved 2026-07-24
 - [x] **F7** Subject chat — demo approved 2026-07-28
 - [x] **F8** ClassTeacher class announce — demo approved 2026-07-28
-
 - [x] **F9** Marks & reports publish — demo approved 2026-07-29
 - [x] **F10** Admin announcements — demo approved 2026-08-27
+- [x] **F11** Leave applications — demo approved 2026-08-28
+- [x] **F12** School calendar & teacher notes — demo approved 2026-08-28
+
+## In progress (M2)
+
+- [ ] **F13** Extra services opt-in — current feature
+- [ ] **F17** Appearance theme switcher — tokens ready; user toggle not shipped
+- [ ] **F18** Parent home briefing — dashboard rebuilt; AC polish ongoing
+- [ ] **F19** Parent attendance glass calendar — list exists; calendar UX incomplete
+- [ ] **F20** Exam catalog & marks compare — not started
+- [ ] **F21** Parent announce inbox — list shipped; search + filter chips pending
+
+Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
+
+## Planned / deferred
+
+- [ ] **F23** Announcement custom groups — spec written; deferred post-F10 (use F10 audiences until groups ship)
+- [ ] **F25** Smart announcement segments — spec approved; ships with F14 (fee overdue reminders)
 
 ## Out of scope
 
 - [ ] ~~**F22** Mobile liquid-glass layout redesign~~ — dropped 2026-08-05 (design change ≠ product feature)
 
-## In progress
+---
 
-PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders.
+PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders. Last synced **2026-08-29**.

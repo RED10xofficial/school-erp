@@ -8,7 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Parent dashboard rebuild — reference-mock layout; hero, stat row, quick nav, announcements card (F18 WIP)
+- Child picker polish — carousel cards, splash asset cleanup, switch-screen UX
+- Parent chat list — target cards and thread list polish
 - [F12] School calendar & teacher notes — admin publish official events; parent month view; teacher official feed + private notes (parent never sees); 4/4 API AC tests
+- [F11] Leave applications — parent list/apply/edit/delete pending; teacher approve; admin override; attendance sync on approve; 11/11 API AC tests
 - Mobile L3 liquid-glass design sweep — 23/23 screens; scroll-safe glass panels; cream/teal tokens
 - [F10] Admin announcements — overview dashboard, history tab, targeted compose (school/class/division/student/teachers); teacher inbox; parent feed scopes; 11/11 API AC tests
 - [F8] ClassTeacher class announce — teacher publish to main class/division; LinkedContact feed; frozen skip counts; 8/8 API AC tests

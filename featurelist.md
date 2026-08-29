@@ -119,10 +119,10 @@ The website does **not** get the parent home screens or the phone’s glass visu
 
 ## How we are building it (in order)
 
-1. **Foundation** — the apps and systems exist and speak English + Malayalam  
-2. **Trust and daily habit** — sign-in, roles, roster, attendance, chat, class announcements, marks  
-3. **School operations and parent home** — office announcements, leave, calendar, services, theme, new phone look, parent home, attendance calendar, exams, announcement inbox  
-4. **Money and transport** — fees and bus  
+1. **Foundation** ✅ — the apps and systems exist and speak English + Malayalam  
+2. **Trust and daily habit** ✅ — sign-in, roles, roster, attendance, chat, class announcements, marks  
+3. **School operations and parent home** 🔄 — office announcements ✅, leave ✅, calendar ✅, glass phone look ✅; **in progress:** services, theme toggle, parent home, attendance calendar, exams, announcement inbox  
+4. **Money and transport** — fees, smart fee reminders (F25), and bus  
 5. **AI helper** — after consent rules are locked in  
 
 ---
