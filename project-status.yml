@@ -372,9 +372,10 @@ features:
     tests: true
     backend: true
     query_review: true
+    observability: true
     frontend: true
     demo_approved: true
-    git_committed: true
+    git_committed: false
     notes:
       - "sub-0: Bruce proceed 2026-08-27 — intent lock"
       - "sub-1: OpenAPI f11.yaml + execution packet"

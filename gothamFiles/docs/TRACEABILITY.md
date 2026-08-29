@@ -84,6 +84,15 @@
 | F10 | 5. Student-targeted visible to all active LinkedContacts | apps/api/src/modules/announcements/f10-admin-announce.test.ts | GET /v1/linked-contact/announcements |
 | F10 | 6. Invalid audience reference (unknown class id) → 422 | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements |
 | F10 | 7. Correction/follow-up linked to original (no silent rewrite) | apps/api/src/modules/announcements/f10-admin-announce.test.ts | POST /v1/admin/announcements, GET /v1/admin/announcements |
+| F11 | 1. LinkedContact submits multi-day future leave with reason | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/linked-contact/leave-applications |
+| F11 | 2. ClassTeacher approve or reject | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/teacher/leave-applications/{applicationId}/decision |
+| F11 | 3. Admin override approve/reject; action audited | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/admin/leave-applications/{applicationId}/decision |
+| F11 | 4. On approve, attendance reflects Leave | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/teacher/leave-applications/{applicationId}/decision |
+| F11 | 5. Frozen student/contact cannot submit → 403 | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/linked-contact/leave-applications |
+| F11 | 6. Overlapping open application rejected → 409 | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/linked-contact/leave-applications |
+| F11 | 7. Approve after Present marked → correction audited | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/teacher/leave-applications/{applicationId}/decision |
+| F11 | 8. Reject leaves attendance unchanged | apps/api/src/modules/leave/f11-leave.test.ts | POST /v1/teacher/leave-applications/{applicationId}/decision |
+| F11 | 9. Pending leave not attendance status until approved (F19 calendar) | apps/api/src/modules/leave/f11-leave.test.ts | GET /v1/linked-contact/attendance |
 | F13 | 1. Admin creates service with capacity and open status | apps/api/src/modules/services/f13-services.test.ts | POST /v1/admin/services |
 | F13 | 2. LinkedContact opts in while seats remain | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
 | F13 | 3. Full capacity joins waitlist in order | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |

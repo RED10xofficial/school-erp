@@ -312,6 +312,33 @@ describe('F11 Leave applications', () => {
     expect(second.status).toBe(409);
   });
 
+  it('F11-AC9: pending leave not attendance status until approved (F19 calendar contract)', async () => {
+    const fx = await seedLeaveFixture(env, 'F11-AC9');
+    const start = futureDate(14);
+    const end = futureDate(15);
+
+    const create = await submitLeave(fx.parentAuth, env, {
+      start_date: start,
+      end_date: end,
+      reason: 'Planned trip',
+    });
+    expect(create.status).toBe(201);
+
+    const attendance = await app.request(
+      '/v1/linked-contact/attendance?limit=30',
+      { headers: fx.parentAuth },
+      env,
+    );
+    expect(attendance.status).toBe(200);
+    const page = (await attendance.json()) as {
+      items: Array<{ date: string; status: string }>;
+    };
+    for (const d of [start, end]) {
+      const row = page.items.find((i) => i.date === d);
+      expect(row?.status).not.toBe('leave');
+    }
+  });
+
   it('F11-AC2/4: ClassTeacher approve syncs attendance to leave', async () => {
     const fx = await seedLeaveFixture(env, 'F11-AC2');
     const start = new Date().toISOString().slice(0, 10);
