@@ -57,12 +57,16 @@ describe('F22 — liquid-glass splash + welcome + login (AC 1–3)', () => {
     expect(source).toContain('accessibilityRole="checkbox"');
   });
 
-  it('ParentSwitchScreen uses splash base + Whose day + light tiles', () => {
+  it('ParentSwitchScreen uses splash base + child picker carousel + light tiles', () => {
     const source = readScreen('ParentSwitchScreen.tsx');
+    const carousel = readFileSync(
+      path.join(__dirname, '..', 'components', 'ChildSelectCarousel.tsx'),
+      'utf8',
+    );
     expect(source).toContain('LiquidGlassSplashBase');
     expect(source).toContain('parent.switch.title');
-    expect(source).toContain('theme="light"');
-    expect(source).toContain('SearchChildTile');
+    expect(source).toContain('ChildSelectCarousel');
+    expect(carousel).toContain('ChildPickerCard');
     expect(source).not.toContain('classSyncHeroSource');
     expect(source).not.toContain('SwitchHero');
   });

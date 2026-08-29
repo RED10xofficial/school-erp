@@ -251,12 +251,11 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
                 <ParentHomeScreen
                   studentId={studentId}
                   active={screen === 'home'}
-                  guardianName={user.display_name}
                   multiChild={multiChild}
-                  onOpenAttendance={() => goToNav('attendance')}
                   onOpenAnnouncements={() => goToNav('announcements')}
                   onOpenMarks={() => goToNav('marks')}
                   onOpenCalendar={() => goToNav('calendar')}
+                  onOpenFees={() => goToNav('fees')}
                   onSwitchChild={() => setPickerOpen(true)}
                 />
               </TabPane>

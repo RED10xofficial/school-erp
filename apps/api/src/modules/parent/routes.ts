@@ -68,5 +68,14 @@ export async function getLinkedContactDashboardRoute(
     }
     return c.json(err('FORBIDDEN', 'Student access is frozen'), 403);
   }
-  return c.json({ student: result.student, sections: result.sections });
+  return c.json({
+    student: result.student,
+    greeting_subtext_ml: result.greeting_subtext_ml,
+    stats: result.stats,
+    subject_performance: result.subject_performance,
+    recent_tests: result.recent_tests,
+    rank: result.rank,
+    activities: result.activities,
+    announcements: result.announcements,
+  });
 }

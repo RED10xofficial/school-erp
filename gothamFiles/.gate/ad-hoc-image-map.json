@@ -1,0 +1,18 @@
+{
+  "at": "2026-08-28T16:25:00.000Z",
+  "feature": "ad-hoc",
+  "screens": [
+    {
+      "id": "parent-dashboard",
+      "route": "ParentHomeScreen",
+      "platform": "mobile",
+      "triage": "app-ui",
+      "fidelity": "high",
+      "ref_path": "gothamFiles/design/refs/parent-dashboard-ref.jpg",
+      "ref_hash": "489619384ca20e02fe754c6b47aaa79b7548a9fd49dc6eea4dc74eda72641364",
+      "extract_path": "gothamFiles/.gate/ad-hoc-extract-parent-dashboard.md"
+    }
+  ],
+  "content_assets": [],
+  "reference_fingerprint": "parent-dashboard-v1"
+}

@@ -28,19 +28,44 @@ export type LinkedChildrenPage = {
   next_cursor: string | null;
 };
 
-export type DashboardSection = {
-  id: string;
-  title: string;
-  placeholder: string;
-  href: string | null;
-  today_status?: AttendanceMarkStatus | 'unmarked';
-  today_label?: string;
-  items?: string[];
-  trend?: Array<{ label: string; value: number }>;
+export type DashboardStatCard = {
+  id: 'marks' | 'attendance' | 'study_hours';
+  value: string;
+  subtext: string;
 };
 
-export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
-export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
+export type DashboardChartPoint = { label: string; value: number };
+
+export type DashboardRank = {
+  rank: number | null;
+  rank_label: string;
+  tier: string | null;
+  trend: 'up' | 'down' | 'flat' | null;
+};
+
+export type DashboardActivity = {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: 'sports' | 'arts' | 'music' | 'other';
+};
+
+export type DashboardAnnouncementItem = {
+  id: string;
+  body: string;
+  published_at: string;
+};
+
+export type DashboardShell = {
+  student: LinkedChildSummary;
+  greeting_subtext_ml: string;
+  stats: DashboardStatCard[];
+  subject_performance: DashboardChartPoint[];
+  recent_tests: DashboardChartPoint[];
+  rank: DashboardRank;
+  activities: DashboardActivity[];
+  announcements: DashboardAnnouncementItem[];
+};
 
 export type TeacherAttendanceSheet = {
   date: string;
@@ -61,10 +86,8 @@ export type LinkedContactAttendancePage = {
   next_cursor: string | null;
 };
 
-export type DashboardShell = {
-  student: LinkedChildSummary;
-  sections: DashboardSection[];
-};
+export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
+export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
 
 export type MeResponse = {
   user: MeUser;

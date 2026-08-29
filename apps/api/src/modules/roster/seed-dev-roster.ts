@@ -537,6 +537,44 @@ async function seedAttendanceMarks(kv: KVNamespace, teacherUserId: string): Prom
   });
 }
 
+async function seedDashboardDemo(kv: KVNamespace): Promise<void> {
+  const marker = 'seed:dashboard:demo:v1';
+  if (await kv.get(marker)) return;
+
+  const { upsertStudentInsights } = await import('../parent/student-insights-store');
+  await upsertStudentInsights(kv, 'stu_seed_001', {
+    study_hours_today: 2,
+    activities: [
+      { id: 'act_sports', title: 'Sports', subtitle: 'Level 4', icon: 'sports' },
+      { id: 'act_arts', title: 'Arts', subtitle: 'Activity completed', icon: 'arts' },
+    ],
+  });
+
+  const publishedAt = new Date().toISOString();
+  const markRows = [
+    { studentId: 'stu_seed_001', assignmentId: 'ta_seed_5a_math', score: 86 },
+    { studentId: 'stu_seed_001', assignmentId: 'ta_seed_5a_eng', score: 88 },
+    { studentId: 'stu_seed_001', assignmentId: 'ta_seed_5a_sci', score: 84 },
+    { studentId: 'stu_seed_002', assignmentId: 'ta_seed_5a_math', score: 78 },
+    { studentId: 'stu_seed_003', assignmentId: 'ta_seed_5a_math', score: 92 },
+    { studentId: 'stu_seed_004', assignmentId: 'ta_seed_5a_math', score: 80 },
+  ] as const;
+
+  for (const row of markRows) {
+    await putJson(kv, `marks:entry:${row.assignmentId}:${row.studentId}`, {
+      student_id: row.studentId,
+      assignment_id: row.assignmentId,
+      score: row.score,
+      feedback: null,
+      status: 'published',
+      published_at: publishedAt,
+      updated_at: publishedAt,
+    });
+  }
+
+  await kv.put(marker, '1');
+}
+
 /** Dev roster: 4 classes × 2 divisions, 32 students, subjects, staff assignments, sample attendance. */
 export async function ensureSeedDevRoster(kv: KVNamespace): Promise<void> {
   const parent = await ensureSeedLinkedContact(kv);
@@ -599,4 +637,5 @@ export async function ensureSeedDevRoster(kv: KVNamespace): Promise<void> {
   }
 
   await seedAttendanceMarks(kv, teacherUser.id);
+  await seedDashboardDemo(kv);
 }

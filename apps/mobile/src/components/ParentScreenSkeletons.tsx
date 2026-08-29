@@ -6,13 +6,22 @@ import { spacing } from '../theme/tokens';
 export function ParentHomeSkeleton() {
   return (
     <View style={styles.home}>
-      <SkeletonBlock height={120} style={styles.hero} />
-      <SkeletonBlock height={140} />
-      <View style={styles.row}>
-        <SkeletonBlock height={88} style={styles.half} />
-        <SkeletonBlock height={88} style={styles.half} />
+      <SkeletonBlock height={72} />
+      <View style={styles.statRow}>
+        <SkeletonBlock height={108} style={styles.stat} />
+        <SkeletonBlock height={108} style={styles.stat} />
+        <SkeletonBlock height={108} style={styles.stat} />
       </View>
-      <SkeletonList count={2} />
+      <View style={styles.row}>
+        <SkeletonBlock height={148} style={styles.half} />
+        <SkeletonBlock height={148} style={styles.half} />
+      </View>
+      <View style={styles.row}>
+        <SkeletonBlock height={120} style={styles.half} />
+        <SkeletonBlock height={120} style={styles.half} />
+      </View>
+      <SkeletonBlock height={160} />
+      <SkeletonBlock height={88} />
     </View>
   );
 }
@@ -34,12 +43,16 @@ const styles = StyleSheet.create({
   home: {
     gap: spacing.md,
   },
-  hero: {
-    borderRadius: 24,
+  statRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  stat: {
+    flex: 1,
   },
   row: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   half: {
     flex: 1,

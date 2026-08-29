@@ -1,11 +1,10 @@
 import {
   findLinkedContactByUserId,
-  getStudent,
   linkedContactStudentView,
   selectableStudentIdsForContact,
 } from '../roster/roster-store';
 import { updateSessionActiveStudent } from '../auth/session-store';
-import { getTodayStatusForStudent } from '../attendance/attendance-store';
+import { getDashboardForStudent } from './dashboard-builder';
 
 export const CHILD_SEARCH_THRESHOLD = 12;
 
@@ -111,58 +110,5 @@ export async function getDashboardShell(
   userId: string,
   activeStudentId: string | null | undefined,
 ) {
-  if (!activeStudentId) return { ok: false as const, code: 'NOT_SET' as const };
-  const view = await linkedContactStudentView(kv, userId, activeStudentId);
-  if (!view.ok) return { ok: false as const, code: view.code };
-  const student = await getStudent(kv, activeStudentId);
-  const todayStatus = student ? await getTodayStatusForStudent(kv, student) : 'unmarked';
-  const todayLabel = todayStatus.charAt(0).toUpperCase() + todayStatus.slice(1);
-  return {
-    ok: true as const,
-    student: {
-      student_id: view.view.id,
-      display_name: view.view.name,
-      class_name: view.view.class_name,
-      division_name: view.view.division_name,
-    },
-    sections: [
-      {
-        id: 'overall_score',
-        title: 'Overall achievement',
-        placeholder: '—',
-        href: null,
-        trend: [
-          { label: 'W1', value: 58 },
-          { label: 'W2', value: 62 },
-          { label: 'W3', value: 65 },
-          { label: 'W4', value: 68 },
-          { label: 'W5', value: 72 },
-        ],
-      },
-      {
-        id: 'attendance',
-        title: 'Attendance',
-        placeholder: `Today: ${todayLabel}`,
-        href: '/parent/attendance',
-        today_status: todayStatus,
-        today_label: todayLabel,
-      },
-      {
-        id: 'today_covered',
-        title: 'Today in class',
-        placeholder: 'Not published yet',
-        href: null,
-        items: [],
-      },
-      {
-        id: 'home_assignments',
-        title: 'Home assignments',
-        placeholder: 'Nothing due right now',
-        href: null,
-        items: [],
-      },
-      { id: 'timetable', title: 'Timetable', placeholder: 'No schedule yet', href: null },
-      { id: 'quick_links', title: 'Quick links', placeholder: 'Chat · Fees · Leave', href: null },
-    ],
-  };
+  return getDashboardForStudent(kv, userId, activeStudentId);
 }

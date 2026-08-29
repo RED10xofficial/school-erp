@@ -53,6 +53,7 @@ import {
   listLinkedContactChildrenRoute,
   putActiveChildRoute,
 } from './modules/parent/routes';
+import { putAdminStudentInsightsRoute } from './modules/parent/insights-routes';
 import {
   getAdminAttendanceRoute,
   getAdminDivisionAttendanceRangeRoute,
@@ -174,6 +175,11 @@ app.post(
 
 app.get('/v1/admin/roster/students', ...adminRoster, listStudentsRoute);
 app.post('/v1/admin/roster/students', ...adminRoster, createStudentRoute);
+app.put(
+  '/v1/admin/roster/students/:studentId/insights',
+  ...adminRoster,
+  putAdminStudentInsightsRoute,
+);
 app.post('/v1/admin/roster/students/:studentId/reassign-primary', ...adminRoster, reassignPrimaryRoute);
 
 app.post('/v1/admin/roster/student-links', ...adminRoster, createStudentLinkRoute);

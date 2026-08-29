@@ -338,13 +338,72 @@ describe('F5 LinkedContact child switcher & dashboard', () => {
     const dash = await app.request('/v1/linked-contact/dashboard', { headers: parent }, env);
     expect(dash.status).toBe(200);
     const body = (await dash.json()) as {
-      sections: { id: string }[];
+      stats: { id: string }[];
+      subject_performance: unknown[];
+      recent_tests: unknown[];
+      rank: { rank_label: string };
+      announcements: unknown[];
     };
-    const ids = body.sections.map((s) => s.id);
-    expect(ids).toContain('overall_score');
-    expect(ids).toContain('attendance');
-    expect(ids).toContain('timetable');
-    expect(ids).toContain('quick_links');
+    expect(body.stats.map((s) => s.id)).toEqual(['marks', 'attendance', 'study_hours']);
+    expect(Array.isArray(body.subject_performance)).toBe(true);
+    expect(Array.isArray(body.recent_tests)).toBe(true);
+    expect(body.rank.rank_label).toBeDefined();
+    expect(Array.isArray(body.announcements)).toBe(true);
+  });
+
+  it('F5-AC5b: dashboard returns study hours, rank, and activities when seeded', async () => {
+    const admin = await loginWeb(env, {
+      identifier: 'admin@classsync.school',
+      password: PASSWORD,
+    });
+    const contact = await createLinkedContact(admin, env, 'insights.parent@classsync.school');
+    const { studentId } = await seedStudentWithPrimary(
+      admin,
+      env,
+      'ADM-F5-INS',
+      contact.id,
+    );
+    const parent = await parentSession(env, contact.email);
+
+    const putInsights = await app.request(
+      `/v1/admin/roster/students/${studentId}/insights`,
+      {
+        method: 'PUT',
+        headers: jsonHeaders(admin),
+        body: JSON.stringify({
+          study_hours_today: 2,
+          activities: [
+            { id: 'a1', title: 'Sports', subtitle: 'Level 4', icon: 'sports' },
+            { id: 'a2', title: 'Arts', subtitle: 'Activity completed', icon: 'arts' },
+          ],
+        }),
+      },
+      env,
+    );
+    expect(putInsights.status).toBe(200);
+
+    await app.request(
+      '/v1/me/active-child',
+      {
+        method: 'PUT',
+        headers: jsonHeaders(parent),
+        body: JSON.stringify({ student_id: studentId }),
+      },
+      env,
+    );
+
+    const dash = await app.request('/v1/linked-contact/dashboard', { headers: parent }, env);
+    expect(dash.status).toBe(200);
+    const body = (await dash.json()) as {
+      stats: Array<{ id: string; value: string }>;
+      rank: { rank: number | null; rank_label: string; tier: string | null };
+      activities: Array<{ title: string }>;
+    };
+    const study = body.stats.find((s) => s.id === 'study_hours');
+    expect(study?.value).toBe('2h');
+    expect(body.activities).toHaveLength(2);
+    expect(body.activities[0]?.title).toBe('Sports');
+    expect(body.rank.rank_label).toBeDefined();
   });
 
   it('F5-AC6: frozen students omitted; all frozen yields empty list', async () => {
