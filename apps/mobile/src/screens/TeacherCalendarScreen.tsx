@@ -65,9 +65,7 @@ import { fonts } from '../theme/typography';
 
 
 type TeacherCalendarScreenProps = {
-
-  onBack: () => void;
-
+  onBack?: () => void;
 };
 
 
@@ -278,23 +276,17 @@ export function TeacherCalendarScreen({ onBack }: TeacherCalendarScreenProps) {
 
     <View style={styles.root}>
 
-      <GlassPressable
-
-        haptic="light"
-
-        onPress={onBack}
-
-        accessibilityRole="button"
-
-        accessibilityLabel={t('teacher.calendar.back')}
-
-        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
-
-      >
-
-        <Text style={styles.backLabel}>‹ {t('teacher.calendar.back')}</Text>
-
-      </GlassPressable>
+      {onBack ? (
+        <GlassPressable
+          haptic="light"
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('teacher.calendar.back')}
+          style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
+        >
+          <Text style={styles.backLabel}>‹ {t('teacher.calendar.back')}</Text>
+        </GlassPressable>
+      ) : null}
 
 
 
@@ -325,7 +317,7 @@ export function TeacherCalendarScreen({ onBack }: TeacherCalendarScreenProps) {
 
           ListHeaderComponent={
 
-            <View style={styles.header}>
+            <View style={[styles.header, !onBack && { paddingTop: insets.top + spacing.md }]}>
 
               <Text style={styles.title}>{t('teacher.calendar.title')}</Text>
 

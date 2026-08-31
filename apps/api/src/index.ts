@@ -94,6 +94,7 @@ import {
 import { registerLeaveRoutes } from './modules/leave/routes';
 import { registerCalendarRoutes } from './modules/calendar/routes';
 import { registerServicesRoutes } from './modules/services/routes';
+import { getTeacherDashboardRoute } from './modules/teacher/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
@@ -243,6 +244,7 @@ const teacherAttendance = [
   requireMode('Teacher'),
 ] as const;
 
+app.get('/v1/teacher/dashboard', ...teacherAttendance, getTeacherDashboardRoute);
 app.get('/v1/teacher/attendance', ...teacherAttendance, getTeacherAttendanceRoute);
 app.put('/v1/teacher/attendance', ...teacherAttendance, putTeacherAttendanceRoute);
 app.patch('/v1/teacher/attendance/:studentId', ...teacherAttendance, patchTeacherAttendanceRoute);

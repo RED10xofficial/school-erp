@@ -35,7 +35,7 @@ project:
     hosting: "Cloudflare"
     cicd: "GitHub Actions + Wrangler"
   created_at: "2026-07-16"
-  last_updated: "2026-08-29"
+  last_updated: "2026-08-31"
   delivery_surfaces: [web, api, mobile]
   surface_paths:
     web: apps/admin
@@ -66,7 +66,7 @@ phases:
 
   prd:
     status: done
-    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F24, F25]
+    features_covered: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F24, F25, F26]
 
   architecture:
     status: done
@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F13
+current_feature: F17
 
 milestones:
   - id: M0
@@ -135,7 +135,7 @@ milestones:
     status: complete
   - id: M2
     name: School ops
-    features: [F10, F11, F12, F13, F17, F18, F19, F20, F21]
+    features: [F10, F11, F12, F13, F17, F18, F19, F20, F21, F26]
     status: in_progress
   - id: M3
     name: Fees and bus
@@ -375,7 +375,7 @@ features:
     observability: true
     frontend: true
     demo_approved: true
-    git_committed: false
+    git_committed: true
     notes:
       - "sub-0: Bruce proceed 2026-08-27 — intent lock"
       - "sub-1: OpenAPI f11.yaml + execution packet"
@@ -414,6 +414,7 @@ features:
     query_review: true
     observability: true
     frontend: true
+    code_review: true
     demo_approved: true
     git_committed: true
     notes:
@@ -506,6 +507,26 @@ features:
     notes:
       - "list shipped; search + filter chips (All/General/Marks) pending"
 
+  - id: F26
+    name: Teacher dashboard (mobile)
+    type: product
+    status: done
+    risk: medium
+    milestone: M2
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-08-31: Retroactive FEATURE_LIST registration after ad-hoc ship from teacher-dashboard-ref.jpg"
+      - "Spec gothamFiles/docs/features/F26-teacher-dashboard.md; demo gate pending Bruce I approve"
+      - "2026-08-31: f-teacher-dashboard.test.ts 2/2 green (vitest manual — Fox Lock)"
+
   - id: F23
     name: Announcement custom groups
     type: product
@@ -526,6 +547,7 @@ tech_debt: []
 open_questions: []
 # Blocking gaps live in gothamFiles/docs/OPEN_QUESTIONS.md (yaml multi-item parse stops at line-end $)
 notes:
+  - "2026-08-31: F26 Teacher dashboard (mobile) — retroactive spec/OpenAPI after ad-hoc build; see F26-teacher-dashboard.md"
   - "2026-08-29: ROADMAP, CHANGELOG, featurelist, project-status synced to delivery (F10–F12 done; F13 current; F17–F21 partial)"
   - "2026-08-07: Alfred upgrade backfill — stub keys already present; git_committed set F1–F6 from git SHAs + .approvals + existing Fox stamps (F7–F9, F21)"
   - "2026-07-16: Kickoff brief + Tower idea grill requested before FEATURE_LIST"

@@ -1,13 +1,14 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
+import { useCallback, useMemo, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 
 import { GlassShellFrame } from '../components/GlassShellFrame';
 import { MobileAmbientBackground } from '../components/MobileAmbientBackground';
-import { TeacherTabBar, type TeacherTabId } from '../components/TeacherTabBar';
+import { TeacherTabBar } from '../components/TeacherTabBar';
+import { splitTeacherNav, type TeacherNavId } from '../navigation/teacherNav';
 import type { ChatThread, MeUser, TeacherMarksAssignmentSummary } from '../lib/api';
 import { ChatListScreen } from './ChatListScreen';
 import { ChatThreadScreen } from './ChatThreadScreen';
+import { TeacherDashboardScreen } from './TeacherDashboardScreen';
 import { TeacherAnnounceComposeScreen } from './TeacherAnnounceComposeScreen';
 import { TeacherAnnounceListScreen } from './TeacherAnnounceListScreen';
 import { TeacherAttendanceScreen } from './TeacherAttendanceScreen';
@@ -17,49 +18,41 @@ import { TeacherMarksRosterScreen } from './TeacherMarksRosterScreen';
 import { TeacherLeaveScreen } from './TeacherLeaveScreen';
 import { TeacherCalendarScreen } from './TeacherCalendarScreen';
 import { TeacherMoreScreen } from './TeacherMoreScreen';
-import { colors, spacing, type as typeScale } from '../theme/tokens';
-import { fonts } from '../theme/typography';
+import { TeacherOverflowSheet } from './TeacherOverflowSheet';
 
 type TeacherShellProps = {
   user: MeUser;
   onLogout: () => void;
 };
 
-type TeacherMoreView =
-  | null
-  | 'announce-list'
-  | 'announce-compose'
-  | 'marks-assignments'
-  | 'marks-roster'
-  | 'marks-overview'
-  | 'leave'
-  | 'calendar';
+type TeacherStack = null | 'announce-compose' | 'marks-roster' | 'marks-overview';
 
 export function TeacherShell({ user, onLogout }: TeacherShellProps) {
-  const { t } = useTranslation();
-  const [tab, setTab] = useState<TeacherTabId>('attendance');
+  const { width: windowWidth } = useWindowDimensions();
+  const [nav, setNav] = useState<TeacherNavId>('dashboard');
+  const [stack, setStack] = useState<TeacherStack>(null);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
-  const [moreView, setMoreView] = useState<TeacherMoreView>(null);
   const [activeAssignment, setActiveAssignment] = useState<TeacherMarksAssignmentSummary | null>(
     null,
   );
+  const [overflowOpen, setOverflowOpen] = useState(false);
 
-  function handleTabChange(next: TeacherTabId) {
+  const navSplit = useMemo(() => splitTeacherNav(windowWidth), [windowWidth]);
+
+  const goToNav = useCallback((next: TeacherNavId) => {
+    setNav(next);
+    setStack(null);
     setActiveThread(null);
-    setMoreView(null);
     setActiveAssignment(null);
-    setTab(next);
-  }
+  }, []);
 
-  const inThread = tab === 'chat' && activeThread !== null;
-  const hideTabs = inThread || moreView !== null;
-  // Stack screens own their back control — hide floating chrome so it stays tappable
-  const hideHeader = moreView !== null;
+  const inThread = nav === 'chat' && activeThread !== null;
+  const inStack = stack !== null || inThread;
+  const showTabs = !inStack;
 
   let body = null;
-  if (tab === 'attendance') {
-    body = <TeacherAttendanceScreen />;
-  } else if (tab === 'chat' && activeThread) {
+
+  if (inThread && activeThread) {
     body = (
       <ChatThreadScreen
         thread={activeThread}
@@ -67,63 +60,65 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
         onBack={() => setActiveThread(null)}
       />
     );
-  } else if (tab === 'chat') {
-    body = (
-      <ChatListScreen
-        titleKey="teacher.chat.title"
-        onOpenThread={setActiveThread}
-      />
-    );
-  } else if (moreView === 'announce-compose') {
+  } else if (stack === 'announce-compose') {
     body = (
       <TeacherAnnounceComposeScreen
-        onBack={() => setMoreView('announce-list')}
-        onSent={() => setMoreView('announce-list')}
+        onBack={() => setStack(null)}
+        onSent={() => setStack(null)}
       />
     );
-  } else if (moreView === 'announce-list') {
-    body = (
-      <TeacherAnnounceListScreen
-        onBack={() => setMoreView(null)}
-        onCompose={() => setMoreView('announce-compose')}
-      />
-    );
-  } else if (moreView === 'marks-roster' && activeAssignment) {
+  } else if (stack === 'marks-roster' && activeAssignment) {
     body = (
       <TeacherMarksRosterScreen
         assignment={activeAssignment}
         onBack={() => {
           setActiveAssignment(null);
-          setMoreView('marks-assignments');
+          setStack(null);
         }}
       />
     );
-  } else if (moreView === 'marks-overview') {
+  } else if (stack === 'marks-overview') {
+    body = <TeacherMarksClassOverviewScreen onBack={() => setStack(null)} />;
+  } else if (nav === 'dashboard') {
     body = (
-      <TeacherMarksClassOverviewScreen onBack={() => setMoreView('marks-assignments')} />
+      <TeacherDashboardScreen
+        onMarkAttendance={() => goToNav('attendance')}
+        onAddAnnouncement={() => setStack('announce-compose')}
+        onMessageParents={() => goToNav('chat')}
+        onViewStudents={() => goToNav('marks')}
+      />
     );
-  } else if (moreView === 'marks-assignments') {
+  } else if (nav === 'attendance') {
+    body = <TeacherAttendanceScreen />;
+  } else if (nav === 'chat') {
+    body = (
+      <ChatListScreen titleKey="teacher.chat.title" onOpenThread={setActiveThread} />
+    );
+  } else if (nav === 'calendar') {
+    body = <TeacherCalendarScreen />;
+  } else if (nav === 'announcements') {
+    body = (
+      <TeacherAnnounceListScreen onCompose={() => setStack('announce-compose')} />
+    );
+  } else if (nav === 'marks') {
     body = (
       <TeacherMarksAssignmentsScreen
-        onBack={() => setMoreView(null)}
-        onOpenOverview={() => setMoreView('marks-overview')}
+        onOpenOverview={() => setStack('marks-overview')}
         onOpenRoster={(assignment) => {
           setActiveAssignment(assignment);
-          setMoreView('marks-roster');
+          setStack('marks-roster');
         }}
       />
     );
-  } else if (moreView === 'leave') {
-    body = <TeacherLeaveScreen onBack={() => setMoreView(null)} />;
-  } else if (moreView === 'calendar') {
-    body = <TeacherCalendarScreen onBack={() => setMoreView(null)} />;
-  } else if (tab === 'more') {
+  } else if (nav === 'leave') {
+    body = <TeacherLeaveScreen />;
+  } else if (nav === 'settings') {
     body = (
       <TeacherMoreScreen
-        onOpenAnnouncements={() => setMoreView('announce-list')}
-        onOpenMarks={() => setMoreView('marks-assignments')}
-        onOpenLeave={() => setMoreView('leave')}
-        onOpenCalendar={() => setMoreView('calendar')}
+        onOpenAnnouncements={() => goToNav('announcements')}
+        onOpenMarks={() => goToNav('marks')}
+        onOpenLeave={() => goToNav('leave')}
+        onOpenCalendar={() => goToNav('calendar')}
         onLogout={onLogout}
       />
     );
@@ -132,39 +127,28 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   return (
     <MobileAmbientBackground>
       <GlassShellFrame
-        header={
-          hideHeader ? undefined : (
-            <View style={styles.header}>
-              <Text style={styles.appName}>{t('app.name')}</Text>
-              <Text style={styles.teacherName}>{user.display_name}</Text>
-            </View>
-          )
+        footerFloating
+        footer={
+          showTabs ? (
+            <TeacherTabBar
+              width={windowWidth}
+              active={nav}
+              onChange={goToNav}
+              onOverflowPress={() => setOverflowOpen(true)}
+            />
+          ) : undefined
         }
-        footer={hideTabs ? undefined : <TeacherTabBar active={tab} onChange={handleTabChange} />}
       >
         {body}
       </GlassShellFrame>
+
+      <TeacherOverflowSheet
+        visible={overflowOpen}
+        items={navSplit.overflow}
+        active={nav}
+        onClose={() => setOverflowOpen(false)}
+        onSelect={goToNav}
+      />
     </MobileAmbientBackground>
   );
 }
-
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 4,
-    gap: spacing.sm,
-  },
-  appName: {
-    fontSize: typeScale.input,
-    fontFamily: fonts.semibold,
-    color: colors.text,
-  },
-  teacherName: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.regular,
-    color: colors.textMuted,
-  },
-});

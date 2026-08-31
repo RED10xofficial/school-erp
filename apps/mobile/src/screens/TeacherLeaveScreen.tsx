@@ -24,7 +24,7 @@ import { colors, glass, radius, spacing, touch, type as typeScale } from '../the
 import { fonts } from '../theme/typography';
 
 type TeacherLeaveScreenProps = {
-  onBack: () => void;
+  onBack?: () => void;
 };
 
 export function TeacherLeaveScreen({ onBack }: TeacherLeaveScreenProps) {
@@ -82,15 +82,17 @@ export function TeacherLeaveScreen({ onBack }: TeacherLeaveScreenProps) {
 
   return (
     <View style={styles.root}>
-      <GlassPressable
-        haptic="light"
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t('teacher.leave.back')}
-        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
-      >
-        <Text style={styles.backLabel}>‹ {t('teacher.leave.back')}</Text>
-      </GlassPressable>
+      {onBack ? (
+        <GlassPressable
+          haptic="light"
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('teacher.leave.back')}
+          style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
+        >
+          <Text style={styles.backLabel}>‹ {t('teacher.leave.back')}</Text>
+        </GlassPressable>
+      ) : null}
       <ScrollView
         contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} />}

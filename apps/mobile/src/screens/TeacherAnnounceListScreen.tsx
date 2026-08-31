@@ -28,7 +28,7 @@ import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type TeacherAnnounceListScreenProps = {
-  onBack: () => void;
+  onBack?: () => void;
   onCompose: () => void;
 };
 
@@ -65,7 +65,10 @@ function AnnouncementCard({
   );
 }
 
-export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounceListScreenProps) {
+export function TeacherAnnounceListScreen({
+  onBack,
+  onCompose,
+}: TeacherAnnounceListScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [inboxItems, setInboxItems] = useState<AdminAnnouncementInboxSummary[]>([]);
@@ -124,16 +127,25 @@ export function TeacherAnnounceListScreen({ onBack, onCompose }: TeacherAnnounce
 
   return (
     <View style={styles.root}>
-      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
-        <GlassPressable
-          haptic="light"
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t('teacher.announce.back')}
-          style={styles.backHit}
-        >
-          <Text style={styles.backLabel}>‹ {t('teacher.announce.back')}</Text>
-        </GlassPressable>
+      <View
+        style={[
+          styles.topBar,
+          { paddingTop: onBack ? insets.top + spacing.sm : insets.top + spacing.md },
+        ]}
+      >
+        {onBack ? (
+          <GlassPressable
+            haptic="light"
+            onPress={onBack}
+            accessibilityRole="button"
+            accessibilityLabel={t('teacher.announce.back')}
+            style={styles.backHit}
+          >
+            <Text style={styles.backLabel}>‹ {t('teacher.announce.back')}</Text>
+          </GlassPressable>
+        ) : (
+          <Text style={styles.tabTitle}>{t('teacher.announce.title')}</Text>
+        )}
         {canCompose ? (
           <GlassPressable
             haptic="light"
@@ -226,6 +238,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
     minHeight: touch.min,
+  },
+  tabTitle: {
+    flex: 1,
+    fontSize: typeScale.display,
+    fontFamily: fonts.semibold,
+    color: colors.text,
   },
   backHit: {
     minHeight: touch.min,

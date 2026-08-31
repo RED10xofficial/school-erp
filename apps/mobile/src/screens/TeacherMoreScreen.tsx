@@ -32,7 +32,7 @@ export function TeacherMoreScreen({
       nestedScrollEnabled
     >
       <View style={styles.stack}>
-        <Text style={styles.title}>{t('teacher.more.title')}</Text>
+        <Text style={styles.title}>{t('teacher.tab.settings')}</Text>
 
         <GlassPanel style={styles.row}>
           <GlassPressable

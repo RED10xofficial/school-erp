@@ -14,6 +14,10 @@ export function parentCacheKey(screen: string, studentId: string | undefined) {
   return `parent:${studentId ?? 'none'}:${screen}`;
 }
 
+export function teacherCacheKey(screen: string, divisionId?: string) {
+  return `teacher:${divisionId ?? 'default'}:${screen}`;
+}
+
 export function readCache<T>(key: string): CacheEntry<T> | null {
   const entry = store.get(key);
   if (!entry) return null;

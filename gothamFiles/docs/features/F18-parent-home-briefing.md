@@ -31,7 +31,6 @@ As a LinkedContact, I want a home screen that shows today's attendance, recent e
 - Required: N
 
 ## Out of Scope (this feature)
-- Teacher home screen
 - Custom card ordering
 
 ## Risk

@@ -23,7 +23,7 @@ import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type TeacherMarksAssignmentsScreenProps = {
-  onBack: () => void;
+  onBack?: () => void;
   onOpenRoster: (assignment: TeacherMarksAssignmentSummary) => void;
   onOpenOverview: () => void;
 };
@@ -75,15 +75,17 @@ export function TeacherMarksAssignmentsScreen({
 
   return (
     <View style={styles.root}>
-      <GlassPressable
-        haptic="light"
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t('teacher.marks.back')}
-        style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
-      >
-        <Text style={styles.backLabel}>‹ {t('teacher.marks.back')}</Text>
-      </GlassPressable>
+      {onBack ? (
+        <GlassPressable
+          haptic="light"
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('teacher.marks.back')}
+          style={[styles.backRow, { paddingTop: insets.top + spacing.sm }]}
+        >
+          <Text style={styles.backLabel}>‹ {t('teacher.marks.back')}</Text>
+        </GlassPressable>
+      ) : null}
 
       <ScrollView
         style={styles.scroll}
@@ -99,7 +101,7 @@ export function TeacherMarksAssignmentsScreen({
           />
         }
       >
-        <View style={styles.stack}>
+        <View style={[styles.stack, !onBack && { paddingTop: insets.top + spacing.md }]}>
           <Text style={styles.title}>{t('teacher.marks.title')}</Text>
 
           {error ? (

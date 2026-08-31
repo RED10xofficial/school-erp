@@ -1,0 +1,200 @@
+openapi: 3.1.0
+info:
+  title: ClassSync API — F26 Teacher dashboard
+  version: 0.1.0
+  description: >
+    Teacher mobile home aggregate: class selector, overview stats, attendance summary,
+    performance charts, students needing attention, schedule teaser, announcements.
+paths:
+  /v1/teacher/dashboard:
+    get:
+      summary: Teacher dashboard aggregate for selected class division
+      operationId: getTeacherDashboard
+      x-ac-ids: ['2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '13']
+      tags: [teacher]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: division_id
+          in: query
+          required: false
+          description: Division context; defaults to primary ClassTeacher division
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dashboard payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherDashboard'
+        '401':
+          $ref: './f1.yaml#/components/responses/Unauthorized'
+        '403':
+          description: Not in Teacher mode or not assigned to division
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: No class context for teacher
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+components:
+  schemas:
+    TeacherDashboard:
+      type: object
+      required:
+        - teacher
+        - active_division_id
+        - classes
+        - overview
+        - attendance_summary
+        - subject_performance
+        - recent_assessments
+        - students_attention
+        - schedule
+        - announcements
+      properties:
+        teacher:
+          type: object
+          required: [display_name, role_label]
+          properties:
+            display_name:
+              type: string
+            role_label:
+              type: string
+              description: Legacy English label; client should prefer i18n from classes[]
+        active_division_id:
+          type: string
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherClassOption'
+        overview:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherOverviewStat'
+        attendance_summary:
+          $ref: '#/components/schemas/TeacherAttendanceSummary'
+        subject_performance:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartPoint'
+        recent_assessments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChartPoint'
+        students_attention:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherAttentionStudent'
+        schedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherScheduleItem'
+        announcements:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherDashboardAnnouncement'
+
+    TeacherClassOption:
+      type: object
+      required:
+        - division_id
+        - class_id
+        - class_name
+        - division_name
+        - label
+        - role
+      properties:
+        division_id:
+          type: string
+        class_id:
+          type: string
+        class_name:
+          type: string
+        division_name:
+          type: string
+        label:
+          type: string
+        role:
+          type: string
+          enum: [main, secondary]
+
+    TeacherOverviewStat:
+      type: object
+      required: [id, value]
+      properties:
+        id:
+          type: string
+          enum: [students, present, absent, pending_messages]
+        value:
+          type: integer
+
+    TeacherAttendanceSummary:
+      type: object
+      required: [present_pct, present, absent, late]
+      properties:
+        present_pct:
+          type: integer
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+          description: On-leave count for today (maps to leave status)
+
+    ChartPoint:
+      type: object
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
+          type: number
+
+    TeacherAttentionStudent:
+      type: object
+      required: [student_id, display_name, subject_name, issue]
+      properties:
+        student_id:
+          type: string
+        display_name:
+          type: string
+        subject_name:
+          type: string
+        issue:
+          type: string
+          enum: [low_performance, incomplete_work, attendance_concern]
+
+    TeacherScheduleItem:
+      type: object
+      required: [time, subject_name, room]
+      properties:
+        time:
+          type: string
+          example: '08:00'
+        subject_name:
+          type: string
+        room:
+          type: string
+
+    TeacherDashboardAnnouncement:
+      type: object
+      required: [id, title, body, published_at]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        published_at:
+          type: string
+          format: date-time

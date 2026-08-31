@@ -1,18 +1,23 @@
 {
-  "at": "2026-08-28T16:25:00.000Z",
+  "ref_path": "gothamFiles/design/refs/teacher-dashboard-ref.jpg",
+  "ref_hash": "17cc0e423489675d258effced2af57ae067dd92ab792085214bcc15a670ac3c6",
+  "platform": "mobile",
+  "triage": "app-ui",
+  "fidelity": "high",
   "feature": "ad-hoc",
   "screens": [
     {
-      "id": "parent-dashboard",
-      "route": "ParentHomeScreen",
-      "platform": "mobile",
-      "triage": "app-ui",
-      "fidelity": "high",
-      "ref_path": "gothamFiles/design/refs/parent-dashboard-ref.jpg",
-      "ref_hash": "489619384ca20e02fe754c6b47aaa79b7548a9fd49dc6eea4dc74eda72641364",
-      "extract_path": "gothamFiles/.gate/ad-hoc-extract-parent-dashboard.md"
+      "id": "teacher-dashboard",
+      "name": "Teacher Dashboard",
+      "regions": [
+        "header-greeting",
+        "class-selector",
+        "quick-actions",
+        "overview-stats",
+        "analytics-row",
+        "attention-schedule-announcements",
+        "bottom-nav"
+      ]
     }
-  ],
-  "content_assets": [],
-  "reference_fingerprint": "parent-dashboard-v1"
+  ]
 }

@@ -1,7 +1,7 @@
 # ClassSync — Feature List
 
-> Single-school · DPDP-strict · Tower-phased 2026-07-16 (F17 added 2026-07-26; F18–F21 parent home grill 2026-07-29; F22 dropped 2026-08-05 — design change is not a product feature)  
-> **Note:** 23 features (>8) — enterprise ceremony; build by milestone, not all at once. F24 added 2026-08-27 (M4 jackpot). F25 added 2026-08-27 (M3 smart segments).
+> Single-school · DPDP-strict · Tower-phased 2026-07-16 (F17 added 2026-07-26; F18–F21 parent home grill 2026-07-29; F22 dropped 2026-08-05 — design change is not a product feature; **F26 added 2026-08-31** — teacher mobile dashboard, retroactive spec after ad-hoc ship)  
+> **Note:** 24 features (>8) — enterprise ceremony; build by milestone, not all at once. F24 added 2026-08-27 (M4 jackpot). F25 added 2026-08-27 (M3 smart segments).
 
 | ID | Name | Type | Milestone | Risk | Depends | One-line |
 |----|------|------|-----------|------|---------|----------|
@@ -29,6 +29,7 @@
 | F19 | Parent attendance glass calendar | product | M2 | medium | F6 | Month calendar; borders present/leave/absent/unmarked; future bare+tappable; entry to F11 leave |
 | F20 | Exam catalog & marks compare | product | M2 | high | F4,F9 | Admin-named school-year defined exams; subject teacher defined + structured ad-hoc publish; parent modal/compare; ad-hoc auto Marks announce |
 | F21 | Parent announce inbox | product | M2 | medium | F8,F20 | Full announce list (newest first); search; chips All/General/Marks; home teaser via F18 |
+| F26 | Teacher dashboard (mobile) | product | M2 | medium | F3,F4,F6,F7,F8,F9 | Teacher mode home: class selector, today attendance, performance charts, attention list, schedule teaser, quick actions; `GET /v1/teacher/dashboard` |
 
 ## Milestone intent (Tower)
 
@@ -36,7 +37,7 @@
 |-----------|------|
 | **M0** | Cave scaffold (F1) |
 | **M1** | Trust + daily habit: roster, auth, dual-role, attendance, subject chat, class announce, marks publish |
-| **M2** | School ops + parent home: Admin announce, leave, calendar, services, theme (F17), **home briefing (F18), attendance calendar (F19), exam catalog/compare (F20), announce inbox (F21)** |
+| **M2** | School ops + parent home: Admin announce, leave, calendar, services, theme (F17), **home briefing (F18), attendance calendar (F19), exam catalog/compare (F20), announce inbox (F21), teacher dashboard (F26)** |
 | **M3** | Money & transport: fees, **fee reminder segments (F25)**, bus requests |
 | **M4** | AI suite (jackpot): parent progress (F16) then Admin privacy-first copilot (F24); consent/retention NFR + legal review before ship |
 
@@ -74,6 +75,7 @@
 | Ad-hoc marks | subject teacher structured publish (`exam_id` null) → auto Marks announce | F20, F21 |
 | Leave | calendar/range apply (incl. future) → ClassTeacher approve → Admin override | F11, F19 |
 | Parent home | active child → briefing cards → deep-link | F18 |
+| Teacher dashboard | select division → overview + quick actions → deep-link | F26 |
 
 ## Entity surfaces
 
@@ -82,6 +84,7 @@
 | Roster list/search/filter (admin) | F4 | Students, contacts, classes |
 | Child switcher + dashboard shell | F5 | Parent mobile shell |
 | Parent home briefing | F18 | Live compose over F6/F19/F20/F21 |
+| Teacher mobile dashboard | F26 | Aggregate read over F6/F7/F8/F9; default Teacher tab |
 | Attendance mark grid | F6 | ClassTeacher day view |
 | Parent attendance glass calendar | F19 | Month view + leave entry |
 | Chat thread list + message stream | F7 | Teacher + parent |
@@ -96,7 +99,7 @@
 | Role | Can | Cannot | Features |
 |------|-----|--------|----------|
 | Admin | Roster CRUD, linkage, school-wide announce, **staff announce**, **fee-overdue segment announce (F25)**, fee override, **name/order defined exams**, **AI copilot (propose→approve)** | Impersonate parent chat as teacher; copilot auto-execute without approve | F4, F10, **F25**, F14, F20, F24 |
-| Teacher | Mode Teacher; attendance (ClassTeacher); subject chat (assigned); class announce (ClassTeacher); **read admin staff announcements**; **defined + ad-hoc marks publish (TeachingAssignment)** | See other classes' chats; publish school-wide; invent defined-exam names | F6, F7, F8, F9, F10, F20 |
+| Teacher | Mode Teacher; attendance (ClassTeacher); subject chat (assigned); class announce (ClassTeacher); **teacher dashboard home (F26)**; **read admin staff announcements**; **defined + ad-hoc marks publish (TeachingAssignment)** | See other classes' chats; publish school-wide; invent defined-exam names | F6, F7, F8, F9, F10, F20, **F26** |
 | LinkedContact | Mode parent; child switcher; home briefing; calendar; published marks/compare; announce inbox; apply leave (multi-day/future) | Admin APIs; teacher attendance mark; invent exams | F5, F8, F9, F11, F18–F21 |
 
 ## Reporting & analytics

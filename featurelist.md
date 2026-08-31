@@ -47,6 +47,7 @@ Teachers work mainly on the **mobile app**.
 
 ### Class teacher
 
+- **Home dashboard** — today’s class snapshot: attendance, performance, students needing attention, schedule, announcements, quick actions (F26)
 - **Mark today’s attendance** for your main class
 - **Fix a mistake** later — the change is logged and families can be notified again
 - **Send a class announcement** to your class only
@@ -95,7 +96,7 @@ Built for daily life — parents checking a child, teachers marking the day.
 - Welcome / splash and the new warm “glass” look of the app
 - Sign in and password help
 - Parent home, child picker, attendance calendar, announcement inbox, marks, chat, leave, calendar, services, fees, bus, AI helper
-- Teacher attendance, chat, class announcements, marks, leave approval, private notes
+- Teacher **dashboard home**, attendance, chat, class announcements, marks, leave approval, private notes
 - Light / dark appearance
 
 ### On the website (admin)
@@ -121,7 +122,7 @@ The website does **not** get the parent home screens or the phone’s glass visu
 
 1. **Foundation** ✅ — the apps and systems exist and speak English + Malayalam  
 2. **Trust and daily habit** ✅ — sign-in, roles, roster, attendance, chat, class announcements, marks  
-3. **School operations and parent home** 🔄 — office announcements ✅, leave ✅, calendar ✅, glass phone look ✅; **in progress:** services, theme toggle, parent home, attendance calendar, exams, announcement inbox  
+3. **School operations and parent home** 🔄 — office announcements ✅, leave ✅, calendar ✅, glass phone look ✅, **teacher home dashboard (F26) ✅**; **in progress:** services, theme toggle, parent home, attendance calendar, exams, announcement inbox  
 4. **Money and transport** — fees, smart fee reminders (F25), and bus  
 5. **AI helper** — after consent rules are locked in  
 
