@@ -521,11 +521,12 @@ features:
     backend: true
     frontend: true
     demo_approved: false
-    git_committed: false
+    git_committed: true
     notes:
       - "2026-08-31: Retroactive FEATURE_LIST registration after ad-hoc ship from teacher-dashboard-ref.jpg"
       - "Spec gothamFiles/docs/features/F26-teacher-dashboard.md; demo gate pending Bruce I approve"
       - "2026-08-31: f-teacher-dashboard.test.ts 2/2 green (vitest manual — Fox Lock)"
+      - "sub-5.1: commit 4f3acf8 feat(f26)"
 
   - id: F23
     name: Announcement custom groups
