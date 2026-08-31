@@ -11,7 +11,7 @@ Mobile Teacher mode home: aggregated class dashboard with quick actions, charts,
 - [AC 1–13] See PRD acceptance criteria
 - OpenAPI `f26.yaml` documents `GET /v1/teacher/dashboard`
 - Fox `--verify` PASS on teacher dashboard tests
-- Bruce demo *I approve* (pending — shipped ad-hoc 2026-08-31)
+- Bruce demo *I approve* — **2026-08-31** (`gothamFiles/.approvals/F26.demo`)
 
 ## Deliverables
 
@@ -47,5 +47,5 @@ All AC tests green, i18n EN+ML, mobile dashboard default tab, Fox verify PASS, B
 | Mobile screen + nav | shipped |
 | i18n EN + ML | shipped |
 | OpenAPI | this packet |
-| Demo approval | pending |
+| Demo approval | **approved** 2026-08-31 |
 | Real timetable | future feature |

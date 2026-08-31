@@ -1,0 +1,20 @@
+{
+  "verdict": "approved",
+  "schema": 1,
+  "source": "bruce_chat",
+  "feature": "F26",
+  "kind": "demo",
+  "at": "2026-08-31T15:20:00.000Z",
+  "approver": {
+    "id": "1cde9242ec78",
+    "name": "anuj",
+    "email": null,
+    "source": "local",
+    "git_available": true
+  },
+  "notes": "Bruce I approve — teacher mobile dashboard demo",
+  "policy": "bruce",
+  "graph_id": "F26",
+  "node_id": "F26:demo-approve",
+  "node_kind": "deterministic"
+}
