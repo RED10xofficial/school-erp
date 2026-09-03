@@ -1,6 +1,11 @@
 import { listLinkedContactAnnouncements } from '../announcements/announce-store';
-import { listLinkedContactAttendance } from '../attendance/attendance-store';
+import {
+  getTodayStatusForStudent,
+  listLinkedContactAttendance,
+  type AttendanceStatus,
+} from '../attendance/attendance-store';
 import { listLinkedContactMarks } from '../marks/marks-store';
+import type { MarksEntryRecord } from '../marks/marks-store';
 import {
   getStudent,
   getSubject,
@@ -38,10 +43,17 @@ export type DashboardAnnouncementItem = {
   id: string;
   body: string;
   published_at: string;
+  type: 'general' | 'marks';
+};
+
+export type DashboardBriefing = {
+  today_attendance: AttendanceStatus;
+  latest_exam: { label: string; total: number } | null;
 };
 
 export type DashboardPayload = {
   greeting_subtext_ml: string;
+  briefing: DashboardBriefing;
   stats: DashboardStatCard[];
   subject_performance: DashboardChartPoint[];
   recent_tests: DashboardChartPoint[];
@@ -98,6 +110,37 @@ function computeAttendancePct(items: Array<{ status: string }>): number | null {
 
 function studentInAssignment(student: StudentRecord, assignment: TeachingAssignmentRecord) {
   return student.class_id === assignment.class_id && student.division_id === assignment.division_id;
+}
+
+function inferAnnouncementType(title: string, body: string): 'general' | 'marks' {
+  const hay = `${title} ${body}`.toLowerCase();
+  if (/\b(marks?|score|exam|result|grade|assessment)\b/.test(hay)) return 'marks';
+  return 'general';
+}
+
+async function latestPublishedExamTotal(
+  kv: KVNamespace,
+  student: StudentRecord,
+  studentId: string,
+): Promise<{ label: string; total: number } | null> {
+  const assignments = (await listTeachingAssignments(kv)).filter(
+    (a) => isActiveAssignment(a) && studentInAssignment(student, a),
+  );
+
+  const rows: Array<{ score: number; published_at: string }> = [];
+  for (const a of assignments) {
+    const entry = await getJson<MarksEntryRecord>(kv, `${P.entry}${a.id}:${studentId}`);
+    if (entry?.status === 'published' && entry.score != null && entry.published_at) {
+      rows.push({ score: entry.score, published_at: entry.published_at });
+    }
+  }
+  if (rows.length === 0) return null;
+
+  rows.sort((a, b) => b.published_at.localeCompare(a.published_at));
+  const latestAt = rows[0]!.published_at;
+  const batch = rows.filter((r) => r.published_at === latestAt);
+  const total = batch.reduce((sum, r) => sum + r.score, 0);
+  return { label: 'Latest exam', total };
 }
 
 async function recentPublishedTests(
@@ -167,6 +210,14 @@ export async function buildLinkedContactDashboard(
   const recentTests =
     student != null ? await recentPublishedTests(kv, student, activeStudentId) : [];
 
+  const todayAttendance: AttendanceStatus =
+    student != null ? await getTodayStatusForStudent(kv, student) : 'unmarked';
+
+  const latestExam =
+    student != null
+      ? await latestPublishedExamTotal(kv, student, activeStudentId)
+      : null;
+
   const announcementItems: DashboardAnnouncementItem[] =
     announcements.ok && announcements.data
       ? announcements.data
@@ -177,6 +228,7 @@ export async function buildLinkedContactDashboard(
             id: a.id,
             body: a.body.trim() || a.title,
             published_at: a.published_at,
+            type: inferAnnouncementType(a.title, a.body),
           }))
       : [];
 
@@ -185,6 +237,10 @@ export async function buildLinkedContactDashboard(
 
   return {
     greeting_subtext_ml: 'പഠനം ഇന്ന്, വിജയം നാളെ',
+    briefing: {
+      today_attendance: todayAttendance,
+      latest_exam: latestExam,
+    },
     stats: [
       {
         id: 'marks',

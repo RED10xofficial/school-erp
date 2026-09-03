@@ -37,18 +37,17 @@ type ParentHomeScreenProps = {
   onOpenMarks?: () => void;
   onOpenCalendar?: () => void;
   onOpenFees?: () => void;
-  onOpenServices?: () => void;
   onSwitchChild?: () => void;
 };
 
 export function ParentHomeScreen({
   studentId,
   active = true,
+  onOpenAttendance,
   onOpenAnnouncements,
   onOpenMarks,
   onOpenCalendar,
   onOpenFees,
-  onOpenServices,
 }: ParentHomeScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -117,7 +116,11 @@ export function ParentHomeScreen({
         greetingSubtextMl={dashboard.greeting_subtext_ml}
       />
 
-      <DashboardStatRow stats={dashboard.stats} />
+      <DashboardStatRow
+        stats={dashboard.stats}
+        onPressMarks={onOpenMarks}
+        onPressAttendance={onOpenAttendance}
+      />
 
       <DashboardChartsRow
         subjectPerformance={dashboard.subject_performance}
@@ -132,13 +135,13 @@ export function ParentHomeScreen({
       <DashboardAnnouncementsCard
         items={dashboard.announcements}
         onViewAll={onOpenAnnouncements}
+        onItemPress={onOpenAnnouncements}
       />
 
       <DashboardQuickNav
         onTimetable={onOpenCalendar}
         onHomework={onOpenMarks}
         onFees={onOpenFees}
-        onServices={onOpenServices}
       />
       <View style={styles.scrollSpacer} />
     </ScrollView>

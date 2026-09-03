@@ -20,9 +20,14 @@ function relativeTime(iso: string, t: (key: string, opts?: Record<string, unknow
 type DashboardAnnouncementsCardProps = {
   items: DashboardAnnouncementItem[];
   onViewAll?: () => void;
+  onItemPress?: () => void;
 };
 
-export function DashboardAnnouncementsCard({ items, onViewAll }: DashboardAnnouncementsCardProps) {
+export function DashboardAnnouncementsCard({
+  items,
+  onViewAll,
+  onItemPress,
+}: DashboardAnnouncementsCardProps) {
   const { t } = useTranslation();
 
   return (
@@ -54,7 +59,14 @@ export function DashboardAnnouncementsCard({ items, onViewAll }: DashboardAnnoun
 
       {items.length > 0 ? (
         items.map((item) => (
-          <View key={item.id} style={styles.row}>
+          <GlassPressable
+            key={item.id}
+            style={styles.row}
+            haptic="light"
+            onPress={onItemPress}
+            disabled={!onItemPress}
+            accessibilityRole="button"
+          >
             <View style={styles.bullet} />
             <View style={styles.rowText}>
               <Text style={styles.body} numberOfLines={2}>
@@ -62,7 +74,7 @@ export function DashboardAnnouncementsCard({ items, onViewAll }: DashboardAnnoun
               </Text>
               <Text style={styles.time}>{relativeTime(item.published_at, t)}</Text>
             </View>
-          </View>
+          </GlassPressable>
         ))
       ) : (
         <Text style={styles.empty}>{t('parent.dashboard.announcementsEmpty')}</Text>

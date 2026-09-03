@@ -1,14 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { CalendarTabIcon, FeesTabIcon, MarksTabIcon, ServicesTabIcon } from '../TabIcons';
+import { CalendarTabIcon, FeesTabIcon, MarksTabIcon } from '../TabIcons';
 import { GlassPanel } from '../GlassPanel';
 import { GlassPressable } from '../GlassPressable';
 import { colors, radius, spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type QuickNavItem = {
-  id: 'timetable' | 'homework' | 'fees' | 'services';
+  id: 'timetable' | 'homework' | 'fees';
   labelKey: string;
   Icon: typeof CalendarTabIcon;
   onPress?: () => void;
@@ -18,14 +18,12 @@ type DashboardQuickNavProps = {
   onTimetable?: () => void;
   onHomework?: () => void;
   onFees?: () => void;
-  onServices?: () => void;
 };
 
 export function DashboardQuickNav({
   onTimetable,
   onHomework,
   onFees,
-  onServices,
 }: DashboardQuickNavProps) {
   const { t } = useTranslation();
 
@@ -47,12 +45,6 @@ export function DashboardQuickNav({
       labelKey: 'parent.dashboard.quickNav.fees',
       Icon: FeesTabIcon,
       onPress: onFees,
-    },
-    {
-      id: 'services',
-      labelKey: 'parent.dashboard.quickNav.services',
-      Icon: ServicesTabIcon,
-      onPress: onServices,
     },
   ];
 

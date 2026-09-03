@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F18
+current_feature: F19
 
 milestones:
   - id: M0
@@ -491,9 +491,19 @@ features:
     status: pending
     risk: medium
     milestone: M2
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    backend: true
+    frontend: true
+    query_review: true
+    demo_approved: true
     notes:
-      - "2026-08-29: dashboard rebuilt from reference mock — hero, stats, quick nav; AC polish ongoing"
+      - "2026-08-29: dashboard rebuilt from reference mock — hero, stats, quick nav"
+      - "2026-09-03: redesigned to match ref-parent-home.png — full glass dashboard AC 1–6"
+      - "2026-09-03: Bruce demo approved — parent home matches ref layout"
   - id: F19
     name: Parent attendance glass calendar
     type: product

@@ -54,11 +54,18 @@ export type DashboardAnnouncementItem = {
   id: string;
   body: string;
   published_at: string;
+  type: 'general' | 'marks';
+};
+
+export type DashboardBriefing = {
+  today_attendance: 'present' | 'absent' | 'leave' | 'unmarked';
+  latest_exam: { label: string; total: number } | null;
 };
 
 export type DashboardShell = {
   student: LinkedChildSummary;
   greeting_subtext_ml: string;
+  briefing: DashboardBriefing;
   stats: DashboardStatCard[];
   subject_performance: DashboardChartPoint[];
   recent_tests: DashboardChartPoint[];

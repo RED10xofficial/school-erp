@@ -1,4 +1,4 @@
-import { resolveStudentStatus } from '../attendance/attendance-store';
+import { resolveStudentStatus, type AttendanceStatus } from '../attendance/attendance-store';
 import type { ChatMessageRecord, ChatThreadRecord } from '../chat/chat-store';
 import type { MarksEntryRecord } from '../marks/marks-store';
 import { findUserById } from '../auth/user-store';
@@ -202,8 +202,6 @@ async function subjectPerformanceForDivision(
     }
     if (scores.length === 0) continue;
     const avg = Math.round(scores.reduce((s, v) => s + v, 0) / scores.length);
-    const subject = await getSubject(kv, assignment.subject_id);
-    const label = subject?.name.split(' ')[0] ?? subject?.name ?? 'Subject';
     const existing = bySubject.get(assignment.subject_id) ?? [];
     existing.push(avg);
     bySubject.set(assignment.subject_id, existing);

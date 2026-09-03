@@ -71,6 +71,7 @@ export async function getLinkedContactDashboardRoute(
   return c.json({
     student: result.student,
     greeting_subtext_ml: result.greeting_subtext_ml,
+    briefing: result.briefing,
     stats: result.stats,
     subject_performance: result.subject_performance,
     recent_tests: result.recent_tests,

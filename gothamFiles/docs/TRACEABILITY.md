@@ -125,6 +125,12 @@
 | F17 | 1. LinkedContact and Teacher select light or dark in settings | apps/mobile/src/screens/F17-appearance.ui.test.ts | — |
 | F17 | 2. Preference persists locally and restores on launch | apps/mobile/src/lib/appearance-storage.test.ts | — |
 | F17 | 3. Admin web remains light-first | apps/mobile/src/screens/F17-appearance.ui.test.ts | — |
+| F18 | 1. Hero — ClassLink brand, locale flag, time-based greeting with child name, Malayalam subtext. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | GET /v1/linked-contact/dashboard |
+| F18 | 2. KPI row — Marks, Attendance, Study hours stat cards with encouragement subtext. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | GET /v1/linked-contact/dashboard |
+| F18 | 3. Charts row — Subject Performance line chart and Recent Tests bar chart with empty states. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | GET /v1/linked-contact/dashboard |
+| F18 | 4. Insight row — Class rank card and Extra-Curricular activities list. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | GET /v1/linked-contact/dashboard |
+| F18 | 5. Teachers' Announcements — latest 3 with relative time and View all. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | GET /v1/linked-contact/dashboard |
+| F18 | 6. Quick actions — Timetable, Homework, Fee pills deep-link to calendar, marks, fees. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | — |
 | F21 | 1. Full announce list renders newest-first with pagination/scroll. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?cursor=&limit= |
 | F21 | 2. Search by keyword filters announcements. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?q= |
 | F21 | 3. Filter chips: All, General, Marks — filters by announcement type. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?type= |
