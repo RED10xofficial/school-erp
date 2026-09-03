@@ -1,6 +1,6 @@
 version: 3
 
-mode: NEW
+mode: RETROFIT
 
 project:
   name: ClassSync
@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F17
+current_feature: F18
 
 milestones:
   - id: M0
@@ -464,13 +464,27 @@ features:
     milestone: M4
     spike: true
     demo_approved: false
+    notes:
+      - "spike: F24-spike.md — chat-first v1; voice deferred; propose→approve→execute; no names in model"
   - id: F17
     name: Appearance theme switcher
     type: product
-    status: pending
+    status: done
     risk: low
     milestone: M2
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    tests: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "sub-0: Bruce approved 2026-09-02 — intent lock; screen map + execution packet"
+      - "sub-1: f17.yaml — client-local contract; no HTTP paths; TRACEABILITY AC map"
+      - "sub-2–4: ThemeProvider, settings toggle, dark glass palette; mobile tests green"
+      - "sub-5: Bruce demo approved 2026-09-03; feature commit"
   - id: F18
     name: Parent home briefing
     type: product
@@ -519,7 +533,10 @@ features:
     openapi: true
     tests: true
     backend: true
+    query_review: true
+    observability: true
     frontend: true
+    code_review: true
     demo_approved: true
     git_committed: true
     notes:
@@ -560,6 +577,10 @@ notes:
   - "2026-08-05: Bruce — keep current mobile liquid-glass design as-is; do not revert UI residue"
   - "2026-08-05: L3 mobile glass sweep proposed — 4 refs (splash/login/child-select/home); F10.4 paused until direction lock"
 decisions:
+  - date: "2026-09-02"
+    decision: "Milestone-phased delivery — F17 (M2) may proceed before F16 (M4); numeric F-id order is advisory under RETROFIT"
+    reason: "ClassSync ships by milestone (M2 parent/teacher UX before M4 AI); gate cross-feature order downgraded to CONCERN"
+    adr: ""
   - date: "2026-08-15"
     decision: "Tenancy locked off — single-school only; keep multi_tenant: false; do not add tenant_id or multi-school routing in future work"
     reason: "Bruce — not targeting multi-school SaaS; future development stays one school per install"
@@ -670,6 +691,8 @@ design_sweep:
   status: done
   path: gothamFiles/.gate/design-sweep.json
   stage: done
+  approved: true
+  approved_at: "2026-09-03T12:34:36.000Z"
 
 design_sources:
   status: provided

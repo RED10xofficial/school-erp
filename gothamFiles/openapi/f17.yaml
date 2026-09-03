@@ -1,0 +1,9 @@
+openapi: 3.1.0
+info:
+  title: ClassSync — F17 Appearance theme switcher
+  version: 0.1.0
+  description: >
+    Client-local appearance preference (AsyncStorage key appearance:v1).
+    No HTTP endpoints — ACs satisfied by mobile ThemeProvider + settings UI.
+    AC ↔ test mapping in gothamFiles/docs/TRACEABILITY.md.
+paths: {}

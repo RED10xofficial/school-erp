@@ -1,0 +1,74 @@
+import type { Appearance } from '../lib/appearance-parse';
+import { colors as baseColors, glassDark, glassLight } from './tokens';
+
+/** Widened from `as const` tokens so dark remaps type-check. */
+export type ThemeColors = { readonly [K in keyof typeof baseColors]: string };
+
+const lightGlass = {
+  ...glassLight,
+  chipFill: 'rgba(255, 255, 255, 0.45)',
+  chromeHeaderInset: 56,
+  chromeTabInset: 88,
+  chromeLogoutInset: 36,
+  chartTrack: 'rgba(15, 58, 51, 0.10)',
+  edgeBorder: glassLight.edgeBorder,
+  shadow: glassLight.shadow,
+} as const;
+
+export type ThemeGlass = {
+  readonly [K in keyof typeof lightGlass]: (typeof lightGlass)[K] extends number
+    ? number
+    : (typeof lightGlass)[K] extends 'light' | 'dark'
+      ? 'light' | 'dark'
+      : string;
+};
+
+const darkColors: ThemeColors = {
+  ...baseColors,
+  surface: '#141c1f',
+  surfaceWarm: '#12181b',
+  surfaceWarmAlt: '#1a2226',
+  surfaceElevated: '#243035',
+  surfaceSunken: '#0f1416',
+  border: 'rgba(255, 255, 255, 0.12)',
+  text: baseColors.profileSheetText,
+  textMuted: baseColors.profileSheetMuted,
+  textTertiary: '#8b9aab',
+  primaryAccent: baseColors.primaryOnDark,
+  fieldBorder: baseColors.profileSheetInputBorder,
+  fieldPlaceholder: '#8b9aab',
+  overlayScrim: 'rgba(0, 0, 0, 0.65)',
+};
+
+const darkGlass: ThemeGlass = {
+  ...glassDark,
+  tint: 'rgba(30, 39, 54, 0.24)',
+  edgeBorder: 'rgba(255, 255, 255, 0.14)',
+  shadow: 'rgba(0, 0, 0, 0.35)',
+  liquidSpecular: glassDark.liquidSpecular,
+  rimGlow: 'rgba(255, 255, 255, 0.12)',
+};
+
+export type AppThemePalette = {
+  appearance: Appearance;
+  colors: ThemeColors;
+  glass: ThemeGlass;
+  statusBarStyle: 'light' | 'dark';
+};
+
+export function getThemePalette(appearance: Appearance): AppThemePalette {
+  if (appearance === 'dark') {
+    return {
+      appearance,
+      colors: darkColors,
+      glass: darkGlass,
+      statusBarStyle: 'light',
+    };
+  }
+  return {
+    appearance,
+    colors: baseColors,
+    glass: lightGlass,
+    statusBarStyle: 'dark',
+  };
+}

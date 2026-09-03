@@ -100,7 +100,31 @@
 | F13 | 6. Frozen contact cannot opt in → 403 | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
 | F13 | 7. Last seat race — second family waitlisted | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
 | F13 | 8. Admin promotes waitlist when seat frees | apps/api/src/modules/services/f13-services.test.ts | POST /v1/admin/services/{serviceId}/promote-waitlist |
+| F13 | 4. Service payment collection owned by F14; F13 has no payment flows | apps/api/src/modules/services/f13-services.test.ts | POST /v1/linked-contact/services/{serviceId}/opt-in |
+| F13 | 9. fee_amount_paise informational until F14 ships | apps/api/src/modules/services/f13-services.test.ts | POST /v1/admin/services |
 | F13 | 10. Class-scoped audience — eligible vs 403 | apps/api/src/modules/services/f13-services.test.ts | GET/POST /v1/linked-contact/services |
+| F12 | 1. Admin publishes official calendar events visible to LinkedContacts | apps/api/src/modules/calendar/f12-calendar.test.ts | POST /v1/admin/calendar/events |
+| F12 | 2. LinkedContacts see official events; never teacher private notes | apps/api/src/modules/calendar/f12-calendar.test.ts | GET /v1/linked-contact/calendar |
+| F12 | 3. Teacher private notes visible only to that teacher | apps/api/src/modules/calendar/f12-calendar.test.ts | POST /v1/teacher/calendar/notes |
+| F12 | 4. Private notes separate from publish-to-class | apps/api/src/modules/calendar/f12-calendar.test.ts | POST /v1/teacher/calendar/notes |
+| F12 | 5. Publishing requires explicit publish flag | apps/api/src/modules/calendar/f12-calendar.test.ts | POST /v1/admin/calendar/events |
+| F12 | 6. After student leaves class, past events remain as history | apps/api/src/modules/calendar/f12-calendar.test.ts | GET /v1/linked-contact/calendar |
+| F26 | 1. Teacher mode default tab is Dashboard | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 2. Greeting, role label, class selector | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 3. Overview stats: students, attendance, chat threads | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 4. Attendance summary donut + present/absent/leave | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 5. Class performance chart by subject | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 6. Recent assessments chart (latest three) | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 7. Students needing attention (up to three) | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 8. Today schedule from teaching assignments | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 9. Announcements teaser + quick actions | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 10. GET /v1/teacher/dashboard aggregated payload | apps/api/src/modules/teacher/f-teacher-dashboard.test.ts | GET /v1/teacher/dashboard |
+| F26 | 11. EN + ML i18n for dashboard copy | apps/mobile/src/screens/TeacherDashboardScreen.tsx | — |
+| F26 | 12. Switching class refetches dashboard for division | apps/mobile/src/screens/TeacherDashboardScreen.tsx | GET /v1/teacher/dashboard?division_id= |
+| F26 | 13. Secondary-class teacher sees dashboard without CT-only failures | apps/api/src/modules/teacher/f-teacher-dashboard.test.ts | GET /v1/teacher/dashboard |
+| F17 | 1. LinkedContact and Teacher select light or dark in settings | apps/mobile/src/screens/F17-appearance.ui.test.ts | — |
+| F17 | 2. Preference persists locally and restores on launch | apps/mobile/src/lib/appearance-storage.test.ts | — |
+| F17 | 3. Admin web remains light-first | apps/mobile/src/screens/F17-appearance.ui.test.ts | — |
 | F21 | 1. Full announce list renders newest-first with pagination/scroll. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?cursor=&limit= |
 | F21 | 2. Search by keyword filters announcements. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?q= |
 | F21 | 3. Filter chips: All, General, Marks — filters by announcement type. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?type= |

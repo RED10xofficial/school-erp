@@ -2,7 +2,9 @@ import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
-import { glass, radius as radiusTokens, colors } from '../theme/tokens';
+import { useAppTheme } from '../theme/ThemeProvider';
+import type { ThemeGlass } from '../theme/theme-palettes';
+import { radius as radiusTokens } from '../theme/tokens';
 
 export type GlassSurfaceVariant = 'panel' | 'chrome' | 'field' | 'chip';
 
@@ -17,7 +19,7 @@ type GlassSurfaceProps = Pick<ViewProps, 'accessibilityRole' | 'accessibilityLiv
   contentStyle?: StyleProp<ViewStyle>;
 };
 
-function fillForVariant(variant: GlassSurfaceVariant) {
+function fillForVariant(variant: GlassSurfaceVariant, glass: ThemeGlass) {
   switch (variant) {
     case 'chrome':
       return Platform.OS === 'ios' ? glass.chromeFill : glass.chromeFillAndroid;
@@ -30,10 +32,10 @@ function fillForVariant(variant: GlassSurfaceVariant) {
   }
 }
 
-function blurIntensityForVariant(variant: GlassSurfaceVariant) {
+function blurIntensityForVariant(variant: GlassSurfaceVariant, baseIntensity: number) {
   if (Platform.OS === 'ios') {
     if (variant === 'panel') return 52;
-    return variant === 'field' || variant === 'chip' ? 28 : glass.blurIntensity;
+    return variant === 'field' || variant === 'chip' ? 28 : baseIntensity;
   }
   if (variant === 'panel') return 48;
   return variant === 'field' || variant === 'chip' ? 24 : 36;
@@ -52,8 +54,10 @@ export function GlassSurface({
   accessibilityLiveRegion,
   accessibilityLabel,
 }: GlassSurfaceProps) {
-  const intensity = blurIntensityForVariant(variant);
-  const fill = fillForVariant(variant);
+  const { colors, glass } = useAppTheme();
+  const intensity = blurIntensityForVariant(variant, glass.blurIntensity);
+  const fill = fillForVariant(variant, glass);
+  const edgeBorder = glass.edgeBorder ?? 'rgba(255, 255, 255, 0.92)';
 
   return (
     <View
@@ -84,8 +88,21 @@ export function GlassSurface({
       ) : null}
       {liquid ? (
         <>
-          <View pointerEvents="none" style={[styles.specularBand, { borderTopLeftRadius: borderRadius, borderTopRightRadius: borderRadius }]} />
-          <View pointerEvents="none" style={styles.liquidSheen} />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.specularBand,
+              {
+                borderTopLeftRadius: borderRadius,
+                borderTopRightRadius: borderRadius,
+                backgroundColor: glass.chromeShine,
+              },
+            ]}
+          />
+          <View
+            pointerEvents="none"
+            style={[styles.liquidSheen, { backgroundColor: glass.liquidSpecular }]}
+          />
         </>
       ) : null}
       {variant === 'panel' ? (
@@ -94,14 +111,21 @@ export function GlassSurface({
             pointerEvents="none"
             style={[
               styles.rimTop,
-              { borderTopLeftRadius: borderRadius, borderTopRightRadius: borderRadius },
+              {
+                borderTopLeftRadius: borderRadius,
+                borderTopRightRadius: borderRadius,
+                backgroundColor: glass.chromeShine,
+              },
             ]}
           />
           <View
             pointerEvents="none"
             style={[
               styles.rimLeft,
-              { borderTopLeftRadius: borderRadius, borderBottomLeftRadius: borderRadius },
+              {
+                borderTopLeftRadius: borderRadius,
+                borderBottomLeftRadius: borderRadius,
+              },
             ]}
           />
         </>
@@ -109,8 +133,11 @@ export function GlassSurface({
       <View
         pointerEvents="none"
         style={[
-          variant === 'field' ? styles.fieldBorder : styles.hairlineBorder,
+          styles.borderBase,
           { borderRadius },
+          variant === 'field'
+            ? { borderWidth: 1, borderColor: colors.fieldBorder }
+            : { borderWidth: 2, borderColor: edgeBorder },
         ]}
       />
       {children ? (
@@ -128,8 +155,9 @@ export function GlassBackdrop({
   variant?: GlassSurfaceVariant;
   style?: StyleProp<ViewStyle>;
 }) {
-  const intensity = blurIntensityForVariant(variant);
-  const fill = fillForVariant(variant);
+  const { glass } = useAppTheme();
+  const intensity = blurIntensityForVariant(variant, glass.blurIntensity);
+  const fill = fillForVariant(variant, glass);
 
   return (
     <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
@@ -167,7 +195,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: glass.chromeShine,
     opacity: 0.65,
   },
   liquidSheen: {
@@ -176,7 +203,6 @@ const styles = StyleSheet.create({
     left: '8%',
     right: '8%',
     height: '38%',
-    backgroundColor: glass.liquidSpecular,
     borderBottomLeftRadius: 9999,
     borderBottomRightRadius: 9999,
   },
@@ -186,7 +212,6 @@ const styles = StyleSheet.create({
     left: 8,
     right: 8,
     height: 3,
-    backgroundColor: glass.chromeShine,
   },
   rimLeft: {
     position: 'absolute',
@@ -196,14 +221,7 @@ const styles = StyleSheet.create({
     width: 2,
     backgroundColor: 'rgba(255, 255, 255, 0.55)',
   },
-  hairlineBorder: {
+  borderBase: {
     ...StyleSheet.absoluteFillObject,
-    borderWidth: 2,
-    borderColor: glass.edgeBorder,
-  },
-  fieldBorder: {
-    ...StyleSheet.absoluteFillObject,
-    borderWidth: 1,
-    borderColor: colors.fieldBorder,
   },
 });

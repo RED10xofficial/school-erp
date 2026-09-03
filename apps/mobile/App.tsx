@@ -30,6 +30,7 @@ import { GlassShellFrame } from './src/components/GlassShellFrame';
 import { MobileAmbientBackground } from './src/components/MobileAmbientBackground';
 import { preloadLiquidGlassArt } from './src/assets/preload';
 import { colors, spacing } from './src/theme/tokens';
+import { ThemeProvider, useAppTheme } from './src/theme/ThemeProvider';
 import { glassScrollInsets } from './src/theme/glassInsets';
 import { fonts } from './src/theme/typography';
 
@@ -48,13 +49,16 @@ const BOOTSTRAP_MS = 10_000;
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AppRoot />
+      <ThemeProvider>
+        <AppRoot />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
 function AppRoot() {
   const { t } = useTranslation();
+  const { statusBarStyle: shellStatusBar } = useAppTheme();
   const [fontsLoaded, fontError] = useFonts({
     IBMPlexSans_400Regular,
     IBMPlexSans_600SemiBold,
@@ -158,7 +162,7 @@ function AppRoot() {
             </View>
           </GlassShellFrame>
         </MobileAmbientBackground>
-        <StatusBar style="dark" />
+        <StatusBar style={shellStatusBar} />
       </View>
     );
   }
@@ -176,7 +180,7 @@ function AppRoot() {
         ) : (
           <TeacherShell user={user} onLogout={handleLogout} />
         )}
-        <StatusBar style="dark" />
+        <StatusBar style={shellStatusBar} />
       </View>
     );
   }

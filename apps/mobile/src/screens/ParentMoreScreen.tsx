@@ -1,10 +1,12 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { AppearanceToggle } from '../components/AppearanceToggle';
 import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
+import { useAppTheme } from '../theme/ThemeProvider';
+import { spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type ParentMoreScreenProps = {
@@ -23,6 +25,7 @@ export function ParentMoreScreen({
   onOpenServices,
 }: ParentMoreScreenProps) {
   const { t } = useTranslation();
+  const { colors } = useAppTheme();
 
   return (
     <ScrollView
@@ -32,7 +35,13 @@ export function ParentMoreScreen({
       nestedScrollEnabled
     >
       <View style={styles.stack}>
-        <Text style={styles.title}>{t('parent.tab.settings')}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('parent.tab.settings')}</Text>
+
+        <GlassPanel style={styles.appearancePanel}>
+          <View style={styles.appearanceInner}>
+            <AppearanceToggle />
+          </View>
+        </GlassPanel>
 
         <GlassPanel style={styles.row}>
           <GlassPressable
@@ -41,8 +50,8 @@ export function ParentMoreScreen({
             accessibilityRole="button"
             style={styles.rowHit}
           >
-            <Text style={styles.rowLabel}>{t('parent.announce.title')}</Text>
-            <Text style={styles.chevron}>›</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.announce.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
           </GlassPressable>
         </GlassPanel>
 
@@ -53,8 +62,8 @@ export function ParentMoreScreen({
             accessibilityRole="button"
             style={styles.rowHit}
           >
-            <Text style={styles.rowLabel}>{t('parent.calendar.title')}</Text>
-            <Text style={styles.chevron}>›</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.calendar.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
           </GlassPressable>
         </GlassPanel>
 
@@ -65,8 +74,8 @@ export function ParentMoreScreen({
             accessibilityRole="button"
             style={styles.rowHit}
           >
-            <Text style={styles.rowLabel}>{t('parent.leave.title')}</Text>
-            <Text style={styles.chevron}>›</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.leave.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
           </GlassPressable>
         </GlassPanel>
 
@@ -77,8 +86,8 @@ export function ParentMoreScreen({
             accessibilityRole="button"
             style={styles.rowHit}
           >
-            <Text style={styles.rowLabel}>{t('parent.services.title')}</Text>
-            <Text style={styles.chevron}>›</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.services.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
           </GlassPressable>
         </GlassPanel>
 
@@ -92,7 +101,7 @@ export function ParentMoreScreen({
             accessibilityLabel={t('auth.logout')}
             style={styles.rowHit}
           >
-            <Text style={styles.logoutLabel}>{t('auth.logout')}</Text>
+            <Text style={[styles.logoutLabel, { color: colors.error }]}>{t('auth.logout')}</Text>
           </GlassPressable>
         </GlassPanel>
       </View>
@@ -107,8 +116,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.text,
   },
+  appearancePanel: { padding: 0, overflow: 'hidden' },
+  appearanceInner: { padding: spacing.lg },
   row: { padding: 0, overflow: 'hidden' },
   rowHit: {
     flexDirection: 'row',
@@ -120,16 +130,13 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.text,
   },
   logoutLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.error,
   },
   chevron: {
     fontSize: typeScale.title,
     fontFamily: fonts.regular,
-    color: colors.textMuted,
   },
 });

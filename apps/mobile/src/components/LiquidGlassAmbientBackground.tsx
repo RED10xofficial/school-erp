@@ -1,26 +1,53 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { colors, glassLight } from '../theme/tokens';
+import { useAppTheme } from '../theme/ThemeProvider';
 
 type LiquidGlassAmbientBackgroundProps = {
   children: ReactNode;
 };
 
-/** Cream + teal blobs — fill behind glass, no photo. */
+/** Cream or dark teal blobs — fill behind glass, no photo. */
 export function LiquidGlassWash() {
   const { width, height } = useWindowDimensions();
+  const { colors, glass } = useAppTheme();
 
   return (
     <View pointerEvents="none" style={[styles.wash, { backgroundColor: colors.surfaceWarm }]}>
-      <View style={[styles.blob, styles.blobLarge]} />
-      <View style={[styles.blob, styles.blobMedium]} />
       <View
         style={[
           styles.blob,
-          styles.blobBottom,
-          { right: Math.max(0, width * 0.04) },
-          { bottom: -glassLight.ambientBlobMedium * 0.34 + (height - 700) * 0.02 },
+          {
+            width: glass.ambientBlobLarge,
+            height: glass.ambientBlobLarge,
+            top: -glass.ambientBlobLarge * 0.35,
+            left: -glass.ambientBlobLarge * 0.25,
+            backgroundColor: glass.ambientPrimary,
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.blob,
+          {
+            width: glass.ambientBlobMedium,
+            height: glass.ambientBlobMedium,
+            top: '35%',
+            left: -glass.ambientBlobMedium * 0.35,
+            backgroundColor: glass.ambientSecondary,
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.blob,
+          {
+            width: glass.ambientBlobMedium,
+            height: glass.ambientBlobMedium,
+            right: Math.max(0, width * 0.04),
+            bottom: -glass.ambientBlobMedium * 0.34 + (height - 700) * 0.02,
+            backgroundColor: glass.ambientPrimary,
+          },
         ]}
       />
     </View>
@@ -28,8 +55,10 @@ export function LiquidGlassWash() {
 }
 
 export function LiquidGlassAmbientBackground({ children }: LiquidGlassAmbientBackgroundProps) {
+  const { colors } = useAppTheme();
+
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: colors.surfaceWarm }]}>
       <LiquidGlassWash />
       <View style={styles.foreground}>{children}</View>
     </View>
@@ -39,7 +68,6 @@ export function LiquidGlassAmbientBackground({ children }: LiquidGlassAmbientBac
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.surfaceWarm,
   },
   wash: {
     ...StyleSheet.absoluteFillObject,
@@ -51,26 +79,5 @@ const styles = StyleSheet.create({
   blob: {
     position: 'absolute',
     borderRadius: 9999,
-  },
-  blobLarge: {
-    width: glassLight.ambientBlobLarge,
-    height: glassLight.ambientBlobLarge,
-    top: -glassLight.ambientBlobLarge * 0.35,
-    left: -glassLight.ambientBlobLarge * 0.25,
-    backgroundColor: glassLight.ambientPrimary,
-  },
-  blobMedium: {
-    width: glassLight.ambientBlobMedium,
-    height: glassLight.ambientBlobMedium,
-    top: '35%',
-    left: -glassLight.ambientBlobMedium * 0.35,
-    backgroundColor: glassLight.ambientSecondary,
-  },
-  blobBottom: {
-    width: glassLight.ambientBlobMedium,
-    height: glassLight.ambientBlobMedium,
-    bottom: -glassLight.ambientBlobMedium * 0.34,
-    right: '10%',
-    backgroundColor: glassLight.ambientPrimary,
   },
 });
