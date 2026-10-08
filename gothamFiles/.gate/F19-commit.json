@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-08T15:39:31.342Z",
+  "feature": "F19",
+  "sha": "c75a99e",
+  "header": "feat(f19): add f19",
+  "message": "feat(f19): add f19\n\nFeature: F19\nTitle: F19\nAlfred: feature commit gate\n\nRefs: F19",
+  "files": [
+    "CHANGELOG.md",
+    "ROADMAP.md",
+    "apps/api/src/modules/attendance/attendance-store.ts",
+    "apps/api/src/modules/attendance/f6-attendance.test.ts",
+    "apps/api/src/modules/attendance/routes.ts",
+    "apps/mobile/src/components/AttendanceMonthCalendar.tsx",
+    "apps/mobile/src/lib/api.ts",
+    "apps/mobile/src/screens/ParentAttendanceScreen.tsx",
+    "apps/mobile/src/screens/ParentLeaveApplyScreen.tsx",
+    "apps/mobile/src/screens/ParentShell.tsx",
+    "gothamFiles/.approvals/F19.demo",
+    "gothamFiles/design/F19/screen-map.md",
+    "gothamFiles/docs/FEATURE_LIST.md",
+    "gothamFiles/docs/OBSERVABILITY.md",
+    "gothamFiles/docs/TRACEABILITY.md",
+    "gothamFiles/docs/features/F19-parent-attendance-calendar.execution.md",
+    "gothamFiles/docs/features/F19-parent-attendance-calendar.md",
+    "gothamFiles/docs/reflect-back/F19-reflect-back.md",
+    "gothamFiles/openapi/f19.yaml",
+    "gothamFiles/openapi/f6.yaml",
+    "packages/i18n/src/locales/en/common.json",
+    "project-status.yml"
+  ],
+  "docs_validated": true
+}
