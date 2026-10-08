@@ -10,7 +10,8 @@ As a LinkedContact, I want a month calendar showing my child's attendance with c
 4. Month navigation (prev/next) works smoothly.
 
 ## Screens
-- mobile/parent-attendance-calendar → month view · AC: 1–4
+- mobile/parent-attendance-calendar → `ParentAttendance` tab · `MonthCalendarHeader`, `AttendanceMonthGrid`, `AttendanceDayCell`, `GlassPanel`, `GlassPressable` · AC: 1–4
+- mobile/parent-attendance-calendar → future day tap → `ParentLeaveApply` (F11) with prefilled dates · AC: 3
 
 ## Edge Cases & Error States
 - [edge case] Month with no attendance data → all cells unmarked/gray

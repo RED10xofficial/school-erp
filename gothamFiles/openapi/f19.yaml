@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: ClassSync — F19 Parent attendance calendar
+  version: 0.1.0
+  description: >
+    Month calendar for LinkedContact active child. Extends F6 attendance summary
+    with optional month=YYYY-MM query. Pending leave (F11) is not leave status
+    until approved. AC ↔ TRACEABILITY.md.
+paths:
+  /v1/linked-contact/attendance:
+    get:
+      summary: Attendance summary or month calendar for active child
+      operationId: getLinkedContactAttendanceF19
+      x-ac-ids: ['1', '2', '4']
+      tags: [attendance, linked-contact]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: month
+          in: query
+          required: false
+          description: >
+            When set (YYYY-MM), returns every calendar day in that month with
+            status for the active child. Omit for legacy recent-days list (F6).
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}$'
+            example: '2026-09'
+        - name: limit
+          in: query
+          required: false
+          description: Recent days when month omitted (F6 default 30)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 60
+            default: 30
+      responses:
+        '200':
+          description: Recent list (no month) or full month grid (month set)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: './f6.yaml#/components/schemas/LinkedContactAttendancePage'
+                  - $ref: '#/components/schemas/LinkedContactAttendanceMonthPage'
+        '400':
+          description: Invalid month format
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '401':
+          $ref: './f1.yaml#/components/responses/Unauthorized'
+        '403':
+          description: Not LinkedContact mode, frozen student, or no access
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+        '404':
+          description: Active child not set
+          content:
+            application/json:
+              schema:
+                $ref: './f1.yaml#/components/schemas/Error'
+
+components:
+  schemas:
+    LinkedContactAttendanceMonthPage:
+      type: object
+      required: [student, month, items]
+      properties:
+        student:
+          $ref: './f5.yaml#/components/schemas/LinkedChildSummary'
+        month:
+          type: string
+          pattern: '^\d{4}-\d{2}$'
+          description: Requested calendar month (UTC date boundaries)
+        items:
+          type: array
+          description: One row per day in month (1..last), ascending by date
+          items:
+            $ref: './f6.yaml#/components/schemas/AttendanceDayRow'

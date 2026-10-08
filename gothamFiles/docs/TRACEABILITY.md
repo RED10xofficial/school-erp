@@ -131,6 +131,10 @@
 | F18 | 4. Insight row — Class rank card and Extra-Curricular activities list. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | GET /v1/linked-contact/dashboard |
 | F18 | 5. Teachers' Announcements — latest 3 with relative time and View all. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | GET /v1/linked-contact/dashboard |
 | F18 | 6. Quick actions — Timetable, Homework, Fee pills deep-link to calendar, marks, fees. | apps/mobile/src/screens/F18-parent-home.ui.test.ts | — |
+| F19 | 1. Month calendar renders with date cells color-bordered by attendance status. | apps/mobile/src/components/AttendanceMonthCalendar.tsx | GET /v1/linked-contact/attendance?month= |
+| F19 | 2. Past dates show present (green), absent (red), leave (amber), unmarked (gray). | apps/api/src/modules/attendance/f6-attendance.test.ts | GET /v1/linked-contact/attendance?month= |
+| F19 | 3. Future dates are bare but tappable — tapping opens F11 leave application flow with date prefilled. | apps/mobile/src/screens/ParentShell.tsx | POST /v1/linked-contact/leave-applications |
+| F19 | 4. Month navigation (prev/next) works smoothly. | apps/mobile/src/components/AttendanceMonthCalendar.tsx | GET /v1/linked-contact/attendance?month= |
 | F21 | 1. Full announce list renders newest-first with pagination/scroll. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?cursor=&limit= |
 | F21 | 2. Search by keyword filters announcements. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?q= |
 | F21 | 3. Filter chips: All, General, Marks — filters by announcement type. | apps/api/src/modules/announcements/f21-parent-announce-inbox.test.ts | GET /v1/linked-contact/announcements?type= |

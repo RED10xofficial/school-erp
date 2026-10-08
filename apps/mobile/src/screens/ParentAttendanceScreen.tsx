@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
@@ -9,21 +9,23 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AttendanceMonthCalendar } from '../components/AttendanceMonthCalendar';
 import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
 import { SkeletonList } from '../components/SkeletonBlock';
 import { useCachedFetch } from '../hooks/useCachedFetch';
-import type { LinkedChildSummary, LinkedContactAttendancePage } from '../lib/api';
-import { getLinkedContactAttendanceMobile } from '../lib/api';
+import type { LinkedChildSummary, LinkedContactAttendanceMonthPage } from '../lib/api';
+import { getLinkedContactAttendanceMonthMobile } from '../lib/api';
+import { localDateToIso, todayIsoLocal } from '../lib/dates';
 import { parentCacheKey } from '../lib/screen-cache';
 import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../theme/tokens';
+import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 type AttendanceCache = {
   frozen: boolean;
-  data: LinkedContactAttendancePage | null;
+  data: LinkedContactAttendanceMonthPage | null;
 };
 
 type ParentAttendanceScreenProps = {
@@ -31,26 +33,11 @@ type ParentAttendanceScreenProps = {
   studentId?: string;
   active?: boolean;
   onBack?: () => void;
+  onApplyLeave?: (startDate: string, endDate: string) => void;
 };
 
-function statusStyle(status: string) {
-  if (status === 'present') {
-    return { badge: styles.badgePresent, text: colors.success };
-  }
-  if (status === 'absent') {
-    return { badge: styles.badgeAbsent, text: colors.error };
-  }
-  if (status === 'leave') {
-    return { badge: styles.badgeLeave, text: colors.warning };
-  }
-  return { badge: styles.badgeUnmarked, text: colors.textMuted };
-}
-
-function statusLabel(status: string, t: (key: string) => string) {
-  if (status === 'present') return t('teacher.attendance.status.present');
-  if (status === 'absent') return t('teacher.attendance.status.absent');
-  if (status === 'leave') return t('teacher.attendance.status.leave');
-  return t('teacher.attendance.status.unmarked');
+function currentMonthIso(): string {
+  return localDateToIso(new Date()).slice(0, 7);
 }
 
 export function ParentAttendanceScreen({
@@ -58,21 +45,24 @@ export function ParentAttendanceScreen({
   studentId,
   active = true,
   onBack,
+  onApplyLeave,
 }: ParentAttendanceScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const [month, setMonth] = useState(currentMonthIso);
+  const todayIso = todayIsoLocal();
 
   const fetcher = useCallback(async (): Promise<AttendanceCache> => {
     const token = await getSessionToken();
     if (!token) throw new Error('auth');
-    const result = await getLinkedContactAttendanceMobile(token);
+    const result = await getLinkedContactAttendanceMonthMobile(token, month);
     if (result.status === 403) return { frozen: true, data: null };
     if (!result.ok) throw new Error('load');
-    return { frozen: false, data: result.body as LinkedContactAttendancePage };
-  }, []);
+    return { frozen: false, data: result.body as LinkedContactAttendanceMonthPage };
+  }, [month]);
 
   const { data: cache, loading, refreshing, error, refresh } = useCachedFetch({
-    cacheKey: parentCacheKey('attendance', studentId),
+    cacheKey: parentCacheKey('attendance-month', `${studentId}:${month}`),
     fetcher,
     active,
     enabled: Boolean(studentId),
@@ -80,7 +70,6 @@ export function ParentAttendanceScreen({
 
   const frozen = cache?.frozen ?? false;
   const data = cache?.data ?? null;
-  const todayIso = new Date().toISOString().slice(0, 10);
 
   return (
     <View style={styles.root}>
@@ -123,31 +112,21 @@ export function ParentAttendanceScreen({
           ) : null}
 
           {loading ? (
-            <SkeletonList count={4} />
+            <SkeletonList count={1} />
           ) : frozen ? (
             <GlassPanel style={styles.banner}>
               <Text style={styles.warningText}>{t('parent.attendance.frozen')}</Text>
             </GlassPanel>
           ) : !data ? (
             <Text style={styles.empty}>{t('parent.error.load')}</Text>
-          ) : data.items.length === 0 ? (
-            <Text style={styles.empty}>{t('parent.attendance.empty')}</Text>
           ) : (
-            data.items.map((row) => {
-              const tone = statusStyle(row.status);
-              return (
-                <GlassPanel key={row.date} style={styles.card}>
-                  <Text style={styles.rowDate}>
-                    {row.date === todayIso ? t('parent.attendance.today') : row.date}
-                  </Text>
-                  <View style={[styles.badge, tone.badge]}>
-                    <Text style={[styles.badgeLabel, { color: tone.text }]}>
-                      {statusLabel(row.status, t)}
-                    </Text>
-                  </View>
-                </GlassPanel>
-              );
-            })
+            <AttendanceMonthCalendar
+              month={month}
+              items={data.items}
+              todayIso={todayIso}
+              onMonthChange={setMonth}
+              onFutureDayPress={(date) => onApplyLeave?.(date, date)}
+            />
           )}
         </View>
       </ScrollView>
@@ -198,31 +177,5 @@ const styles = StyleSheet.create({
     fontSize: typeScale.input,
     textAlign: 'center',
     paddingVertical: spacing.lg,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  rowDate: {
-    flex: 1,
-    fontSize: typeScale.input,
-    fontFamily: fonts.semibold,
-    color: colors.text,
-  },
-  badge: {
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 4,
-  },
-  badgePresent: { backgroundColor: colors.successMuted },
-  badgeAbsent: { backgroundColor: colors.errorMuted },
-  badgeLeave: { backgroundColor: colors.warningMuted },
-  badgeUnmarked: { backgroundColor: colors.primaryMuted },
-  badgeLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: typeScale.caption,
   },
 });

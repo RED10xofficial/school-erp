@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "verdict": "approved",
+  "source": "fox",
+  "feature": "F19",
+  "kind": "demo",
+  "at": "2026-10-08T15:21:58.769Z",
+  "approver": {
+    "id": "1cde9242ec78",
+    "name": "anuj",
+    "email": null,
+    "source": "local",
+    "git_available": true
+  },
+  "notes": "Parent attendance month calendar + leave prefill from future day",
+  "policy": "bruce"
+}

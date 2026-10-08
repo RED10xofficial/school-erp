@@ -147,6 +147,12 @@ export type LinkedContactAttendancePage = {
   next_cursor: string | null;
 };
 
+export type LinkedContactAttendanceMonthPage = {
+  student: LinkedChildSummary;
+  month: string;
+  items: Array<{ date: string; status: AttendanceStatus; label: string }>;
+};
+
 export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
 export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
 
@@ -290,6 +296,14 @@ export async function patchTeacherAttendanceMobile(
 
 export async function getLinkedContactAttendanceMobile(token: string) {
   return apiFetch('/v1/linked-contact/attendance', { method: 'GET' }, token);
+}
+
+export async function getLinkedContactAttendanceMonthMobile(token: string, month: string) {
+  return apiFetch(
+    `/v1/linked-contact/attendance?month=${encodeURIComponent(month)}`,
+    { method: 'GET' },
+    token,
+  );
 }
 
 export type ChatThread = {

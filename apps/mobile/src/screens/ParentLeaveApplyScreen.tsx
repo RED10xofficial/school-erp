@@ -23,18 +23,26 @@ type ParentLeaveApplyScreenProps = {
   onBack: () => void;
   onSaved: () => void;
   editApplication?: LeaveApplication | null;
+  initialStartDate?: string;
+  initialEndDate?: string;
 };
 
 export function ParentLeaveApplyScreen({
   onBack,
   onSaved,
   editApplication = null,
+  initialStartDate,
+  initialEndDate,
 }: ParentLeaveApplyScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const isEdit = editApplication != null;
-  const [startDate, setStartDate] = useState(editApplication?.start_date ?? todayIsoLocal());
-  const [endDate, setEndDate] = useState(editApplication?.end_date ?? todayIsoLocal());
+  const [startDate, setStartDate] = useState(
+    editApplication?.start_date ?? initialStartDate ?? todayIsoLocal(),
+  );
+  const [endDate, setEndDate] = useState(
+    editApplication?.end_date ?? initialEndDate ?? todayIsoLocal(),
+  );
   const [reason, setReason] = useState(editApplication?.reason ?? '');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

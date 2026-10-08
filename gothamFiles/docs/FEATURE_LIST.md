@@ -23,7 +23,7 @@
 | F25 | Smart announcement segments | product | M3 | medium | F10,F14 | Dynamic audiences (v1: overdue fees) → one-click parent reminders; preview counts; F14 fees CTA |
 | F15 | Bus roster & requests | product | M3 | medium | F4 | Bus-enrolled only: route/stop/status; request bus/route/stop; Admin approve; **no live GPS** |
 | F16 | AI progress assistant | product | M4 | high | F5,F6,F9,F20 | Parent-invoked AI; PrimaryGuardian AI consent; no names/IDs to provider; scrubbed generic signals |
-| F24 | Admin AI copilot | product | M4 | high | F2,F3,F4,F10,F16 | Admin web voice+chat copilot; on-device STT/intent; proposal→approve→execute; no names in model; F10 draft v1 |
+| F24 | Admin AI copilot | product | M4 | high | F2,F3,F4,F10,F16 | Admin web voice+chat copilot; on-device STT/intent; proposal→approve→execute; no names in model; F10 draft v1; **spike: F24-spike.md** |
 | F17 | Appearance theme switcher | product | M2 | low | F5 | User-selectable **light / dark** on mobile (persist); default light; dark remapped alternate; admin web light-first |
 | F18 | Parent home briefing | product | M2 | medium | F5,F6,F19,F20,F21 | Compose live home: today attendance, defined-exam marks total, latest 3 announces; taps deep-link; no hollow homework/timetable until teacher publish exists; layouts on F5 shell |
 | F19 | Parent attendance glass calendar | product | M2 | medium | F6 | Month calendar; borders present/leave/absent/unmarked; future bare+tappable; entry to F11 leave |

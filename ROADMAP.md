@@ -25,12 +25,12 @@
 - [x] **F11** Leave applications — demo approved 2026-08-28
 - [x] **F12** School calendar & teacher notes — demo approved 2026-08-28
 - [x] **F13** Extra services opt-in — demo approved 2026-08-29
+- [x] **F19** Parent attendance glass calendar — demo approved 2026-10-08
 
 ## In progress (M2)
 
 - [ ] **F17** Appearance theme switcher — tokens ready; user toggle not shipped
 - [ ] **F18** Parent home briefing — dashboard rebuilt; AC polish ongoing
-- [ ] **F19** Parent attendance glass calendar — list exists; calendar UX incomplete
 - [ ] **F20** Exam catalog & marks compare — not started
 - [ ] **F21** Parent announce inbox — list shipped; search + filter chips pending
 
@@ -47,4 +47,4 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 ---
 
-PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders. Last synced **2026-08-29**.
+PRDs and demos proceed **milestone-by-milestone** unless Bruce reorders. Last synced **2026-10-08**.

@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 
 import type { Env } from '../../env';
-import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
+import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
 import {
   findLinkedContactByUserId,
@@ -18,6 +18,8 @@ import {
   getAdminStudentAttendanceHistory,
   getTeacherAttendanceSheet,
   listLinkedContactAttendance,
+  listLinkedContactAttendanceMonth,
+  isValidAttendanceMonth,
   patchTeacherAttendanceMark,
   submitTeacherAttendanceDay,
   type AttendanceMarkStatus,
@@ -148,32 +150,97 @@ export async function patchTeacherAttendanceRoute(
 export async function getLinkedContactAttendanceRoute(
   c: Context<{ Bindings: Env; Variables: AuthVars }>,
 ) {
+  const start = Date.now();
+  const month = c.req.query('month')?.trim();
+  if (month && !isValidAttendanceMonth(month)) {
+    logFeatureError(c, FEATURE, 'month_calendar', 'INVALID_MONTH', { month });
+    return c.json(err('VALIDATION_ERROR', 'month must be YYYY-MM'), 400);
+  }
+
   const activeStudentId = c.get('session').activeStudentId ?? null;
   if (!activeStudentId) {
     const lc = await findLinkedContactByUserId(c.env.KV, c.get('userId'));
     if (lc) {
       const selectable = await selectableStudentIdsForContact(c.env.KV, lc.id);
       if (selectable.length === 0 && (await hasLinkedStudentsForContact(c.env.KV, lc.id))) {
+        logAuthFailure(c, 'FROZEN', 'attendance month_calendar');
         return c.json(err('FORBIDDEN', 'Student access is frozen'), 403);
       }
     }
+    logFeatureError(c, FEATURE, month ? 'month_calendar' : 'list_parent', 'NO_ACTIVE_CHILD');
     return c.json(err('NOT_FOUND', 'Active child not set'), 404);
   }
 
   const view = await linkedContactStudentView(c.env.KV, c.get('userId'), activeStudentId);
   if (!view.ok) {
-    if (view.code === 'FROZEN') return c.json(err('FORBIDDEN', 'Student access is frozen'), 403);
-    if (view.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Student not found'), 404);
+    if (view.code === 'FROZEN') {
+      logAuthFailure(c, 'FROZEN', month ? 'attendance month_calendar' : 'attendance list_parent');
+      return c.json(err('FORBIDDEN', 'Student access is frozen'), 403);
+    }
+    if (view.code === 'NOT_FOUND') {
+      logFeatureError(c, FEATURE, month ? 'month_calendar' : 'list_parent', view.code, {
+        student_id: activeStudentId,
+      });
+      return c.json(err('NOT_FOUND', 'Student not found'), 404);
+    }
+    logAuthFailure(c, view.code, month ? 'attendance month_calendar' : 'attendance list_parent');
     return c.json(err('FORBIDDEN', 'Not linked to this student'), 403);
   }
 
   const limitRaw = c.req.query('limit');
   const limit = limitRaw ? Number(limitRaw) : undefined;
+
+  if (month) {
+    const monthPage = await listLinkedContactAttendanceMonth(
+      c.env.KV,
+      c.get('userId'),
+      activeStudentId,
+      month,
+    );
+    if (!monthPage.ok) {
+      if (monthPage.code === 'INVALID_MONTH') {
+        logFeatureError(c, FEATURE, 'month_calendar', monthPage.code, { month });
+        return c.json(err('VALIDATION_ERROR', 'month must be YYYY-MM'), 400);
+      }
+      logFeatureError(c, FEATURE, 'month_calendar', monthPage.code, {
+        student_id: activeStudentId,
+        month,
+      });
+      return c.json(err('NOT_FOUND', 'Student not found'), 404);
+    }
+    logFeatureSuccess(c, FEATURE, 'month_calendar', {
+      month,
+      student_id: activeStudentId,
+      day_count: monthPage.items.length,
+      duration_ms: Date.now() - start,
+    });
+    return c.json({
+      student: {
+        student_id: view.view.id,
+        display_name: view.view.name,
+        class_name: view.view.class_name,
+        division_name: view.view.division_name,
+      },
+      month: monthPage.month,
+      items: monthPage.items,
+    });
+  }
+
   const page = await listLinkedContactAttendance(c.env.KV, c.get('userId'), activeStudentId, {
     limit: Number.isFinite(limit) ? limit : undefined,
   });
-  if (!page.ok) return c.json(err('NOT_FOUND', 'Student not found'), 404);
+  if (!page.ok) {
+    logFeatureError(c, FEATURE, 'list_parent', page.code ?? 'NOT_FOUND', {
+      student_id: activeStudentId,
+    });
+    return c.json(err('NOT_FOUND', 'Student not found'), 404);
+  }
 
+  logFeatureSuccess(c, FEATURE, 'list_parent', {
+    student_id: activeStudentId,
+    count: page.items.length,
+    duration_ms: Date.now() - start,
+  });
   return c.json({
     student: {
       student_id: view.view.id,

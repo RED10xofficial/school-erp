@@ -445,6 +445,43 @@ export async function listLinkedContactAttendance(
   return { ok: true as const, items };
 }
 
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export function isValidAttendanceMonth(month: string): boolean {
+  return MONTH_RE.test(month);
+}
+
+export async function listLinkedContactAttendanceMonth(
+  kv: KVNamespace,
+  userId: string,
+  studentId: string,
+  month: string,
+) {
+  if (!MONTH_RE.test(month)) return { ok: false as const, code: 'INVALID_MONTH' as const };
+
+  const student = await getStudent(kv, studentId);
+  if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
+
+  const [yearStr, monthStr] = month.split('-');
+  const year = Number(yearStr);
+  const mon = Number(monthStr);
+  const daysInMonth = new Date(year, mon, 0).getDate();
+  const items: Array<{ date: string; status: AttendanceStatus; label: string }> = [];
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
+    const mark = await getMark(kv, student.division_id, date, studentId);
+    const resolved = resolveStudentStatus(student, date, mark);
+    items.push({
+      date,
+      status: resolved.status,
+      label: resolved.status.charAt(0).toUpperCase() + resolved.status.slice(1),
+    });
+  }
+
+  return { ok: true as const, month, items };
+}
+
 export async function getAdminStudentAttendanceHistory(
   kv: KVNamespace,
   studentId: string,

@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F19
+current_feature: F20
 
 milestones:
   - id: M0
@@ -462,7 +462,6 @@ features:
     status: pending
     risk: high
     milestone: M4
-    spike: true
     demo_approved: false
     notes:
       - "spike: F24-spike.md — chat-first v1; voice deferred; propose→approve→execute; no names in model"
@@ -477,7 +476,6 @@ features:
     execution_doc: true
     openapi: true
     tests: true
-    frontend: true
     demo_approved: true
     git_committed: true
     notes:
@@ -488,7 +486,7 @@ features:
   - id: F18
     name: Parent home briefing
     type: product
-    status: pending
+    status: done
     risk: medium
     milestone: M2
     design: true
@@ -497,9 +495,11 @@ features:
     openapi: true
     tests: true
     backend: true
-    frontend: true
     query_review: true
+    observability: true
+    frontend: true
     demo_approved: true
+    git_committed: true
     notes:
       - "2026-08-29: dashboard rebuilt from reference mock — hero, stats, quick nav"
       - "2026-09-03: redesigned to match ref-parent-home.png — full glass dashboard AC 1–6"
@@ -507,10 +507,28 @@ features:
   - id: F19
     name: Parent attendance glass calendar
     type: product
-    status: pending
+    status: done
     risk: medium
     milestone: M2
-    demo_approved: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    openapi: true
+    backend: true
+    query_review: true
+    frontend: true
+    tests: true
+    observability: true
+    code_review: true
+    demo_approved: true
+    notes:
+      - "sub-0: Bruce proceed 2026-09-03 — screen map, reflect-back, execution packet; month calendar replaces list-first ParentAttendance"
+      - "sub-1: f19.yaml — month query on GET /v1/linked-contact/attendance; LinkedContactAttendanceMonthPage schema"
+      - "sub-2–4: month API + AttendanceMonthCalendar mobile + F11 leave prefill from future day tap"
+      - "sub-3.5: attendance month_calendar + list_parent INFO/ERROR; frozen WARN; OBSERVABILITY.md"
+      - "sub-4.5: inline review PASS — F19-review.json; TRACEABILITY AC 1–4; optional mobile UI test deferred"
+      - "sub-5: Bruce demo approved 2026-10-08 — Fox --demo-approve F19"
+      - "sub-5.1: feature commit 2026-10-08"
   - id: F20
     name: Exam catalog & marks compare
     type: product

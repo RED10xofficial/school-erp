@@ -43,6 +43,7 @@ Required fields: `timestamp`, `level`, `service`, `trace_id`, `message`.
 - ClassTeacher announce: create (`announce.create` audit + delivered/skipped counts); list teacher/parent INFO; auth deny WARN
 - Admin announce: create (`admin_announce.create` audit + delivered/skipped); list INFO; validation/auth deny WARN+audit
 - Extra services: admin create/update/promote (`services.admin_*` audit + INFO); parent opt-in INFO with outcome; auth/validation ERROR
+- Parent attendance: month calendar INFO (`attendance month_calendar` + `month`, `student_id`, `day_count`); list fallback INFO (`attendance list_parent`); invalid month ERROR; frozen LinkedContact WARN via auth failure
 - AI: invoke (prompt_hash only — no child name), scrub failure abort
 
 ## 4. Error capture

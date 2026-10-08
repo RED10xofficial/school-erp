@@ -588,3 +588,66 @@ describe('F6 Daily attendance', () => {
     expect(body.renotify_enqueued).toBe(true);
   });
 });
+
+describe('F19 parent attendance calendar', () => {
+  let env: ReturnType<typeof createEnv>;
+
+  beforeEach(() => {
+    env = createEnv();
+  });
+
+  it('F19-AC1/2/4: month query returns all days with statuses', async () => {
+    const fx = await seedClassFixture(env, { admissionNo: 'ADM-F19-001' });
+    const parent = await parentSession(env, fx.parentEmail);
+    await app.request(
+      '/v1/me/active-child',
+      {
+        method: 'PUT',
+        headers: jsonHeaders(parent),
+        body: JSON.stringify({ student_id: fx.studentId }),
+      },
+      env,
+    );
+
+    const submit = await app.request(
+      '/v1/teacher/attendance',
+      {
+        method: 'PUT',
+        headers: jsonHeaders(fx.classTeacherAuth),
+        body: JSON.stringify({
+          date: ATTENDANCE_DATE,
+          marks: [{ student_id: fx.studentId, status: 'absent' }],
+        }),
+      },
+      env,
+    );
+    expect(submit.status).toBe(200);
+
+    const month = ATTENDANCE_DATE.slice(0, 7);
+    const res = await app.request(
+      `/v1/linked-contact/attendance?month=${month}`,
+      { headers: parent },
+      env,
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      month: string;
+      items: Array<{ date: string; status: string }>;
+    };
+    expect(body.month).toBe(month);
+    expect(body.items.length).toBeGreaterThanOrEqual(28);
+    const todayRow = body.items.find((i) => i.date === ATTENDANCE_DATE);
+    expect(todayRow?.status).toBe('absent');
+  });
+
+  it('F19: invalid month format → 400', async () => {
+    const fx = await seedClassFixture(env, { admissionNo: 'ADM-F19-002' });
+    const parent = await parentSession(env, fx.parentEmail);
+    const res = await app.request(
+      '/v1/linked-contact/attendance?month=2026-13',
+      { headers: parent },
+      env,
+    );
+    expect(res.status).toBe(400);
+  });
+});

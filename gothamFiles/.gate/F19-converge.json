@@ -1,0 +1,95 @@
+{
+  "verdict": "FAIL",
+  "items": [
+    {
+      "level": "fail",
+      "message": "F19: sequential_dispatch requires review_method: inline_fallback in F19-review.json"
+    },
+    {
+      "level": "fail",
+      "message": "F19: DESIGN.md missing required sections: ## Motion (required when motion depth is subtle or expressive) — see design-tone.md"
+    },
+    {
+      "level": "fail",
+      "message": "screens[0]: screen name missing"
+    },
+    {
+      "level": "fail",
+      "message": "screens[0]: triage missing"
+    },
+    {
+      "level": "fail",
+      "message": "screens[0]: fidelity missing"
+    },
+    {
+      "level": "fail",
+      "message": "F19: design critique missing — Alfred runs /impeccable critique and Fox stamps with --report + --scores"
+    },
+    {
+      "level": "fail",
+      "message": "F19: impeccable audit missing — Alfred runs /impeccable audit then Fox --impeccable-audit --feature F19 --verdict PASS --report <path>"
+    },
+    {
+      "level": "fail",
+      "message": "F19: raw palette/arbitrary Tailwind, hardcoded hex, or AI-slop in apps/admin/src/routes/AdminCalendarGrid.tsx, apps/admin/src/routes/AnnouncementsOverviewTab.tsx, apps/admin/src/routes/CalendarEventPanel.tsx — use design tokens"
+    },
+    {
+      "level": "fail",
+      "message": "F19: rendered quality — evidence missing"
+    },
+    {
+      "level": "fail",
+      "message": "F19: smoke — smoke evidence missing"
+    }
+  ],
+  "scope": "converge",
+  "feature": "F19",
+  "complete": false,
+  "gaps": [
+    {
+      "reason": "F19: sequential_dispatch requires review_method: inline_fallback in F19-review.json",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "F19: DESIGN.md missing required sections: ## Motion (required when motion depth is subtle or expressive) — see design-tone.md",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "screens[0]: screen name missing",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "screens[0]: triage missing",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "screens[0]: fidelity missing",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "F19: design critique missing — Alfred runs /impeccable critique and Fox stamps with --report + --scores",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "F19: impeccable audit missing — Alfred runs /impeccable audit then Fox --impeccable-audit --feature F19 --verdict PASS --report <path>",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "F19: raw palette/arbitrary Tailwind, hardcoded hex, or AI-slop in apps/admin/src/routes/AdminCalendarGrid.tsx, apps/admin/src/routes/AnnouncementsOverviewTab.tsx, apps/admin/src/routes/CalendarEventPanel.tsx — use design tokens",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "F19: rendered quality — evidence missing",
+      "suggested_sub_step": "4.5"
+    },
+    {
+      "reason": "F19: smoke — smoke evidence missing",
+      "suggested_sub_step": "4.5"
+    }
+  ],
+  "graph_id": "F19",
+  "run_id": "run-mtlp88ea-mcb208",
+  "node_id": "F19:converge",
+  "node_kind": "deterministic",
+  "at": "2026-10-08T15:32:21.287Z"
+}

@@ -101,6 +101,7 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
   const [screen, setScreen] = useState<ParentScreen>('home');
   const [mountedTabs, setMountedTabs] = useState<Set<ParentTabRoot>>(() => new Set(['home']));
   const [leaveEdit, setLeaveEdit] = useState<LeaveApplication | null>(null);
+  const [leavePrefill, setLeavePrefill] = useState<{ start: string; end: string } | null>(null);
   const [leaveListKey, setLeaveListKey] = useState(0);
   const [activeThread, setActiveThread] = useState<ChatThread | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -285,6 +286,12 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
                   child={activeChild}
                   studentId={studentId}
                   active={screen === 'attendance'}
+                  onApplyLeave={(start, end) => {
+                    // F19 AC 3: future calendar day → leave apply with prefilled dates
+                    setLeaveEdit(null);
+                    setLeavePrefill({ start, end });
+                    setScreen('leave-apply');
+                  }}
                 />
               </TabPane>
             ) : null}
@@ -348,12 +355,17 @@ export function ParentShell({ user, onLogout, onSessionRefresh }: ParentShellPro
                 {screen === 'leave-apply' ? (
                   <ParentLeaveApplyScreen
                     editApplication={leaveEdit}
+                    initialStartDate={leavePrefill?.start}
+                    initialEndDate={leavePrefill?.end}
                     onBack={() => {
+                      const returnTo = leavePrefill ? 'attendance' : 'leave';
                       setLeaveEdit(null);
-                      setScreen('leave');
+                      setLeavePrefill(null);
+                      setScreen(returnTo);
                     }}
                     onSaved={() => {
                       setLeaveEdit(null);
+                      setLeavePrefill(null);
                       setLeaveListKey((k) => k + 1);
                       invalidateParentCache(studentId);
                       setScreen('leave');
