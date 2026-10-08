@@ -521,6 +521,7 @@ features:
     observability: true
     code_review: true
     demo_approved: true
+    git_committed: true
     notes:
       - "sub-0: Bruce proceed 2026-09-03 — screen map, reflect-back, execution packet; month calendar replaces list-first ParentAttendance"
       - "sub-1: f19.yaml — month query on GET /v1/linked-contact/attendance; LinkedContactAttendanceMonthPage schema"
@@ -528,7 +529,7 @@ features:
       - "sub-3.5: attendance month_calendar + list_parent INFO/ERROR; frozen WARN; OBSERVABILITY.md"
       - "sub-4.5: inline review PASS — F19-review.json; TRACEABILITY AC 1–4; optional mobile UI test deferred"
       - "sub-5: Bruce demo approved 2026-10-08 — Fox --demo-approve F19"
-      - "sub-5.1: feature commit 2026-10-08"
+      - "sub-5.1: feature commit 2026-10-08 — c75a99e"
   - id: F20
     name: Exam catalog & marks compare
     type: product
