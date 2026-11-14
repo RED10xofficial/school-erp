@@ -570,11 +570,26 @@ export async function listTeacherMarksEntriesMobile(token: string, assignmentId:
   );
 }
 
+export type DefinedExam = {
+  id: string;
+  name: string;
+  sort_order: number;
+  school_year: string;
+};
+
+export async function listTeacherDefinedExamsMobile(token: string) {
+  return apiFetch('/v1/teacher/defined-exams', { method: 'GET' }, token);
+}
+
 export async function upsertTeacherMarksEntryMobile(
   token: string,
   assignmentId: string,
   studentId: string,
-  payload: { score?: number | null; feedback?: string | null },
+  payload: {
+    score?: number | null;
+    feedback?: string | null;
+    defined_exam_id?: string | null;
+  },
 ) {
   return apiFetch(
     `/v1/teacher/marks/assignments/${encodeURIComponent(assignmentId)}/entries/${encodeURIComponent(studentId)}`,
@@ -583,12 +598,59 @@ export async function upsertTeacherMarksEntryMobile(
   );
 }
 
-export async function publishTeacherMarksAssignmentMobile(token: string, assignmentId: string) {
+export async function publishTeacherMarksAssignmentMobile(
+  token: string,
+  assignmentId: string,
+  payload?: { defined_exam_id: string | null },
+) {
   return apiFetch(
     `/v1/teacher/marks/assignments/${encodeURIComponent(assignmentId)}/publish`,
-    { method: 'POST' },
+    {
+      method: 'POST',
+      ...(payload ? { body: JSON.stringify(payload) } : {}),
+    },
     token,
   );
+}
+
+export type LinkedContactMarksExamSubject = {
+  subject_id: string;
+  subject_name: string;
+  status: 'published' | 'not_published';
+  score?: number;
+};
+
+export type LinkedContactMarksExamsPage = {
+  student: { student_id: string; display_name: string; class_name: string; division_name: string };
+  catalog: DefinedExam[];
+  detail?: {
+    defined_exam_id: string;
+    name: string;
+    subjects: LinkedContactMarksExamSubject[];
+  };
+  compare?: {
+    exam_ids: string[];
+    rows: Array<{
+      subject_id: string;
+      subject_name: string;
+      cells: Array<{
+        defined_exam_id: string;
+        status: 'published' | 'not_published';
+        score?: number;
+      }>;
+    }>;
+  };
+};
+
+export async function getLinkedContactMarksExamsMobile(
+  token: string,
+  query?: { detail_exam_id?: string; exam_ids?: string[] },
+) {
+  const params = new URLSearchParams();
+  if (query?.detail_exam_id) params.set('detail_exam_id', query.detail_exam_id);
+  if (query?.exam_ids?.length) params.set('exam_ids', query.exam_ids.join(','));
+  const qs = params.toString();
+  return apiFetch(`/v1/linked-contact/marks/exams${qs ? `?${qs}` : ''}`, { method: 'GET' }, token);
 }
 
 export async function getTeacherMarksClassOverviewMobile(token: string) {

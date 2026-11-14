@@ -19,6 +19,8 @@ export type AnnouncementRecord = {
   title: string;
   body: string;
   published_at: string;
+  /** F20/F21 — Marks inbox filter; omitted = general */
+  announcement_type?: 'general' | 'marks';
 };
 
 const P = {
@@ -115,7 +117,33 @@ export function toAnnouncementSummary(row: AnnouncementRecord) {
     class_id: row.class_id,
     division_id: row.division_id,
     author_display_name: row.author_display_name,
+    announcement_type: row.announcement_type ?? 'general',
   };
+}
+
+/** F20 AC5 — ad-hoc marks publish surfaces in parent Marks inbox (F21). */
+export async function createMarksAdHocAnnouncement(
+  kv: KVNamespace,
+  input: { userId: string; classId: string; divisionId: string; subjectName: string },
+): Promise<AnnouncementRecord> {
+  const teacher = await findTeacherByUserId(kv, input.userId);
+  const teacherRow = teacher ? await getTeacher(kv, teacher.id) : null;
+  const published_at = new Date().toISOString();
+  const row: AnnouncementRecord = {
+    id: `ann_${crypto.randomUUID().slice(0, 12)}`,
+    author_user_id: input.userId,
+    author_display_name: teacherRow?.display_name ?? teacher?.display_name ?? 'Teacher',
+    scope: 'class_division',
+    class_id: input.classId,
+    division_id: input.divisionId,
+    title: `Marks published — ${input.subjectName}`,
+    body: `Ad-hoc marks for ${input.subjectName} are now available.`,
+    published_at,
+    announcement_type: 'marks',
+  };
+  await putJson(kv, `${P.item}${row.id}`, row);
+  await appendClassAnnouncement(kv, row.class_id, row.division_id, row.id);
+  return row;
 }
 
 export async function createTeacherAnnouncement(

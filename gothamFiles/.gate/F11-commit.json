@@ -1,0 +1,16 @@
+{
+  "at": "2026-08-29T16:20:32.518Z",
+  "feature": "F11",
+  "sha": "ebef7ad",
+  "header": "feat(f11): reconcile f11 gate artifacts and ac9 traceability",
+  "message": "feat(f11): reconcile f11 gate artifacts and ac9 traceability\n\nFeature: F11\nTitle: F11\nAlfred: feature commit gate\n\nRefs: F11",
+  "files": [
+    "apps/api/src/modules/leave/f11-leave.test.ts",
+    "gothamFiles/docs/TRACEABILITY.md",
+    "project-status.yml",
+    "gothamFiles/.approvals/F11.demo",
+    "gothamFiles/.approvals/F13.demo",
+    "gothamFiles/design/F11/"
+  ],
+  "docs_validated": true
+}

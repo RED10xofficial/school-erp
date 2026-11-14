@@ -94,6 +94,11 @@ import {
 import { registerLeaveRoutes } from './modules/leave/routes';
 import { registerCalendarRoutes } from './modules/calendar/routes';
 import { registerServicesRoutes } from './modules/services/routes';
+import {
+  getLinkedContactMarksExamsRoute,
+  getTeacherDefinedExamsRoute,
+  registerDefinedExamRoutes,
+} from './modules/marks/defined-exam-routes';
 import { getTeacherDashboardRoute } from './modules/teacher/routes';
 import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
@@ -292,6 +297,7 @@ app.get(
   getLinkedContactAnnouncementsRoute,
 );
 
+app.get('/v1/teacher/defined-exams', ...teacherAttendance, getTeacherDefinedExamsRoute);
 app.get('/v1/teacher/marks/assignments', ...teacherAttendance, getTeacherMarksAssignmentsRoute);
 app.put(
   '/v1/teacher/marks/assignments/:assignmentId/entries/:studentId',
@@ -305,6 +311,11 @@ app.post(
 );
 app.get('/v1/linked-contact/marks', ...linkedContactParent, getLinkedContactMarksRoute);
 app.get(
+  '/v1/linked-contact/marks/exams',
+  ...linkedContactParent,
+  getLinkedContactMarksExamsRoute,
+);
+app.get(
   '/v1/linked-contact/marks/:subjectId',
   ...linkedContactParent,
   getLinkedContactMarkDetailRoute,
@@ -313,5 +324,6 @@ app.get(
 registerLeaveRoutes(app);
 registerCalendarRoutes(app);
 registerServicesRoutes(app);
+registerDefinedExamRoutes(app);
 
 export default app;

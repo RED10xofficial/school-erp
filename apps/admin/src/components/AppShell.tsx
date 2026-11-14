@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ClipboardList,
+  FileSpreadsheet,
   GraduationCap,
   LayoutDashboard,
   Megaphone,
@@ -45,6 +46,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     items: [
       { to: '/admin/classes', key: 'roster.nav.classes', icon: School },
       { to: '/admin/subjects', key: 'roster.nav.subjects', icon: BookOpen },
+      { to: '/admin/exams', key: 'roster.nav.exams', icon: FileSpreadsheet },
       { to: '/admin/attendance', key: 'roster.nav.attendance', icon: CalendarCheck },
       { to: '/admin/leave', key: 'roster.nav.leave', icon: ClipboardList },
       { to: '/admin/calendar', key: 'roster.nav.calendar', icon: CalendarDays },

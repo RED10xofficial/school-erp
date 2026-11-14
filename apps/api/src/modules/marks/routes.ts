@@ -63,12 +63,15 @@ export async function putTeacherMarksEntryRoute(c: Context<{ Bindings: Env; Vari
   const start = Date.now();
   const assignmentId = param(c, 'assignmentId');
   const studentId = param(c, 'studentId');
-  let body: { score?: number | null; feedback?: string | null };
+  let body: { score?: number | null; feedback?: string | null; defined_exam_id?: string | null };
   try {
     body = await c.req.json();
   } catch {
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
+
+  const definedExamId =
+    body.defined_exam_id !== undefined ? body.defined_exam_id : undefined;
 
   const result = await upsertMarksEntry(c.env.KV, {
     userId: c.get('userId'),
@@ -76,6 +79,7 @@ export async function putTeacherMarksEntryRoute(c: Context<{ Bindings: Env; Vari
     studentId,
     score: body.score ?? null,
     feedback: body.feedback ?? null,
+    definedExamId,
   });
 
   if (!result.ok) {
@@ -96,7 +100,20 @@ export async function putTeacherMarksEntryRoute(c: Context<{ Bindings: Env; Vari
 export async function postPublishMarksAssignmentRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
   const start = Date.now();
   const assignmentId = param(c, 'assignmentId');
-  const result = await publishMarksAssignment(c.env.KV, c.get('userId'), assignmentId);
+  let body: { defined_exam_id?: string | null } = {};
+  const raw = await c.req.text();
+  if (raw.trim()) {
+    try {
+      body = JSON.parse(raw) as { defined_exam_id?: string | null };
+    } catch {
+      return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+    }
+  }
+  const f20Publish = raw.trim().length > 0 && Object.hasOwn(body, 'defined_exam_id');
+  const result = await publishMarksAssignment(c.env.KV, c.get('userId'), assignmentId, {
+    definedExamId: f20Publish ? (body.defined_exam_id ?? null) : undefined,
+    f20Publish,
+  });
   if (!result.ok) {
     if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Assignment not found'), 404);
     if (result.code === 'CONFLICT') {
@@ -130,6 +147,8 @@ export async function postPublishMarksAssignmentRoute(c: Context<{ Bindings: Env
     assignment_id: result.assignment_id,
     published_count: result.published_count,
     notified_count: result.notified_count,
+    ...(result.defined_exam_id !== undefined ? { defined_exam_id: result.defined_exam_id } : {}),
+    ...(result.announce_id !== undefined ? { announce_id: result.announce_id } : {}),
   });
 }
 

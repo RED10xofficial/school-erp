@@ -1,0 +1,21 @@
+{
+  "verdict": "approved",
+  "schema": 1,
+  "source": "fox",
+  "feature": "F18",
+  "kind": "demo",
+  "at": "2026-09-03T15:37:34.330Z",
+  "approver": {
+    "id": "1cde9242ec78",
+    "name": "anuj",
+    "email": null,
+    "source": "local",
+    "git_available": true
+  },
+  "notes": "",
+  "policy": "bruce",
+  "graph_id": "F18",
+  "run_id": "run-mtljjqn3-9rjye6",
+  "node_id": "F18:demo-approve",
+  "node_kind": "deterministic"
+}

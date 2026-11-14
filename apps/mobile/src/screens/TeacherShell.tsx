@@ -14,6 +14,7 @@ import { TeacherAnnounceListScreen } from './TeacherAnnounceListScreen';
 import { TeacherAttendanceScreen } from './TeacherAttendanceScreen';
 import { TeacherMarksAssignmentsScreen } from './TeacherMarksAssignmentsScreen';
 import { TeacherMarksClassOverviewScreen } from './TeacherMarksClassOverviewScreen';
+import { TeacherMarksExamPickScreen } from './TeacherMarksExamPickScreen';
 import { TeacherMarksRosterScreen } from './TeacherMarksRosterScreen';
 import { TeacherLeaveScreen } from './TeacherLeaveScreen';
 import { TeacherCalendarScreen } from './TeacherCalendarScreen';
@@ -25,7 +26,12 @@ type TeacherShellProps = {
   onLogout: () => void;
 };
 
-type TeacherStack = null | 'announce-compose' | 'marks-roster' | 'marks-overview';
+type TeacherStack =
+  | null
+  | 'announce-compose'
+  | 'marks-exam-pick'
+  | 'marks-roster'
+  | 'marks-overview';
 
 export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   const { width: windowWidth } = useWindowDimensions();
@@ -35,6 +41,11 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
   const [activeAssignment, setActiveAssignment] = useState<TeacherMarksAssignmentSummary | null>(
     null,
   );
+  /** F20 — null = ad-hoc; undefined = not chosen yet */
+  const [activeDefinedExamId, setActiveDefinedExamId] = useState<string | null | undefined>(
+    undefined,
+  );
+  const [activeDefinedExamLabel, setActiveDefinedExamLabel] = useState('');
   const [overflowOpen, setOverflowOpen] = useState(false);
 
   const navSplit = useMemo(() => splitTeacherNav(windowWidth), [windowWidth]);
@@ -44,6 +55,8 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
     setStack(null);
     setActiveThread(null);
     setActiveAssignment(null);
+    setActiveDefinedExamId(undefined);
+    setActiveDefinedExamLabel('');
   }, []);
 
   const inThread = nav === 'chat' && activeThread !== null;
@@ -67,13 +80,33 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
         onSent={() => setStack(null)}
       />
     );
-  } else if (stack === 'marks-roster' && activeAssignment) {
+  } else if (stack === 'marks-exam-pick' && activeAssignment) {
     body = (
-      <TeacherMarksRosterScreen
+      <TeacherMarksExamPickScreen
         assignment={activeAssignment}
         onBack={() => {
           setActiveAssignment(null);
+          setActiveDefinedExamId(undefined);
+          setActiveDefinedExamLabel('');
           setStack(null);
+        }}
+        onPick={(definedExamId, label) => {
+          setActiveDefinedExamId(definedExamId);
+          setActiveDefinedExamLabel(label);
+          setStack('marks-roster');
+        }}
+      />
+    );
+  } else if (stack === 'marks-roster' && activeAssignment && activeDefinedExamId !== undefined) {
+    body = (
+      <TeacherMarksRosterScreen
+        assignment={activeAssignment}
+        definedExamId={activeDefinedExamId}
+        definedExamLabel={activeDefinedExamLabel}
+        onBack={() => {
+          setActiveDefinedExamId(undefined);
+          setActiveDefinedExamLabel('');
+          setStack('marks-exam-pick');
         }}
       />
     );
@@ -106,7 +139,8 @@ export function TeacherShell({ user, onLogout }: TeacherShellProps) {
         onOpenOverview={() => setStack('marks-overview')}
         onOpenRoster={(assignment) => {
           setActiveAssignment(assignment);
-          setStack('marks-roster');
+          setActiveDefinedExamId(undefined);
+          setStack('marks-exam-pick');
         }}
       />
     );

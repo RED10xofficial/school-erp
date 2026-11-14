@@ -1,0 +1,19 @@
+{
+  "fingerprint": "ae9f3bd006f9a3e8",
+  "result": {
+    "verdict": "FAIL",
+    "items": [
+      {
+        "level": "fail",
+        "message": "F17: requirements_clarity not pass — 5-bullet reflect-back at sub-step 0"
+      },
+      {
+        "level": "concern",
+        "message": "F17: OpenAPI has no paths defined"
+      }
+    ],
+    "scope": "analyze",
+    "feature": "F17"
+  },
+  "at": "2026-09-03T12:52:30.656Z"
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-09-03T15:37:34.330Z",
+  "feature": "F18",
+  "sha": "df91ac4",
+  "header": "feat(f18): parent home dashboard matching reference mock",
+  "message": "feat(f18): parent home dashboard matching reference mock\n\nParent home briefing with KPI row, charts, announcements teaser, quick actions.\n\nFeature: F18\nRefs: F18",
+  "files": [
+    "apps/api/src/modules/parent/f18-parent-briefing.test.ts",
+    "apps/mobile/src/screens/ParentHomeScreen.tsx",
+    "gothamFiles/openapi/f18.yaml",
+    "gothamFiles/docs/TRACEABILITY.md",
+    "project-status.yml"
+  ],
+  "docs_validated": true
+}

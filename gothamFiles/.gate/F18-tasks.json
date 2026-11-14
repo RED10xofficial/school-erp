@@ -1,0 +1,96 @@
+{
+  "feature": "F18",
+  "at": "2026-09-03T15:38:54.634Z",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "[AC 1] Hero matches reference (brand, flag, greeting, ML subtext).",
+      "passes": false,
+      "ac": "1",
+      "inputs": [
+        "gothamFiles/docs/features/F18-parent-home-briefing.execution.md",
+        "gothamFiles/openapi/f18.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/api/src/modules/parent/dashboard-builder.ts"
+      ],
+      "done_when": "[AC 1] Hero matches reference (brand, flag, greeting, ML subtext)."
+    },
+    {
+      "id": "T2",
+      "title": "[AC 2] Three KPI stat cards with API values and encouragement subtext.",
+      "passes": false,
+      "ac": "2",
+      "inputs": [
+        "gothamFiles/docs/features/F18-parent-home-briefing.execution.md",
+        "gothamFiles/openapi/f18.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/api/src/modules/parent/dashboard-builder.ts"
+      ],
+      "done_when": "[AC 2] Three KPI stat cards with API values and encouragement subtext."
+    },
+    {
+      "id": "T3",
+      "title": "[AC 3] Subject Performance + Recent Tests charts always visible with empty states.",
+      "passes": false,
+      "ac": "3",
+      "inputs": [
+        "gothamFiles/docs/features/F18-parent-home-briefing.execution.md",
+        "gothamFiles/openapi/f18.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/api/src/modules/parent/dashboard-builder.ts"
+      ],
+      "done_when": "[AC 3] Subject Performance + Recent Tests charts always visible with empty states."
+    },
+    {
+      "id": "T4",
+      "title": "[AC 4] Rank + Extra-Curricular row always visible with placeholders when empty.",
+      "passes": false,
+      "ac": "4",
+      "inputs": [
+        "gothamFiles/docs/features/F18-parent-home-briefing.execution.md",
+        "gothamFiles/openapi/f18.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/api/src/modules/parent/dashboard-builder.ts"
+      ],
+      "done_when": "[AC 4] Rank + Extra-Curricular row always visible with placeholders when empty."
+    },
+    {
+      "id": "T5",
+      "title": "[AC 5] Teachers' Announcements teaser (3 max) + View all.",
+      "passes": false,
+      "ac": "5",
+      "inputs": [
+        "gothamFiles/docs/features/F18-parent-home-briefing.execution.md",
+        "gothamFiles/openapi/f18.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/api/src/modules/parent/dashboard-builder.ts"
+      ],
+      "done_when": "[AC 5] Teachers' Announcements teaser (3 max) + View all."
+    },
+    {
+      "id": "T6",
+      "title": "[AC 6] Timetable · Homework · Fee quick-action pills wired.",
+      "passes": false,
+      "ac": "6",
+      "inputs": [
+        "gothamFiles/docs/features/F18-parent-home-briefing.execution.md",
+        "gothamFiles/openapi/f18.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/api/src/modules/parent/dashboard-builder.ts"
+      ],
+      "done_when": "[AC 6] Timetable · Homework · Fee quick-action pills wired."
+    }
+  ]
+}

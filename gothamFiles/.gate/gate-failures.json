@@ -6,14 +6,14 @@
       "last": "2026-08-05T15:19:42.076Z"
     },
     "a8ebc1ac0c743595": {
-      "count": 741,
+      "count": 767,
       "message": "F1: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-29T12:50:39.282Z"
+      "last": "2026-10-08T16:39:14.868Z"
     },
     "ab8cf7117cf46c2c": {
-      "count": 316,
+      "count": 321,
       "message": "F2: source changed since last verify — re-run Fox --verify",
-      "last": "2026-08-29T12:50:39.296Z"
+      "last": "2026-10-08T15:49:47.954Z"
     },
     "de996e70b2f10d41": {
       "count": 232,
@@ -31,9 +31,9 @@
       "last": "2026-08-26T15:12:28.801Z"
     },
     "382ed7f423596526": {
-      "count": 481,
+      "count": 507,
       "message": "F1: backend requires TDD red-green evidence (Fox --verify-evidence --tdd --tdd-red-exit N --tdd-green-exit 0)",
-      "last": "2026-08-29T12:50:39.290Z"
+      "last": "2026-10-08T16:39:14.890Z"
     },
     "66c24e55e290189d": {
       "count": 5,
@@ -184,6 +184,11 @@
       "count": 17,
       "message": "F23: edge-case harvest — missing ## Edge Cases & Error States section",
       "last": "2026-08-29T03:57:31.051Z"
+    },
+    "9d9b9476a66ea5da": {
+      "count": 21,
+      "message": "F26: missing from Feature architecture registry",
+      "last": "2026-10-08T16:39:14.844Z"
     }
   }
 }

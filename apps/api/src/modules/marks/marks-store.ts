@@ -1,3 +1,4 @@
+import { createMarksAdHocAnnouncement } from '../announcements/announce-store';
 import {
   findTeacherByUserId,
   getStudent,
@@ -8,34 +9,24 @@ import {
   type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
+import { getDefinedExam } from './defined-exam-store';
+import {
+  getMarksEntryForScope,
+  marksEntryKey,
+  putMarksEntryJson,
+  type MarksEntryRecord,
+} from './marks-entry-keys';
 
 export type MarksStatus = 'draft' | 'published';
-
-export type MarksEntryRecord = {
-  student_id: string;
-  assignment_id: string;
-  score: number | null;
-  feedback: string | null;
-  status: MarksStatus;
-  published_at: string | null;
-  updated_at: string;
-};
-
-const P = {
-  entry: 'marks:entry:',
-};
+export type { MarksEntryRecord };
 
 async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
   const raw = await kv.get(key);
   return raw ? (JSON.parse(raw) as T) : null;
 }
 
-async function putJson(kv: KVNamespace, key: string, value: unknown): Promise<void> {
-  await kv.put(key, JSON.stringify(value));
-}
-
 function entryKey(assignmentId: string, studentId: string) {
-  return `${P.entry}${assignmentId}:${studentId}`;
+  return marksEntryKey(assignmentId, studentId, undefined);
 }
 
 function isActiveAssignment(row: TeachingAssignmentRecord, onDate = new Date().toISOString().slice(0, 10)) {
@@ -80,6 +71,8 @@ export async function upsertMarksEntry(
     studentId: string;
     score: number | null;
     feedback: string | null;
+    /** F20 — when set (including null), scopes draft to exam or ad-hoc bucket */
+    definedExamId?: string | null;
   },
 ): Promise<
   | { ok: true; entry: MarksEntryRecord }
@@ -100,8 +93,19 @@ export async function upsertMarksEntry(
     return { ok: false, code: 'VALIDATION' };
   }
 
+  if (typeof input.definedExamId === 'string') {
+    const exam = await getDefinedExam(kv, input.definedExamId);
+    if (!exam) return { ok: false, code: 'NOT_FOUND' };
+  }
+
+  const key = marksEntryKey(input.assignmentId, input.studentId, input.definedExamId);
   const now = new Date().toISOString();
-  const existing = await getJson<MarksEntryRecord>(kv, entryKey(input.assignmentId, input.studentId));
+  const existing = await getMarksEntryForScope(
+    kv,
+    input.assignmentId,
+    input.studentId,
+    input.definedExamId,
+  );
   const row: MarksEntryRecord = {
     student_id: input.studentId,
     assignment_id: input.assignmentId,
@@ -110,8 +114,9 @@ export async function upsertMarksEntry(
     status: existing?.status === 'published' ? 'published' : 'draft',
     published_at: existing?.published_at ?? null,
     updated_at: now,
+    ...(input.definedExamId !== undefined ? { defined_exam_id: input.definedExamId } : {}),
   };
-  await putJson(kv, entryKey(input.assignmentId, input.studentId), row);
+  await putMarksEntryJson(kv, key, row);
   return { ok: true, entry: row };
 }
 
@@ -119,8 +124,16 @@ export async function publishMarksAssignment(
   kv: KVNamespace,
   userId: string,
   assignmentId: string,
+  options?: { definedExamId?: string | null; f20Publish?: boolean },
 ): Promise<
-  | { ok: true; published_count: number; notified_count: number; assignment_id: string }
+  | {
+      ok: true;
+      published_count: number;
+      notified_count: number;
+      assignment_id: string;
+      defined_exam_id?: string | null;
+      announce_id?: string | null;
+    }
   | { ok: false; code: 'NOT_ASSIGNED' | 'NOT_FOUND' | 'CONFLICT' }
 > {
   const gate = await assignmentForTeacher(kv, userId, assignmentId);
@@ -129,29 +142,50 @@ export async function publishMarksAssignment(
     return { ok: false, code: 'NOT_ASSIGNED' };
   }
 
+  const examScope = options?.f20Publish ? options.definedExamId : undefined;
+  if (typeof examScope === 'string') {
+    const exam = await getDefinedExam(kv, examScope);
+    if (!exam) return { ok: false, code: 'NOT_FOUND' };
+  }
+
   const students = await listStudentsInDivision(kv, gate.assignment.division_id);
   const inClass = students.filter((s) => studentInAssignment(s, gate.assignment));
   let published_count = 0;
   const now = new Date().toISOString();
 
   for (const student of inClass) {
-    const key = entryKey(assignmentId, student.id);
-    const row = await getJson<MarksEntryRecord>(kv, key);
+    const key = marksEntryKey(assignmentId, student.id, examScope);
+    const row = await getMarksEntryForScope(kv, assignmentId, student.id, examScope);
     if (!row || row.status === 'published') continue;
     row.status = 'published';
     row.published_at = now;
     row.updated_at = now;
-    await putJson(kv, key, row);
+    await putMarksEntryJson(kv, key, row);
     published_count += 1;
   }
 
   if (published_count === 0) return { ok: false, code: 'CONFLICT' };
+
+  let announce_id: string | null = null;
+  if (options?.f20Publish && options.definedExamId === null) {
+    const subject = await getSubject(kv, gate.assignment.subject_id);
+    const ann = await createMarksAdHocAnnouncement(kv, {
+      userId,
+      classId: gate.assignment.class_id,
+      divisionId: gate.assignment.division_id,
+      subjectName: subject?.name ?? 'Subject',
+    });
+    announce_id = ann.id;
+  }
 
   return {
     ok: true,
     published_count,
     notified_count: published_count,
     assignment_id: assignmentId,
+    ...(options?.f20Publish
+      ? { defined_exam_id: options.definedExamId ?? null, announce_id }
+      : {}),
   };
 }
 

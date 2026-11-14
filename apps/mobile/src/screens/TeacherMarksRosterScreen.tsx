@@ -27,12 +27,20 @@ import { TeacherMarksRosterRow } from './TeacherMarksRosterRow';
 
 type TeacherMarksRosterScreenProps = {
   assignment: TeacherMarksAssignmentSummary;
+  /** F20 — null = ad-hoc publish scope */
+  definedExamId: string | null;
+  definedExamLabel: string;
   onBack: () => void;
 };
 
 type DraftMap = Record<string, { score: string; feedback: string }>;
 
-export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRosterScreenProps) {
+export function TeacherMarksRosterScreen({
+  assignment,
+  definedExamId,
+  definedExamLabel,
+  onBack,
+}: TeacherMarksRosterScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [entries, setEntries] = useState<MarksEntry[]>([]);
@@ -105,7 +113,11 @@ export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRos
       token,
       assignment.assignment_id,
       studentId,
-      { score, feedback: draft.feedback.trim() || null },
+      {
+        score,
+        feedback: draft.feedback.trim() || null,
+        defined_exam_id: definedExamId,
+      },
     );
     if (result.status === 403) {
       setForbidden(true);
@@ -130,7 +142,9 @@ export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRos
       setPublishing(false);
       return;
     }
-    const result = await publishTeacherMarksAssignmentMobile(token, assignment.assignment_id);
+    const result = await publishTeacherMarksAssignmentMobile(token, assignment.assignment_id, {
+      defined_exam_id: definedExamId,
+    });
     if (result.status === 403) {
       setForbidden(true);
       setPublishing(false);
@@ -173,6 +187,7 @@ export function TeacherMarksRosterScreen({ assignment, onBack }: TeacherMarksRos
       >
         <View style={styles.stack}>
           <Text style={styles.title}>{subjectName}</Text>
+          <Text style={styles.scopeLabel}>{definedExamLabel}</Text>
 
           {hasDrafts ? (
             <GlassPanel style={styles.banner} accessibilityRole="text">
@@ -248,6 +263,11 @@ const styles = StyleSheet.create({
     fontSize: typeScale.display,
     fontFamily: fonts.semibold,
     color: colors.text,
+  },
+  scopeLabel: {
+    fontSize: typeScale.caption,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
   },
   banner: { padding: spacing.md },
   empty: {

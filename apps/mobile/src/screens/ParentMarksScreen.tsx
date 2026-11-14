@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
@@ -11,11 +11,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPanel } from '../components/GlassPanel';
 import { GlassPressable } from '../components/GlassPressable';
+import { ParentMarksExamSection } from '../components/ParentMarksExamSection';
 import { ParentMarksSkeleton } from '../components/ParentScreenSkeletons';
 import { useCachedFetch } from '../hooks/useCachedFetch';
-import type { LinkedContactMarkDetail, LinkedContactMarksSubjectRow } from '../lib/api';
+import type {
+  DefinedExam,
+  LinkedContactMarkDetail,
+  LinkedContactMarksExamsPage,
+  LinkedContactMarksSubjectRow,
+} from '../lib/api';
 import {
   getLinkedContactMarkDetailMobile,
+  getLinkedContactMarksExamsMobile,
   listLinkedContactMarksMobile,
 } from '../lib/api';
 import { parentCacheKey } from '../lib/screen-cache';
@@ -23,6 +30,8 @@ import { getSessionToken } from '../lib/session';
 import { glassScrollInsets } from '../theme/glassInsets';
 import { colors, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
+
+const MAX_COMPARE = 3;
 
 type MarksCache = {
   frozen: boolean;
@@ -40,6 +49,11 @@ export function ParentMarksScreen({ studentId, active = true, onBack }: ParentMa
   const insets = useSafeAreaInsets();
   const [detail, setDetail] = useState<LinkedContactMarkDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [examPage, setExamPage] = useState<LinkedContactMarksExamsPage | null>(null);
+  const [selectedExamId, setSelectedExamId] = useState<string | null>(null);
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [examError, setExamError] = useState<string | null>(null);
 
   const fetcher = useCallback(async (): Promise<MarksCache> => {
     const token = await getSessionToken();
@@ -58,8 +72,50 @@ export function ParentMarksScreen({ studentId, active = true, onBack }: ParentMa
     enabled: Boolean(studentId),
   });
 
+  const loadExams = useCallback(
+    async (opts?: { detailExamId?: string; examIds?: string[] }) => {
+      setExamError(null);
+      const token = await getSessionToken();
+      if (!token) {
+        setExamError(t('parent.marks.error.load'));
+        return;
+      }
+      const result = await getLinkedContactMarksExamsMobile(token, {
+        detail_exam_id: opts?.detailExamId,
+        exam_ids: opts?.examIds,
+      });
+      if (result.status === 403) {
+        setExamPage(null);
+        return;
+      }
+      if (!result.ok) {
+        setExamError(t('parent.marks.error.load'));
+        return;
+      }
+      setExamPage(result.body as LinkedContactMarksExamsPage);
+    },
+    [t],
+  );
+
+  useEffect(() => {
+    if (!active || !studentId) return;
+    void loadExams();
+  }, [active, studentId, loadExams]);
+
+  useEffect(() => {
+    if (!active || !studentId) return;
+    if (compareMode && compareIds.length > 0) {
+      void loadExams({ examIds: compareIds });
+      return;
+    }
+    if (!compareMode && selectedExamId) {
+      void loadExams({ detailExamId: selectedExamId });
+    }
+  }, [active, studentId, compareMode, compareIds, selectedExamId, loadExams]);
+
   const subjects = data?.subjects ?? [];
   const frozen = data?.frozen ?? false;
+  const catalog: DefinedExam[] = examPage?.catalog ?? [];
 
   async function openDetail(subjectId: string, status: LinkedContactMarksSubjectRow['status']) {
     if (status !== 'published') return;
@@ -85,6 +141,44 @@ export function ParentMarksScreen({ studentId, active = true, onBack }: ParentMa
   function handleRefresh() {
     setDetail(null);
     refresh();
+    void loadExams(
+      compareMode && compareIds.length > 0
+        ? { examIds: compareIds }
+        : selectedExamId
+          ? { detailExamId: selectedExamId }
+          : undefined,
+    );
+  }
+
+  function onSelectExam(examId: string) {
+    setSelectedExamId(examId);
+    setCompareMode(false);
+    setCompareIds([]);
+  }
+
+  function onToggleCompare() {
+    if (compareMode) {
+      setCompareMode(false);
+      setCompareIds([]);
+      if (selectedExamId) void loadExams({ detailExamId: selectedExamId });
+      else void loadExams();
+      return;
+    }
+    setCompareMode(true);
+    setSelectedExamId(null);
+    setDetail(null);
+  }
+
+  function onToggleCompareExam(examId: string) {
+    setCompareIds((prev) => {
+      if (prev.includes(examId)) return prev.filter((id) => id !== examId);
+      if (prev.length >= MAX_COMPARE) {
+        setExamError(t('parent.marks.exams.maxCompare'));
+        return prev;
+      }
+      setExamError(null);
+      return [...prev, examId];
+    });
   }
 
   return (
@@ -117,6 +211,26 @@ export function ParentMarksScreen({ studentId, active = true, onBack }: ParentMa
       >
         <View style={styles.stack}>
           <Text style={styles.title}>{t('parent.marks.title')}</Text>
+
+          {catalog.length > 0 ? (
+            <ParentMarksExamSection
+              catalog={catalog}
+              selectedExamId={selectedExamId}
+              compareMode={compareMode}
+              compareIds={compareIds}
+              detailSubjects={examPage?.detail?.subjects ?? null}
+              compareRows={examPage?.compare?.rows ?? null}
+              onSelectExam={onSelectExam}
+              onToggleCompare={onToggleCompare}
+              onToggleCompareExam={onToggleCompareExam}
+            />
+          ) : null}
+
+          {examError ? (
+            <GlassPanel style={styles.banner} accessibilityLiveRegion="polite">
+              <Text style={styles.errorText}>{examError}</Text>
+            </GlassPanel>
+          ) : null}
 
           {error && subjects.length === 0 ? (
             <GlassPanel style={styles.banner} accessibilityLiveRegion="polite">

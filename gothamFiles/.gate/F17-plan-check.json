@@ -1,0 +1,21 @@
+{
+  "verdict": "PASS",
+  "items": [
+    {
+      "level": "pass",
+      "message": "F17: plan-check — 3/3 ACs tasked"
+    }
+  ],
+  "scope": "plan-check",
+  "feature": "F17",
+  "ok": true,
+  "uncovered": [],
+  "missing": [],
+  "total": 3,
+  "covered": 3,
+  "graph_id": "F17",
+  "run_id": "run-mtheu91w-1v1tvz",
+  "node_id": "F17:plan-check",
+  "node_kind": "deterministic",
+  "at": "2026-09-03T13:04:35.289Z"
+}

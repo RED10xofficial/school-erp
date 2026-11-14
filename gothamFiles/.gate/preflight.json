@@ -1,29 +1,28 @@
 {
-  "at": "2026-08-29T12:38:42.023Z",
+  "at": "2026-10-08T16:56:05.748Z",
   "activation": "lean",
   "phase": "feature_loop",
-  "feature": "F13",
-  "sub_step": "4.5",
+  "feature": "F20",
+  "sub_step": "1",
   "preflight_max": 5,
   "playbook": "gothamFiles/.gate/playbook-current.md",
   "files": [
+    "gothamFiles/.gate/engineering-gates-current.md",
     "gothamFiles/.gate/STATE.md",
-    "gothamFiles/docs/features/F13-extra-services.execution.md",
-    "gothamFiles/openapi/f13.yaml",
-    "gothamFiles/docs/DESIGN_SYSTEM.md",
-    "gothamFiles/docs/DESIGN.md"
+    "gothamFiles/docs/features/F20-exam-catalog-marks-compare.execution.md",
+    "gothamFiles/openapi/f20.yaml",
+    ".cursor/skills/alfred/playbook-i18n.md"
   ],
   "file_slices": [
     {
-      "path": "gothamFiles/docs/features/F13-extra-services.md",
+      "path": "gothamFiles/docs/features/F20-exam-catalog-marks-compare.md",
       "sections": [
         "## Acceptance Criteria",
-        "screens:",
-        "## UI"
+        "## User stories"
       ]
     },
     {
-      "path": "gothamFiles/openapi/f13.yaml",
+      "path": "gothamFiles/openapi/f20.yaml",
       "sections": [
         "paths"
       ]
@@ -44,13 +43,12 @@
   },
   "skills": [
     "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/verification-before-completion/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md",
-    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/systematic-debugging/SKILL.md"
+    "/Users/anuj/.cursor/plugins/cache/cursor-public/superpowers/d884ae04edebef577e82ff7c4e143debd0bbec99/skills/test-driven-development/SKILL.md"
   ],
   "skill_slices": [],
   "secondary_budget_bytes": 64000,
   "secondary_budget_applied": 64000,
-  "secondary_bytes": 34456,
+  "secondary_bytes": 16680,
   "secondary_over_budget": false,
   "secondary_warnings": [],
   "orientation_path": "gothamFiles/.gate/orientation.json",
@@ -77,7 +75,7 @@
   ],
   "next": "Fix Gatekeeper",
   "bruce_action": "block",
-  "bruce_next_action": "Resolve the current blocker (spec layer): F1: source changed since last verify — re-run Fox --verify.",
+  "bruce_next_action": "Resolve the current blocker (spec layer): F26: missing from Feature architecture registry.",
   "fresh_chat_prompt": null,
   "new_chat_required": false,
   "recommend_fresh_chat": false

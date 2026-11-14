@@ -1,0 +1,17 @@
+{
+  "at": "2026-08-31T15:30:00.000Z",
+  "feature": "F26",
+  "sha": "4f3acf8",
+  "header": "feat(f26): ship teacher mobile dashboard and register feature spec",
+  "message": "feat(f26): ship teacher mobile dashboard and register feature spec\n\nAdds aggregated GET /v1/teacher/dashboard, default Teacher home tab with\nclass selector, charts, attention list, and quick actions.\n\nFeature: F26\nRefs: F26",
+  "files": [
+    "apps/api/src/modules/teacher/",
+    "apps/mobile/src/screens/TeacherDashboardScreen.tsx",
+    "apps/mobile/src/components/teacher-dashboard/",
+    "gothamFiles/openapi/f26.yaml",
+    "gothamFiles/design/F26/",
+    "gothamFiles/docs/TRACEABILITY.md",
+    "project-status.yml"
+  ],
+  "docs_validated": true
+}

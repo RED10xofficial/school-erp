@@ -1,0 +1,16 @@
+{
+  "at": "2026-08-29T16:00:00.000Z",
+  "feature": "F13",
+  "sha": "3ef5221",
+  "header": "feat(f13): ship extra services opt-in across API, admin, and parent app",
+  "message": "feat(f13): ship extra services opt-in across API, admin, and parent app\n\nAdmin can publish scoped services with capacity and waitlist; parents opt in\nvia tab, home quick nav, or settings with glass toast confirmation.\n\nFeature: F13\nTitle: Extra services opt-in\nRefs: F13",
+  "files": [
+    "apps/api/src/modules/services/",
+    "apps/admin/src/",
+    "apps/mobile/src/",
+    "gothamFiles/openapi/f13.yaml",
+    "gothamFiles/docs/TRACEABILITY.md",
+    "project-status.yml"
+  ],
+  "docs_validated": true
+}

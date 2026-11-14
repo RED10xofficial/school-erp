@@ -1,0 +1,65 @@
+{
+  "feature": "F17",
+  "at": "2026-09-03T12:56:43.193Z",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "[AC 1] Parent More + Teacher More show appearance control (light / dark).",
+      "passes": false,
+      "ac": "1",
+      "inputs": [
+        "gothamFiles/docs/features/F17-appearance-theme.execution.md",
+        "gothamFiles/openapi/f17.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/mobile/src/lib/appearance-storage.ts"
+      ],
+      "done_when": "[AC 1] Parent More + Teacher More show appearance control (light / dark)."
+    },
+    {
+      "id": "T2",
+      "title": "[AC 2] Choice persists in AsyncStorage (`appearance:v1`); restores before first paint where feasible.",
+      "passes": false,
+      "ac": "2",
+      "inputs": [
+        "gothamFiles/docs/features/F17-appearance-theme.execution.md",
+        "gothamFiles/openapi/f17.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/mobile/src/lib/appearance-storage.ts"
+      ],
+      "done_when": "[AC 2] Choice persists in AsyncStorage (`appearance:v1`); restores before first paint where feasible."
+    },
+    {
+      "id": "T3",
+      "title": "[AC 3] No admin web changes.",
+      "passes": false,
+      "ac": "3",
+      "inputs": [
+        "gothamFiles/docs/features/F17-appearance-theme.execution.md",
+        "gothamFiles/openapi/f17.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/mobile/src/lib/appearance-storage.ts"
+      ],
+      "done_when": "[AC 3] No admin web changes."
+    },
+    {
+      "id": "T4",
+      "title": "[edge] Invalid stored value → light default.",
+      "passes": false,
+      "inputs": [
+        "gothamFiles/docs/features/F17-appearance-theme.execution.md",
+        "gothamFiles/openapi/f17.yaml",
+        "gothamFiles/docs/TRACEABILITY.md"
+      ],
+      "outputs": [
+        "apps/mobile/src/lib/appearance-storage.ts"
+      ],
+      "done_when": "[edge] Invalid stored value → light default."
+    }
+  ]
+}

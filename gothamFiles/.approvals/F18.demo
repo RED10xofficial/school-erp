@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "verdict": "approved",
+  "source": "fox",
+  "feature": "F18",
+  "kind": "demo",
+  "at": "2026-09-03T15:37:34.327Z",
+  "approver": {
+    "id": "1cde9242ec78",
+    "name": "anuj",
+    "email": null,
+    "source": "local",
+    "git_available": true
+  },
+  "notes": "",
+  "policy": "bruce"
+}

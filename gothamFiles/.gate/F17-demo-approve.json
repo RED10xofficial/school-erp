@@ -1,0 +1,21 @@
+{
+  "verdict": "approved",
+  "schema": 1,
+  "source": "fox",
+  "feature": "F17",
+  "kind": "demo",
+  "at": "2026-09-03T12:56:52.942Z",
+  "approver": {
+    "id": "1cde9242ec78",
+    "name": "anuj",
+    "email": null,
+    "source": "local",
+    "git_available": true
+  },
+  "notes": "",
+  "policy": "bruce",
+  "graph_id": "F17",
+  "run_id": "run-mtheu91w-1v1tvz",
+  "node_id": "F17:demo-approve",
+  "node_kind": "deterministic"
+}

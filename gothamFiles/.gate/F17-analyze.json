@@ -1,0 +1,20 @@
+{
+  "verdict": "FAIL",
+  "items": [
+    {
+      "level": "fail",
+      "message": "F17: requirements_clarity not pass — 5-bullet reflect-back at sub-step 0"
+    },
+    {
+      "level": "concern",
+      "message": "F17: OpenAPI has no paths defined"
+    }
+  ],
+  "scope": "analyze",
+  "feature": "F17",
+  "graph_id": "F17",
+  "run_id": "run-mtheu91w-1v1tvz",
+  "node_id": "F17:analyze",
+  "node_kind": "deterministic",
+  "at": "2026-09-03T13:04:35.285Z"
+}

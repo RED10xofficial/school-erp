@@ -533,12 +533,23 @@ features:
   - id: F20
     name: Exam catalog & marks compare
     type: product
-    status: pending
+    status: in_progress
     risk: medium
-    design: false
-    spike: false
+    design: true
+    requirements_clarity: pass
+    execution_doc: true
+    spike: true
+    openapi: true
+    tests: true
+    backend: true
+    frontend: true
     milestone: M2
     demo_approved: false
+    notes:
+      - "sub-0: 2026-10-08 — screen map, reflect-back, execution packet; compound parent read per F20 spike"
+      - "sub-1: f20.yaml — admin defined-exams CRUD; publish exam body; linked-contact marks/exams compound"
+      - "sub-2: API defined-exam store + marks exam scopes; f20-marks-exams.test.ts AC 1–5 green"
+      - "sub-3–4: admin /exams CRUD; teacher exam pick + scoped publish; parent exam detail + compare (≤3)"
   - id: F21
     name: Parent announce inbox
     type: product
