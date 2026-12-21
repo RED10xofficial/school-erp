@@ -570,6 +570,7 @@ features:
       - "list shipped; search + filter chips (All/General/Marks) pending"
       - "2026-12-21: AC1–AC3 built — API q/type/limit/cursor on GET /v1/linked-contact/announcements; mobile search, All/General/Marks filter, Load more; f21 API 7 tests + mobile 6 tests green. Awaiting demo approval."
       - "2026-12-21: finished — AC4 fix: home teaser and inbox now share one list (listParentInbox), so school (admin) notices reach the home card and its Marks/General tag uses the stored type instead of guessing from words like 'results'; mobile inbox drops repeat items when a notice arrives mid-scroll; f21 API 8/8 (new AC4 test), API 155/155, mobile 28/28, lint/typecheck clean. Status set to done at Bruce's request 2026-12-21."
+      - "sub-5.1: feature commit 2026-12-21 — a716380"
 
   - id: F26
     name: Teacher dashboard (mobile)
