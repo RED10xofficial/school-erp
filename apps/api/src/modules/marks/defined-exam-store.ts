@@ -54,15 +54,39 @@ export async function getDefinedExam(
   return getJson<DefinedExamRecord>(kv, `${P.item}${examId}`);
 }
 
+const MAX_SORT_ORDER = 9999;
+
+function validSortOrder(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_SORT_ORDER;
+}
+
+function nameTaken(
+  exams: DefinedExamRecord[],
+  name: string,
+  schoolYear: string,
+  exceptId?: string,
+): boolean {
+  const wanted = name.toLocaleLowerCase();
+  return exams.some(
+    (e) => e.id !== exceptId && e.school_year === schoolYear && e.name.toLocaleLowerCase() === wanted,
+  );
+}
+
 export async function createDefinedExam(
   kv: KVNamespace,
   input: { name: string; sort_order?: number },
-): Promise<{ ok: true; exam: DefinedExamRecord } | { ok: false; code: 'VALIDATION' }> {
-  const name = input.name.trim();
+): Promise<
+  { ok: true; exam: DefinedExamRecord } | { ok: false; code: 'VALIDATION' | 'DUPLICATE' }
+> {
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
   if (!name || name.length > 120) return { ok: false, code: 'VALIDATION' };
+  if (input.sort_order != null && !validSortOrder(input.sort_order)) {
+    return { ok: false, code: 'VALIDATION' };
+  }
 
   const existing = await listDefinedExams(kv);
   const school_year = currentSchoolYear();
+  if (nameTaken(existing, name, school_year)) return { ok: false, code: 'DUPLICATE' };
   let sort_order = input.sort_order;
   if (sort_order == null) {
     sort_order =
@@ -86,16 +110,25 @@ export async function updateDefinedExam(
   kv: KVNamespace,
   examId: string,
   input: { name?: string; sort_order?: number },
-): Promise<{ ok: true; exam: DefinedExamRecord } | { ok: false; code: 'NOT_FOUND' | 'VALIDATION' }> {
+): Promise<
+  | { ok: true; exam: DefinedExamRecord }
+  | { ok: false; code: 'NOT_FOUND' | 'VALIDATION' | 'DUPLICATE' }
+> {
   const row = await getDefinedExam(kv, examId);
   if (!row) return { ok: false, code: 'NOT_FOUND' };
 
   if (input.name !== undefined) {
-    const name = input.name.trim();
+    const name = typeof input.name === 'string' ? input.name.trim() : '';
     if (!name || name.length > 120) return { ok: false, code: 'VALIDATION' };
+    if (nameTaken(await listDefinedExams(kv), name, row.school_year, row.id)) {
+      return { ok: false, code: 'DUPLICATE' };
+    }
     row.name = name;
   }
-  if (input.sort_order !== undefined) row.sort_order = input.sort_order;
+  if (input.sort_order !== undefined) {
+    if (!validSortOrder(input.sort_order)) return { ok: false, code: 'VALIDATION' };
+    row.sort_order = input.sort_order;
+  }
 
   await putJson(kv, `${P.item}${examId}`, row);
   return { ok: true, exam: row };

@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F20
+current_feature: F21
 
 milestones:
   - id: M0
@@ -533,7 +533,7 @@ features:
   - id: F20
     name: Exam catalog & marks compare
     type: product
-    status: in_progress
+    status: done
     risk: medium
     design: true
     requirements_clarity: pass
@@ -547,8 +547,10 @@ features:
     frontend: true
     code_review: true
     milestone: M2
-    demo_approved: false
+    demo_approved: true
+    git_committed: true
     notes:
+      - "2026-12-21: finished — admin move up/down reorder; duplicate name (409 DUPLICATE_NAME) and sort_order 0–9999 integer checks; delete 409 EXAM_IN_USE with clear message; admin delete no longer crashes on 204; ML strings for all F20 keys; f20 API 8/8, full API 154/154, mobile 28/28, lint/typecheck clean. Status set to done at Bruce's request 2026-12-21."
       - "sub-4.5: inline review — delete 409 when exam has published marks; catalog index RMW left as concern"
       - "sub-3.5: defined_exam create/update/delete audit + INFO/ERROR; parent exams_parent ERROR on deny; KV index reads, no SELECT *"
       - "sub-0: 2026-10-08 — screen map, reflect-back, execution packet; compound parent read per F20 spike"

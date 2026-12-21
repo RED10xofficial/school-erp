@@ -4,7 +4,16 @@ type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: A
 
 async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   const res = await fetch(path, { credentials: 'include', ...init });
-  const body = (await res.json()) as T & ApiError;
+  const text = res.status === 204 ? '' : await res.text();
+  let parsed: unknown = {};
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = {};
+    }
+  }
+  const body = parsed as T & ApiError;
   if (!res.ok) return { ok: false, status: res.status, body };
   return { ok: true, body };
 }

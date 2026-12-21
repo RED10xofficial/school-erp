@@ -483,5 +483,73 @@ describe('F20 Exam catalog & marks compare', () => {
       headers: fx.admin,
     }, env);
     expect(blocked.status).toBe(409);
+    const blockedBody = (await blocked.json()) as { error: { code: string } };
+    expect(blockedBody.error.code).toBe('EXAM_IN_USE');
+  });
+
+  it('F20-AC1: duplicate names and invalid order are refused', async () => {
+    const fx = await seedMarksFixture(env, 'F20-VAL');
+    const post = (body: unknown) =>
+      app.request(
+        '/v1/admin/defined-exams',
+        { method: 'POST', headers: jsonHeaders(fx.admin), body: JSON.stringify(body) },
+        env,
+      );
+    const first = await post({ name: 'Onam Exam' });
+    expect(first.status).toBe(201);
+    const firstExam = (await first.json()) as { id: string };
+
+    const dup = await post({ name: '  onam exam ' });
+    expect(dup.status).toBe(409);
+    expect(((await dup.json()) as { error: { code: string } }).error.code).toBe('DUPLICATE_NAME');
+
+    expect((await post({ name: 'Bad order', sort_order: -1 })).status).toBe(422);
+    expect((await post({ name: 'Bad order', sort_order: 1.5 })).status).toBe(422);
+    expect((await post({ name: 'Bad order', sort_order: '3' })).status).toBe(422);
+    expect((await post({ name: '' })).status).toBe(422);
+
+    const second = await post({ name: 'Christmas Exam' });
+    const secondExam = (await second.json()) as { id: string };
+    const patch = (id: string, body: unknown) =>
+      app.request(
+        `/v1/admin/defined-exams/${id}`,
+        { method: 'PATCH', headers: jsonHeaders(fx.admin), body: JSON.stringify(body) },
+        env,
+      );
+    expect((await patch(secondExam.id, { name: 'ONAM EXAM' })).status).toBe(409);
+    expect((await patch(secondExam.id, { sort_order: -5 })).status).toBe(422);
+    // Renaming an exam to its own name (different case) is allowed.
+    expect((await patch(firstExam.id, { name: 'ONAM EXAM' })).status).toBe(200);
+  });
+
+  it('F20-AC1: reorder via sort_order changes list order', async () => {
+    const fx = await seedMarksFixture(env, 'F20-ORD');
+    const ids: string[] = [];
+    for (const name of ['Term 1', 'Term 2', 'Term 3']) {
+      const res = await app.request(
+        '/v1/admin/defined-exams',
+        { method: 'POST', headers: jsonHeaders(fx.admin), body: JSON.stringify({ name }) },
+        env,
+      );
+      ids.push(((await res.json()) as { id: string }).id);
+    }
+    // Move Term 3 to the top: renumber 0..2.
+    const order = [ids[2]!, ids[0]!, ids[1]!];
+    for (const [i, id] of order.entries()) {
+      const res = await app.request(
+        `/v1/admin/defined-exams/${id}`,
+        { method: 'PATCH', headers: jsonHeaders(fx.admin), body: JSON.stringify({ sort_order: i }) },
+        env,
+      );
+      expect(res.status).toBe(200);
+    }
+    const list = await app.request('/v1/admin/defined-exams', { headers: fx.admin }, env);
+    const page = (await list.json()) as { data: Array<{ id: string }> };
+    expect(page.data.map((e) => e.id)).toEqual(order);
+
+    const teacherList = await app.request('/v1/teacher/defined-exams', { headers: fx.teacherAuth }, env);
+    expect(teacherList.status).toBe(200);
+    const tPage = (await teacherList.json()) as { data: Array<{ id: string }> };
+    expect(tPage.data.map((e) => e.id)).toEqual(order);
   });
 });

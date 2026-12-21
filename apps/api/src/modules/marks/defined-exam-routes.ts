@@ -65,8 +65,11 @@ export async function postAdminDefinedExamRoute(c: Context<{ Bindings: Env; Vari
     sort_order: body.sort_order,
   });
   if (!result.ok) {
-    logFeatureError(c, FEATURE, 'defined_exam_create', 'VALIDATION');
-    return c.json(err('VALIDATION_ERROR', 'Invalid exam name'), 422);
+    logFeatureError(c, FEATURE, 'defined_exam_create', result.code);
+    if (result.code === 'DUPLICATE') {
+      return c.json(err('DUPLICATE_NAME', 'An exam with this name already exists'), 409);
+    }
+    return c.json(err('VALIDATION_ERROR', 'Invalid exam name or order'), 422);
   }
   await appendAuditEvent(c.env.KV, {
     actorUserId: c.get('userId'),
@@ -89,6 +92,9 @@ export async function patchAdminDefinedExamRoute(c: Context<{ Bindings: Env; Var
   if (!result.ok) {
     logFeatureError(c, FEATURE, 'defined_exam_update', result.code);
     if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Exam not found'), 404);
+    if (result.code === 'DUPLICATE') {
+      return c.json(err('DUPLICATE_NAME', 'An exam with this name already exists'), 409);
+    }
     return c.json(err('VALIDATION_ERROR', 'Invalid fields'), 422);
   }
   await appendAuditEvent(c.env.KV, {
@@ -106,7 +112,7 @@ export async function deleteAdminDefinedExamRoute(c: Context<{ Bindings: Env; Va
   if (!result.ok) {
     logFeatureError(c, FEATURE, 'defined_exam_delete', result.code);
     if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Exam not found'), 404);
-    return c.json(err('CONFLICT', 'Exam in use'), 409);
+    return c.json(err('EXAM_IN_USE', 'Marks are already published for this exam'), 409);
   }
   await appendAuditEvent(c.env.KV, {
     actorUserId: c.get('userId'),

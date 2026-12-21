@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import type { MeUser } from '../lib/auth-api';
@@ -37,9 +37,17 @@ export function ExamsPage({ user, onLogout }: ExamsPageProps) {
 
   const sorted = useMemo(
     () =>
-      sortTableRows(rows, sortKey, sortDirection, (row, _key) => String(row.sort_order)),
+      sortTableRows(rows, sortKey, sortDirection, (row) =>
+        String(row.sort_order).padStart(6, '0') + row.name,
+      ),
     [rows, sortDirection, sortKey],
   );
+  /** Server order (sort_order, then name): what teachers and parents see. */
+  const ordered = useMemo(
+    () => [...rows].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)),
+    [rows],
+  );
+  const [moving, setMoving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,9 +70,36 @@ export function ExamsPage({ user, onLogout }: ExamsPageProps) {
     if (!window.confirm(t('admin.exams.confirmRemove', { name: exam.name }))) return;
     const res = await examsApi.remove(exam.id);
     if (!res.ok) {
-      setError(apiErrorMessage(res.body, t('admin.exams.error.remove')));
+      setError(
+        res.body.error?.code === 'EXAM_IN_USE'
+          ? t('admin.exams.error.inUse', { name: exam.name })
+          : apiErrorMessage(res.body, t('admin.exams.error.remove')),
+      );
       return;
     }
+    await load();
+  }
+
+  /** Reorder: renumber the whole list 0..n-1 with the exam swapped one place up or down. */
+  async function handleMove(exam: DefinedExam, delta: -1 | 1) {
+    const index = ordered.findIndex((e) => e.id === exam.id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= ordered.length) return;
+    const next = [...ordered];
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    setMoving(true);
+    setError(null);
+    const changed = next
+      .map((e, i) => ({ exam: e, sort_order: i }))
+      .filter(({ exam: e, sort_order }) => e.sort_order !== sort_order);
+    for (const { exam: e, sort_order } of changed) {
+      const res = await examsApi.update(e.id, { sort_order });
+      if (!res.ok) {
+        setError(apiErrorMessage(res.body, t('admin.exams.error.save')));
+        break;
+      }
+    }
+    setMoving(false);
     await load();
   }
 
@@ -103,7 +138,9 @@ export function ExamsPage({ user, onLogout }: ExamsPageProps) {
                 onAction={() => setShowCreate(true)}
               />
             ) : (
-              sorted.map((exam) => (
+              sorted.map((exam) => {
+                const position = ordered.findIndex((e) => e.id === exam.id);
+                return (
                 <tr key={exam.id}>
                   <td className="px-4 py-3 text-text tabular-nums">{exam.sort_order}</td>
                   <td className="px-4 py-3 text-text">{exam.name}</td>
@@ -113,6 +150,20 @@ export function ExamsPage({ user, onLogout }: ExamsPageProps) {
                       triggerLabel={t('roster.table.openActionsFor', { name: exam.name })}
                       triggerTitle={t('roster.table.openActions')}
                       actions={[
+                        {
+                          id: 'move-up',
+                          label: t('admin.exams.moveUp'),
+                          icon: ArrowUp,
+                          disabled: moving || position <= 0,
+                          onSelect: () => void handleMove(exam, -1),
+                        },
+                        {
+                          id: 'move-down',
+                          label: t('admin.exams.moveDown'),
+                          icon: ArrowDown,
+                          disabled: moving || position >= ordered.length - 1,
+                          onSelect: () => void handleMove(exam, 1),
+                        },
                         {
                           id: 'edit',
                           label: t('admin.exams.edit'),
@@ -130,7 +181,8 @@ export function ExamsPage({ user, onLogout }: ExamsPageProps) {
                     />
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </DataTable>
@@ -188,7 +240,10 @@ function ExamPanel({
       return;
     }
     const orderParsed = sortOrder.trim() === '' ? undefined : Number(sortOrder);
-    if (orderParsed !== undefined && (Number.isNaN(orderParsed) || orderParsed < 0)) {
+    if (
+      orderParsed !== undefined &&
+      (!Number.isInteger(orderParsed) || orderParsed < 0 || orderParsed > 9999)
+    ) {
       validation.applyFieldErrors({ sortOrder: t('admin.exams.error.order') });
       return;
     }
@@ -204,6 +259,10 @@ function ExamPanel({
         });
     setSaving(false);
     if (!res.ok) {
+      if (res.body.error?.code === 'DUPLICATE_NAME') {
+        validation.applyFieldErrors({ name: t('admin.exams.error.duplicate') });
+        return;
+      }
       onError(apiErrorMessage(res.body, t('admin.exams.error.save')));
       return;
     }
@@ -216,11 +275,11 @@ function ExamPanel({
       onClose={onClose}
       footer={
         <SidePanelFooter>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t('form.cancel')}
+          <Button type="button" variant="ghost" onClick={onClose}>
+            {t('roster.cancel')}
           </Button>
           <Button type="submit" form="exam-panel-form" disabled={saving}>
-            {t('form.save')}
+            {t('roster.save')}
           </Button>
         </SidePanelFooter>
       }

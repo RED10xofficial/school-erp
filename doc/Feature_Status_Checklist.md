@@ -2,7 +2,7 @@
 
 Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_App_Feature_Catalogue.md`) against what is actually built in this repo.
 
-- **As of:** 21 December 2026 (branch `dev`, last commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
+- **As of:** 21 December 2026 (branch `dev`; F20 finished and committed on 21 December. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
 - **F-ids** refer to the project's own feature IDs (F1–F26) in `project-status.yml`.
 
@@ -23,15 +23,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | Status | Count |
 |---|---|
 | ✅ Done | 18 |
-| 🟡 Partial | 29 |
-| 🔄 In progress | 6 |
+| 🟡 Partial | 30 |
+| 🔄 In progress | 5 |
 | 📝 Planned | 16 |
 | ⬜ Not started | 159 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 22% of catalogue items are fully or partly built (18 done + 29 partial + 6 in progress).
+About 22% of catalogue items are fully or partly built (18 done + 30 partial + 5 in progress).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14), bus (F15), AI (F16, F24) and fee reminders (F25) have specs but no code. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
 
@@ -55,7 +55,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F17 | Appearance theme switcher (light/dark) | ✅ Done | Demo approved 2026-09-03; `ROADMAP.md` still says in progress |
 | F18 | Parent home briefing | ✅ Done | Demo approved 2026-09-03; `ROADMAP.md` still says in progress. Class rank → band change on 2026-12-21 is uncommitted. |
 | F19 | Parent attendance calendar | ✅ Done | |
-| F20 | Exam catalog & marks compare | 🔄 In progress | Code checkpointed in `b9e348d` (wip, before a rework CR); not demo approved. One lint error left in `apps/admin/src/routes/ExamsPage.tsx`. |
+| F20 | Exam catalog & marks compare | ✅ Done | Finished 2026-12-21: AC 1–5 tested (API 8 tests), admin reorder (move up/down), duplicate-name and order checks, delete fixed, Malayalam strings added. |
 | F21 | Parent announcement inbox | 🔄 In progress | AC1–AC3 (paging, search, All/General/Marks) built and tested 2026-12-21; AC4 was already done. Awaiting demo approval and commit. |
 | F26 | Teacher dashboard (mobile) | ✅ Done | |
 | F14 | Fees & payments (Razorpay) | 📝 Planned | M3 |
@@ -238,13 +238,13 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | 12.2 | Mobile marks entry grid | P2 | ✅ Done | F9 | Roster grid per assignment. |
 | 12.3 | Bulk marks upload from Excel | P2 | ⬜ Not started | — | |
 | 12.4 | Marks release control | P2 | 🟡 Partial | F9 | Teacher draft → publish. No admin/class-teacher approval step. |
-| 12.5 | Subject trend graph | P2 | 🔄 In progress | F20 | Compare across up to 3 exams; not demo approved. |
+| 12.5 | Subject trend graph | P2 | 🟡 Partial | F20 | Side-by-side table comparing up to 3 exams per subject (F20, done). No graph yet. |
 | 12.6 | Topic/competency view | P2 | ⬜ Not started | — | |
 | 12.7 | Class comparison in bands only (no ranks) | P2 | 🔄 In progress | F18 | Exact rank replaced by a broad band (Top 20% / Top 40%) on 2026-12-21; tested, not yet committed. |
 | 12.8 | Teacher remarks per subject | P2 | 🟡 Partial | F9 | Reports published with marks; no structured per-subject remark. |
 | 12.9 | Report cards (PDF, principal-approved) | P2 | ⬜ Not started | — | |
 | 12.10 | Co-scholastic grades | P2 | ⬜ Not started | — | |
-| 12.11 | Exam timetable, syllabus, hall tickets | P2 | 🟡 Partial | F20 | Admin exam catalog (names) only; in progress. |
+| 12.11 | Exam timetable, syllabus, hall tickets | P2 | 🟡 Partial | F20 | Admin exam catalog (names and order) only, done. No timetable, syllabus or hall tickets. |
 | 12.12 | Re-evaluation request | Later | ⬜ Not started | — | |
 | 12.13 | Board exam registration info | Later | ⬜ Not started | — | |
 
@@ -468,7 +468,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | Admin attendance override with audit trail | F6 | ✅ Done | |
 | Admin leave override | F11 | ✅ Done | |
 | Primary guardian freeze / reassign on consent revoke | F4 | ✅ Done | DPDP control, admin-driven. |
-| Admin official exam list ("defined exams") | F20 | 🔄 In progress | Teachers publish marks against it. |
+| Admin official exam list ("defined exams") | F20 | ✅ Done | Teachers publish marks against it; parents view per exam and compare up to 3. |
 | One-off marks publish shown as a "Marks" announcement | F9 | ✅ Done | |
 | Teacher marks class overview | F9 | ✅ Done | |
 | Chat read state per message | F7 | ✅ Done | |
