@@ -3,7 +3,7 @@ import { getCookie } from 'hono/cookie';
 
 import type { Env } from '../env';
 import type { AuthUser, ActiveMode } from '../modules/auth/user-store';
-import { findUserById } from '../modules/auth/user-store';
+import { findUserById, isSeedUserId } from '../modules/auth/user-store';
 import { getSession, type SessionRecord } from '../modules/auth/session-store';
 import { logAuthFailure } from './logger';
 
@@ -34,9 +34,12 @@ export async function sessionAuth(c: Context<{ Bindings: Env; Variables: AuthVar
   }
 
   const user = await findUserById(c.env.KV, session.userId);
-  if (!user) {
-    logAuthFailure(c, 'user_not_found', route);
-    return c.json({ error: { code: 'UNAUTHENTICATED', message: 'User not found' } }, 401);
+  // No roles left = deactivated account. Demo accounts are dev-only (published password).
+  const demoOutsideDev =
+    user != null && isSeedUserId(user.id) && String(c.env.ENVIRONMENT ?? 'dev') !== 'dev';
+  if (!user || user.roles.length === 0 || demoOutsideDev) {
+    logAuthFailure(c, user ? 'account_disabled' : 'user_not_found', route);
+    return c.json({ error: { code: 'UNAUTHENTICATED', message: 'Invalid or expired session' } }, 401);
   }
 
   c.set('session', session);

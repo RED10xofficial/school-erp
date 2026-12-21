@@ -1,5 +1,8 @@
 import { Hono } from 'hono';
-import { logger, logStartup, type LogVars } from './middleware/logger';
+import { secureHeaders } from 'hono/secure-headers';
+import { logger, logJson, logStartup, type LogVars } from './middleware/logger';
+import { withRequestCache } from './middleware/kv-request-cache';
+import { ensureSeedUsers } from './modules/auth/user-store';
 import { sessionAuth, type AuthVars } from './middleware/session-auth';
 import { getHealth } from './modules/health/routes';
 import { requireCapability, requireMode } from './middleware/rbac';
@@ -32,6 +35,8 @@ import {
   deactivateAdminRoute,
   deactivateLinkedContactRoute,
   deactivateTeacherRoute,
+  getTeacherHandoverRoute,
+  handOverTeacherRoute,
   getAdminStudentProfileRoute,
   getLinkedContactStudentRoute,
   listAdminsRoute,
@@ -45,6 +50,7 @@ import {
   reassignPrimaryRoute,
   revokePrimaryGuardianRoute,
   revokeStudentLinkRoute,
+  updateStudentLinkFlagsRoute,
   updateLinkedContactRoute,
   updateTeacherRoute,
   updateSubjectRoute,
@@ -104,23 +110,64 @@ import { ensureSeedDevRoster } from './modules/roster/seed-dev-roster';
 
 const app = new Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>();
 
+function isDevEnv(env: Env): boolean {
+  return String(env.ENVIRONMENT ?? 'dev') === 'dev';
+}
+
 let started = false;
+/** KV namespaces that already have the dev demo accounts (one check per namespace, not per request). */
+const seededKv = new WeakSet<object>();
+
 app.use('*', async (c, next) => {
+  const rawKv = c.env.KV;
+  // Fresh env object per request: the read cache must never outlive the request.
+  c.env = { ...c.env, KV: withRequestCache(rawKv) };
+
   if (!started) {
     logStartup(String(c.env.ENVIRONMENT ?? 'dev'));
-    if (String(c.env.ENVIRONMENT ?? 'dev') === 'dev' && String(c.env.SEED_DEV_ROSTER ?? '') === 'true') {
+    started = true;
+    if (isDevEnv(c.env) && String(c.env.SEED_DEV_ROSTER ?? '') === 'true') {
       try {
         await ensureSeedDevRoster(c.env.KV);
       } catch (err) {
-        console.error('seed dev roster failed', err);
+        logJson('ERROR', 'seed dev roster failed', { error: err instanceof Error ? err.message : String(err) });
       }
     }
-    started = true;
+  }
+  // Demo accounts share a published password, so they exist only in local dev.
+  // Health probes must not depend on KV, so they skip seeding.
+  if (isDevEnv(c.env) && c.req.path !== '/v1/health' && !seededKv.has(rawKv)) {
+    await ensureSeedUsers(c.env.KV);
+    seededKv.add(rawKv);
   }
   await next();
 });
 
+app.use(
+  '*',
+  secureHeaders({
+    // JSON API: nothing should ever be framed, sniffed or cached by intermediaries.
+    xFrameOptions: 'DENY',
+    referrerPolicy: 'no-referrer',
+    strictTransportSecurity: 'max-age=63072000; includeSubDomains',
+  }),
+);
+app.use('/v1/*', async (c, next) => {
+  await next();
+  // Responses carry children's personal data; keep them out of shared caches.
+  if (!c.res.headers.has('Cache-Control')) c.res.headers.set('Cache-Control', 'no-store');
+});
 app.use('*', logger());
+
+app.onError((err, c) => {
+  logJson('ERROR', 'unhandled error', {
+    route: `${c.req.method} ${c.req.path}`,
+    error: err instanceof Error ? err.message : String(err),
+  });
+  // Never echo internals (stack, KV keys) to the client.
+  return c.json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' } }, 500);
+});
+app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404));
 app.get('/v1/health', getHealth);
 
 app.post(
@@ -167,6 +214,8 @@ app.get('/v1/admin/roster/teachers', ...adminRoster, listTeachersRoute);
 app.post('/v1/admin/roster/teachers', ...adminRoster, createTeacherRoute);
 app.patch('/v1/admin/roster/teachers/:teacherId', ...adminRoster, updateTeacherRoute);
 app.post('/v1/admin/roster/teachers/:teacherId/deactivate', ...adminRoster, deactivateTeacherRoute);
+app.get('/v1/admin/roster/teachers/:teacherId/handover', ...adminRoster, getTeacherHandoverRoute);
+app.post('/v1/admin/roster/teachers/:teacherId/handover', ...adminRoster, handOverTeacherRoute);
 
 app.get('/v1/admin/roster/admins', ...adminRoster, listAdminsRoute);
 app.post('/v1/admin/roster/admins', ...adminRoster, createAdminRoute);
@@ -197,6 +246,7 @@ app.post('/v1/admin/roster/students/:studentId/reassign-primary', ...adminRoster
 
 app.post('/v1/admin/roster/student-links', ...adminRoster, createStudentLinkRoute);
 app.delete('/v1/admin/roster/student-links/:linkId', ...adminRoster, revokeStudentLinkRoute);
+app.patch('/v1/admin/roster/student-links/:linkId', ...adminRoster, updateStudentLinkFlagsRoute);
 app.post('/v1/admin/roster/student-links/:linkId/revoke-primary', ...adminRoster, revokePrimaryGuardianRoute);
 
 app.get('/v1/admin/roster/classes', ...adminRoster, listClassesRoute);

@@ -75,7 +75,34 @@ export async function verifyPassword(password: string, stored: string): Promise<
   if (!Number.isFinite(iterations) || iterations < 1) return false;
   const [, , saltB64, expect] = parts;
   const next = await pbkdf2Hash(password, saltB64!, iterations);
-  return next.split(':')[3] === expect;
+  return timingSafeEqual(next.split(':')[3] ?? '', expect ?? '');
+}
+
+/** Constant-time string compare so hash checks do not leak how many characters matched. */
+function timingSafeEqual(a: string, b: string): boolean {
+  const len = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < len; i += 1) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+let dummyHash: Promise<string> | null = null;
+
+/**
+ * Runs a full password hash for an unknown account so login takes the same time
+ * whether or not the email exists (no account enumeration by timing).
+ */
+export async function burnPasswordCheck(password: string): Promise<false> {
+  dummyHash ??= hashPassword('classsync-dummy-password');
+  await verifyPassword(password, await dummyHash);
+  return false;
+}
+
+/** Fixed demo accounts (known password). They must never work outside the dev environment. */
+export function isSeedUserId(userId: string): boolean {
+  return SEEDS.some((seed) => seed.id === userId);
 }
 
 function keyFor(identifier: string): string {
@@ -96,6 +123,10 @@ async function repairUserIdIndex(kv: KVNamespace, raw: string): Promise<void> {
   }
 }
 
+/**
+ * Creates the demo accounts. Dev only: the caller (app middleware, dev roster seed) must check
+ * ENVIRONMENT=dev first, because these accounts share one published password.
+ */
 export async function ensureSeedUsers(kv: KVNamespace): Promise<void> {
   for (const seed of SEEDS) {
     const existing = await kv.get(keyFor(seed.email));
@@ -145,14 +176,19 @@ export async function findUserByIdentifier(
   kv: KVNamespace,
   identifier: string,
 ): Promise<AuthUser | null> {
-  await ensureSeedUsers(kv);
   const byEmail = await kv.get(keyFor(identifier));
-  if (byEmail) return JSON.parse(byEmail) as AuthUser;
-  return null;
+  if (!byEmail) return null;
+  const found = JSON.parse(byEmail) as AuthUser;
+  // The id record is canonical (roles, password). An email/phone key that no longer
+  // matches it is stale (address changed) and must not authenticate.
+  const canonical = await findUserById(kv, found.id);
+  if (!canonical) return found;
+  const key = identifier.toLowerCase();
+  if (canonical.email !== key && canonical.phone?.toLowerCase() !== key) return null;
+  return canonical;
 }
 
 export async function findUserById(kv: KVNamespace, userId: string): Promise<AuthUser | null> {
-  await ensureSeedUsers(kv);
   const raw = await kv.get(`${ID_PREFIX}${userId}`);
   if (!raw) return null;
   return JSON.parse(raw) as AuthUser;
@@ -210,7 +246,6 @@ export async function createAuthUser(
     phone?: string | null;
   },
 ): Promise<AuthUser> {
-  await ensureSeedUsers(kv);
   const email = input.email.trim().toLowerCase();
   if (await findUserByIdentifier(kv, email)) {
     throw new Error('USER_EXISTS');
@@ -240,6 +275,29 @@ export async function updateAuthUserProfile(
     ...(patch.email !== undefined ? { email: patch.email.trim().toLowerCase() } : {}),
     ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
   };
+  if (next.email !== user.email && (await kv.get(keyFor(next.email)))) {
+    throw new Error('USER_EXISTS');
+  }
+  await putUser(kv, next);
+  // Retire old sign-in keys so a changed email/phone can no longer log in.
+  if (next.email !== user.email) await kv.delete(keyFor(user.email));
+  if (user.phone && next.phone !== user.phone) await kv.delete(keyFor(user.phone));
+  return next;
+}
+
+/**
+ * Takes one role away from a user (staff exit, parent removed). A user left with no roles
+ * cannot sign in and every authenticated route rejects them on the next request.
+ */
+export async function removeUserRole(
+  kv: KVNamespace,
+  userId: string,
+  role: Role,
+): Promise<AuthUser | null> {
+  const user = await findUserById(kv, userId);
+  if (!user) return null;
+  if (!user.roles.includes(role)) return user;
+  const next: AuthUser = { ...user, roles: user.roles.filter((r) => r !== role) };
   await putUser(kv, next);
   return next;
 }

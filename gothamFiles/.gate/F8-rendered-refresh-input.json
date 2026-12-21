@@ -1,7 +1,0 @@
-{
-  "journeys": { "passed": 2, "total": 2 },
-  "accessibility": { "serious": 0, "critical": 0 },
-  "visual": { "verdict": "PASS", "changed": 0, "reviewed": true },
-  "source": "playwright-api-journey",
-  "raw_artifacts": ["e2e/F8-classteacher-announce.e2e.ts"]
-}

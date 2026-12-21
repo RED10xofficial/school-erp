@@ -1,6 +1,0 @@
-{
-  "status": "pass",
-  "ac_paths": ["1", "2", "3", "4", "5", "6", "7"],
-  "screenshots": ["gothamFiles/.gate/demo-F8/f8-smoke-placeholder.png"],
-  "source": "api-integration"
-}

@@ -8,7 +8,6 @@ import { listLinkedContactMarks } from '../marks/marks-store';
 import type { MarksEntryRecord } from '../marks/marks-store';
 import {
   getStudent,
-  getSubject,
   linkedContactStudentView,
   listTeachingAssignments,
   type StudentRecord,
@@ -127,9 +126,11 @@ async function latestPublishedExamTotal(
     (a) => isActiveAssignment(a) && studentInAssignment(student, a),
   );
 
+  const entries = await Promise.all(
+    assignments.map((a) => getJson<MarksEntryRecord>(kv, `${P.entry}${a.id}:${studentId}`)),
+  );
   const rows: Array<{ score: number; published_at: string }> = [];
-  for (const a of assignments) {
-    const entry = await getJson<MarksEntryRecord>(kv, `${P.entry}${a.id}:${studentId}`);
+  for (const entry of entries) {
     if (entry?.status === 'published' && entry.score != null && entry.published_at) {
       rows.push({ score: entry.score, published_at: entry.published_at });
     }
@@ -158,17 +159,14 @@ async function recentPublishedTests(
     (a) => isActiveAssignment(a) && studentInAssignment(student, a),
   );
 
-  const rows: Array<{ label: string; value: number; published_at: string }> = [];
-  for (const a of assignments) {
-    const entry = await getJson<Entry>(kv, `${P.entry}${a.id}:${studentId}`);
-    if (entry?.status !== 'published' || entry.score == null || !entry.published_at) continue;
-    const subject = await getSubject(kv, a.subject_id);
-    rows.push({
-      label: subject?.name ?? 'Test',
-      value: entry.score,
-      published_at: entry.published_at,
-    });
-  }
+  const entries = await Promise.all(
+    assignments.map((a) => getJson<Entry>(kv, `${P.entry}${a.id}:${studentId}`)),
+  );
+  const rows: Array<{ value: number; published_at: string }> = [];
+  entries.forEach((entry) => {
+    if (entry?.status !== 'published' || entry.score == null || !entry.published_at) return;
+    rows.push({ value: entry.score, published_at: entry.published_at });
+  });
 
   rows.sort((a, b) => b.published_at.localeCompare(a.published_at));
   return rows.slice(0, 3).map((row, i) => ({
@@ -182,10 +180,15 @@ export async function buildLinkedContactDashboard(
   userId: string,
   activeStudentId: string,
 ): Promise<DashboardPayload> {
-  const marks = await listLinkedContactMarks(kv, userId, activeStudentId);
-  const attendance = await listLinkedContactAttendance(kv, userId, activeStudentId, { limit: 30 });
-  const announcements = await listLinkedContactAnnouncements(kv, userId, activeStudentId);
-  const student = await getStudent(kv, activeStudentId);
+  // Independent reads run together; the request KV cache dedupes shared roster lookups.
+  const [marks, attendance, announcements, student, insights, rank] = await Promise.all([
+    listLinkedContactMarks(kv, userId, activeStudentId),
+    listLinkedContactAttendance(kv, userId, activeStudentId, { limit: 30 }),
+    listLinkedContactAnnouncements(kv, userId, activeStudentId),
+    getStudent(kv, activeStudentId),
+    getStudentInsights(kv, activeStudentId),
+    computeClassRank(kv, activeStudentId),
+  ]);
 
   const publishedScores =
     marks.ok && marks.subjects
@@ -207,16 +210,13 @@ export async function buildLinkedContactDashboard(
           .map((s) => ({ label: s.subject_name.split(' ')[0] ?? s.subject_name, value: s.score! }))
       : [];
 
-  const recentTests =
-    student != null ? await recentPublishedTests(kv, student, activeStudentId) : [];
-
-  const todayAttendance: AttendanceStatus =
-    student != null ? await getTodayStatusForStudent(kv, student) : 'unmarked';
-
-  const latestExam =
-    student != null
-      ? await latestPublishedExamTotal(kv, student, activeStudentId)
-      : null;
+  const [recentTests, todayAttendance, latestExam] = student
+    ? await Promise.all([
+        recentPublishedTests(kv, student, activeStudentId),
+        getTodayStatusForStudent(kv, student),
+        latestPublishedExamTotal(kv, student, activeStudentId),
+      ])
+    : [[] as DashboardChartPoint[], 'unmarked' as AttendanceStatus, null];
 
   const announcementItems: DashboardAnnouncementItem[] =
     announcements.ok && announcements.data
@@ -232,8 +232,6 @@ export async function buildLinkedContactDashboard(
           }))
       : [];
 
-  const insights = await getStudentInsights(kv, activeStudentId);
-  const rank = await computeClassRank(kv, activeStudentId);
 
   return {
     greeting_subtext_ml: 'പഠനം ഇന്ന്, വിജയം നാളെ',

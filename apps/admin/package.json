@@ -24,9 +24,9 @@
     "clsx": "^2.1.1",
     "i18next": "^24.2.2",
     "lucide-react": "^1.25.0",
-    "react": "19.1.0",
+    "react": "19.3.0",
     "react-day-picker": "^10.0.1",
-    "react-dom": "19.1.0",
+    "react-dom": "19.3.0",
     "react-i18next": "^15.4.1",
     "react-router-dom": "^7.18.1",
     "tailwind-merge": "^3.6.0"

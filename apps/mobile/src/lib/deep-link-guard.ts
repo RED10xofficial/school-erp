@@ -1,4 +1,4 @@
-import type { ActiveMode } from './api';
+import type { ActiveMode } from '../api/auth';
 
 /** ponytail: push/deep-link routing uses this until F5+ navigation exists */
 export type DeepLinkTarget = 'Teacher' | 'LinkedContact';

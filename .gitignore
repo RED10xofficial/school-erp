@@ -21,6 +21,8 @@ build/
 # Expo / React Native
 .expo/
 .expo-shared/
+apps/mobile/ios/
+apps/mobile/android/
 
 # Test & coverage
 coverage/

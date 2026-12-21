@@ -126,7 +126,7 @@ async function listTeacherClassOptions(
       class_name: klass.name,
       division_name: division.name,
       label: `${klass.name} · ${division.name}`,
-      role: meta.classTeacher ? 'main' : 'secondary',
+      role: meta.classTeacher ? 'main' : 'secondary', // F26 AC-13
     });
   }
 

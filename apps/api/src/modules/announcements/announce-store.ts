@@ -73,7 +73,7 @@ async function linksForStudent(kv: KVNamespace, studentId: string): Promise<Stud
   return out;
 }
 
-/** Count unique LinkedContacts deliverable vs skipped (frozen/revoked). */
+/** Count unique LinkedContacts deliverable vs skipped (frozen/revoked/restricted). */
 export async function deliveryCountsForStudents(
   kv: KVNamespace,
   students: StudentRecord[],
@@ -88,7 +88,7 @@ export async function deliveryCountsForStudents(
       if (link.status === 'revoked') continue;
       if (seenContacts.has(link.linked_contact_id)) continue;
       seenContacts.add(link.linked_contact_id);
-      if (student.frozen || link.status === 'frozen') skipped += 1;
+      if (student.frozen || link.status === 'frozen' || link.is_restricted) skipped += 1;
       else delivered += 1;
     }
   }
@@ -255,11 +255,8 @@ export async function listLinkedContactAnnouncements(
 
   const ids =
     (await getJson<string[]>(kv, classListKey(student.class_id, student.division_id))) ?? [];
-  const data: AnnouncementRecord[] = [];
-  for (const id of ids) {
-    const row = await getJson<AnnouncementRecord>(kv, `${P.item}${id}`);
-    if (row) data.push(row);
-  }
+  const rows = await Promise.all(ids.map((id) => getJson<AnnouncementRecord>(kv, `${P.item}${id}`)));
+  const data = rows.filter((row): row is AnnouncementRecord => row != null);
 
   return {
     ok: true,
@@ -271,4 +268,49 @@ export async function listLinkedContactAnnouncements(
     },
     data,
   };
+}
+
+export type AnnouncementTypeFilter = 'all' | 'general' | 'marks';
+
+export const INBOX_QUERY_MAX = 100;
+export const INBOX_PAGE_DEFAULT = 20;
+export const INBOX_PAGE_MAX = 50;
+
+type InboxItem = {
+  title: string;
+  body: string;
+  author_display_name: string;
+  published_at: string;
+  announcement_type: 'general' | 'marks';
+};
+
+/** F21 AC2/AC3 — keyword search (title, body, author; case-insensitive) and type filter. */
+export function filterInbox<T extends InboxItem>(
+  items: T[],
+  opts: { q?: string; type?: AnnouncementTypeFilter },
+): T[] {
+  const q = opts.q?.trim().toLocaleLowerCase() ?? '';
+  const type = opts.type ?? 'all';
+  return items.filter((item) => {
+    if (type !== 'all' && item.announcement_type !== type) return false;
+    if (!q) return true;
+    return `${item.title}\n${item.body}\n${item.author_display_name}`.toLocaleLowerCase().includes(q);
+  });
+}
+
+export function decodeInboxCursor(cursor: string | undefined): number | null {
+  if (!cursor) return 0;
+  try {
+    const parsed = JSON.parse(atob(cursor)) as { o?: unknown };
+    return typeof parsed.o === 'number' && Number.isInteger(parsed.o) && parsed.o >= 0 ? parsed.o : null;
+  } catch {
+    return null;
+  }
+}
+
+/** F21 AC1 — newest-first page with an opaque offset cursor. */
+export function pageInbox<T>(items: T[], offset: number, limit: number) {
+  const data = items.slice(offset, offset + limit);
+  const next = offset + limit;
+  return { data, next_cursor: next < items.length ? btoa(JSON.stringify({ o: next })) : null };
 }

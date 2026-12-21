@@ -21,6 +21,12 @@ import {
   listLinkedContactAnnouncements,
   listTeacherAnnouncements,
   toAnnouncementSummary,
+  decodeInboxCursor,
+  filterInbox,
+  INBOX_PAGE_DEFAULT,
+  INBOX_PAGE_MAX,
+  INBOX_QUERY_MAX,
+  pageInbox,
 } from './announce-store';
 
 const FEATURE = 'announcements';
@@ -146,6 +152,23 @@ export async function getLinkedContactAnnouncementsRoute(
     return c.json(err('NOT_FOUND', 'Active child not set'), 404);
   }
 
+  const typeParam = c.req.query('type')?.trim() || 'all';
+  if (typeParam !== 'all' && typeParam !== 'general' && typeParam !== 'marks') {
+    return c.json(err('VALIDATION_ERROR', 'type must be all, general or marks'), 400);
+  }
+  const q = c.req.query('q')?.trim() ?? '';
+  if (q.length > INBOX_QUERY_MAX) {
+    return c.json(err('VALIDATION_ERROR', `q must be at most ${INBOX_QUERY_MAX} characters`), 400);
+  }
+  const limitRaw = c.req.query('limit');
+  const limitNum = limitRaw ? Number(limitRaw) : INBOX_PAGE_DEFAULT;
+  if (!Number.isInteger(limitNum) || limitNum < 1) {
+    return c.json(err('VALIDATION_ERROR', 'limit must be a positive integer'), 400);
+  }
+  const limit = Math.min(limitNum, INBOX_PAGE_MAX);
+  const offset = decodeInboxCursor(c.req.query('cursor') ?? undefined);
+  if (offset == null) return c.json(err('VALIDATION_ERROR', 'Invalid cursor'), 400);
+
   const result = await listLinkedContactAnnouncements(c.env.KV, c.get('userId'), activeStudentId);
   if (!result.ok) {
     if (result.code === 'FROZEN') {
@@ -177,16 +200,26 @@ export async function getLinkedContactAnnouncementsRoute(
     class_id: student?.class_id ?? '',
     division_id: student?.division_id ?? '',
     author_display_name: row.author_display_name,
+    announcement_type: 'general' as const,
   }));
-  const data = [...teacherItems, ...adminItems].sort((a, b) =>
+  const all = [...teacherItems, ...adminItems].sort((a, b) =>
     b.published_at.localeCompare(a.published_at),
   );
+  const filtered = filterInbox(all, { q, type: typeParam });
+  const page = pageInbox(filtered, offset, limit);
 
-  logFeatureSuccess(c, FEATURE, 'list_parent', { count: data.length });
+  // No search text in logs: it can contain a child's or family's details.
+  logFeatureSuccess(c, FEATURE, 'list_parent', {
+    count: page.data.length,
+    total: filtered.length,
+    type: typeParam,
+    searched: q.length > 0,
+  });
 
   return c.json({
     student: result.student,
-    data,
-    next_cursor: null,
+    data: page.data,
+    total: filtered.length,
+    next_cursor: page.next_cursor,
   });
 }

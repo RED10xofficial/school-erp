@@ -1,4 +1,4 @@
-import { ensureDevSeedUser, findUserById } from '../auth/user-store';
+import { ensureDevSeedUser, ensureSeedUsers, findUserById } from '../auth/user-store';
 import { submitTeacherAttendanceDay } from '../attendance/attendance-store';
 import type {
   ClassRecord,
@@ -357,6 +357,7 @@ async function upsertSecondaryLink(
     linked_contact_id: seed.lcId,
     is_primary_guardian: false,
     status: 'active',
+    can_pickup: true,
   };
   await putJson(kv, `${P.link}${link.id}`, link);
   const ids = (await getJson<string[]>(kv, `${P.studentLinks}${seed.studentId}`)) ?? [];
@@ -513,6 +514,8 @@ async function upsertSeedStudent(
     linked_contact_id: primaryLc.id,
     is_primary_guardian: true,
     status: 'active',
+    is_fee_payer: true,
+    can_pickup: true,
   };
 
   await putJson(kv, `${P.student}${student.id}`, student);
@@ -577,7 +580,9 @@ async function seedDashboardDemo(kv: KVNamespace): Promise<void> {
 
 /** Dev roster: 4 classes × 2 divisions, 32 students, subjects, staff assignments, sample attendance. */
 export async function ensureSeedDevRoster(kv: KVNamespace): Promise<void> {
+  await ensureSeedUsers(kv);
   const parent = await ensureSeedLinkedContact(kv);
+  if (!parent) throw new Error('seed parent missing');
   const teacher = await ensureSeedTeacher(kv);
   const teacherUser = await findUserById(kv, teacher.user_id);
   if (!teacherUser) throw new Error('seed teacher user missing');

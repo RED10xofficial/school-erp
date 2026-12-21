@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { UserX } from 'lucide-react';
+import { ArrowRightLeft, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import type { MeUser } from '../lib/auth-api';
@@ -22,6 +22,7 @@ import { LinkedStudentsCell } from '../components/LinkedStudentsCell';
 import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
 import { TablePagination } from '../components/TablePagination';
 import { apiErrorMessage, rosterApi, type Admin, type LinkedContact, type Teacher } from '../lib/roster-api';
+import { TeacherHandoverPanel } from './TeacherHandoverPanel';
 
 type ContactsPageProps = { user: MeUser; onLogout: () => void };
 type Tab = 'parents' | 'teachers' | 'admins';
@@ -74,6 +75,9 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
+  const [handover, setHandover] = useState<{ id: string; name: string; mode: 'deactivate' | 'handover' } | null>(
+    null,
+  );
   const [search, setSearch] = useState('');
   const { sortKey, sortDirection, toggleSort, resetSort } = useTableSort<ContactSortKey>('name');
 
@@ -105,10 +109,10 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
     void load();
   }, [load]);
 
-  async function deactivateTeacher(id: string) {
-    const res = await rosterApi.deactivateTeacher(id);
-    if (!res.ok) setError(apiErrorMessage(res.body, t('roster.error.action')));
-    else await load();
+  /** Teachers go through the handover panel so their classes and parent chats get a new owner. */
+  function deactivateTeacher(id: string) {
+    const teacher = teachers.find((row) => row.id === id);
+    if (teacher) setHandover({ id, name: teacher.display_name, mode: 'deactivate' });
   }
 
   async function deactivateParent(id: string) {
@@ -267,12 +271,30 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
                   showPhone={tabConfig.showPhone}
                   showStudents={showStudents}
                   onDeactivate={onDeactivate}
+                  onHandOver={
+                    tab === 'teachers'
+                      ? (id) => setHandover({ id, name: row.name, mode: 'handover' })
+                      : undefined
+                  }
                 />
               ))
             )}
           </tbody>
         </DataTable>
       </PageLayout>
+
+      {handover ? (
+        <TeacherHandoverPanel
+          teacher={handover}
+          mode={handover.mode}
+          teachers={teachers}
+          onClose={() => setHandover(null)}
+          onDone={async () => {
+            setHandover(null);
+            await load();
+          }}
+        />
+      ) : null}
 
       {showCreate ? (
         <CreateAccountPanel
@@ -364,11 +386,14 @@ function AccountTableRow({
   showPhone,
   showStudents,
   onDeactivate,
+  onHandOver,
 }: {
   row: AccountRow;
   showPhone: boolean;
   showStudents: boolean;
   onDeactivate: (id: string) => void;
+  /** Teachers only: move an inactive teacher's leftover classes and chats to someone else. */
+  onHandOver?: (id: string) => void;
 }) {
   const { t } = useTranslation();
 
@@ -409,6 +434,19 @@ function AccountTableRow({
                 icon: UserX,
                 destructive: true,
                 onSelect: () => void onDeactivate(row.id),
+              },
+            ]}
+          />
+        ) : onHandOver ? (
+          <TableRowActionsMenu
+            triggerLabel={t('roster.table.openActionsFor', { name: row.name })}
+            triggerTitle={t('roster.table.openActions')}
+            actions={[
+              {
+                id: 'handover',
+                label: t('roster.handover.action'),
+                icon: ArrowRightLeft,
+                onSelect: () => onHandOver(row.id),
               },
             ]}
           />

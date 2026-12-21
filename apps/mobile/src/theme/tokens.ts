@@ -46,6 +46,10 @@ export const colors = {
   successOnDarkBg: 'rgba(6, 118, 71, 0.3)',
   warning: '#F59E0B',
   warningMuted: '#FFF6ED',
+  /** Status text on the matching `*Muted` fill — AA (≥4.5:1) in both appearances. */
+  successText: '#067647',
+  warningText: '#B54708',
+  errorText: '#B42318',
   warningOnDark: '#FDBA74',
   warningOnDarkBg: 'rgba(181, 71, 8, 0.3)',
 } as const;
@@ -158,8 +162,11 @@ export const type = {
   input: 16,
   button: 16,
   link: 14,
+  body: 15,
+  headline: 17,
   title: 20,
   display: 24,
+  largeTitle: 30,
   brand: 28,
   /** Splash / welcome wordmark — mock 48px @ 576pt width. */
   wordmark: 48,

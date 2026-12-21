@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { listAuditEvents } from '../auth/audit-store';
 import app from '../../index';
 import type { Env } from '../../env';
 
@@ -518,6 +519,144 @@ describe('F4 Admin roster & linkage', () => {
     expect(list.status).toBe(200);
     const items = (await list.json()) as { items: Array<{ id: string }> };
     expect(items.items.some((s) => s.id === setup.studentId)).toBe(true);
+  });
+
+  describe('1.6 guardian flags', () => {
+    type Guardian = {
+      link_id: string;
+      linked_contact_id: string;
+      is_primary_guardian: boolean;
+      is_fee_payer: boolean;
+      can_pickup: boolean;
+      is_restricted: boolean;
+    };
+
+    async function guardians(admin: Record<string, string>, studentId: string): Promise<Guardian[]> {
+      const res = await app.request(`/v1/admin/roster/students/${studentId}/profile`, { headers: admin }, env);
+      expect(res.status).toBe(200);
+      return ((await res.json()) as { guardians: Guardian[] }).guardians;
+    }
+
+    function patchFlags(admin: Record<string, string>, linkId: string, body: Record<string, unknown>) {
+      return app.request(
+        `/v1/admin/roster/student-links/${linkId}`,
+        { method: 'PATCH', headers: jsonHeaders(admin), body: JSON.stringify(body) },
+        env,
+      );
+    }
+
+    it('primary guardian starts as fee payer and pickup; profile lists every guardian', async () => {
+      const admin = await loginWeb(env, USERS.admin);
+      const setup = await seedStudentWithPrimary(admin, env, 'ADM-FLAGS-1');
+      const list = await guardians(admin, setup.studentId);
+      expect(list[0]).toMatchObject({
+        link_id: setup.linkId,
+        is_primary_guardian: true,
+        is_fee_payer: true,
+        can_pickup: true,
+        is_restricted: false,
+      });
+      // Dev auto-links the demo parent as a second guardian.
+      expect(list.length).toBeGreaterThanOrEqual(2);
+      expect(list.slice(1).every((g) => !g.is_primary_guardian && !g.is_fee_payer)).toBe(true);
+    });
+
+    it('fee payer moves to the new holder; pickup can be set; change is audited', async () => {
+      const admin = await loginWeb(env, USERS.admin);
+      const setup = await seedStudentWithPrimary(admin, env, 'ADM-FLAGS-2');
+      const second = await createLinkedContact(admin, env, 'flags.second@classsync.school');
+      const link = await app.request(
+        '/v1/admin/roster/student-links',
+        {
+          method: 'POST',
+          headers: jsonHeaders(admin),
+          body: JSON.stringify({ student_id: setup.studentId, linked_contact_id: second.id, can_pickup: true }),
+        },
+        env,
+      );
+      expect(link.status).toBe(201);
+      const linkBody = (await link.json()) as { id: string; can_pickup: boolean };
+      expect(linkBody.can_pickup).toBe(true);
+
+      const patched = await patchFlags(admin, linkBody.id, { is_fee_payer: true });
+      expect(patched.status).toBe(200);
+
+      const list = await guardians(admin, setup.studentId);
+      expect(list.find((g) => g.link_id === linkBody.id)?.is_fee_payer).toBe(true);
+      expect(list.find((g) => g.link_id === setup.linkId)?.is_fee_payer).toBe(false);
+      expect(list.filter((g) => g.is_fee_payer)).toHaveLength(1);
+
+      const events = await listAuditEvents(env.KV);
+      expect(events.some((e) => e.action === 'roster.update_link_flags' && e.meta?.is_fee_payer === 'true')).toBe(true);
+    });
+
+    it('rejects bad input, duplicate links and restricting the primary guardian', async () => {
+      const admin = await loginWeb(env, USERS.admin);
+      const setup = await seedStudentWithPrimary(admin, env, 'ADM-FLAGS-3');
+
+      expect((await patchFlags(admin, setup.linkId, {})).status).toBe(400);
+      expect((await patchFlags(admin, setup.linkId, { can_pickup: 'yes' })).status).toBe(400);
+      expect((await patchFlags(admin, 'lnk_missing', { can_pickup: true })).status).toBe(404);
+
+      const restrictPrimary = await patchFlags(admin, setup.linkId, { is_restricted: true });
+      expect(restrictPrimary.status).toBe(422);
+      expect(((await restrictPrimary.json()) as { error: { code: string } }).error.code).toBe('PRIMARY_RESTRICTED');
+
+      const dup = await app.request(
+        '/v1/admin/roster/student-links',
+        {
+          method: 'POST',
+          headers: jsonHeaders(admin),
+          body: JSON.stringify({ student_id: setup.studentId, linked_contact_id: setup.contactId }),
+        },
+        env,
+      );
+      expect(dup.status).toBe(422);
+    });
+
+    it('restricted guardian loses all access to the child and cannot pay or pick up', async () => {
+      const admin = await loginWeb(env, USERS.admin);
+      const parent = await loginMobile(env, USERS.parent);
+      const setup = await seedStudentWithPrimary(admin, env, 'ADM-FLAGS-4');
+
+      const before = await app.request(`/v1/linked-contact/students/${setup.studentId}`, { headers: parent }, env);
+      expect(before.status).toBe(200);
+
+      const demo = (await guardians(admin, setup.studentId)).find((g) => !g.is_primary_guardian)!;
+      await patchFlags(admin, demo.link_id, { can_pickup: true });
+
+      const restricted = await patchFlags(admin, demo.link_id, { is_restricted: true });
+      expect(restricted.status).toBe(200);
+      expect(await restricted.json()).toMatchObject({ is_restricted: true, can_pickup: false, is_fee_payer: false });
+
+      const blocked = await patchFlags(admin, demo.link_id, { can_pickup: true });
+      expect(blocked.status).toBe(422);
+
+      const after = await app.request(`/v1/linked-contact/students/${setup.studentId}`, { headers: parent }, env);
+      expect(after.status).toBe(403);
+
+      const children = await app.request('/v1/linked-contact/children', { headers: parent }, env);
+      if (children.status === 200) {
+        const body = (await children.json()) as { items: Array<{ student_id: string }> };
+        expect(body.items.some((c) => c.student_id === setup.studentId)).toBe(false);
+      }
+
+      const promote = await app.request(
+        `/v1/admin/roster/students/${setup.studentId}/reassign-primary`,
+        {
+          method: 'POST',
+          headers: jsonHeaders(admin),
+          body: JSON.stringify({ linked_contact_id: demo.linked_contact_id, consent_purpose: 'processing' }),
+        },
+        env,
+      );
+      expect(promote.status).toBe(422);
+
+      const lifted = await patchFlags(admin, demo.link_id, { is_restricted: false });
+      expect(lifted.status).toBe(200);
+      const restored = await app.request(`/v1/linked-contact/students/${setup.studentId}`, { headers: parent }, env);
+      expect(restored.status).toBe(200);
+    });
   });
 
   it('F4-AC10: student create without PrimaryGuardian returns 422 and creates no row', async () => {

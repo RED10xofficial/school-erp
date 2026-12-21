@@ -1,8 +1,0 @@
-{
-  "bugbot_verdict": "PASS",
-  "security_verdict": "PASS",
-  "findings_count": 0,
-  "fixed_count": 0,
-  "review_method": "inline_fallback",
-  "notes": "Independent subagents could not compute branch diff; Alfred inline review — parent routes IDOR-guarded, session-scoped active child, paginated list, mobile i18n/tokens OK."
-}

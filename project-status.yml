@@ -542,10 +542,15 @@ features:
     openapi: true
     tests: true
     backend: true
+    query_review: true
+    observability: true
     frontend: true
+    code_review: true
     milestone: M2
     demo_approved: false
     notes:
+      - "sub-4.5: inline review — delete 409 when exam has published marks; catalog index RMW left as concern"
+      - "sub-3.5: defined_exam create/update/delete audit + INFO/ERROR; parent exams_parent ERROR on deny; KV index reads, no SELECT *"
       - "sub-0: 2026-10-08 — screen map, reflect-back, execution packet; compound parent read per F20 spike"
       - "sub-1: f20.yaml — admin defined-exams CRUD; publish exam body; linked-contact marks/exams compound"
       - "sub-2: API defined-exam store + marks exam scopes; f20-marks-exams.test.ts AC 1–5 green"
@@ -553,13 +558,14 @@ features:
   - id: F21
     name: Parent announce inbox
     type: product
-    status: pending
+    status: in_progress
     risk: medium
     milestone: M2
     demo_approved: true
     git_committed: true
     notes:
       - "list shipped; search + filter chips (All/General/Marks) pending"
+      - "2026-12-21: AC1–AC3 built — API q/type/limit/cursor on GET /v1/linked-contact/announcements; mobile search, All/General/Marks filter, Load more; f21 API 7 tests + mobile 6 tests green. Awaiting demo approval."
 
   - id: F26
     name: Teacher dashboard (mobile)
@@ -617,6 +623,10 @@ notes:
   - "2026-08-05: Bruce — keep current mobile liquid-glass design as-is; do not revert UI residue"
   - "2026-08-05: L3 mobile glass sweep proposed — 4 refs (splash/login/child-select/home); F10.4 paused until direction lock"
 decisions:
+  - date: "2026-11-14"
+    decision: "P004 professional rework CR — 300-line cap; mobile-only glass (consolidated kit, teal/cream refined); React Navigation + shared Zod/Hono RPC + TanStack Query; phased with demo per phase (mobile kit+nav, mobile screens, API, admin); no F-ids added"
+    reason: "Bruce change request 2026-11-14; F20 WIP committed b9e348d first"
+    adr: "gothamFiles/docs/adr/ADR-002-client-architecture-rework.md"
   - date: "2026-09-02"
     decision: "Milestone-phased delivery — F17 (M2) may proceed before F16 (M4); numeric F-id order is advisory under RETROFIT"
     reason: "ClassSync ships by milestone (M2 parent/teacher UX before M4 AI); gate cross-feature order downgraded to CONCERN"
@@ -770,8 +780,14 @@ design_sources:
     - path: gothamFiles/design/refs/mobile-parent-home-glass.png
       platform: mobile
       screen: parent-home
+    - path: gothamFiles/design/refs/etutoreal-landing-ref.jpg
+      ref_hash: 0b91ed76a73b471c5a0a3d13388d0fe12b6bc477058b568db562cee1b34ffbe0
+      platform: web
+      screen: landing
+      triage: composite
+      feature: landing
   xd: []
-  notes: "2026-08-07 Bruce: splash/welcome match glass mock — lowercase classsync wordmark, soft school doodle kids sticker, Get started on welcome. ClassLink sample rejected. Admin web unchanged."
+  notes: "2026-08-07 Bruce: splash/welcome match glass mock — lowercase classsync wordmark, soft school doodle kids sticker, Get started on welcome. ClassLink sample rejected. Admin web unchanged. 2026-11-21 Bruce: public landing from SkillSpring-style ref, brand EtutoReal, admin-editable copy and images, KV cache refreshed on page load."
 
 schedule:
   production_target: null

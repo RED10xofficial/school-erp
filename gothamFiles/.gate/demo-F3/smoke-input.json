@@ -1,6 +1,0 @@
-{
-  "status": "pass",
-  "source": "cursor-ide-browser",
-  "ac_paths": ["1", "2", "4", "5", "6", "7", "8"],
-  "screenshots": ["gothamFiles/.gate/demo-F3/admin-login.png"]
-}

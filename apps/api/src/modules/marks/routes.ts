@@ -9,6 +9,7 @@ import {
   hasLinkedStudentsForContact,
   selectableStudentIdsForContact,
 } from '../roster/roster-store';
+import { markDefinedExamPublished } from './defined-exam-store';
 import {
   getLinkedContactMarkDetail,
   listLinkedContactMarks,
@@ -106,6 +107,7 @@ export async function postPublishMarksAssignmentRoute(c: Context<{ Bindings: Env
     try {
       body = JSON.parse(raw) as { defined_exam_id?: string | null };
     } catch {
+      logFeatureError(c, FEATURE, 'publish', 'VALIDATION', { assignment_id: assignmentId });
       return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
     }
   }
@@ -127,6 +129,10 @@ export async function postPublishMarksAssignmentRoute(c: Context<{ Bindings: Env
       meta: { assignment_id: assignmentId, reason: result.code },
     });
     return c.json(err('FORBIDDEN', 'Not assigned'), 403);
+  }
+
+  if (typeof result.defined_exam_id === 'string' && result.defined_exam_id) {
+    await markDefinedExamPublished(c.env.KV, result.defined_exam_id);
   }
 
   await appendAuditEvent(c.env.KV, {

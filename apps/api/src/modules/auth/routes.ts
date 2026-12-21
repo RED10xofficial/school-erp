@@ -8,11 +8,17 @@ import { logAuthFailure, logFeatureSuccess } from '../../middleware/logger';
 import { appendAuditEvent } from './audit-store';
 import { clientChannelFromHeader, canLoginOnChannel } from './client-channel';
 import { consumeResetToken, issueResetToken } from './reset-store';
-import { createSession, deleteSession, updateSessionMode } from './session-store';
 import {
-  ensureSeedUsers,
+  createSession,
+  deleteSession,
+  revokeAllSessionsForUser,
+  updateSessionMode,
+} from './session-store';
+import {
+  burnPasswordCheck,
   findUserById,
   findUserByIdentifier,
+  isSeedUserId,
   requiresModeSelection,
   resolveInitialMode,
   toMeUser,
@@ -29,7 +35,8 @@ function sessionCookieOpts(env: Env) {
   return {
     httpOnly: true,
     secure: !dev,
-    sameSite: 'Lax' as const,
+    // Admin web is same-origin; Strict stops the cookie riding on any cross-site request (CSRF).
+    sameSite: 'Strict' as const,
     path: '/',
     maxAge: 60 * 60 * 24 * 14,
   };
@@ -67,9 +74,18 @@ export async function postLogin(c: Context<{ Bindings: Env }>) {
     );
   }
 
-  await ensureSeedUsers(c.env.KV);
+  if (identifier.length > 254 || password.length > 1024) {
+    return c.json({ error: { code: 'INVALID_CREDENTIALS', message: 'Invalid credentials' } }, 401);
+  }
+
   const user = await findUserByIdentifier(c.env.KV, identifier);
-  if (!user || !(await verifyPassword(password, user.password_hash))) {
+  const passwordOk = user
+    ? await verifyPassword(password, user.password_hash)
+    : await burnPasswordCheck(password);
+  const disabled =
+    user != null &&
+    (user.roles.length === 0 || (isSeedUserId(user.id) && !isDev(c.env)));
+  if (!user || !passwordOk || disabled) {
     logAuthFailure(c, 'invalid_credentials', 'POST /v1/auth/login');
     return c.json({ error: { code: 'INVALID_CREDENTIALS', message: 'Invalid credentials' } }, 401);
   }
@@ -252,6 +268,13 @@ export async function postResetPassword(c: Context<{ Bindings: Env }>) {
   }
 
   await updateUserPassword(c.env.KV, user, password);
+  // A reset usually means the old password leaked: sign the account out everywhere.
+  const revoked = await revokeAllSessionsForUser(c.env.KV, user.id);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: user.id,
+    action: 'auth.password_reset',
+    meta: { sessions_revoked: String(revoked) },
+  });
   logFeatureSuccess(c, FEATURE, 'reset_password', {
     user_id: user.id,
     duration_ms: Date.now() - start,

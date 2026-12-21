@@ -17,6 +17,7 @@ import {
 } from '../components/PageLayout';
 import { rosterApi, type AdminStudentProfile, type LinkedContact } from '../lib/roster-api';
 import { ReassignPrimaryPanel } from './ReassignPrimaryPanel';
+import { StudentGuardiansSection } from './StudentGuardiansSection';
 import {
   DetailRow,
   DetailSection,
@@ -36,9 +37,9 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
   const [loading, setLoading] = useState(true);
   const [reassignOpen, setReassignOpen] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (opts?: { quiet?: boolean }) => {
     if (!studentId) return;
-    setLoading(true);
+    if (!opts?.quiet) setLoading(true);
     setError(null);
     const res = await rosterApi.getStudentProfile(studentId);
     if (!res.ok) {
@@ -90,7 +91,7 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
             <StudentDetailSkeleton />
           </div>
         ) : error ? (
-          <ErrorState message={error} onRetry={load} />
+          <ErrorState message={error} onRetry={() => void load()} />
         ) : profile ? (
           <>
             <PageHeader
@@ -198,6 +199,12 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
                 />
               </DetailSection>
             </div>
+
+            <StudentGuardiansSection
+              studentId={profile.student.id}
+              guardians={profile.guardians}
+              onChanged={() => load({ quiet: true })}
+            />
 
             <DetailSection title={t('admin.studentDetail.section.services')}>
               {profile.extra_services.enrolled.length === 0 &&

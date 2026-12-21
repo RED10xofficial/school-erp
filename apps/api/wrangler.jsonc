@@ -13,8 +13,32 @@
   ],
   "kv_namespaces": [{ "binding": "KV", "id": "local-dev-kv-placeholder" }],
   "r2_buckets": [{ "binding": "R2", "bucket_name": "classsync-dev" }],
+  // Top-level vars are LOCAL DEV ONLY: demo accounts, no rate limiting, reset-token test key.
+  // Deploy with `pnpm deploy:staging` / `pnpm deploy` (production) so one of the envs below applies.
   "vars": {
     "ENVIRONMENT": "dev",
     "SEED_DEV_ROSTER": "true"
+  },
+  "env": {
+    "staging": {
+      "name": "classsync-api-staging",
+      "vars": { "ENVIRONMENT": "staging", "SEED_DEV_ROSTER": "false" },
+      // TODO(ops): replace placeholder ids with the staging resources.
+      "d1_databases": [
+        { "binding": "DB", "database_name": "classsync-staging", "database_id": "staging-placeholder" }
+      ],
+      "kv_namespaces": [{ "binding": "KV", "id": "staging-kv-placeholder" }],
+      "r2_buckets": [{ "binding": "R2", "bucket_name": "classsync-staging" }]
+    },
+    "production": {
+      "name": "classsync-api",
+      "vars": { "ENVIRONMENT": "production", "SEED_DEV_ROSTER": "false" },
+      // TODO(ops): replace placeholder ids with the production resources (India data location).
+      "d1_databases": [
+        { "binding": "DB", "database_name": "classsync-prod", "database_id": "production-placeholder" }
+      ],
+      "kv_namespaces": [{ "binding": "KV", "id": "production-kv-placeholder" }],
+      "r2_buckets": [{ "binding": "R2", "bucket_name": "classsync-prod" }]
+    }
   }
 }

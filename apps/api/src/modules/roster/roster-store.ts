@@ -1,6 +1,7 @@
 import {
   createAuthUser,
   findUserById,
+  removeUserRole,
   updateAuthUserProfile,
 } from '../auth/user-store';
 
@@ -50,7 +51,24 @@ export type StudentLinkRecord = {
   linked_contact_id: string;
   is_primary_guardian: boolean;
   status: LinkStatus;
+  /** Pays this child's fees (one per student). Missing on older records = false. */
+  is_fee_payer?: boolean;
+  /** May collect the child from school. Missing on older records = false. */
+  can_pickup?: boolean;
+  /** Custody restriction: keeps the link on record but blocks all app access to the child. */
+  is_restricted?: boolean;
 };
+
+export type GuardianFlags = { is_fee_payer: boolean; can_pickup: boolean; is_restricted: boolean };
+
+/** Flags with defaults filled in for records written before the flags existed. */
+export function guardianFlags(link: StudentLinkRecord): GuardianFlags {
+  return {
+    is_fee_payer: link.is_fee_payer ?? false,
+    can_pickup: link.can_pickup ?? false,
+    is_restricted: link.is_restricted ?? false,
+  };
+}
 
 export type ClassKind = 'standard' | 'special';
 
@@ -76,6 +94,7 @@ export type TeachingAssignmentRecord = {
 // ponytail: KV roster store — ceiling until D1 + Drizzle transaction per F4-spike.md
 const P = {
   teacher: 'roster:teacher:',
+  teacherUser: 'roster:teacher_user:',
   admin: 'roster:admin:',
   adminUser: 'roster:admin_user:',
   lc: 'roster:lc:',
@@ -111,6 +130,17 @@ async function putJson(kv: KVNamespace, key: string, value: unknown): Promise<vo
   await kv.put(key, JSON.stringify(value));
 }
 
+/** Reads many records at once (in parallel) and drops missing ones, keeping order. */
+async function getMany<T>(kv: KVNamespace, keys: string[]): Promise<T[]> {
+  const rows = await Promise.all(keys.map((key) => getJson<T>(kv, key)));
+  return rows.filter((row): row is Awaited<T> & T => row != null);
+}
+
+async function listByIds<T>(kv: KVNamespace, listKey: string, prefix: string): Promise<T[]> {
+  const ids = (await getJson<string[]>(kv, listKey)) ?? [];
+  return getMany<T>(kv, ids.map((id) => `${prefix}${id}`));
+}
+
 async function appendId(kv: KVNamespace, listKey: string, entityId: string): Promise<void> {
   const ids = (await getJson<string[]>(kv, listKey)) ?? [];
   if (!ids.includes(entityId)) {
@@ -127,9 +157,10 @@ async function setStudentLinkIds(kv: KVNamespace, studentId: string, linkIds: st
   await putJson(kv, `${P.studentLinks}${studentId}`, linkIds);
 }
 
-export async function ensureSeedLinkedContact(kv: KVNamespace): Promise<LinkedContactRecord> {
+/** Dev demo parent's roster row. Returns null when the demo account does not exist (non-dev). */
+export async function ensureSeedLinkedContact(kv: KVNamespace): Promise<LinkedContactRecord | null> {
   const user = await findUserById(kv, 'usr_seed_parent');
-  if (!user) throw new Error('seed parent missing');
+  if (!user) return null;
   const existing = await getJson<LinkedContactRecord>(kv, `${P.lcUser}${user.id}`);
   if (existing) return existing;
   const lc: LinkedContactRecord = {
@@ -155,13 +186,7 @@ export async function findLinkedContactByUserId(
 }
 
 export async function listTeachers(kv: KVNamespace): Promise<TeacherRecord[]> {
-  const ids = (await getJson<string[]>(kv, P.listTeachers)) ?? [];
-  const out: TeacherRecord[] = [];
-  for (const tid of ids) {
-    const t = await getJson<TeacherRecord>(kv, `${P.teacher}${tid}`);
-    if (t) out.push(t);
-  }
-  return out;
+  return listByIds<TeacherRecord>(kv, P.listTeachers, P.teacher);
 }
 
 export async function createTeacher(
@@ -182,6 +207,7 @@ export async function createTeacher(
     status: 'active',
   };
   await putJson(kv, `${P.teacher}${teacher.id}`, teacher);
+  await putJson(kv, `${P.teacherUser}${user.id}`, teacher.id);
   await appendId(kv, P.listTeachers, teacher.id);
   return teacher;
 }
@@ -194,12 +220,15 @@ export async function findTeacherByUserId(
   kv: KVNamespace,
   userId: string,
 ): Promise<TeacherRecord | null> {
-  const ids = (await getJson<string[]>(kv, P.listTeachers)) ?? [];
-  for (const tid of ids) {
-    const teacher = await getTeacher(kv, tid);
+  const indexed = await getJson<string>(kv, `${P.teacherUser}${userId}`);
+  if (indexed) {
+    const teacher = await getTeacher(kv, indexed);
     if (teacher?.user_id === userId) return teacher;
   }
-  return null;
+  // Older records predate the index: scan once, then backfill so the next lookup is one read.
+  const match = (await listTeachers(kv)).find((t) => t.user_id === userId) ?? null;
+  if (match) await putJson(kv, `${P.teacherUser}${userId}`, match.id);
+  return match;
 }
 
 export async function findClassTeacherForTeacher(
@@ -225,13 +254,8 @@ export async function listStudentsInDivision(
   kv: KVNamespace,
   divisionId: string,
 ): Promise<StudentRecord[]> {
-  const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
-  const out: StudentRecord[] = [];
-  for (const sid of ids) {
-    const student = await getStudent(kv, sid);
-    if (student && student.division_id === divisionId) out.push(student);
-  }
-  return out;
+  const students = await listByIds<StudentRecord>(kv, P.listStudents, P.student);
+  return students.filter((student) => student.division_id === divisionId);
 }
 
 export async function getStudent(kv: KVNamespace, studentId: string): Promise<StudentRecord | null> {
@@ -265,12 +289,15 @@ export async function deactivateTeacher(
   if (!teacher) return null;
   teacher.status = 'inactive';
   await putJson(kv, `${P.teacher}${teacherId}`, teacher);
+  // Staff exit: the account loses Teacher access at once (any Parent role is kept).
+  await removeUserRole(kv, teacher.user_id, 'Teacher');
   return teacher;
 }
 
-export async function ensureSeedAdmin(kv: KVNamespace): Promise<AdminRecord> {
+/** Dev demo admin's roster row. Returns null when the demo account does not exist (non-dev). */
+export async function ensureSeedAdmin(kv: KVNamespace): Promise<AdminRecord | null> {
   const user = await findUserById(kv, 'usr_seed_admin');
-  if (!user) throw new Error('seed admin missing');
+  if (!user) return null;
   const existing = await getJson<AdminRecord>(kv, `${P.adminUser}${user.id}`);
   if (existing) return existing;
   const admin: AdminRecord = {
@@ -288,13 +315,7 @@ export async function ensureSeedAdmin(kv: KVNamespace): Promise<AdminRecord> {
 
 export async function listAdmins(kv: KVNamespace): Promise<AdminRecord[]> {
   await ensureSeedAdmin(kv);
-  const ids = (await getJson<string[]>(kv, P.listAdmins)) ?? [];
-  const out: AdminRecord[] = [];
-  for (const aid of ids) {
-    const admin = await getJson<AdminRecord>(kv, `${P.admin}${aid}`);
-    if (admin) out.push(admin);
-  }
-  return out;
+  return listByIds<AdminRecord>(kv, P.listAdmins, P.admin);
 }
 
 export async function createAdmin(
@@ -332,17 +353,13 @@ export async function deactivateAdmin(
   if (!admin) return null;
   admin.status = 'inactive';
   await putJson(kv, `${P.admin}${adminId}`, admin);
+  await putJson(kv, `${P.adminUser}${admin.user_id}`, admin);
+  await removeUserRole(kv, admin.user_id, 'Admin');
   return admin;
 }
 
 export async function listLinkedContacts(kv: KVNamespace): Promise<LinkedContactRecord[]> {
-  const ids = (await getJson<string[]>(kv, P.listLc)) ?? [];
-  const out: LinkedContactRecord[] = [];
-  for (const lid of ids) {
-    const lc = await getJson<LinkedContactRecord>(kv, `${P.lc}${lid}`);
-    if (lc) out.push(lc);
-  }
-  return out;
+  return listByIds<LinkedContactRecord>(kv, P.listLc, P.lc);
 }
 
 export async function createLinkedContact(
@@ -404,6 +421,9 @@ export async function deactivateLinkedContact(
   if (!lc) return null;
   lc.status = 'inactive';
   await putJson(kv, `${P.lc}${linkedContactId}`, lc);
+  await putJson(kv, `${P.lcUser}${lc.user_id}`, lc);
+  // A removed parent must lose access to every linked child immediately.
+  await removeUserRole(kv, lc.user_id, 'LinkedContact');
   return lc;
 }
 
@@ -440,26 +460,27 @@ export async function createDivision(
 }
 
 export async function listClassesWithDivisions(kv: KVNamespace) {
-  const ids = (await getJson<string[]>(kv, P.listClasses)) ?? [];
-  const items = [];
-  for (const cid of ids) {
-    const raw = await getJson<ClassRecord>(kv, `${P.class}${cid}`);
-    if (!raw) continue;
-    const klass: ClassRecord = { ...raw, kind: raw.kind ?? 'standard' };
-    const allDivisions = await listAllDivisions(kv);
-    items.push({ ...klass, divisions: allDivisions.filter((d) => d.class_id === cid) });
-  }
-  return items;
+  const [classes, allDivisions] = await Promise.all([
+    listByIds<ClassRecord>(kv, P.listClasses, P.class),
+    listAllDivisions(kv),
+  ]);
+  return classes.map((raw) => ({
+    ...raw,
+    kind: raw.kind ?? 'standard',
+    divisions: allDivisions.filter((d) => d.class_id === raw.id),
+  }));
 }
 
 async function listAllDivisions(kv: KVNamespace): Promise<DivisionRecord[]> {
-  const list = await kv.list({ prefix: P.division });
-  const out: DivisionRecord[] = [];
-  for (const k of list.keys) {
-    const d = await getJson<DivisionRecord>(kv, k.name);
-    if (d) out.push(d);
-  }
-  return out;
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  // kv.list returns at most 1000 keys per page; follow the cursor so no division is dropped.
+  do {
+    const page = await kv.list({ prefix: P.division, cursor });
+    keys.push(...page.keys.map((k) => k.name));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return getMany<DivisionRecord>(kv, keys);
 }
 
 export async function getDivision(kv: KVNamespace, divisionId: string): Promise<DivisionRecord | null> {
@@ -474,13 +495,7 @@ export async function createSubject(kv: KVNamespace, name: string): Promise<Subj
 }
 
 export async function listSubjects(kv: KVNamespace): Promise<SubjectRecord[]> {
-  const ids = (await getJson<string[]>(kv, P.listSubjects)) ?? [];
-  const out: SubjectRecord[] = [];
-  for (const sid of ids) {
-    const s = await getJson<SubjectRecord>(kv, `${P.subject}${sid}`);
-    if (s) out.push(s);
-  }
-  return out;
+  return listByIds<SubjectRecord>(kv, P.listSubjects, P.subject);
 }
 
 export async function getSubject(kv: KVNamespace, subjectId: string): Promise<SubjectRecord | null> {
@@ -529,6 +544,8 @@ export async function createStudent(
     class_id: string;
     division_id: string;
     primary_guardian?: PrimaryGuardianInput;
+    /** Dev only: also link the demo parent account so the mobile demo shows the child. */
+    linkDemoParent?: boolean;
   },
 ): Promise<{ student: StudentRecord; link: StudentLinkRecord; primary: LinkedContactRecord }> {
   if (!input.primary_guardian) {
@@ -558,6 +575,8 @@ export async function createStudent(
     student_id: student.id,
     linked_contact_id: primaryLc.id,
     is_primary_guardian: true,
+    is_fee_payer: true,
+    can_pickup: true,
     status: 'active',
   };
 
@@ -566,10 +585,10 @@ export async function createStudent(
   await setStudentLinkIds(kv, student.id, [link.id]);
   await appendId(kv, P.listStudents, student.id);
 
-  // ponytail: dev seed links demo parent (usr_seed_parent) for mobile AC7 smoke; drop when admin assigns links only
-  try {
+  // DPDP: the demo parent may only be linked in local dev; real children are never shared with it.
+  if (input.linkDemoParent) {
     const seedParent = await ensureSeedLinkedContact(kv);
-    if (seedParent.id !== primaryLc.id) {
+    if (seedParent && seedParent.id !== primaryLc.id) {
       const secondary: StudentLinkRecord = {
         id: `lnk_${id().slice(0, 8)}`,
         student_id: student.id,
@@ -582,8 +601,6 @@ export async function createStudent(
       linkIds.push(secondary.id);
       await setStudentLinkIds(kv, student.id, linkIds);
     }
-  } catch {
-    /* seed parent optional outside dev fixtures */
   }
 
   return { student, link, primary: primaryLc };
@@ -591,12 +608,8 @@ export async function createStudent(
 
 export async function listStudents(kv: KVNamespace) {
   const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
-  const items = [];
-  for (const sid of ids) {
-    const row = await studentAdminView(kv, sid);
-    if (row) items.push(row);
-  }
-  return items;
+  const rows = await Promise.all(ids.map((sid) => studentAdminView(kv, sid)));
+  return rows.filter((row): row is NonNullable<typeof row> => row != null);
 }
 
 async function studentAdminView(kv: KVNamespace, studentId: string) {
@@ -625,12 +638,7 @@ async function studentAdminView(kv: KVNamespace, studentId: string) {
 
 export async function linksForStudent(kv: KVNamespace, studentId: string): Promise<StudentLinkRecord[]> {
   const ids = await studentLinkIds(kv, studentId);
-  const out: StudentLinkRecord[] = [];
-  for (const lid of ids) {
-    const link = await getJson<StudentLinkRecord>(kv, `${P.link}${lid}`);
-    if (link) out.push(link);
-  }
-  return out;
+  return getMany<StudentLinkRecord>(kv, ids.map((lid) => `${P.link}${lid}`));
 }
 
 /** Student display names per LinkedContact (non-revoked links), for admin search. */
@@ -638,18 +646,16 @@ export async function linkedStudentNamesByContactId(
   kv: KVNamespace,
 ): Promise<Map<string, string[]>> {
   const map = new Map<string, string[]>();
-  const studentIds = (await getJson<string[]>(kv, P.listStudents)) ?? [];
-  for (const sid of studentIds) {
-    const student = await getJson<StudentRecord>(kv, `${P.student}${sid}`);
-    if (!student) continue;
-    const links = await linksForStudent(kv, sid);
-    for (const link of links) {
+  const students = await listByIds<StudentRecord>(kv, P.listStudents, P.student);
+  const linkSets = await Promise.all(students.map((s) => linksForStudent(kv, s.id)));
+  students.forEach((student, i) => {
+    for (const link of linkSets[i]!) {
       if (link.status === 'revoked') continue;
       const names = map.get(link.linked_contact_id) ?? [];
       if (!names.includes(student.name)) names.push(student.name);
       map.set(link.linked_contact_id, names);
     }
-  }
+  });
   return map;
 }
 
@@ -658,33 +664,31 @@ export async function selectableStudentIdsForContact(
   kv: KVNamespace,
   linkedContactId: string,
 ): Promise<string[]> {
-  const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
-  const out: string[] = [];
-  for (const sid of ids) {
-    const student = await getJson<StudentRecord>(kv, `${P.student}${sid}`);
-    if (!student || student.frozen) continue;
-    const links = await linksForStudent(kv, sid);
-    const mine = links.find(
-      (l) => l.linked_contact_id === linkedContactId && l.status === 'active',
-    );
-    if (mine) out.push(sid);
-  }
-  return out;
+  const students = (await listByIds<StudentRecord>(kv, P.listStudents, P.student)).filter(
+    (s) => !s.frozen,
+  );
+  const linkSets = await Promise.all(students.map((s) => linksForStudent(kv, s.id)));
+  return students
+    .filter((_, i) =>
+      linkSets[i]!.some(
+        (l) => l.linked_contact_id === linkedContactId && l.status === 'active' && !l.is_restricted,
+      ),
+    )
+    .map((s) => s.id);
 }
 
-/** True when contact has any student link (including frozen), excluding revoked only. */
+/** True when contact has any student link (including frozen), excluding revoked and restricted. */
 export async function hasLinkedStudentsForContact(
   kv: KVNamespace,
   linkedContactId: string,
 ): Promise<boolean> {
   const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
-  for (const sid of ids) {
-    const links = await linksForStudent(kv, sid);
-    if (links.some((l) => l.linked_contact_id === linkedContactId && l.status !== 'revoked')) {
-      return true;
-    }
-  }
-  return false;
+  const linkSets = await Promise.all(ids.map((sid) => linksForStudent(kv, sid)));
+  return linkSets.some((links) =>
+    links.some(
+      (l) => l.linked_contact_id === linkedContactId && l.status !== 'revoked' && !l.is_restricted,
+    ),
+  );
 }
 
 export async function reassignPrimary(
@@ -698,9 +702,15 @@ export async function reassignPrimary(
   if (!lc) return null;
 
   const links = await linksForStudent(kv, studentId);
+  if (links.some((l) => l.linked_contact_id === linkedContactId && l.is_restricted && l.status !== 'revoked')) {
+    throw new Error('GUARDIAN_RESTRICTED');
+  }
   for (const link of links) {
     link.is_primary_guardian = link.linked_contact_id === linkedContactId;
-    if (link.is_primary_guardian) link.status = 'active';
+    if (link.is_primary_guardian) {
+      link.status = 'active';
+      link.is_restricted = false;
+    }
     await putJson(kv, `${P.link}${link.id}`, link);
   }
 
@@ -726,7 +736,11 @@ export async function reassignPrimary(
 
 export async function createStudentLink(
   kv: KVNamespace,
-  input: { student_id: string; linked_contact_id: string; is_primary_guardian?: boolean },
+  input: {
+    student_id: string;
+    linked_contact_id: string;
+    is_primary_guardian?: boolean;
+  } & Partial<GuardianFlags>,
 ): Promise<StudentLinkRecord | null> {
   const student = await getJson<StudentRecord>(kv, `${P.student}${input.student_id}`);
   const lc = await getLinkedContact(kv, input.linked_contact_id);
@@ -737,17 +751,67 @@ export async function createStudentLink(
     );
     if (existing) throw new Error('PRIMARY_EXISTS');
   }
+  const existingLinks = await linksForStudent(kv, input.student_id);
+  if (existingLinks.some((l) => l.linked_contact_id === input.linked_contact_id && l.status !== 'revoked')) {
+    throw new Error('LINK_EXISTS');
+  }
   const link: StudentLinkRecord = {
     id: `lnk_${id().slice(0, 8)}`,
     student_id: input.student_id,
     linked_contact_id: input.linked_contact_id,
     is_primary_guardian: input.is_primary_guardian ?? false,
     status: 'active',
+    is_fee_payer: false,
+    can_pickup: false,
+    is_restricted: false,
   };
+  applyGuardianFlags(link, input);
+  if (link.is_fee_payer) await clearOtherFeePayers(kv, input.student_id, link.id);
   await putJson(kv, `${P.link}${link.id}`, link);
   const ids = await studentLinkIds(kv, input.student_id);
   ids.push(link.id);
   await setStudentLinkIds(kv, input.student_id, ids);
+  return link;
+}
+
+/**
+ * Sets flags on a link, keeping them consistent:
+ * - a restricted guardian can be neither primary, fee payer nor pickup;
+ * - one fee payer per student (setting it moves it from the previous holder).
+ * Throws PRIMARY_RESTRICTED when asked to restrict the primary guardian.
+ */
+function applyGuardianFlags(link: StudentLinkRecord, patch: Partial<GuardianFlags>): void {
+  if (patch.is_restricted === true && link.is_primary_guardian) throw new Error('PRIMARY_RESTRICTED');
+  if (patch.is_restricted !== undefined) link.is_restricted = patch.is_restricted;
+  if (patch.is_fee_payer !== undefined) link.is_fee_payer = patch.is_fee_payer;
+  if (patch.can_pickup !== undefined) link.can_pickup = patch.can_pickup;
+  if (link.is_restricted) {
+    if (patch.is_fee_payer === true || patch.can_pickup === true) throw new Error('GUARDIAN_RESTRICTED');
+    link.is_fee_payer = false;
+    link.can_pickup = false;
+  }
+}
+
+async function clearOtherFeePayers(kv: KVNamespace, studentId: string, keepLinkId: string): Promise<void> {
+  const links = await linksForStudent(kv, studentId);
+  for (const other of links) {
+    if (other.id !== keepLinkId && other.is_fee_payer) {
+      other.is_fee_payer = false;
+      await putJson(kv, `${P.link}${other.id}`, other);
+    }
+  }
+}
+
+export async function updateStudentLinkFlags(
+  kv: KVNamespace,
+  linkId: string,
+  patch: Partial<GuardianFlags>,
+): Promise<StudentLinkRecord | null> {
+  const link = await getJson<StudentLinkRecord>(kv, `${P.link}${linkId}`);
+  if (!link || link.status === 'revoked') return null;
+  applyGuardianFlags(link, patch);
+  if (link.is_fee_payer) await clearOtherFeePayers(kv, link.student_id, link.id);
+  await putJson(kv, `${P.link}${linkId}`, link);
   return link;
 }
 
@@ -794,13 +858,7 @@ export async function createClassTeacher(
 }
 
 export async function listClassTeachers(kv: KVNamespace): Promise<ClassTeacherRecord[]> {
-  const ids = (await getJson<string[]>(kv, P.listClassTeachers)) ?? [];
-  const out: ClassTeacherRecord[] = [];
-  for (const cid of ids) {
-    const row = await getJson<ClassTeacherRecord>(kv, `${P.classTeacher}${cid}`);
-    if (row) out.push(row);
-  }
-  return out;
+  return listByIds<ClassTeacherRecord>(kv, P.listClassTeachers, P.classTeacher);
 }
 
 export async function createTeachingAssignment(
@@ -834,13 +892,7 @@ export async function createTeachingAssignment(
 }
 
 export async function listTeachingAssignments(kv: KVNamespace): Promise<TeachingAssignmentRecord[]> {
-  const ids = (await getJson<string[]>(kv, P.listTeaching)) ?? [];
-  const out: TeachingAssignmentRecord[] = [];
-  for (const tid of ids) {
-    const row = await getJson<TeachingAssignmentRecord>(kv, `${P.teaching}${tid}`);
-    if (row) out.push(row);
-  }
-  return out;
+  return listByIds<TeachingAssignmentRecord>(kv, P.listTeaching, P.teaching);
 }
 
 export async function deleteTeachingAssignment(kv: KVNamespace, assignmentId: string): Promise<boolean> {
@@ -868,7 +920,9 @@ export async function linkedContactStudentView(
   if (student.frozen) return { ok: false, code: 'FROZEN' };
 
   const links = await linksForStudent(kv, studentId);
-  const mine = links.find((l) => l.linked_contact_id === lc.id && l.status !== 'revoked');
+  const mine = links.find(
+    (l) => l.linked_contact_id === lc.id && l.status !== 'revoked' && !l.is_restricted,
+  );
   if (!mine || mine.status === 'frozen') return { ok: false, code: mine ? 'FROZEN' : 'NOT_LINKED' };
 
   const klass = await getClass(kv, student.class_id);
@@ -883,4 +937,99 @@ export async function linkedContactStudentView(
       access_status: student.frozen ? 'frozen' : 'active',
     },
   };
+}
+
+// --- Staff handover (catalogue 1.10 / 7.10) ---
+// Chat threads belong to student × subject, so whoever holds the active TeachingAssignment
+// for that class/division/subject reads and replies to them. Handing over a teacher's
+// assignments therefore hands over their parent chats, with full history.
+
+function isoDay(offsetDays = 0, from = new Date()): string {
+  const d = new Date(from);
+  d.setUTCDate(d.getUTCDate() + offsetDays);
+  return d.toISOString().slice(0, 10);
+}
+
+function assignmentActiveOn(row: TeachingAssignmentRecord, day: string): boolean {
+  return row.ends_on == null || row.ends_on >= day;
+}
+
+export type TeacherWorkload = {
+  teaching_assignments: TeachingAssignmentRecord[];
+  class_teacher: ClassTeacherRecord | null;
+};
+
+/** Active work a teacher still holds: teaching assignments not yet ended, and a class-teacher role. */
+export async function teacherWorkload(kv: KVNamespace, teacherId: string): Promise<TeacherWorkload> {
+  const today = isoDay();
+  const [assignments, classTeacher] = await Promise.all([
+    listTeachingAssignments(kv),
+    findClassTeacherForTeacher(kv, teacherId),
+  ]);
+  return {
+    teaching_assignments: assignments.filter((a) => a.teacher_id === teacherId && assignmentActiveOn(a, today)),
+    class_teacher: classTeacher,
+  };
+}
+
+export function hasWorkload(work: TeacherWorkload): boolean {
+  return work.teaching_assignments.length > 0 || work.class_teacher != null;
+}
+
+/**
+ * Moves a teacher's active work to another teacher:
+ * - each active teaching assignment is ended yesterday (kept as history) and recreated for the
+ *   new teacher from today, unless they already teach that class/division/subject;
+ * - the class-teacher role moves to the new teacher.
+ * Throws HANDOVER_SAME_TEACHER, HANDOVER_TARGET_INVALID or CLASS_TEACHER_CONFLICT.
+ */
+export async function handOverTeacherWork(
+  kv: KVNamespace,
+  fromTeacherId: string,
+  toTeacherId: string,
+): Promise<{ moved_assignments: number; class_teacher_moved: boolean } | null> {
+  if (fromTeacherId === toTeacherId) throw new Error('HANDOVER_SAME_TEACHER');
+  const from = await getTeacher(kv, fromTeacherId);
+  if (!from) return null;
+  const to = await getTeacher(kv, toTeacherId);
+  if (!to || to.status !== 'active') throw new Error('HANDOVER_TARGET_INVALID');
+
+  const work = await teacherWorkload(kv, fromTeacherId);
+  if (work.class_teacher && (await findClassTeacherForTeacher(kv, toTeacherId))) {
+    throw new Error('CLASS_TEACHER_CONFLICT');
+  }
+
+  const today = isoDay();
+  const yesterday = isoDay(-1);
+  const all = await listTeachingAssignments(kv);
+  let moved = 0;
+  for (const row of work.teaching_assignments) {
+    await putJson(kv, `${P.teaching}${row.id}`, { ...row, ends_on: yesterday });
+    const alreadyTeaches = all.some(
+      (a) =>
+        a.teacher_id === toTeacherId &&
+        a.class_id === row.class_id &&
+        a.division_id === row.division_id &&
+        a.subject_id === row.subject_id &&
+        assignmentActiveOn(a, today),
+    );
+    if (!alreadyTeaches) {
+      await createTeachingAssignment(kv, {
+        teacher_id: toTeacherId,
+        class_id: row.class_id,
+        division_id: row.division_id,
+        subject_id: row.subject_id,
+        starts_on: today,
+      });
+    }
+    moved += 1;
+  }
+
+  if (work.class_teacher) {
+    await putJson(kv, `${P.classTeacher}${work.class_teacher.id}`, {
+      ...work.class_teacher,
+      teacher_id: toTeacherId,
+    });
+  }
+  return { moved_assignments: moved, class_teacher_moved: work.class_teacher != null };
 }

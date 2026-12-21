@@ -24,6 +24,12 @@ export type Teacher = {
   status: string;
 };
 
+export type TeacherHandoverSummary = {
+  teaching_assignments: Array<{ id: string; class_label: string; subject_name: string }>;
+  class_teacher_of: string | null;
+  chat_thread_count: number;
+};
+
 export type Admin = {
   id: string;
   display_name: string;
@@ -55,6 +61,18 @@ export type StudentAdmin = {
   };
 };
 
+export type GuardianFlags = { is_fee_payer: boolean; can_pickup: boolean; is_restricted: boolean };
+
+export type StudentGuardian = GuardianFlags & {
+  link_id: string;
+  linked_contact_id: string;
+  display_name: string;
+  email: string;
+  phone: string | null;
+  is_primary_guardian: boolean;
+  link_status: string;
+};
+
 export type AdminStudentProfile = {
   student: {
     id: string;
@@ -77,6 +95,7 @@ export type AdminStudentProfile = {
     phone: string | null;
     link_status: string;
   };
+  guardians: StudentGuardian[];
   class_teacher: { display_name: string; email: string } | null;
   extra_services: {
     enrolled: Array<{ service_id: string; title: string; enrolled_at: string }>;
@@ -136,8 +155,19 @@ export const rosterApi = {
       headers: jsonHeaders(),
       body: JSON.stringify(body),
     }),
-  deactivateTeacher: (id: string) =>
-    request<Teacher>(`/v1/admin/roster/teachers/${id}/deactivate`, { method: 'POST' }),
+  deactivateTeacher: (id: string, handoverToTeacherId?: string) =>
+    request<Teacher>(`/v1/admin/roster/teachers/${id}/deactivate`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(handoverToTeacherId ? { handover_to_teacher_id: handoverToTeacherId } : {}),
+    }),
+  getTeacherHandover: (id: string) => request<TeacherHandoverSummary>(`/v1/admin/roster/teachers/${id}/handover`),
+  handOverTeacher: (id: string, toTeacherId: string) =>
+    request(`/v1/admin/roster/teachers/${id}/handover`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ to_teacher_id: toTeacherId }),
+    }),
 
   listAdmins: () => request<{ items: Admin[] }>('/v1/admin/roster/admins'),
   createAdmin: (body: { email: string; display_name: string; password: string }) =>
@@ -187,6 +217,20 @@ export const rosterApi = {
       headers: jsonHeaders(),
       body: JSON.stringify({ linked_contact_id: linkedContactId, consent_purpose: 'processing' }),
     }),
+  addGuardian: (body: { student_id: string; linked_contact_id: string } & Partial<GuardianFlags>) =>
+    request('/v1/admin/roster/student-links', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(body),
+    }),
+  updateGuardianFlags: (linkId: string, flags: Partial<GuardianFlags>) =>
+    request(`/v1/admin/roster/student-links/${linkId}`, {
+      method: 'PATCH',
+      headers: jsonHeaders(),
+      body: JSON.stringify(flags),
+    }),
+  removeGuardian: (linkId: string) =>
+    request(`/v1/admin/roster/student-links/${linkId}`, { method: 'DELETE' }),
   revokePrimary: (linkId: string) =>
     request(`/v1/admin/roster/student-links/${linkId}/revoke-primary`, { method: 'POST' }),
 

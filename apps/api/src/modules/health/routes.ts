@@ -12,7 +12,8 @@ async function checkDb(env: Env): Promise<'ok' | 'error'> {
 }
 
 export async function getHealth(c: Context<{ Bindings: Env }>) {
-  if (String(c.env.SEED_DEV_ROSTER ?? '') === 'true') {
+  // Unauthenticated route: only ever seed demo data in local dev.
+  if (String(c.env.ENVIRONMENT ?? 'dev') === 'dev' && String(c.env.SEED_DEV_ROSTER ?? '') === 'true') {
     try {
       await ensureSeedDevRoster(c.env.KV);
     } catch (err) {

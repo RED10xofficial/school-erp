@@ -1,6 +1,0 @@
-{
-  "status": "pass",
-  "source": "api-integration",
-  "ac_paths": ["1", "2", "3", "4", "5", "6", "7", "8"],
-  "screenshots": ["gothamFiles/.gate/demo-F5/parent-shell-smoke.png"]
-}

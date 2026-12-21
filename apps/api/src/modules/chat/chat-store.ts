@@ -5,6 +5,7 @@ import {
   getSubject,
   getTeacher,
   linkedContactStudentView,
+  listStudentsInDivision,
   listTeachingAssignments,
   type StudentRecord,
   type TeachingAssignmentRecord,
@@ -674,4 +675,18 @@ export async function listLinkedContactChatTargets(
   }
 
   return { ok: true, class_teacher: classTeacher, subject_teachers: subjectTeachers };
+}
+
+/** Number of existing chat threads covered by these assignments (student × subject in that division). */
+export async function countThreadsForAssignments(
+  kv: KVNamespace,
+  assignments: Array<Pick<TeachingAssignmentRecord, 'class_id' | 'division_id' | 'subject_id'>>,
+): Promise<number> {
+  let count = 0;
+  for (const a of assignments) {
+    const students = (await listStudentsInDivision(kv, a.division_id)).filter((s) => s.class_id === a.class_id);
+    const ids = await Promise.all(students.map((s) => kv.get(pairKey(s.id, a.subject_id))));
+    count += ids.filter(Boolean).length;
+  }
+  return count;
 }

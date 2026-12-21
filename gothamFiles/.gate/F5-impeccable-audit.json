@@ -1,7 +1,0 @@
-{
-  "feature": "F5",
-  "verdict": "PASS",
-  "summary": "Parent shell tokens, i18n, pagination, frozen empty state",
-  "at": "2026-07-18T12:42:36.433Z",
-  "tool": "impeccable-audit"
-}

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import app from '../../index';
 import type { Env } from '../../env';
+import { listAuditEvents } from '../auth/audit-store';
 
 function createMemoryKv() {
   const store = new Map<string, string>();
@@ -246,6 +247,10 @@ describe('F20 Exam catalog & marks compare', () => {
     expect(list.status).toBe(200);
     const page = (await list.json()) as { data: Array<{ id: string; name: string }> };
     expect(page.data.some((e) => e.id === exam.id)).toBe(true);
+    const audits = await listAuditEvents(env.KV);
+    expect(audits.some((row) => row.action === 'defined_exam.create' && row.meta?.exam_id === exam.id)).toBe(
+      true,
+    );
   });
 
   it('F20-AC2: Teacher publishes marks for a defined exam', async () => {
@@ -424,5 +429,59 @@ describe('F20 Exam catalog & marks compare', () => {
     expect(feed.data.some((a) => a.announcement_type === 'marks' || a.id === pubBody.announce_id)).toBe(
       true,
     );
+  });
+
+  it('F20-AC1: unused defined exam deletes; published exam returns 409', async () => {
+    const fx = await seedMarksFixture(env, 'F20-DEL');
+    const unused = await app.request(
+      '/v1/admin/defined-exams',
+      {
+        method: 'POST',
+        headers: jsonHeaders(fx.admin),
+        body: JSON.stringify({ name: 'Unused' }),
+      },
+      env,
+    );
+    const unusedExam = (await unused.json()) as { id: string };
+    const removed = await app.request(`/v1/admin/defined-exams/${unusedExam.id}`, {
+      method: 'DELETE',
+      headers: fx.admin,
+    }, env);
+    expect(removed.status).toBe(204);
+
+    const used = await app.request(
+      '/v1/admin/defined-exams',
+      {
+        method: 'POST',
+        headers: jsonHeaders(fx.admin),
+        body: JSON.stringify({ name: 'Used' }),
+      },
+      env,
+    );
+    const usedExam = (await used.json()) as { id: string };
+    await app.request(
+      `/v1/teacher/marks/assignments/${fx.assignmentId}/entries/${fx.studentId}`,
+      {
+        method: 'PUT',
+        headers: jsonHeaders(fx.teacherAuth),
+        body: JSON.stringify({ score: 70, defined_exam_id: usedExam.id }),
+      },
+      env,
+    );
+    const pub = await app.request(
+      `/v1/teacher/marks/assignments/${fx.assignmentId}/publish`,
+      {
+        method: 'POST',
+        headers: jsonHeaders(fx.teacherAuth),
+        body: JSON.stringify({ defined_exam_id: usedExam.id }),
+      },
+      env,
+    );
+    expect(pub.status).toBe(200);
+    const blocked = await app.request(`/v1/admin/defined-exams/${usedExam.id}`, {
+      method: 'DELETE',
+      headers: fx.admin,
+    }, env);
+    expect(blocked.status).toBe(409);
   });
 });

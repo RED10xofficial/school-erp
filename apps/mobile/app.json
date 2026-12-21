@@ -16,6 +16,7 @@
       "backgroundColor": "#0D6B5C"
     },
     "ios": {
+      "bundleIdentifier": "com.classsync.mobile",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
@@ -23,7 +24,7 @@
       }
     },
     "android": {
-      "usesCleartextTraffic": true
+      "package": "com.classsync.mobile"
     },
     "plugins": [
       [

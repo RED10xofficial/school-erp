@@ -4,6 +4,7 @@ import type { Env } from '../../env';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
 import { requireCapability } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
+import { appendAuditEvent } from '../auth/audit-store';
 import {
   createDefinedExam,
   deleteDefinedExam,
@@ -56,13 +57,22 @@ export async function postAdminDefinedExamRoute(c: Context<{ Bindings: Env; Vari
   try {
     body = await c.req.json();
   } catch {
+    logFeatureError(c, FEATURE, 'defined_exam_create', 'VALIDATION');
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
   const result = await createDefinedExam(c.env.KV, {
     name: body.name ?? '',
     sort_order: body.sort_order,
   });
-  if (!result.ok) return c.json(err('VALIDATION_ERROR', 'Invalid exam name'), 422);
+  if (!result.ok) {
+    logFeatureError(c, FEATURE, 'defined_exam_create', 'VALIDATION');
+    return c.json(err('VALIDATION_ERROR', 'Invalid exam name'), 422);
+  }
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'defined_exam.create',
+    meta: { exam_id: result.exam.id },
+  });
   logFeatureSuccess(c, FEATURE, 'defined_exam_create', { exam_id: result.exam.id });
   return c.json(result.exam, 201);
 }
@@ -72,24 +82,38 @@ export async function patchAdminDefinedExamRoute(c: Context<{ Bindings: Env; Var
   try {
     body = await c.req.json();
   } catch {
+    logFeatureError(c, FEATURE, 'defined_exam_update', 'VALIDATION');
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
   const result = await updateDefinedExam(c.env.KV, examIdParam(c), body);
   if (!result.ok) {
+    logFeatureError(c, FEATURE, 'defined_exam_update', result.code);
     if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Exam not found'), 404);
     return c.json(err('VALIDATION_ERROR', 'Invalid fields'), 422);
   }
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'defined_exam.update',
+    meta: { exam_id: result.exam.id },
+  });
   logFeatureSuccess(c, FEATURE, 'defined_exam_update', { exam_id: result.exam.id });
   return c.json(result.exam);
 }
 
 export async function deleteAdminDefinedExamRoute(c: Context<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
-  const result = await deleteDefinedExam(c.env.KV, examIdParam(c));
+  const examId = examIdParam(c);
+  const result = await deleteDefinedExam(c.env.KV, examId);
   if (!result.ok) {
+    logFeatureError(c, FEATURE, 'defined_exam_delete', result.code);
     if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Exam not found'), 404);
     return c.json(err('CONFLICT', 'Exam in use'), 409);
   }
-  logFeatureSuccess(c, FEATURE, 'defined_exam_delete', { exam_id: examIdParam(c) });
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'defined_exam.delete',
+    meta: { exam_id: examId },
+  });
+  logFeatureSuccess(c, FEATURE, 'defined_exam_delete', { exam_id: examId });
   return c.body(null, 204);
 }
 
@@ -118,8 +142,14 @@ export async function getLinkedContactMarksExamsRoute(
       logFeatureError(c, FEATURE, 'exams_parent', 'FROZEN');
       return c.json(err('FORBIDDEN', 'Student access is frozen'), 403);
     }
-    if (result.code === 'VALIDATION') return c.json(err('VALIDATION_ERROR', 'Too many exam_ids'), 400);
-    if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Not found'), 404);
+    if (result.code === 'VALIDATION') {
+      logFeatureError(c, FEATURE, 'exams_parent', 'VALIDATION');
+      return c.json(err('VALIDATION_ERROR', 'Too many exam_ids'), 400);
+    }
+    if (result.code === 'NOT_FOUND') {
+      logFeatureError(c, FEATURE, 'exams_parent', 'NOT_FOUND');
+      return c.json(err('NOT_FOUND', 'Not found'), 404);
+    }
     logFeatureError(c, FEATURE, 'exams_parent', result.code);
     return c.json(err('FORBIDDEN', 'Not linked'), 403);
   }

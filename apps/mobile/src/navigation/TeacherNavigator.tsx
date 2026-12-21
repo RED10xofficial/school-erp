@@ -1,0 +1,56 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import { useCurrentUser } from '../providers/SessionProvider';
+import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
+import { TeacherAnnounceComposeScreen } from '../features/announcements/TeacherAnnounceComposeScreen';
+import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
+import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPickScreen';
+import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
+import { glassScreenLayout, stackScreenOptions } from './stack-options';
+import { TeacherTabsNavigator } from './TeacherTabsNavigator';
+import type { TeacherStackParamList, TeacherStackScreenProps } from './types';
+
+const Stack = createNativeStackNavigator<TeacherStackParamList>();
+
+export function TeacherNavigator() {
+  return (
+    <Stack.Navigator screenOptions={stackScreenOptions} screenLayout={glassScreenLayout}>
+      <Stack.Screen name="Tabs" component={TeacherTabsNavigator} />
+      <Stack.Screen name="AnnounceCompose" component={AnnounceComposeRoute} />
+      <Stack.Screen name="MarksExamPick" component={MarksExamPickRoute} />
+      <Stack.Screen name="MarksRoster" component={MarksRosterRoute} />
+      <Stack.Screen name="MarksOverview" component={MarksOverviewRoute} />
+      <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
+    </Stack.Navigator>
+  );
+}
+
+function AnnounceComposeRoute({ navigation }: TeacherStackScreenProps<'AnnounceCompose'>) {
+  return <TeacherAnnounceComposeScreen onBack={navigation.goBack} onSent={navigation.goBack} />;
+}
+
+function MarksExamPickRoute({ navigation, route }: TeacherStackScreenProps<'MarksExamPick'>) {
+  const { assignment } = route.params;
+  return (
+    <TeacherMarksExamPickScreen
+      assignment={assignment}
+      onBack={navigation.goBack}
+      onPick={(definedExamId, definedExamLabel) =>
+        navigation.navigate('MarksRoster', { assignment, definedExamId, definedExamLabel })
+      }
+    />
+  );
+}
+
+function MarksRosterRoute({ navigation, route }: TeacherStackScreenProps<'MarksRoster'>) {
+  return <TeacherMarksRosterScreen {...route.params} onBack={navigation.goBack} />;
+}
+
+function MarksOverviewRoute({ navigation }: TeacherStackScreenProps<'MarksOverview'>) {
+  return <TeacherMarksClassOverviewScreen onBack={navigation.goBack} />;
+}
+
+function ChatThreadRoute({ navigation, route }: TeacherStackScreenProps<'ChatThread'>) {
+  const user = useCurrentUser();
+  return <ChatThreadScreen thread={route.params.thread} currentUserId={user.id} onBack={navigation.goBack} />;
+}

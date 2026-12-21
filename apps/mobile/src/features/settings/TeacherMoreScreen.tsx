@@ -1,0 +1,142 @@
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { AppearanceToggle } from './AppearanceToggle';
+import { GlassCard } from '../../ui/glass/GlassCard';
+import { GlassPressable } from '../../ui/glass/GlassPressable';
+import { glassScrollInsets } from '../../theme/glassInsets';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { spacing, touch, type as typeScale } from '../../theme/tokens';
+import { fonts } from '../../theme/typography';
+
+type TeacherMoreScreenProps = {
+  onOpenAnnouncements: () => void;
+  onOpenMarks: () => void;
+  onOpenLeave: () => void;
+  onOpenCalendar: () => void;
+  onLogout: () => void;
+};
+
+export function TeacherMoreScreen({
+  onOpenAnnouncements,
+  onOpenMarks,
+  onOpenLeave,
+  onOpenCalendar,
+  onLogout,
+}: TeacherMoreScreenProps) {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+
+  return (
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={glassScrollInsets({ tabBar: true, logout: false })}
+      keyboardShouldPersistTaps="handled"
+      nestedScrollEnabled
+    >
+      <View style={styles.stack}>
+        <Text style={[styles.title, { color: colors.text }]}>{t('teacher.tab.settings')}</Text>
+
+        <GlassCard style={styles.appearancePanel}>
+          <View style={styles.appearanceInner}>
+            <AppearanceToggle />
+          </View>
+        </GlassCard>
+
+        <GlassCard style={styles.row}>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenAnnouncements}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('teacher.announce.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </GlassPressable>
+        </GlassCard>
+
+        <GlassCard style={styles.row}>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenMarks}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('teacher.marks.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </GlassPressable>
+        </GlassCard>
+
+        <GlassCard style={styles.row}>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenCalendar}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('teacher.calendar.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </GlassPressable>
+        </GlassCard>
+
+        <GlassCard style={styles.row}>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenLeave}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('teacher.leave.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </GlassPressable>
+        </GlassCard>
+
+        <View style={styles.spacer} />
+
+        <GlassCard style={styles.row}>
+          <GlassPressable
+            haptic="medium"
+            onPress={onLogout}
+            accessibilityRole="button"
+            accessibilityLabel={t('auth.logout')}
+            style={styles.rowHit}
+          >
+            <Text style={[styles.logoutLabel, { color: colors.error }]}>{t('auth.logout')}</Text>
+          </GlassPressable>
+        </GlassCard>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  scroll: { flex: 1 },
+  stack: { gap: spacing.md, flexGrow: 1 },
+  spacer: { flex: 1, minHeight: spacing.lg },
+  title: {
+    fontSize: typeScale.display,
+    fontFamily: fonts.semibold,
+  },
+  appearancePanel: { padding: 0, overflow: 'hidden' },
+  appearanceInner: { padding: spacing.lg },
+  row: { padding: 0, overflow: 'hidden' },
+  rowHit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: spacing.lg,
+    minHeight: touch.comfort,
+  },
+  rowLabel: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+  },
+  logoutLabel: {
+    fontSize: typeScale.input,
+    fontFamily: fonts.semibold,
+  },
+  chevron: {
+    fontSize: typeScale.title,
+    fontFamily: fonts.regular,
+  },
+});

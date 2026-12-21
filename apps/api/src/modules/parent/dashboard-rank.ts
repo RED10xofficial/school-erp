@@ -30,18 +30,10 @@ function studentInAssignment(student: StudentRecord, assignment: TeachingAssignm
   return student.class_id === assignment.class_id && student.division_id === assignment.division_id;
 }
 
-async function averagePublishedMarks(
-  kv: KVNamespace,
-  student: StudentRecord,
-  studentId: string,
-): Promise<number | null> {
-  const assignments = (await listTeachingAssignments(kv)).filter(
-    (a) => isActiveAssignment(a) && studentInAssignment(student, a),
-  );
+function averagePublished(entries: Array<MarksEntry | null>): number | null {
   let total = 0;
   let count = 0;
-  for (const a of assignments) {
-    const entry = await getJson<MarksEntry>(kv, `${P.entry}${a.id}:${studentId}`);
+  for (const entry of entries) {
     if (entry?.status === 'published' && entry.score != null) {
       total += entry.score;
       count += 1;
@@ -50,49 +42,56 @@ async function averagePublishedMarks(
   return count > 0 ? total / count : null;
 }
 
-function tierFromRank(rank: number, total: number): string | null {
+/** Only broad, encouraging bands are shown. Below the top 40% nothing comparative is said. */
+function bandFromPosition(position: number, total: number): string | null {
   if (total <= 0) return null;
-  const topPct = Math.round((rank / total) * 100);
+  const topPct = Math.round((position / total) * 100);
   if (topPct <= 20) return 'Top 20%';
   if (topPct <= 40) return 'Top 40%';
   return null;
 }
 
+const NO_BAND: DashboardRank = { rank: null, rank_label: '—', tier: null, trend: null };
+
+/**
+ * Class band for the parent home card.
+ *
+ * Policy (catalogue §12.7, "Not building"): parents never see an exact class rank or any
+ * other child's marks — only a broad band for their own child. `rank` is therefore always null.
+ */
 export async function computeClassRank(
   kv: KVNamespace,
   studentId: string,
 ): Promise<DashboardRank> {
   const student = await getStudent(kv, studentId);
-  if (!student) {
-    return { rank: null, rank_label: '—', tier: null, trend: null };
-  }
+  if (!student) return NO_BAND;
 
-  const classmates = (await listStudentsInDivision(kv, student.division_id)).filter(
+  const [classmatesAll, assignmentsAll] = await Promise.all([
+    listStudentsInDivision(kv, student.division_id),
+    listTeachingAssignments(kv),
+  ]);
+  const classmates = classmatesAll.filter(
     (s) => s.class_id === student.class_id && !s.frozen && s.status === 'active',
   );
+  const assignments = assignmentsAll.filter(
+    (a) => isActiveAssignment(a) && studentInAssignment(student, a),
+  );
 
-  const scored: Array<{ id: string; avg: number }> = [];
-  for (const peer of classmates) {
-    const avg = await averagePublishedMarks(kv, student, peer.id);
-    if (avg != null) scored.push({ id: peer.id, avg });
-  }
-
-  if (scored.length === 0) {
-    return { rank: null, rank_label: '—', tier: null, trend: null };
-  }
+  const averages = await Promise.all(
+    classmates.map(async (peer) => {
+      const entries = await Promise.all(
+        assignments.map((a) => getJson<MarksEntry>(kv, `${P.entry}${a.id}:${peer.id}`)),
+      );
+      return { id: peer.id, avg: averagePublished(entries) };
+    }),
+  );
+  const scored = averages.filter((row): row is { id: string; avg: number } => row.avg != null);
+  if (scored.length === 0) return NO_BAND;
 
   scored.sort((a, b) => b.avg - a.avg);
-  const rankIndex = scored.findIndex((row) => row.id === studentId);
-  if (rankIndex < 0) {
-    return { rank: null, rank_label: '—', tier: null, trend: null };
-  }
+  const index = scored.findIndex((row) => row.id === studentId);
+  if (index < 0) return NO_BAND;
 
-  const rank = rankIndex + 1;
-  const tier = tierFromRank(rank, scored.length);
-  return {
-    rank,
-    rank_label: `#${rank} in Class`,
-    tier,
-    trend: tier === 'Top 20%' ? 'up' : null,
-  };
+  const band = bandFromPosition(index + 1, scored.length);
+  return { rank: null, rank_label: 'Class band', tier: band, trend: null };
 }

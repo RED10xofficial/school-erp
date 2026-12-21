@@ -1,7 +1,0 @@
-{
-  "feature": "F2",
-  "verdict": "PASS",
-  "summary": "frontend matches design",
-  "at": "2026-07-17T16:32:37.297Z",
-  "tool": "impeccable-audit"
-}

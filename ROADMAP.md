@@ -32,7 +32,7 @@
 - [ ] **F17** Appearance theme switcher — tokens ready; user toggle not shipped
 - [ ] **F18** Parent home briefing — dashboard rebuilt; AC polish ongoing
 - [ ] **F20** Exam catalog & marks compare — not started
-- [ ] **F21** Parent announce inbox — list shipped; search + filter chips pending
+- [ ] **F21** Parent announce inbox — search, All/General/Marks filter and paging built 2026-12-21; awaiting demo approval
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 

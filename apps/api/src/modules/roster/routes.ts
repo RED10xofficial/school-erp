@@ -1,11 +1,13 @@
 import type { Context } from 'hono';
 
 import { getAdminStudentProfile } from './student-profile-store';
+import { countThreadsForAssignments } from '../chat/chat-store';
 
 import type { Env } from '../../env';
 import type { AuthVars } from '../../middleware/session-auth';
 import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import { appendAuditEvent } from '../auth/audit-store';
+import { revokeAllSessionsForUser } from '../auth/session-store';
 import {
   createClass,
   createClassTeacher,
@@ -22,6 +24,7 @@ import {
   deactivateAdmin,
   deactivateLinkedContact,
   deactivateTeacher,
+  getAdmin,
   linkedContactStudentView,
   listAdmins,
   listClassTeachers,
@@ -35,6 +38,14 @@ import {
   reassignPrimary,
   revokePrimaryGuardian,
   revokeStudentLink,
+  getClass,
+  getDivision,
+  getTeacher,
+  handOverTeacherWork,
+  hasWorkload,
+  teacherWorkload,
+  updateStudentLinkFlags,
+  type GuardianFlags,
   updateLinkedContact,
   updateSubject,
   updateTeacher,
@@ -44,6 +55,30 @@ const FEATURE = 'roster';
 
 function err(code: string, message: string) {
   return { error: { code, message } };
+}
+
+const MIN_PASSWORD = 8;
+
+function weakPassword(password: string | undefined): boolean {
+  return typeof password !== 'string' || password.length < MIN_PASSWORD;
+}
+
+function isDev(env: Env): boolean {
+  return String(env.ENVIRONMENT ?? 'dev') === 'dev';
+}
+
+/** Ends every session of a deactivated account and records who did it. */
+async function closeAccount(
+  c: Context<{ Bindings: Env; Variables: AuthVars }>,
+  action: string,
+  record: { id: string; user_id: string },
+) {
+  const revoked = await revokeAllSessionsForUser(c.env.KV, record.user_id);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action,
+    meta: { target_id: record.id, target_user_id: record.user_id, sessions_revoked: String(revoked) },
+  });
 }
 
 /** Matched route params — absent only on misconfigured routes. */
@@ -65,6 +100,9 @@ export async function createTeacherRoute(c: Context<{ Bindings: Env; Variables: 
   }
   if (!body.email || !body.display_name || !body.password) {
     return c.json(err('VALIDATION_ERROR', 'email, display_name, password required'), 400);
+  }
+  if (weakPassword(body.password)) {
+    return c.json(err('VALIDATION_ERROR', `password must be at least ${MIN_PASSWORD} characters`), 400);
   }
   try {
     const teacher = await createTeacher(c.env.KV, {
@@ -90,15 +128,129 @@ export async function updateTeacherRoute(c: Context<{ Bindings: Env; Variables: 
   } catch {
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
-  const teacher = await updateTeacher(c.env.KV, pathId(c, 'teacherId'), body);
+  let teacher;
+  try {
+    teacher = await updateTeacher(c.env.KV, pathId(c, 'teacherId'), body);
+  } catch (e) {
+    if (e instanceof Error && e.message === 'USER_EXISTS') {
+      return c.json(err('VALIDATION_ERROR', 'User already exists'), 422);
+    }
+    throw e;
+  }
   if (!teacher) return c.json(err('NOT_FOUND', 'Teacher not found'), 404);
   return c.json(teacher);
 }
 
 export async function deactivateTeacherRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  const teacher = await deactivateTeacher(c.env.KV, pathId(c, 'teacherId'));
+  const teacherId = pathId(c, 'teacherId');
+  let body: { handover_to_teacher_id?: unknown } = {};
+  try {
+    body = (await c.req.json()) ?? {};
+  } catch {
+    // No body: plain deactivation, allowed only when the teacher holds no active work.
+  }
+  if (body.handover_to_teacher_id !== undefined && typeof body.handover_to_teacher_id !== 'string') {
+    return c.json(err('VALIDATION_ERROR', 'handover_to_teacher_id must be a string'), 400);
+  }
+  if (!(await getTeacher(c.env.KV, teacherId))) return c.json(err('NOT_FOUND', 'Teacher not found'), 404);
+
+  if (body.handover_to_teacher_id) {
+    const res = await runHandover(c, teacherId, body.handover_to_teacher_id);
+    if (res) return res;
+  } else if (hasWorkload(await teacherWorkload(c.env.KV, teacherId))) {
+    return c.json(
+      err('HANDOVER_REQUIRED', 'Choose a teacher to take over this teacher’s classes and parent chats first'),
+      422,
+    );
+  }
+
+  const teacher = await deactivateTeacher(c.env.KV, teacherId);
   if (!teacher) return c.json(err('NOT_FOUND', 'Teacher not found'), 404);
+  await closeAccount(c, 'roster.teacher_deactivate', teacher);
   return c.json(teacher);
+}
+
+/** What a teacher still holds: classes/subjects taught, class-teacher role, and parent chats affected. */
+export async function getTeacherHandoverRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const teacherId = pathId(c, 'teacherId');
+  if (!(await getTeacher(c.env.KV, teacherId))) return c.json(err('NOT_FOUND', 'Teacher not found'), 404);
+  const work = await teacherWorkload(c.env.KV, teacherId);
+  const kv = c.env.KV;
+  const label = async (classId: string, divisionId: string) => {
+    const [klass, division] = await Promise.all([getClass(kv, classId), getDivision(kv, divisionId)]);
+    return `${klass?.name ?? '—'} · ${division?.name ?? '—'}`;
+  };
+  const [subjects, threadCount, assignmentRows, classTeacherOf] = await Promise.all([
+    listSubjects(kv),
+    countThreadsForAssignments(kv, work.teaching_assignments),
+    Promise.all(
+      work.teaching_assignments.map(async (a) => ({
+        id: a.id,
+        class_label: await label(a.class_id, a.division_id),
+        subject_id: a.subject_id,
+      })),
+    ),
+    work.class_teacher ? label(work.class_teacher.class_id, work.class_teacher.division_id) : null,
+  ]);
+  return c.json({
+    teaching_assignments: assignmentRows.map(({ subject_id, ...row }) => ({
+      ...row,
+      subject_name: subjects.find((s) => s.id === subject_id)?.name ?? '—',
+    })),
+    class_teacher_of: classTeacherOf,
+    chat_thread_count: threadCount,
+  });
+}
+
+/** Hands an (often already inactive) teacher's remaining work to another teacher. */
+export async function handOverTeacherRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  let body: { to_teacher_id?: unknown };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+  }
+  if (typeof body.to_teacher_id !== 'string' || !body.to_teacher_id) {
+    return c.json(err('VALIDATION_ERROR', 'to_teacher_id required'), 400);
+  }
+  const teacherId = pathId(c, 'teacherId');
+  if (!(await getTeacher(c.env.KV, teacherId))) return c.json(err('NOT_FOUND', 'Teacher not found'), 404);
+  const res = await runHandover(c, teacherId, body.to_teacher_id);
+  if (res) return res;
+  return c.json({ ok: true });
+}
+
+/** Runs the handover and audits it; returns an error response, or null on success. */
+async function runHandover(
+  c: Context<{ Bindings: Env; Variables: AuthVars }>,
+  fromTeacherId: string,
+  toTeacherId: string,
+): Promise<Response | null> {
+  try {
+    const result = await handOverTeacherWork(c.env.KV, fromTeacherId, toTeacherId);
+    if (!result) return c.json(err('NOT_FOUND', 'Teacher not found'), 404);
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get('userId'),
+      action: 'roster.teacher_handover',
+      meta: {
+        from_teacher_id: fromTeacherId,
+        to_teacher_id: toTeacherId,
+        moved_assignments: String(result.moved_assignments),
+        class_teacher_moved: String(result.class_teacher_moved),
+      },
+    });
+    logFeatureSuccess(c, FEATURE, 'teacher_handover', { moved_assignments: result.moved_assignments });
+    return null;
+  } catch (e) {
+    const code = e instanceof Error ? e.message : '';
+    const messages: Record<string, string> = {
+      HANDOVER_SAME_TEACHER: 'Choose a different teacher to take over',
+      HANDOVER_TARGET_INVALID: 'The teacher taking over must be an active teacher',
+      CLASS_TEACHER_CONFLICT: 'That teacher is already a class teacher; choose someone else',
+    };
+    if (messages[code]) return c.json(err(code, messages[code]!), 422);
+    throw e;
+  }
 }
 
 export async function listAdminsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
@@ -115,6 +267,9 @@ export async function createAdminRoute(c: Context<{ Bindings: Env; Variables: Au
   }
   if (!body.email || !body.display_name || !body.password) {
     return c.json(err('VALIDATION_ERROR', 'email, display_name, password required'), 400);
+  }
+  if (weakPassword(body.password)) {
+    return c.json(err('VALIDATION_ERROR', `password must be at least ${MIN_PASSWORD} characters`), 400);
   }
   try {
     const admin = await createAdmin(c.env.KV, {
@@ -134,8 +289,15 @@ export async function createAdminRoute(c: Context<{ Bindings: Env; Variables: Au
 }
 
 export async function deactivateAdminRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  const admin = await deactivateAdmin(c.env.KV, pathId(c, 'adminId'));
+  const adminId = pathId(c, 'adminId');
+  const target = await getAdmin(c.env.KV, adminId);
+  if (!target) return c.json(err('NOT_FOUND', 'Admin not found'), 404);
+  if (target.user_id === c.get('userId')) {
+    return c.json(err('VALIDATION_ERROR', 'You cannot deactivate your own admin account'), 422);
+  }
+  const admin = await deactivateAdmin(c.env.KV, adminId);
   if (!admin) return c.json(err('NOT_FOUND', 'Admin not found'), 404);
+  await closeAccount(c, 'roster.admin_deactivate', admin);
   return c.json(admin);
 }
 
@@ -165,6 +327,9 @@ export async function createLinkedContactRoute(c: Context<{ Bindings: Env; Varia
   if (!body.email || !body.display_name || !body.password) {
     return c.json(err('VALIDATION_ERROR', 'email, display_name, password required'), 400);
   }
+  if (weakPassword(body.password)) {
+    return c.json(err('VALIDATION_ERROR', `password must be at least ${MIN_PASSWORD} characters`), 400);
+  }
   try {
     const lc = await createLinkedContact(c.env.KV, {
       email: body.email,
@@ -190,7 +355,15 @@ export async function updateLinkedContactRoute(c: Context<{ Bindings: Env; Varia
   } catch {
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
-  const lc = await updateLinkedContact(c.env.KV, pathId(c, 'linkedContactId'), body);
+  let lc;
+  try {
+    lc = await updateLinkedContact(c.env.KV, pathId(c, 'linkedContactId'), body);
+  } catch (e) {
+    if (e instanceof Error && e.message === 'USER_EXISTS') {
+      return c.json(err('VALIDATION_ERROR', 'User already exists'), 422);
+    }
+    throw e;
+  }
   if (!lc) return c.json(err('NOT_FOUND', 'Linked contact not found'), 404);
   return c.json(lc);
 }
@@ -198,6 +371,7 @@ export async function updateLinkedContactRoute(c: Context<{ Bindings: Env; Varia
 export async function deactivateLinkedContactRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
   const lc = await deactivateLinkedContact(c.env.KV, pathId(c, 'linkedContactId'));
   if (!lc) return c.json(err('NOT_FOUND', 'Linked contact not found'), 404);
+  await closeAccount(c, 'roster.linked_contact_deactivate', lc);
   return c.json(lc);
 }
 
@@ -225,6 +399,11 @@ export async function createStudentRoute(c: Context<{ Bindings: Env; Variables: 
   if (!body.name || !body.admission_no || !body.class_id || !body.division_id) {
     return c.json(err('VALIDATION_ERROR', 'Missing required student fields'), 400);
   }
+  const inlineGuardian = (body.primary_guardian as { create_linked_contact?: { password?: string } })
+    .create_linked_contact;
+  if (inlineGuardian && weakPassword(inlineGuardian.password)) {
+    return c.json(err('VALIDATION_ERROR', `password must be at least ${MIN_PASSWORD} characters`), 400);
+  }
   try {
     const { student, link, primary } = await createStudent(c.env.KV, {
       name: body.name,
@@ -232,6 +411,8 @@ export async function createStudentRoute(c: Context<{ Bindings: Env; Variables: 
       class_id: body.class_id,
       division_id: body.division_id,
       primary_guardian: body.primary_guardian as Parameters<typeof createStudent>[1]['primary_guardian'],
+      // Demo parent sees every new child only in local dev; never with real children's data.
+      linkDemoParent: isDev(c.env),
     });
     await appendAuditEvent(c.env.KV, {
       actorUserId: c.get('userId'),
@@ -284,7 +465,15 @@ export async function reassignPrimaryRoute(c: Context<{ Bindings: Env; Variables
   }
   const studentId = pathId(c, 'studentId');
   const linkedContactId = body.linked_contact_id;
-  const row = await reassignPrimary(c.env.KV, studentId, linkedContactId);
+  let row: Awaited<ReturnType<typeof reassignPrimary>>;
+  try {
+    row = await reassignPrimary(c.env.KV, studentId, linkedContactId);
+  } catch (e) {
+    if (e instanceof Error && e.message === 'GUARDIAN_RESTRICTED') {
+      return c.json(err('GUARDIAN_RESTRICTED', 'Remove the restriction before making this guardian primary'), 422);
+    }
+    throw e;
+  }
   if (!row) return c.json(err('NOT_FOUND', 'Student or contact not found'), 404);
   await appendAuditEvent(c.env.KV, {
     actorUserId: c.get('userId'),
@@ -299,7 +488,10 @@ export async function reassignPrimaryRoute(c: Context<{ Bindings: Env; Variables
 }
 
 export async function createStudentLinkRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  let body: { student_id?: string; linked_contact_id?: string; is_primary_guardian?: boolean };
+  let body: { student_id?: string; linked_contact_id?: string; is_primary_guardian?: boolean } & Record<
+    string,
+    unknown
+  >;
   try {
     body = await c.req.json();
   } catch {
@@ -308,18 +500,87 @@ export async function createStudentLinkRoute(c: Context<{ Bindings: Env; Variabl
   if (!body.student_id || !body.linked_contact_id) {
     return c.json(err('VALIDATION_ERROR', 'student_id and linked_contact_id required'), 400);
   }
+  const flags = parseGuardianFlags(body);
+  if (!flags) return c.json(err('VALIDATION_ERROR', 'Guardian flags must be true or false'), 400);
   try {
     const link = await createStudentLink(c.env.KV, {
       student_id: body.student_id,
       linked_contact_id: body.linked_contact_id,
       is_primary_guardian: body.is_primary_guardian,
+      ...flags,
     });
     if (!link) return c.json(err('NOT_FOUND', 'Student or contact not found'), 404);
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get('userId'),
+      action: 'roster.create_link',
+      meta: { link_id: link.id, student_id: link.student_id, ...flagMeta(flags) },
+    });
     return c.json(link, 201);
   } catch (e) {
-    if (e instanceof Error && e.message === 'PRIMARY_EXISTS') {
-      return c.json(err('PRIMARY_EXISTS', 'Student already has a primary guardian'), 422);
-    }
+    const mapped = linkFlagError(e);
+    if (mapped) return c.json(err(mapped.code, mapped.message), 422);
+    throw e;
+  }
+}
+
+const FLAG_KEYS = ['is_fee_payer', 'can_pickup', 'is_restricted'] as const;
+
+/** Picks the guardian flags from a body; null when one is present but not a boolean. */
+function parseGuardianFlags(body: Record<string, unknown>): Partial<GuardianFlags> | null {
+  const out: Partial<GuardianFlags> = {};
+  for (const key of FLAG_KEYS) {
+    if (body[key] === undefined) continue;
+    if (typeof body[key] !== 'boolean') return null;
+    out[key] = body[key];
+  }
+  return out;
+}
+
+function flagMeta(flags: Partial<GuardianFlags>): Record<string, string> {
+  return Object.fromEntries(Object.entries(flags).map(([k, v]) => [k, String(v)]));
+}
+
+function linkFlagError(e: unknown): { code: string; message: string } | null {
+  if (!(e instanceof Error)) return null;
+  switch (e.message) {
+    case 'PRIMARY_EXISTS':
+      return { code: 'PRIMARY_EXISTS', message: 'Student already has a primary guardian' };
+    case 'LINK_EXISTS':
+      return { code: 'LINK_EXISTS', message: 'This contact is already linked to the student' };
+    case 'PRIMARY_RESTRICTED':
+      return { code: 'PRIMARY_RESTRICTED', message: 'The primary guardian cannot be restricted' };
+    case 'GUARDIAN_RESTRICTED':
+      return { code: 'GUARDIAN_RESTRICTED', message: 'A restricted guardian cannot pay fees or pick up' };
+    default:
+      return null;
+  }
+}
+
+export async function updateStudentLinkFlagsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  let body: Record<string, unknown>;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+  }
+  const flags = body && typeof body === 'object' ? parseGuardianFlags(body) : null;
+  if (!flags || Object.keys(flags).length === 0) {
+    return c.json(err('VALIDATION_ERROR', 'Send at least one of is_fee_payer, can_pickup, is_restricted'), 400);
+  }
+  const linkId = pathId(c, 'linkId');
+  try {
+    const link = await updateStudentLinkFlags(c.env.KV, linkId, flags);
+    if (!link) return c.json(err('NOT_FOUND', 'Link not found'), 404);
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get('userId'),
+      action: 'roster.update_link_flags',
+      meta: { link_id: linkId, student_id: link.student_id, ...flagMeta(flags) },
+    });
+    logFeatureSuccess(c, FEATURE, 'update_link_flags', { link_id: linkId });
+    return c.json(link);
+  } catch (e) {
+    const mapped = linkFlagError(e);
+    if (mapped) return c.json(err(mapped.code, mapped.message), 422);
     throw e;
   }
 }

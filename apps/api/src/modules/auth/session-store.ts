@@ -9,7 +9,30 @@ export type SessionRecord = {
 };
 
 const PREFIX = 'session:';
+const USER_INDEX = 'user_sessions:';
 const TTL_S = 60 * 60 * 24 * 14;
+
+type SessionIndexEntry = { id: string; exp: number };
+
+async function readUserIndex(kv: KVNamespace, userId: string): Promise<SessionIndexEntry[]> {
+  const raw = await kv.get(`${USER_INDEX}${userId}`);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as SessionIndexEntry[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Tracks a user's live sessions so they can all be revoked (password reset, deactivation). */
+async function indexSession(kv: KVNamespace, userId: string, entry: SessionIndexEntry): Promise<void> {
+  const now = Date.now();
+  // Drop expired entries so the index stays bounded by the number of live sessions.
+  const live = (await readUserIndex(kv, userId)).filter((e) => e.exp > now && e.id !== entry.id);
+  live.push(entry);
+  await kv.put(`${USER_INDEX}${userId}`, JSON.stringify(live), { expirationTtl: TTL_S });
+}
 
 export async function createSession(
   kv: KVNamespace,
@@ -20,6 +43,7 @@ export async function createSession(
   const expiresAt = Date.now() + TTL_S * 1000;
   const record: SessionRecord = { id, userId, expiresAt, activeMode };
   await kv.put(`${PREFIX}${id}`, JSON.stringify(record), { expirationTtl: TTL_S });
+  await indexSession(kv, userId, { id, exp: expiresAt });
   return record;
 }
 
@@ -72,4 +96,12 @@ export async function updateSessionActiveStudent(
 
 export async function deleteSession(kv: KVNamespace, sessionId: string): Promise<void> {
   await kv.delete(`${PREFIX}${sessionId}`);
+}
+
+/** Signs a user out everywhere. Returns how many sessions were revoked. */
+export async function revokeAllSessionsForUser(kv: KVNamespace, userId: string): Promise<number> {
+  const entries = await readUserIndex(kv, userId);
+  await Promise.all(entries.map((e) => kv.delete(`${PREFIX}${e.id}`)));
+  await kv.delete(`${USER_INDEX}${userId}`);
+  return entries.length;
 }

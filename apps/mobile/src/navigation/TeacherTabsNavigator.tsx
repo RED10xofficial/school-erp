@@ -1,0 +1,80 @@
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+import { useSession } from '../providers/SessionProvider';
+import { ChatListScreen } from '../features/chat/ChatListScreen';
+import { TeacherAnnounceListScreen } from '../features/announcements/TeacherAnnounceListScreen';
+import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanceScreen';
+import { TeacherCalendarScreen } from '../features/calendar/TeacherCalendarScreen';
+import { TeacherDashboardScreen } from '../features/dashboard/TeacherDashboardScreen';
+import { TeacherLeaveScreen } from '../features/leave/TeacherLeaveScreen';
+import { TeacherMarksAssignmentsScreen } from '../features/marks/TeacherMarksAssignmentsScreen';
+import { TeacherMoreScreen } from '../features/settings/TeacherMoreScreen';
+import { GlassTabBar } from '../ui/glass/GlassTabBar';
+import { TEACHER_TABS } from './tabs';
+import type { TeacherTabParamList, TeacherTabScreenProps } from './types';
+
+const Tab = createBottomTabNavigator<TeacherTabParamList>();
+
+export function TeacherTabsNavigator() {
+  return (
+    <Tab.Navigator
+      tabBar={(props) => <GlassTabBar {...props} items={TEACHER_TABS} i18nScope="teacher" />}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
+    >
+      <Tab.Screen name="Dashboard" component={DashboardRoute} />
+      <Tab.Screen name="Attendance" component={TeacherAttendanceScreen} />
+      <Tab.Screen name="Chat" component={ChatRoute} />
+      <Tab.Screen name="Calendar" component={TeacherCalendarScreen} />
+      <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
+      <Tab.Screen name="Marks" component={MarksRoute} />
+      <Tab.Screen name="Leave" component={TeacherLeaveScreen} />
+      <Tab.Screen name="Settings" component={SettingsRoute} />
+    </Tab.Navigator>
+  );
+}
+
+function DashboardRoute({ navigation }: TeacherTabScreenProps<'Dashboard'>) {
+  return (
+    <TeacherDashboardScreen
+      onMarkAttendance={() => navigation.navigate('Attendance')}
+      onAddAnnouncement={() => navigation.navigate('AnnounceCompose')}
+      onMessageParents={() => navigation.navigate('Chat')}
+      onViewStudents={() => navigation.navigate('Marks')}
+    />
+  );
+}
+
+function ChatRoute({ navigation }: TeacherTabScreenProps<'Chat'>) {
+  return (
+    <ChatListScreen
+      titleKey="teacher.chat.title"
+      onOpenThread={(thread) => navigation.navigate('ChatThread', { thread })}
+    />
+  );
+}
+
+function AnnouncementsRoute({ navigation }: TeacherTabScreenProps<'Announcements'>) {
+  return <TeacherAnnounceListScreen onCompose={() => navigation.navigate('AnnounceCompose')} />;
+}
+
+function MarksRoute({ navigation }: TeacherTabScreenProps<'Marks'>) {
+  return (
+    <TeacherMarksAssignmentsScreen
+      onOpenOverview={() => navigation.navigate('MarksOverview')}
+      onOpenRoster={(assignment) => navigation.navigate('MarksExamPick', { assignment })}
+    />
+  );
+}
+
+function SettingsRoute({ navigation }: TeacherTabScreenProps<'Settings'>) {
+  const { signOut } = useSession();
+  return (
+    <TeacherMoreScreen
+      onOpenAnnouncements={() => navigation.navigate('Announcements')}
+      onOpenMarks={() => navigation.navigate('Marks')}
+      onOpenLeave={() => navigation.navigate('Leave')}
+      onOpenCalendar={() => navigation.navigate('Calendar')}
+      onLogout={signOut}
+    />
+  );
+}

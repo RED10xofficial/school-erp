@@ -1,0 +1,64 @@
+import type { ComponentType } from 'react';
+
+import {
+  AnnouncementsTabIcon,
+  AttendanceTabIcon,
+  CalendarTabIcon,
+  ChatTabIcon,
+  FeesTabIcon,
+  HomeTabIcon,
+  LeaveTabIcon,
+  MarksTabIcon,
+  ServicesTabIcon,
+  SettingsTabIcon,
+} from '../ui/icons/TabIcons';
+import type { ParentTabParamList, TeacherTabParamList } from './types';
+
+export type TabIcon = ComponentType<{ color: string; size?: number }>;
+
+export type TabItem<Route extends string = string> = {
+  route: Route;
+  labelKey: string;
+  Icon: TabIcon;
+  /** Listed in the dock but not yet built — tapping shows a notice instead of navigating. */
+  comingSoon?: boolean;
+};
+
+/** Order is priority: leading items stay in the dock on narrow phones, the rest go to overflow. */
+export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList | 'Fees'>[] = [
+  { route: 'Home', labelKey: 'parent.tab.home', Icon: HomeTabIcon },
+  { route: 'Chat', labelKey: 'parent.tab.chat', Icon: ChatTabIcon },
+  { route: 'Calendar', labelKey: 'parent.tab.calendar', Icon: CalendarTabIcon },
+  { route: 'Services', labelKey: 'parent.tab.services', Icon: ServicesTabIcon },
+  { route: 'Attendance', labelKey: 'parent.tab.attendance', Icon: AttendanceTabIcon },
+  { route: 'Announcements', labelKey: 'parent.tab.announcements', Icon: AnnouncementsTabIcon },
+  { route: 'Marks', labelKey: 'parent.tab.marks', Icon: MarksTabIcon },
+  { route: 'Leave', labelKey: 'parent.tab.leave', Icon: LeaveTabIcon },
+  { route: 'Fees', labelKey: 'parent.tab.fees', Icon: FeesTabIcon, comingSoon: true },
+  { route: 'Settings', labelKey: 'parent.tab.settings', Icon: SettingsTabIcon },
+];
+
+export const TEACHER_TABS: readonly TabItem<keyof TeacherTabParamList>[] = [
+  { route: 'Dashboard', labelKey: 'teacher.tab.dashboard', Icon: HomeTabIcon },
+  { route: 'Attendance', labelKey: 'teacher.tab.attendance', Icon: AttendanceTabIcon },
+  { route: 'Chat', labelKey: 'teacher.tab.chat', Icon: ChatTabIcon },
+  { route: 'Calendar', labelKey: 'teacher.tab.calendar', Icon: CalendarTabIcon },
+  { route: 'Announcements', labelKey: 'teacher.tab.announcements', Icon: AnnouncementsTabIcon },
+  { route: 'Marks', labelKey: 'teacher.tab.marks', Icon: MarksTabIcon },
+  { route: 'Leave', labelKey: 'teacher.tab.leave', Icon: LeaveTabIcon },
+  { route: 'Settings', labelKey: 'teacher.tab.settings', Icon: SettingsTabIcon },
+];
+
+/** ponytail: 58pt per slot fits four labelled tabs on ~390pt phones; raise if Malayalam labels clip. */
+const TAB_MIN_WIDTH = 58;
+
+export type TabSplit<T extends TabItem> = { visible: T[]; overflow: T[] };
+
+/** Fit as many tabs as the dock allows, reserving one slot for the overflow button when needed. */
+export function splitTabs<T extends TabItem>(items: readonly T[], dockWidth: number): TabSplit<T> {
+  const slots = Math.floor(dockWidth / TAB_MIN_WIDTH);
+  if (items.length <= slots) return { visible: [...items], overflow: [] };
+
+  const visibleCount = Math.max(2, slots - 1);
+  return { visible: items.slice(0, visibleCount), overflow: items.slice(visibleCount) };
+}

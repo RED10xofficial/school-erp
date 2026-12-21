@@ -1,0 +1,81 @@
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+import type { ChatThread } from '../api/chat';
+import type { LeaveApplication } from '../api/leave';
+import type { TeacherMarksAssignmentSummary } from '../api/marks';
+
+
+export type AuthStackParamList = {
+  Splash: undefined;
+  Login: undefined;
+  ForgotPassword: undefined;
+  ResetPassword: { token?: string } | undefined;
+};
+
+export type ParentTabParamList = {
+  Home: undefined;
+  Chat: undefined;
+  Calendar: undefined;
+  Services: undefined;
+  Attendance: undefined;
+  Announcements: undefined;
+  Marks: undefined;
+  Leave: undefined;
+  Settings: undefined;
+};
+
+export type ParentStackParamList = {
+  ChildSelect: undefined;
+  Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
+  LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
+  ChatThread: { thread: ChatThread };
+};
+
+export type TeacherTabParamList = {
+  Dashboard: undefined;
+  Attendance: undefined;
+  Chat: undefined;
+  Calendar: undefined;
+  Announcements: undefined;
+  Marks: undefined;
+  Leave: undefined;
+  Settings: undefined;
+};
+
+export type TeacherStackParamList = {
+  Tabs: NavigatorScreenParams<TeacherTabParamList> | undefined;
+  AnnounceCompose: undefined;
+  MarksExamPick: { assignment: TeacherMarksAssignmentSummary };
+  /** `definedExamId: null` = ad-hoc entry (F20). */
+  MarksRoster: {
+    assignment: TeacherMarksAssignmentSummary;
+    definedExamId: string | null;
+    definedExamLabel: string;
+  };
+  MarksOverview: undefined;
+  ChatThread: { thread: ChatThread };
+};
+
+export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<AuthStackParamList, T>;
+
+export type ParentStackScreenProps<T extends keyof ParentStackParamList> = NativeStackScreenProps<
+  ParentStackParamList,
+  T
+>;
+
+export type ParentTabScreenProps<T extends keyof ParentTabParamList> = CompositeScreenProps<
+  BottomTabScreenProps<ParentTabParamList, T>,
+  NativeStackScreenProps<ParentStackParamList>
+>;
+
+export type TeacherStackScreenProps<T extends keyof TeacherStackParamList> = NativeStackScreenProps<
+  TeacherStackParamList,
+  T
+>;
+
+export type TeacherTabScreenProps<T extends keyof TeacherTabParamList> = CompositeScreenProps<
+  BottomTabScreenProps<TeacherTabParamList, T>,
+  NativeStackScreenProps<TeacherStackParamList>
+>;

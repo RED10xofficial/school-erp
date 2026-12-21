@@ -1,0 +1,122 @@
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { useActiveChild, useSelectedChild } from '../providers/ActiveChildProvider';
+import { useSession } from '../providers/SessionProvider';
+import { ParentAnnouncementsScreen } from '../features/announcements/ParentAnnouncementsScreen';
+import { ParentAttendanceScreen } from '../features/attendance/ParentAttendanceScreen';
+import { ParentCalendarScreen } from '../features/calendar/ParentCalendarScreen';
+import { ParentChatListScreen } from '../features/chat/ParentChatListScreen';
+import { ParentHomeScreen } from '../features/dashboard/ParentHomeScreen';
+import { ParentLeaveListScreen } from '../features/leave/ParentLeaveListScreen';
+import { ParentMarksScreen } from '../features/marks/ParentMarksScreen';
+import { ParentMoreScreen } from '../features/settings/ParentMoreScreen';
+import { ParentServicesScreen } from '../features/services/ParentServicesScreen';
+import { GlassTabBar } from '../ui/glass/GlassTabBar';
+import { PARENT_TABS } from './tabs';
+import type { ParentTabParamList, ParentTabScreenProps } from './types';
+
+const Tab = createBottomTabNavigator<ParentTabParamList>();
+
+export function ParentTabsNavigator() {
+  return (
+    <Tab.Navigator
+      tabBar={(props) => <GlassTabBar {...props} items={PARENT_TABS} i18nScope="parent" />}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
+    >
+      <Tab.Screen name="Home" component={HomeRoute} />
+      <Tab.Screen name="Chat" component={ChatRoute} />
+      <Tab.Screen name="Calendar" component={CalendarRoute} />
+      <Tab.Screen name="Services" component={ServicesRoute} />
+      <Tab.Screen name="Attendance" component={AttendanceRoute} />
+      <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
+      <Tab.Screen name="Marks" component={MarksRoute} />
+      <Tab.Screen name="Leave" component={LeaveRoute} />
+      <Tab.Screen name="Settings" component={SettingsRoute} />
+    </Tab.Navigator>
+  );
+}
+
+function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
+  const { t } = useTranslation();
+  const child = useSelectedChild();
+  const { multiChild, setPickerOpen } = useActiveChild();
+  return (
+    <ParentHomeScreen
+      studentId={child.student_id}
+      multiChild={multiChild}
+      onOpenAttendance={() => navigation.navigate('Attendance')}
+      onOpenAnnouncements={() => navigation.navigate('Announcements')}
+      onOpenMarks={() => navigation.navigate('Marks')}
+      onOpenCalendar={() => navigation.navigate('Calendar')}
+      onOpenFees={() => Alert.alert(t('parent.tab.fees'), t('shell.page.comingSoon'))}
+      onSwitchChild={() => setPickerOpen(true)}
+    />
+  );
+}
+
+function ChatRoute({ navigation }: ParentTabScreenProps<'Chat'>) {
+  const child = useSelectedChild();
+  return (
+    <ParentChatListScreen
+      studentId={child.student_id}
+      onOpenThread={(thread) => navigation.navigate('ChatThread', { thread })}
+    />
+  );
+}
+
+function CalendarRoute() {
+  const child = useSelectedChild();
+  return <ParentCalendarScreen studentId={child.student_id} />;
+}
+
+function ServicesRoute() {
+  const child = useSelectedChild();
+  return <ParentServicesScreen studentId={child.student_id} />;
+}
+
+function AttendanceRoute({ navigation }: ParentTabScreenProps<'Attendance'>) {
+  const child = useSelectedChild();
+  return (
+    <ParentAttendanceScreen
+      child={child}
+      studentId={child.student_id}
+      onApplyLeave={(start, end) => navigation.navigate('LeaveApply', { prefill: { start, end } })}
+    />
+  );
+}
+
+function AnnouncementsRoute() {
+  const child = useSelectedChild();
+  return <ParentAnnouncementsScreen studentId={child.student_id} />;
+}
+
+function MarksRoute() {
+  const child = useSelectedChild();
+  return <ParentMarksScreen studentId={child.student_id} />;
+}
+
+function LeaveRoute({ navigation }: ParentTabScreenProps<'Leave'>) {
+  const child = useSelectedChild();
+  return (
+    <ParentLeaveListScreen
+      studentId={child.student_id}
+      onApply={() => navigation.navigate('LeaveApply')}
+      onEdit={(application) => navigation.navigate('LeaveApply', { application })}
+    />
+  );
+}
+
+function SettingsRoute({ navigation }: ParentTabScreenProps<'Settings'>) {
+  const { signOut } = useSession();
+  return (
+    <ParentMoreScreen
+      onLogout={signOut}
+      onOpenAnnouncements={() => navigation.navigate('Announcements')}
+      onOpenLeave={() => navigation.navigate('Leave')}
+      onOpenCalendar={() => navigation.navigate('Calendar')}
+      onOpenServices={() => navigation.navigate('Services')}
+    />
+  );
+}

@@ -1,0 +1,75 @@
+import { RefreshControl } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { listLinkedContactCalendarEventsMobile, type CalendarEvent } from '../../api/calendar';
+import { callAuthed } from '../../api/http';
+import { parentKeys } from '../../api/query-keys';
+import { useRefreshableQuery } from '../../api/useRefreshableQuery';
+import { useSelectedChild } from '../../providers/ActiveChildProvider';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { AsyncState } from '../../ui/layout/AsyncState';
+import { Screen } from '../../ui/layout/Screen';
+import { ScreenHeader } from '../../ui/layout/ScreenHeader';
+import { ParentCalendarSkeleton } from '../../ui/ParentScreenSkeletons';
+import { MobileMonthCalendar } from './MobileMonthCalendar';
+
+type ParentCalendarScreenProps = {
+  studentId: string;
+  onBack?: () => void;
+};
+
+/** School calendar (holidays, events) visible to the active child's family. */
+export function ParentCalendarScreen({ studentId, onBack }: ParentCalendarScreenProps) {
+  const { t, i18n } = useTranslation();
+  const { colors } = useAppTheme();
+  const child = useSelectedChild();
+  const locale = i18n.language === 'ml' ? 'ml-IN' : 'en-GB';
+
+  const { data: items, loading, refreshing, error, refresh } = useRefreshableQuery({
+    queryKey: parentKeys.calendar(studentId),
+    queryFn: async () => (await callAuthed<{ data?: CalendarEvent[] }>(listLinkedContactCalendarEventsMobile)).data ?? [],
+  });
+
+  const header = (
+    <ScreenHeader
+      title={t('parent.calendar.title')}
+      subtitle={child.display_name}
+      onBack={onBack}
+      backLabel={t('parent.calendar.back')}
+    />
+  );
+
+  if (loading || error) {
+    return (
+      <Screen refreshing={refreshing} onRefresh={refresh}>
+        {header}
+        <AsyncState
+          loading={loading}
+          error={error}
+          errorMessage={t('parent.calendar.error.load')}
+          onRetry={refresh}
+          skeleton={<ParentCalendarSkeleton />}
+        >
+          {null}
+        </AsyncState>
+      </Screen>
+    );
+  }
+
+  return (
+    <MobileMonthCalendar
+      header={header}
+      events={items ?? []}
+      locale={locale}
+      dayEmptyMessage={t('parent.calendar.dayEmpty')}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={refresh}
+          tintColor={colors.primaryAccent}
+          colors={[colors.primaryAccent]}
+        />
+      }
+    />
+  );
+}

@@ -8,6 +8,7 @@ export type DefinedExamRecord = {
 const P = {
   item: 'defined-exam:',
   list: 'defined-exams:list',
+  used: 'defined-exam-used:',
 };
 
 async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
@@ -100,18 +101,18 @@ export async function updateDefinedExam(
   return { ok: true, exam: row };
 }
 
+/** Set when a defined exam is named on a successful publish. */
+export async function markDefinedExamPublished(kv: KVNamespace, examId: string): Promise<void> {
+  await kv.put(`${P.used}${examId}`, '1');
+}
+
 export async function deleteDefinedExam(
   kv: KVNamespace,
   examId: string,
 ): Promise<{ ok: true } | { ok: false; code: 'NOT_FOUND' | 'IN_USE' }> {
   const row = await getDefinedExam(kv, examId);
   if (!row) return { ok: false, code: 'NOT_FOUND' };
-
-  const prefix = `marks:entry:`;
-  const needle = `:${examId}:`;
-  // ponytail: scan KV not available — gate delete with reference flag on publish only; allow delete if unused
-  void prefix;
-  void needle;
+  if (await kv.get(`${P.used}${examId}`)) return { ok: false, code: 'IN_USE' };
 
   await kv.delete(`${P.item}${examId}`);
   const ids = (await listIds(kv)).filter((id) => id !== examId);

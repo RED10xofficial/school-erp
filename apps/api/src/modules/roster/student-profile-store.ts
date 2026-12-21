@@ -7,6 +7,7 @@ import {
   getLinkedContact,
   getStudent,
   getTeacher,
+  guardianFlags,
   linksForStudent,
   type LinkStatus,
 } from './roster-store';
@@ -41,6 +42,19 @@ export type AdminStudentProfile = {
     phone: string | null;
     link_status: LinkStatus | 'frozen';
   };
+  /** Every non-revoked guardian of the student, primary first, with their flags. */
+  guardians: Array<{
+    link_id: string;
+    linked_contact_id: string;
+    display_name: string;
+    email: string;
+    phone: string | null;
+    is_primary_guardian: boolean;
+    is_fee_payer: boolean;
+    can_pickup: boolean;
+    is_restricted: boolean;
+    link_status: LinkStatus;
+  }>;
   class_teacher: { display_name: string; email: string } | null;
   extra_services: {
     enrolled: Array<{ service_id: string; title: string; enrolled_at: string }>;
@@ -76,6 +90,28 @@ export async function getAdminStudentProfile(
   if (!primaryLink) return null;
   const lc = await getLinkedContact(kv, primaryLink.linked_contact_id);
   if (!lc) return null;
+
+  const guardianRows = await Promise.all(
+    links
+      .filter((l) => l.status !== 'revoked')
+      .map(async (l) => {
+        const contact = l.id === primaryLink.id ? lc : await getLinkedContact(kv, l.linked_contact_id);
+        if (!contact) return null;
+        return {
+          link_id: l.id,
+          linked_contact_id: contact.id,
+          display_name: contact.display_name,
+          email: contact.email,
+          phone: contact.phone,
+          is_primary_guardian: l.is_primary_guardian,
+          ...guardianFlags(l),
+          link_status: student.frozen ? ('frozen' as const) : l.status,
+        };
+      }),
+  );
+  const guardians = guardianRows
+    .filter((g): g is NonNullable<typeof g> => g != null)
+    .sort((a, b) => Number(b.is_primary_guardian) - Number(a.is_primary_guardian));
 
   const klass = await getClass(kv, student.class_id);
   const division = await getDivision(kv, student.division_id);
@@ -140,6 +176,7 @@ export async function getAdminStudentProfile(
       phone: lc.phone,
       link_status: student.frozen ? 'frozen' : primaryLink.status,
     },
+    guardians,
     class_teacher: classTeacher,
     extra_services,
     leave: {

@@ -65,7 +65,7 @@ describe('teacher dashboard', () => {
     env = createEnv();
   });
 
-  it('returns dashboard payload for seeded teacher', async () => {
+  it('[AC 10] returns dashboard payload for seeded teacher', async () => {
     const token = await loginMobile(env);
 
     const modeRes = await app.request(

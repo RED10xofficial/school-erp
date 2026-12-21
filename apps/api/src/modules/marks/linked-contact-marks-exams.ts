@@ -6,7 +6,7 @@ import {
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
 import { getDefinedExam, listDefinedExams, type DefinedExamRecord } from './defined-exam-store';
-import { getMarksEntryForScope, type MarksEntryRecord } from './marks-entry-keys';
+import { getMarksEntryForScope } from './marks-entry-keys';
 
 function isActiveAssignment(row: TeachingAssignmentRecord, onDate = new Date().toISOString().slice(0, 10)) {
   if (row.ends_on != null && row.ends_on < onDate) return false;

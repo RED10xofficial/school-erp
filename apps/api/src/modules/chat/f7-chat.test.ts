@@ -660,4 +660,132 @@ describe('F7 Subject chat', () => {
         : after.subject_teachers.find((t) => t.subject_id === fx.subjectId);
     expect(row?.thread_id).toBe(thread.id);
   });
+
+  describe('1.10 staff offboarding: hand over chats', () => {
+    async function teacherIdByEmail(admin: Record<string, string>, email: string) {
+      const res = await app.request('/v1/admin/roster/teachers', { headers: admin }, env);
+      const body = (await res.json()) as { items: Array<{ id: string; email: string }> };
+      return body.items.find((t) => t.email === email)!.id;
+    }
+
+    async function teacherSession(email: string) {
+      const auth = await loginMobile(env, { identifier: email, password: PASSWORD });
+      const mode = await app.request(
+        '/v1/mode',
+        { method: 'POST', headers: jsonHeaders(auth), body: JSON.stringify({ mode: 'Teacher' }) },
+        env,
+      );
+      expect(mode.status).toBe(200);
+      return auth;
+    }
+
+    async function studentClass(admin: Record<string, string>, studentId: string) {
+      const res = await app.request(`/v1/admin/roster/students/${studentId}/profile`, { headers: admin }, env);
+      return ((await res.json()) as { student: { class_id: string; division_id: string } }).student;
+    }
+
+    function deactivate(admin: Record<string, string>, teacherId: string, body?: unknown) {
+      return app.request(
+        `/v1/admin/roster/teachers/${teacherId}/deactivate`,
+        {
+          method: 'POST',
+          headers: body === undefined ? admin : jsonHeaders(admin),
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        },
+        env,
+      );
+    }
+
+    it('new teacher takes over classes, class-teacher role and parent chats with history', async () => {
+      const fx = await seedChatFixture(env);
+      const oldId = await teacherIdByEmail(fx.admin, fx.teacherEmail);
+      const { class_id, division_id } = await studentClass(fx.admin, fx.studentId);
+      const ct = await app.request(
+        '/v1/admin/roster/class-teachers',
+        { method: 'POST', headers: jsonHeaders(fx.admin), body: JSON.stringify({ teacher_id: oldId, class_id, division_id }) },
+        env,
+      );
+      expect(ct.status).toBe(201);
+
+      const thread = await requireThread(env, fx.motherAuth, fx.studentId, fx.subjectId);
+      const sent = await app.request(
+        `/v1/chat/threads/${thread.id}/messages`,
+        { method: 'POST', headers: jsonHeaders(fx.motherAuth), body: JSON.stringify({ body: 'Question about homework' }) },
+        env,
+      );
+      expect(sent.status).toBe(201);
+
+      const summary = await app.request(`/v1/admin/roster/teachers/${oldId}/handover`, { headers: fx.admin }, env);
+      expect(summary.status).toBe(200);
+      expect(await summary.json()).toMatchObject({
+        teaching_assignments: [{ subject_name: 'Mathematics F7' }],
+        class_teacher_of: 'Class F7 · A',
+        chat_thread_count: 1,
+      });
+
+      const blocked = await deactivate(fx.admin, oldId);
+      expect(blocked.status).toBe(422);
+      expect(((await blocked.json()) as { error: { code: string } }).error.code).toBe('HANDOVER_REQUIRED');
+      expect((await deactivate(fx.admin, oldId, { handover_to_teacher_id: oldId })).status).toBe(422);
+
+      const replacement = await createTeacher(fx.admin, env, 'new.math.f7@classsync.school');
+      const done = await deactivate(fx.admin, oldId, { handover_to_teacher_id: replacement.id });
+      expect(done.status).toBe(200);
+
+      // Replacement reads the history and replies.
+      const newAuth = await teacherSession(replacement.email);
+      const history = await app.request(`/v1/chat/threads/${thread.id}/messages`, { headers: newAuth }, env);
+      expect(history.status).toBe(200);
+      expect(JSON.stringify(await history.json())).toContain('Question about homework');
+      const reply = await app.request(
+        `/v1/chat/threads/${thread.id}/messages`,
+        { method: 'POST', headers: jsonHeaders(newAuth), body: JSON.stringify({ body: 'Happy to help' }) },
+        env,
+      );
+      expect(reply.status).toBe(201);
+
+      // Parents now see the replacement, not the teacher who left.
+      const targets = await app.request('/v1/linked-contact/chat/targets', { headers: fx.motherAuth }, env);
+      const listed = JSON.stringify(await targets.json());
+      expect(listed).toContain('new.math.f7');
+      expect(listed).not.toContain('math.teacher.f7');
+
+      // Class-teacher role moved; nothing is left on the old teacher.
+      const after = await app.request(`/v1/admin/roster/teachers/${oldId}/handover`, { headers: fx.admin }, env);
+      expect(await after.json()).toMatchObject({ teaching_assignments: [], class_teacher_of: null });
+      const cts = await app.request('/v1/admin/roster/class-teachers', { headers: fx.admin }, env);
+      const ctBody = (await cts.json()) as { items: Array<{ teacher_id: string; division_id: string }> };
+      expect(ctBody.items.find((r) => r.division_id === division_id)?.teacher_id).toBe(replacement.id);
+    });
+
+    it('refuses an inactive replacement or one who is already a class teacher', async () => {
+      const fx = await seedChatFixture(env);
+      const oldId = await teacherIdByEmail(fx.admin, fx.teacherEmail);
+      const { class_id, division_id } = await studentClass(fx.admin, fx.studentId);
+      await app.request(
+        '/v1/admin/roster/class-teachers',
+        { method: 'POST', headers: jsonHeaders(fx.admin), body: JSON.stringify({ teacher_id: oldId, class_id, division_id }) },
+        env,
+      );
+
+      const busy = await createTeacher(fx.admin, env, 'busy.ct.f7@classsync.school');
+      await app.request(
+        '/v1/admin/roster/class-teachers',
+        { method: 'POST', headers: jsonHeaders(fx.admin), body: JSON.stringify({ teacher_id: busy.id, class_id, division_id }) },
+        env,
+      );
+      const conflict = await deactivate(fx.admin, oldId, { handover_to_teacher_id: busy.id });
+      expect(conflict.status).toBe(422);
+      expect(((await conflict.json()) as { error: { code: string } }).error.code).toBe('CLASS_TEACHER_CONFLICT');
+
+      const gone = await createTeacher(fx.admin, env, 'gone.f7@classsync.school');
+      expect((await deactivate(fx.admin, gone.id)).status).toBe(200);
+      const inactive = await deactivate(fx.admin, oldId, { handover_to_teacher_id: gone.id });
+      expect(inactive.status).toBe(422);
+
+      // Failed handovers leave the teacher active and still teaching.
+      const summary = await app.request(`/v1/admin/roster/teachers/${oldId}/handover`, { headers: fx.admin }, env);
+      expect(((await summary.json()) as { teaching_assignments: unknown[] }).teaching_assignments).toHaveLength(1);
+    });
+  });
 });

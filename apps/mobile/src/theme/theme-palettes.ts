@@ -35,9 +35,16 @@ const darkColors: ThemeColors = {
   textMuted: baseColors.profileSheetMuted,
   textTertiary: '#8b9aab',
   primaryAccent: baseColors.primaryOnDark,
+  primaryMuted: 'rgba(94, 234, 212, 0.16)',
   fieldBorder: baseColors.profileSheetInputBorder,
   fieldPlaceholder: '#8b9aab',
   overlayScrim: 'rgba(0, 0, 0, 0.65)',
+  successMuted: baseColors.successOnDarkBg,
+  warningMuted: baseColors.warningOnDarkBg,
+  errorMuted: baseColors.errorOnDarkBg,
+  successText: baseColors.successOnDark,
+  warningText: baseColors.warningOnDark,
+  errorText: baseColors.errorOnDark,
 };
 
 const darkGlass: ThemeGlass = {

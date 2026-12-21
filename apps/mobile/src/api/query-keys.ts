@@ -1,0 +1,29 @@
+/**
+ * Query keys. Parent data is scoped by the active child so switching children never
+ * shows the previous child's cache; invalidating `parentKeys.child(id)` refreshes one child.
+ */
+export const parentKeys = {
+  all: ['parent'] as const,
+  child: (studentId: string) => [...parentKeys.all, studentId] as const,
+  home: (studentId: string) => [...parentKeys.child(studentId), 'home'] as const,
+  attendanceMonth: (studentId: string, month: string) =>
+    [...parentKeys.child(studentId), 'attendance', month] as const,
+  announcements: (studentId: string) => [...parentKeys.child(studentId), 'announcements'] as const,
+  announcementsInbox: (studentId: string, type: string, q: string) =>
+    [...parentKeys.announcements(studentId), type, q] as const,
+  calendar: (studentId: string) => [...parentKeys.child(studentId), 'calendar'] as const,
+  chat: (studentId: string) => [...parentKeys.child(studentId), 'chat'] as const,
+  leave: (studentId: string) => [...parentKeys.child(studentId), 'leave'] as const,
+  marks: (studentId: string) => [...parentKeys.child(studentId), 'marks'] as const,
+  services: (studentId: string) => [...parentKeys.child(studentId), 'services'] as const,
+};
+
+/** Chat lists refresh more eagerly than the read-heavy default. */
+export const CHAT_STALE_MS = 30_000;
+
+export const teacherKeys = {
+  all: ['teacher'] as const,
+  dashboard: (divisionId?: string) => [...teacherKeys.all, 'dashboard', divisionId ?? 'default'] as const,
+  chatThreads: () => [...teacherKeys.all, 'chat'] as const,
+  leave: () => [...teacherKeys.all, 'leave'] as const,
+};
