@@ -2,7 +2,7 @@
 
 Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_App_Feature_Catalogue.md`) against what is actually built in this repo.
 
-- **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
+- **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
 - **F-ids** refer to the project's own feature IDs (F1–F26) in `project-status.yml`.
 
@@ -13,6 +13,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | ✅ Done | Built, demo approved and committed |
 | 🟡 Partial | Some of the catalogue item is built; the rest is missing (gap noted) |
 | 🔄 In progress | Code exists but is not yet demo approved and committed |
+| ⏸ On hold | Built and committed, but blocked on something outside the code (reason noted) |
 | 📝 Planned | Has an F-id and a spec/PRD, but no code yet |
 | ⬜ Not started | Not in the codebase and no F-id yet |
 | ⚠️ Differs | Built differently from the catalogue, or conflicts with it — needs a decision |
@@ -25,15 +26,16 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | ✅ Done | 19 |
 | 🟡 Partial | 30 |
 | 🔄 In progress | 4 |
-| 📝 Planned | 16 |
-| ⬜ Not started | 159 |
+| ⏸ On hold | 5 |
+| 📝 Planned | 12 |
+| ⬜ Not started | 158 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 22% of catalogue items are fully or partly built (19 done + 30 partial + 4 in progress).
+About 24% of catalogue items are fully or partly built (19 done + 30 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14), bus (F15), AI (F16, F24) and fee reminders (F25) have specs but no code. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus (F15), AI (F16, F24) and fee reminders (F25) have specs but no code. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -58,7 +60,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F20 | Exam catalog & marks compare | ✅ Done | Finished 2026-12-21: AC 1–5 tested (API 8 tests), admin reorder (move up/down), duplicate-name and order checks, delete fixed, Malayalam strings added. |
 | F21 | Parent announcement inbox | ✅ Done | Finished 2026-12-21: paging, search, All/General/Marks filter; home card now shows the latest 3 from the same list (school notices included). |
 | F26 | Teacher dashboard (mobile) | ✅ Done | |
-| F14 | Fees & payments (Razorpay) | 📝 Planned | M3 |
+| F14 | Fees & payments (Razorpay) | ⏸ On hold | **Razorpay missing.** Built 2026-12-21 with a dummy checkout popup: dues, fines, automatic late fee after the due date, cash and test online payments, admin Fees page, parent Fees tab, service fees. Needs Razorpay keys, signature check and webhook before go-live. |
 | F15 | Bus roster & requests (no live GPS) | 📝 Planned | M3 |
 | F25 | Smart announcement segments / fee reminders | 📝 Planned | Ships with F14 |
 | F16 | AI progress assistant | 📝 Planned | M4 |
@@ -306,13 +308,13 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | 16.1 | Fee structure with heads | P2 | 📝 Planned | F14 | |
 | 16.2 | Transport fee by distance slab | P2 | ⬜ Not started | — | |
 | 16.3 | Concessions | P2 | ⬜ Not started | — | |
-| 16.4 | Pay by UPI/card/net banking via gateway | P2 | 📝 Planned | F14 | Razorpay. |
+| 16.4 | Pay by UPI/card/net banking via gateway | P2 | ⏸ On hold | F14 | Razorpay missing; parents get a labelled test checkout until it is connected. |
 | 16.5 | Multi-child checkout | P2 | ⬜ Not started | — | |
-| 16.6 | Partial payments / instalments | P2 | ⬜ Not started | — | |
+| 16.6 | Partial payments / instalments | P2 | ⏸ On hold | F14 | Partial cash payments built; no instalment plans. |
 | 16.7 | Instant PDF receipts | P2 | ⬜ Not started | — | |
-| 16.8 | Due-date reminders and late fees | P2 | 📝 Planned | F25 | Overdue reminders; no late-fee rules. |
-| 16.9 | Fee history and outstanding balance | P2 | 📝 Planned | F14 | |
-| 16.10 | Offline payments recorded | P2 | 📝 Planned | F14 | Cash at office. |
+| 16.8 | Due-date reminders and late fees | P2 | ⏸ On hold | F14, F25 | Late fee added on its own after the due date (F14); reminders still planned in F25. |
+| 16.9 | Fee history and outstanding balance | P2 | ⏸ On hold | F14 | Built (parent Fees tab, admin Fees page, student profile). |
+| 16.10 | Offline payments recorded | P2 | ⏸ On hold | F14 | Cash at office, built. |
 | 16.11 | Refunds and adjustments | P2 | ⬜ Not started | — | |
 | 16.12 | Defaulter reports (office only) | P2 | 📝 Planned | F25 | Overdue segment. |
 | 16.13 | Tally export, daily collection report | P2 | ⬜ Not started | — | |

@@ -7,7 +7,7 @@
 | **M0** ✅ | F1 | Scaffold ready (RN + React admin + Hono/CF) |
 | **M1** ✅ | F2–F9 | Parents/teachers can trust roster, chat by subject, see attendance & published marks |
 | **M2** ✅ | F10–F13, F17–F21 | School ops + parent home (F18–F21) + theme (F17) |
-| **M3** | F14–F15, F25 | Fees + bus requests (no GPS) + smart fee-reminder segments |
+| **M3** | F14–F15, F25 | Fees + bus requests (no GPS) + smart fee-reminder segments — F14 ⏸ on hold (Razorpay missing) |
 | **M4** | F16, F24 | On-demand AI + admin copilot (DPDP guardrails) |
 
 ## Completed
@@ -32,6 +32,10 @@
 - [x] **F21** Parent announce inbox — done 2026-12-21
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
+
+## On hold
+
+- [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 
 ## Planned / deferred
 

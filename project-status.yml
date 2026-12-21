@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F14
+current_feature: F15
 
 milestones:
   - id: M0
@@ -431,10 +431,20 @@ features:
   - id: F14
     name: Fees & payments
     type: product
-    status: pending
+    status: on_hold
+    on_hold_reason: "Razorpay missing — no Razorpay account or API keys yet; a dummy checkout popup stands in for it"
     risk: medium
     milestone: M3
     demo_approved: false
+    git_committed: true
+    notes:
+      - "2026-12-21: built with a DUMMY Razorpay gateway (payment-gateway.ts: dummyGateway; refused in production → 503 PAYMENTS_UNAVAILABLE, cash still works). Put ON HOLD at Bruce's request: Razorpay missing."
+      - "built: API fees ledger (dues, fines, cash + online payments, idempotent on Idempotency-Key / gateway ref, overpay + already-paid refused, cancel only without payments); parent fees list + checkout/confirm; admin Fees page (create due, record cash, add fine, cancel, detail, refunds-owed list); service fee on F13 offers raises one due per enrolment/promote, shown on the student profile; mobile Fees tab + dummy checkout popup ('Test payment — Razorpay not connected', Pay / Simulate failure); en+ml strings."
+      - "late fee rule: a due can carry late_fee_paise with its due date; once the date passes (India time) and money is still owed it is added on its own, once; paid in full on or before the date → never applies."
+      - "tests: f14 API 18/18; API 173/173; mobile 35/35 (F14 UI test 7); lint 0 errors, typecheck clean; admin page checked in browser (create due, overpay refused, partial cash, fine, late-fee validation, Malayalam)."
+      - "to finish when Razorpay arrives: real Orders API + HMAC signature check in payment-gateway.ts, RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET secrets, payment webhook, then demo."
+      - "open concerns: per-due lock is in-isolate only — move money writes to D1 or a Durable Object per due before real payments; refunds are flagged (refund_required) but paid back by hand; fee-payer guardian flag not enforced (any active linked guardian can pay); no fee heads/structures, receipts PDF or multi-child checkout; AC6 licence remittance out of scope; AC13 void-enrolment n/a (no unenrol)."
+      - "sub-5.1: feature commit 2026-12-21 — 6799f65 (on hold: Razorpay missing)"
   - id: F25
     name: Smart announcement segments
     type: product
