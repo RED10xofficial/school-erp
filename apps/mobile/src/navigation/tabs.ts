@@ -25,7 +25,7 @@ export type TabItem<Route extends string = string> = {
 };
 
 /** Order is priority: leading items stay in the dock on narrow phones, the rest go to overflow. */
-export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList | 'Fees'>[] = [
+export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList>[] = [
   { route: 'Home', labelKey: 'parent.tab.home', Icon: HomeTabIcon },
   { route: 'Chat', labelKey: 'parent.tab.chat', Icon: ChatTabIcon },
   { route: 'Calendar', labelKey: 'parent.tab.calendar', Icon: CalendarTabIcon },
@@ -34,7 +34,7 @@ export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList | 'Fees'>[] 
   { route: 'Announcements', labelKey: 'parent.tab.announcements', Icon: AnnouncementsTabIcon },
   { route: 'Marks', labelKey: 'parent.tab.marks', Icon: MarksTabIcon },
   { route: 'Leave', labelKey: 'parent.tab.leave', Icon: LeaveTabIcon },
-  { route: 'Fees', labelKey: 'parent.tab.fees', Icon: FeesTabIcon, comingSoon: true },
+  { route: 'Fees', labelKey: 'parent.tab.fees', Icon: FeesTabIcon },
   { route: 'Settings', labelKey: 'parent.tab.settings', Icon: SettingsTabIcon },
 ];
 

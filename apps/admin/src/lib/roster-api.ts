@@ -1,4 +1,5 @@
 import type { ApiError } from './auth-api';
+import type { FeeDue, FeeDueStatus } from './fees-api';
 
 type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
 
@@ -98,7 +99,22 @@ export type AdminStudentProfile = {
   guardians: StudentGuardian[];
   class_teacher: { display_name: string; email: string } | null;
   extra_services: {
-    enrolled: Array<{ service_id: string; title: string; enrolled_at: string }>;
+    enrolled: Array<{
+      service_id: string;
+      title: string;
+      enrolled_at: string;
+      payment:
+        | { available: false }
+        | {
+            available: true;
+            due_id: string;
+            status: FeeDueStatus;
+            amount_paise: number;
+            amount_paid_paise: number;
+            remaining_paise: number;
+            last_channel: 'razorpay' | 'cash' | null;
+          };
+    }>;
     waitlisted: Array<{ service_id: string; title: string; position: number; joined_at: string }>;
   };
   leave: {
@@ -115,7 +131,11 @@ export type AdminStudentProfile = {
       reason: string;
     }>;
   };
-  fees: { available: false };
+  fees: {
+    available: true;
+    totals: { outstanding_paise: number; paid_paise: number; open_count: number };
+    dues: FeeDue[];
+  };
 };
 
 export type ClassKind = 'standard' | 'special';

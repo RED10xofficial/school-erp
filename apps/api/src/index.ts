@@ -100,6 +100,7 @@ import {
 import { registerLeaveRoutes } from './modules/leave/routes';
 import { registerCalendarRoutes } from './modules/calendar/routes';
 import { registerServicesRoutes } from './modules/services/routes';
+import { registerFeesRoutes } from './modules/fees/routes';
 import {
   getLinkedContactMarksExamsRoute,
   getTeacherDefinedExamsRoute,
@@ -374,6 +375,7 @@ app.get(
 registerLeaveRoutes(app);
 registerCalendarRoutes(app);
 registerServicesRoutes(app);
+registerFeesRoutes(app);
 registerDefinedExamRoutes(app);
 
 export default app;

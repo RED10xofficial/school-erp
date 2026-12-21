@@ -13,6 +13,7 @@ import {
   type ServiceOffer,
   type ServiceStatus,
 } from '../lib/services-api';
+import { parseRupeesToPaise } from '../lib/fees-api';
 import { ServiceAudienceFields } from './ServiceAudienceFields';
 
 type ServicePanelProps = {
@@ -33,6 +34,7 @@ export function ServicePanel({ offer, onClose, onSaved, onError }: ServicePanelP
   const [status, setStatus] = useState<ServiceStatus>(offer?.status ?? 'open');
   const [audience, setAudience] = useState<ServiceAudience>(offer?.audience ?? 'school');
   const [classIds, setClassIds] = useState<string[]>(offer?.class_ids ?? []);
+  const [fee, setFee] = useState(offer?.fee_amount_paise ? String(offer.fee_amount_paise / 100) : '');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -62,6 +64,12 @@ export function ServicePanel({ offer, onClose, onSaved, onError }: ServicePanelP
         test: () => classIds.length > 0,
       });
     }
+    fields.push({
+      key: 'fee',
+      value: fee,
+      message: t('admin.fees.validation.amount'),
+      test: (v: string) => v.trim() === '' || parseRupeesToPaise(v) != null,
+    });
     if (!validation.validateFields(fields)) return;
 
     setSaving(true);
@@ -72,6 +80,7 @@ export function ServicePanel({ offer, onClose, onSaved, onError }: ServicePanelP
       status,
       audience,
       class_ids: audience === 'classes' ? classIds : [],
+      fee_amount_paise: fee.trim() ? parseRupeesToPaise(fee) : null,
     };
     const res = isEdit
       ? await servicesApi.update(offer.id, payload)
@@ -153,6 +162,20 @@ export function ServicePanel({ offer, onClose, onSaved, onError }: ServicePanelP
           highlighted={validation.isHighlighted('capacity')}
           shakeKey={validation.shakeKey('capacity')}
           required
+        />
+        <Input
+          label={t('admin.services.field.fee')}
+          hint={t('admin.services.field.feeHint')}
+          value={fee}
+          inputMode="decimal"
+          placeholder={t('admin.services.field.feeFree')}
+          onChange={(e) => {
+            setFee(e.target.value);
+            if (validation.isInvalid('fee')) validation.clearField('fee');
+          }}
+          error={validation.fieldError('fee')}
+          highlighted={validation.isHighlighted('fee')}
+          shakeKey={validation.shakeKey('fee')}
         />
         <FieldSelect
           label={t('admin.services.field.status')}

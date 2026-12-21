@@ -1,4 +1,5 @@
 import { listLeaveApplicationsForStudent } from '../leave/leave-store';
+import { dueSummary, listStudentDues, remainingPaise, serviceDueFor } from '../fees/fees-store';
 import { listStudentServiceMemberships } from '../services/services-store';
 import {
   findClassTeacherForDivision,
@@ -57,7 +58,23 @@ export type AdminStudentProfile = {
   }>;
   class_teacher: { display_name: string; email: string } | null;
   extra_services: {
-    enrolled: Array<{ service_id: string; title: string; enrolled_at: string }>;
+    enrolled: Array<{
+      service_id: string;
+      title: string;
+      enrolled_at: string;
+      /** F14 AC 11 — read from the linked fee due, never stored on the enrolment. */
+      payment:
+        | { available: false }
+        | {
+            available: true;
+            due_id: string;
+            status: string;
+            amount_paise: number;
+            amount_paid_paise: number;
+            remaining_paise: number;
+            last_channel: 'razorpay' | 'cash' | null;
+          };
+    }>;
     waitlisted: Array<{ service_id: string; title: string; position: number; joined_at: string }>;
   };
   leave: {
@@ -68,7 +85,11 @@ export type AdminStudentProfile = {
     rejected_count: number;
     recent: AdminStudentProfileLeaveRow[];
   };
-  fees: { available: false };
+  fees: {
+    available: true;
+    totals: { outstanding_paise: number; paid_paise: number; open_count: number };
+    dues: Array<ReturnType<typeof dueSummary>>;
+  };
 };
 
 function leaveDayCount(startDate: string, endDate: string): number {
@@ -127,7 +148,30 @@ export async function getAdminStudentProfile(
     }
   }
 
-  const extra_services = await listStudentServiceMemberships(kv, studentId);
+  const memberships = await listStudentServiceMemberships(kv, studentId);
+  const extra_services: AdminStudentProfile['extra_services'] = {
+    waitlisted: memberships.waitlisted,
+    enrolled: await Promise.all(
+      memberships.enrolled.map(async (row) => {
+        const due = await serviceDueFor(kv, studentId, row.service_id);
+        return {
+          ...row,
+          payment: due
+            ? {
+                available: true as const,
+                due_id: due.id,
+                status: due.status,
+                amount_paise: due.amount_paise + due.fine_paise,
+                amount_paid_paise: due.amount_paid_paise,
+                remaining_paise: remainingPaise(due),
+                last_channel: due.last_channel,
+              }
+            : { available: false as const },
+        };
+      }),
+    ),
+  };
+  const feeDues = (await listStudentDues(kv, studentId)).filter((d) => d.status !== 'cancelled');
 
   const leavePage = await listLeaveApplicationsForStudent(kv, studentId);
   const leaveRows = leavePage.data.map((app) => ({
@@ -187,6 +231,14 @@ export async function getAdminStudentProfile(
       rejected_count: rejectedCount,
       recent: leaveRows.slice(0, 10),
     },
-    fees: { available: false },
+    fees: {
+      available: true,
+      totals: {
+        outstanding_paise: feeDues.reduce((sum, d) => sum + remainingPaise(d), 0),
+        paid_paise: feeDues.reduce((sum, d) => sum + d.amount_paid_paise, 0),
+        open_count: feeDues.filter((d) => d.status === 'open' || d.status === 'partial').length,
+      },
+      dues: feeDues.map(dueSummary),
+    },
   };
 }

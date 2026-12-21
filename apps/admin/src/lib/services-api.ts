@@ -25,6 +25,8 @@ export type ServiceOffer = {
   status: ServiceStatus;
   audience: ServiceAudience;
   class_ids: string[];
+  /** F14 — per-student fee in paise; null = free. */
+  fee_amount_paise: number | null;
   enrolled_count: number;
   waitlist_count: number;
   created_at: string;
@@ -53,6 +55,7 @@ export const servicesApi = {
     status?: ServiceStatus;
     audience?: ServiceAudience;
     class_ids?: string[];
+    fee_amount_paise?: number | null;
   }) {
     return request<ServiceOffer>('/v1/admin/services', {
       method: 'POST',
@@ -69,6 +72,7 @@ export const servicesApi = {
       status?: ServiceStatus;
       audience?: ServiceAudience;
       class_ids?: string[];
+      fee_amount_paise?: number | null;
     },
   ) {
     return request<ServiceOffer>(`/v1/admin/services/${serviceId}`, {

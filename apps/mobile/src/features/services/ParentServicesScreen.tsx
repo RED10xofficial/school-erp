@@ -16,6 +16,7 @@ import { GlassToast, type GlassToastPayload } from '../../ui/GlassToast';
 import { SkeletonList } from '../../ui/SkeletonBlock';
 import { listLinkedContactServicesMobile, optInLinkedContactServiceMobile } from '../../api/services';
 import type { LinkedContactServiceOffer } from '../../api/services';
+import { formatInr } from '../../api/fees';
 
 
 import { invalidateParentData } from '../../api/query-client';
@@ -164,6 +165,11 @@ export function ParentServicesScreen({
                     </View>
                   </View>
                   {row.description ? <Text style={styles.cardBody}>{row.description}</Text> : null}
+                  {row.fee_amount_paise ? (
+                    <Text style={styles.cardMeta}>
+                      {t('parent.services.fee', { amount: formatInr(row.fee_amount_paise) })}
+                    </Text>
+                  ) : null}
                   <Text style={styles.cardMeta}>
                     {row.status === 'closed'
                       ? t('parent.services.closed')

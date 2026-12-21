@@ -23,6 +23,7 @@ export type ParentTabParamList = {
   Announcements: undefined;
   Marks: undefined;
   Leave: undefined;
+  Fees: undefined;
   Settings: undefined;
 };
 

@@ -39,6 +39,7 @@ export async function postAdminServiceRoute(c: Context<{ Bindings: Env; Variable
     status?: 'open' | 'closed';
     audience?: 'school' | 'classes';
     class_ids?: string[];
+    fee_amount_paise?: number | null;
   };
   try {
     body = await c.req.json();
@@ -54,6 +55,7 @@ export async function postAdminServiceRoute(c: Context<{ Bindings: Env; Variable
     status: body.status,
     audience: body.audience,
     class_ids: body.class_ids,
+    fee_amount_paise: body.fee_amount_paise ?? null,
   });
   if (!result.ok) {
     logFeatureError(c, FEATURE, 'admin_create', result.code);
@@ -77,6 +79,7 @@ export async function patchAdminServiceRoute(c: Context<{ Bindings: Env; Variabl
     status?: 'open' | 'closed';
     audience?: 'school' | 'classes';
     class_ids?: string[];
+    fee_amount_paise?: number | null;
   };
   try {
     body = await c.req.json();

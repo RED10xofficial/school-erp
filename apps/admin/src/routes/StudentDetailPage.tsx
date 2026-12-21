@@ -16,6 +16,7 @@ import {
   TableHeadCell,
 } from '../components/PageLayout';
 import { rosterApi, type AdminStudentProfile, type LinkedContact } from '../lib/roster-api';
+import { formatInr, statusTone } from '../lib/fees-api';
 import { ReassignPrimaryPanel } from './ReassignPrimaryPanel';
 import { StudentGuardiansSection } from './StudentGuardiansSection';
 import {
@@ -217,6 +218,7 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
                       <TableHeadCell>{t('admin.services.col.title')}</TableHeadCell>
                       <TableHeadCell>{t('admin.studentDetail.field.serviceState')}</TableHeadCell>
                       <TableHeadCell>{t('admin.studentDetail.field.serviceSince')}</TableHeadCell>
+                      <TableHeadCell>{t('admin.studentDetail.field.servicePayment')}</TableHeadCell>
                     </tr>
                   </TableHead>
                   <tbody>
@@ -227,6 +229,26 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
                           <Badge tone="success">{t('admin.studentDetail.service.enrolled')}</Badge>
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">{formatStudentDate(row.enrolled_at)}</td>
+                        <td className="px-4 py-3">
+                          {row.payment.available ? (
+                            <span className="flex flex-wrap items-center gap-2">
+                              <Badge tone={statusTone(row.payment.status)}>
+                                {t(`admin.fees.status.${row.payment.status}`)}
+                              </Badge>
+                              <span className="text-sm text-muted-foreground">
+                                {t('admin.studentDetail.service.paidOf', {
+                                  paid: formatInr(row.payment.amount_paid_paise),
+                                  total: formatInr(row.payment.amount_paise),
+                                })}
+                                {row.payment.last_channel
+                                  ? ` · ${t(`admin.fees.channel.${row.payment.last_channel}`)}`
+                                  : ''}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">{t('admin.studentDetail.service.free')}</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                     {profile.extra_services.waitlisted.map((row) => (
@@ -238,6 +260,7 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
                           </Badge>
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">{formatStudentDate(row.joined_at)}</td>
+                        <td className="px-4 py-3 text-sm text-muted-foreground">—</td>
                       </tr>
                     ))}
                   </tbody>
@@ -275,7 +298,44 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
             </DetailSection>
 
             <DetailSection title={t('admin.studentDetail.section.fees')}>
-              <p className="px-5 py-4 text-sm text-muted-foreground">{t('admin.studentDetail.fees.unavailable')}</p>
+              {profile.fees.dues.length === 0 ? (
+                <p className="px-5 py-4 text-sm text-muted-foreground">{t('admin.studentDetail.fees.empty')}</p>
+              ) : (
+                <>
+                  <p className="px-5 pt-4 text-sm text-text">
+                    {t('admin.studentDetail.fees.outstanding', {
+                      amount: formatInr(profile.fees.totals.outstanding_paise),
+                    })}
+                  </p>
+                  <DataTable className="border-0 shadow-none">
+                    <TableHead>
+                      <tr>
+                        <TableHeadCell>{t('admin.fees.col.title')}</TableHeadCell>
+                        <TableHeadCell className="text-right">{t('admin.fees.col.total')}</TableHeadCell>
+                        <TableHeadCell className="text-right">{t('admin.fees.col.remaining')}</TableHeadCell>
+                        <TableHeadCell>{t('admin.fees.col.status')}</TableHeadCell>
+                      </tr>
+                    </TableHead>
+                    <tbody>
+                      {profile.fees.dues.map((due) => (
+                        <tr key={due.id}>
+                          <td className="px-4 py-3 text-text">{due.title}</td>
+                          <td className="px-4 py-3 text-right text-text">{formatInr(due.total_paise)}</td>
+                          <td className="px-4 py-3 text-right text-text">{formatInr(due.remaining_paise)}</td>
+                          <td className="px-4 py-3">
+                            <Badge tone={statusTone(due.status)}>{t(`admin.fees.status.${due.status}`)}</Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </DataTable>
+                  <p className="px-5 pb-4 text-sm">
+                    <Link className="text-primary underline-offset-4 hover:underline" to="/admin/fees">
+                      {t('admin.studentDetail.fees.manage')}
+                    </Link>
+                  </p>
+                </>
+              )}
             </DetailSection>
           </>
         ) : null}

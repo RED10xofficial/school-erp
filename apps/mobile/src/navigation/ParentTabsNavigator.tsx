@@ -1,13 +1,11 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Alert } from 'react-native';
-import { useTranslation } from 'react-i18next';
-
 import { useActiveChild, useSelectedChild } from '../providers/ActiveChildProvider';
 import { useSession } from '../providers/SessionProvider';
 import { ParentAnnouncementsScreen } from '../features/announcements/ParentAnnouncementsScreen';
 import { ParentAttendanceScreen } from '../features/attendance/ParentAttendanceScreen';
 import { ParentCalendarScreen } from '../features/calendar/ParentCalendarScreen';
 import { ParentChatListScreen } from '../features/chat/ParentChatListScreen';
+import { ParentFeesScreen } from '../features/fees/ParentFeesScreen';
 import { ParentHomeScreen } from '../features/dashboard/ParentHomeScreen';
 import { ParentLeaveListScreen } from '../features/leave/ParentLeaveListScreen';
 import { ParentMarksScreen } from '../features/marks/ParentMarksScreen';
@@ -33,13 +31,13 @@ export function ParentTabsNavigator() {
       <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={LeaveRoute} />
+      <Tab.Screen name="Fees" component={FeesRoute} />
       <Tab.Screen name="Settings" component={SettingsRoute} />
     </Tab.Navigator>
   );
 }
 
 function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
-  const { t } = useTranslation();
   const child = useSelectedChild();
   const { multiChild, setPickerOpen } = useActiveChild();
   return (
@@ -50,7 +48,7 @@ function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
       onOpenAnnouncements={() => navigation.navigate('Announcements')}
       onOpenMarks={() => navigation.navigate('Marks')}
       onOpenCalendar={() => navigation.navigate('Calendar')}
-      onOpenFees={() => Alert.alert(t('parent.tab.fees'), t('shell.page.comingSoon'))}
+      onOpenFees={() => navigation.navigate('Fees')}
       onSwitchChild={() => setPickerOpen(true)}
     />
   );
@@ -69,6 +67,11 @@ function ChatRoute({ navigation }: ParentTabScreenProps<'Chat'>) {
 function CalendarRoute() {
   const child = useSelectedChild();
   return <ParentCalendarScreen studentId={child.student_id} />;
+}
+
+function FeesRoute() {
+  const child = useSelectedChild();
+  return <ParentFeesScreen studentId={child.student_id} />;
 }
 
 function ServicesRoute() {

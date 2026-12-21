@@ -1,3 +1,4 @@
+import { ensureServiceDue, validAmount } from '../fees/fees-store';
 import { linkedContactStudentView, getStudent } from '../roster/roster-store';
 import {
   normalizeServiceAudience,
@@ -16,6 +17,8 @@ export type ServiceOffer = {
   status: ServiceStatus;
   audience: ServiceAudience;
   class_ids: string[];
+  /** F14 — fee per enrolled student in paise; null = free. */
+  fee_amount_paise?: number | null;
   created_at: string;
   updated_at: string | null;
 };
@@ -96,11 +99,24 @@ export function serviceSummary(offer: ServiceOffer, counts?: { enrolled: number;
     status: offer.status,
     audience: offer.audience,
     class_ids: offer.class_ids,
+    fee_amount_paise: offer.fee_amount_paise ?? null,
     enrolled_count: enrolled,
     waitlist_count: waitlist,
     created_at: offer.created_at,
     updated_at: offer.updated_at,
   };
+}
+
+/** F14 AC 10 — a paid service raises one fee due when a student gets a seat. */
+async function raiseServiceDue(kv: KVNamespace, offer: ServiceOffer, studentId: string, userId: string) {
+  if (!offer.fee_amount_paise) return;
+  await ensureServiceDue(kv, {
+    student_id: studentId,
+    service_id: offer.id,
+    title: offer.title,
+    fee_amount_paise: offer.fee_amount_paise,
+    created_by_user_id: userId,
+  });
 }
 
 export async function createServiceOffer(
@@ -112,6 +128,7 @@ export async function createServiceOffer(
     status?: ServiceStatus;
     audience?: ServiceAudience;
     class_ids?: string[];
+    fee_amount_paise?: number | null;
   },
 ):
   Promise<{ ok: true; offer: ServiceOffer } | { ok: false; code: 'UNPROCESSABLE'; message: string }> {
@@ -121,6 +138,9 @@ export async function createServiceOffer(
   }
   if (!Number.isInteger(input.capacity) || input.capacity < 1) {
     return { ok: false, code: 'UNPROCESSABLE', message: 'Capacity must be at least 1' };
+  }
+  if (input.fee_amount_paise != null && !validAmount(input.fee_amount_paise)) {
+    return { ok: false, code: 'UNPROCESSABLE', message: 'Fee must be a positive whole number of paise' };
   }
   const audienceResult = await validateServiceAudience(kv, input.audience, input.class_ids);
   if (!audienceResult.ok) {
@@ -139,6 +159,7 @@ export async function createServiceOffer(
     status: input.status ?? 'open',
     audience: audienceResult.audience,
     class_ids: audienceResult.class_ids,
+    fee_amount_paise: input.fee_amount_paise ?? null,
     created_at: new Date().toISOString(),
     updated_at: null,
   };
@@ -153,7 +174,10 @@ export async function updateServiceOffer(
   kv: KVNamespace,
   serviceId: string,
   patch: Partial<
-    Pick<ServiceOffer, 'title' | 'description' | 'capacity' | 'status' | 'audience' | 'class_ids'>
+    Pick<
+      ServiceOffer,
+      'title' | 'description' | 'capacity' | 'status' | 'audience' | 'class_ids' | 'fee_amount_paise'
+    >
   >,
 ):
   Promise<
@@ -188,6 +212,13 @@ export async function updateServiceOffer(
   }
   if (patch.status != null) {
     offer.status = patch.status;
+  }
+  if (patch.fee_amount_paise !== undefined) {
+    // Changes apply to future enrolments; dues already raised keep their amount.
+    if (patch.fee_amount_paise !== null && !validAmount(patch.fee_amount_paise)) {
+      return { ok: false, code: 'UNPROCESSABLE', message: 'Fee must be a positive whole number of paise' };
+    }
+    offer.fee_amount_paise = patch.fee_amount_paise;
   }
   if (patch.audience != null || patch.class_ids != null) {
     const audienceResult = await validateServiceAudience(
@@ -331,6 +362,7 @@ export async function optInService(
     await putJson(kv, P.enrolKey(serviceId, activeStudentId), enrolment);
     enrolledIds.push(activeStudentId);
     await putJson(kv, P.enrolled(serviceId), enrolledIds);
+    await raiseServiceDue(kv, offer, activeStudentId, userId);
     return {
       ok: true,
       service_id: serviceId,
@@ -392,6 +424,7 @@ export async function promoteServiceWaitlist(kv: KVNamespace, serviceId: string)
   waitIds.shift();
   await putJson(kv, P.waitlist(serviceId), waitIds);
   await kv.delete(P.waitKey(serviceId, nextStudentId));
+  await raiseServiceDue(kv, offer, nextStudentId, 'admin-promote');
 
   return {
     ok: true,

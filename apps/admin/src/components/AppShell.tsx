@@ -14,6 +14,7 @@ import {
   School,
   Sparkles,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -53,6 +54,10 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
       { to: '/admin/announcements', key: 'roster.nav.announcements', icon: Megaphone },
       { to: '/admin/services', key: 'roster.nav.services', icon: Sparkles },
     ],
+  },
+  {
+    groupKey: 'roster.nav.group.finance',
+    items: [{ to: '/admin/fees', key: 'roster.nav.fees', icon: Wallet }],
   },
 ];
 

@@ -8,6 +8,8 @@ export type LinkedContactServiceOffer = {
   description: string | null;
   capacity: number;
   status: 'open' | 'closed';
+  /** F14 — fee per student in paise; null = free. */
+  fee_amount_paise?: number | null;
   enrolled_count: number;
   waitlist_count: number;
   seats_remaining: number;

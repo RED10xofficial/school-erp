@@ -290,13 +290,14 @@ describe('F4 Admin roster & linkage', () => {
       primary_guardian: { email: string; display_name: string };
       leave: { total_applications: number; recent: unknown[] };
       extra_services: { enrolled: unknown[]; waitlisted: unknown[] };
-      fees: { available: boolean };
+      fees: { available: boolean; dues: unknown[]; totals: { outstanding_paise: number } };
     };
     expect(profile.student.id).toBe(setup.studentId);
     expect(profile.student.admission_no).toBe('ADM-PROFILE-001');
     expect(profile.primary_guardian.email).toMatch(/@classsync\.school/);
     expect(profile.leave.total_applications).toBeGreaterThanOrEqual(0);
-    expect(profile.fees.available).toBe(false);
+    // F14: fees are live; a new student owes nothing.
+    expect(profile.fees).toMatchObject({ available: true, dues: [], totals: { outstanding_paise: 0 } });
 
     const missing = await app.request(
       '/v1/admin/roster/students/nonexistent-id/profile',

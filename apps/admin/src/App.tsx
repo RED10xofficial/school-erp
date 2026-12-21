@@ -48,6 +48,9 @@ const ServicesPage = lazy(() =>
 const ExamsPage = lazy(() =>
   import('./routes/ExamsPage').then((module) => ({ default: module.ExamsPage })),
 );
+const FeesPage = lazy(() =>
+  import('./routes/FeesPage').then((module) => ({ default: module.FeesPage })),
+);
 const AccountPage = lazy(() =>
   import('./routes/AccountPage').then((module) => ({ default: module.AccountPage })),
 );
@@ -189,6 +192,12 @@ export function App() {
             path="/admin/exams"
             element={
               user ? <ExamsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/fees"
+            element={
+              user ? <FeesPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />
