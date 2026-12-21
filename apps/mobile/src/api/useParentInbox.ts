@@ -38,7 +38,18 @@ export function useParentInbox(studentId: string, type: AnnouncementTypeFilter, 
 
   const pages = query.data?.pages ?? [];
   const frozen = pages.some((page) => page.frozen);
-  const items = frozen ? [] : pages.flatMap((page) => (page.frozen ? [] : page.data.data));
+  // Pages use an offset cursor: a notice posted mid-scroll shifts the list by one, so the
+  // next page can repeat the last item already shown. Keep the first copy of each id.
+  const seen = new Set<string>();
+  const items = frozen
+    ? []
+    : pages
+        .flatMap((page) => (page.frozen ? [] : page.data.data))
+        .filter((item) => {
+          if (seen.has(item.id)) return false;
+          seen.add(item.id);
+          return true;
+        });
   const first = pages[0];
   const total = first && !first.frozen ? (first.data.total ?? items.length) : 0;
 

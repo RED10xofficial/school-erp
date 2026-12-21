@@ -6,7 +6,7 @@
 |-----------|----------|---------|
 | **M0** ✅ | F1 | Scaffold ready (RN + React admin + Hono/CF) |
 | **M1** ✅ | F2–F9 | Parents/teachers can trust roster, chat by subject, see attendance & published marks |
-| **M2** 🔄 | F10–F13, F17–F21 | School ops + parent home (F18–F21) + theme (F17) |
+| **M2** ✅ | F10–F13, F17–F21 | School ops + parent home (F18–F21) + theme (F17) |
 | **M3** | F14–F15, F25 | Fees + bus requests (no GPS) + smart fee-reminder segments |
 | **M4** | F16, F24 | On-demand AI + admin copilot (DPDP guardrails) |
 
@@ -27,12 +27,9 @@
 - [x] **F13** Extra services opt-in — demo approved 2026-08-29
 - [x] **F19** Parent attendance glass calendar — demo approved 2026-10-08
 - [x] **F20** Exam catalog & marks compare — done 2026-12-21
-
-## In progress (M2)
-
-- [ ] **F17** Appearance theme switcher — tokens ready; user toggle not shipped
-- [ ] **F18** Parent home briefing — dashboard rebuilt; AC polish ongoing
-- [ ] **F21** Parent announce inbox — search, All/General/Marks filter and paging built 2026-12-21; awaiting demo approval
+- [x] **F17** Appearance theme switcher — demo approved 2026-09-03
+- [x] **F18** Parent home briefing — demo approved 2026-09-03
+- [x] **F21** Parent announce inbox — done 2026-12-21
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 

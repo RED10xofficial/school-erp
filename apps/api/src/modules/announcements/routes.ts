@@ -6,19 +6,16 @@ import type { AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
 import {
   findLinkedContactByUserId,
-  getStudent,
   hasLinkedStudentsForContact,
   selectableStudentIdsForContact,
 } from '../roster/roster-store';
 import { findTeacherByUserId } from '../roster/roster-store';
 import {
-  listVisibleAdminAnnouncements,
   listVisibleAdminAnnouncementsForTeacher,
   toAdminAnnouncementSummary,
 } from './admin-announce-store';
 import {
   createTeacherAnnouncement,
-  listLinkedContactAnnouncements,
   listTeacherAnnouncements,
   toAnnouncementSummary,
   decodeInboxCursor,
@@ -28,6 +25,7 @@ import {
   INBOX_QUERY_MAX,
   pageInbox,
 } from './announce-store';
+import { listParentInbox } from './parent-inbox';
 
 const FEATURE = 'announcements';
 
@@ -169,7 +167,7 @@ export async function getLinkedContactAnnouncementsRoute(
   const offset = decodeInboxCursor(c.req.query('cursor') ?? undefined);
   if (offset == null) return c.json(err('VALIDATION_ERROR', 'Invalid cursor'), 400);
 
-  const result = await listLinkedContactAnnouncements(c.env.KV, c.get('userId'), activeStudentId);
+  const result = await listParentInbox(c.env.KV, c.get('userId'), activeStudentId);
   if (!result.ok) {
     if (result.code === 'FROZEN') {
       logAuthFailure(c, 'FROZEN', 'announce list_parent');
@@ -181,30 +179,7 @@ export async function getLinkedContactAnnouncementsRoute(
     return c.json(err('FORBIDDEN', 'Not linked to this student'), 403);
   }
 
-  const student = await getStudent(c.env.KV, activeStudentId);
-  const adminRows = student
-    ? await listVisibleAdminAnnouncements(c.env.KV, {
-        id: student.id,
-        class_id: student.class_id,
-        division_id: student.division_id,
-      })
-    : [];
-
-  const teacherItems = result.data.map(toAnnouncementSummary);
-  const adminItems = adminRows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    body: row.body,
-    published_at: row.published_at,
-    scope: 'class_division' as const,
-    class_id: student?.class_id ?? '',
-    division_id: student?.division_id ?? '',
-    author_display_name: row.author_display_name,
-    announcement_type: 'general' as const,
-  }));
-  const all = [...teacherItems, ...adminItems].sort((a, b) =>
-    b.published_at.localeCompare(a.published_at),
-  );
+  const all = result.items;
   const filtered = filterInbox(all, { q, type: typeParam });
   const page = pageInbox(filtered, offset, limit);
 

@@ -2,7 +2,7 @@
 
 Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_App_Feature_Catalogue.md`) against what is actually built in this repo.
 
-- **As of:** 21 December 2026 (branch `dev`; F20 finished and committed on 21 December. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
+- **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
 - **F-ids** refer to the project's own feature IDs (F1–F26) in `project-status.yml`.
 
@@ -22,16 +22,16 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 18 |
+| ✅ Done | 19 |
 | 🟡 Partial | 30 |
-| 🔄 In progress | 5 |
+| 🔄 In progress | 4 |
 | 📝 Planned | 16 |
 | ⬜ Not started | 159 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 22% of catalogue items are fully or partly built (18 done + 30 partial + 5 in progress).
+About 22% of catalogue items are fully or partly built (19 done + 30 partial + 4 in progress).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14), bus (F15), AI (F16, F24) and fee reminders (F25) have specs but no code. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
 
@@ -52,11 +52,11 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F11 | Leave applications | ✅ Done | |
 | F12 | School calendar & teacher notes | ✅ Done | |
 | F13 | Extra services opt-in | ✅ Done | |
-| F17 | Appearance theme switcher (light/dark) | ✅ Done | Demo approved 2026-09-03; `ROADMAP.md` still says in progress |
-| F18 | Parent home briefing | ✅ Done | Demo approved 2026-09-03; `ROADMAP.md` still says in progress. Class rank → band change on 2026-12-21 is uncommitted. |
+| F17 | Appearance theme switcher (light/dark) | ✅ Done | Demo approved 2026-09-03 |
+| F18 | Parent home briefing | ✅ Done | Demo approved 2026-09-03. Class rank → band change on 2026-12-21 is uncommitted. |
 | F19 | Parent attendance calendar | ✅ Done | |
 | F20 | Exam catalog & marks compare | ✅ Done | Finished 2026-12-21: AC 1–5 tested (API 8 tests), admin reorder (move up/down), duplicate-name and order checks, delete fixed, Malayalam strings added. |
-| F21 | Parent announcement inbox | 🔄 In progress | AC1–AC3 (paging, search, All/General/Marks) built and tested 2026-12-21; AC4 was already done. Awaiting demo approval and commit. |
+| F21 | Parent announcement inbox | ✅ Done | Finished 2026-12-21: paging, search, All/General/Marks filter; home card now shows the latest 3 from the same list (school notices included). |
 | F26 | Teacher dashboard (mobile) | ✅ Done | |
 | F14 | Fees & payments (Razorpay) | 📝 Planned | M3 |
 | F15 | Bus roster & requests (no live GPS) | 📝 Planned | M3 |
@@ -111,7 +111,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 |---|---|---|---|---|---|
 | 3.1 | Parent "Today" card per child | P1 | 🟡 Partial | F18 | Shows attendance, marks, announcements. No homework, bus, events or fees due yet. |
 | 3.2 | Teacher home (timetable, pending marks, leave, messages) | P1 | 🟡 Partial | F26 | Class snapshot: attendance, performance, students needing attention, schedule, announcements, quick actions. No real timetable. |
-| 3.3 | Unified notification inbox with filters | P1 | 🟡 Partial | F21 | Announcements only (search + All/General/Marks filter, 2026-12-21, awaiting demo). Fees, transport and other alerts are not in it. |
+| 3.3 | Unified notification inbox with filters | P1 | 🟡 Partial | F21 | Announcements only (search + All/General/Marks filter, F21 done). Fees, transport and other alerts are not in it. |
 | 3.4 | Priority levels (emergency with sound/SMS) | P1 | ⬜ Not started | — | |
 | 3.5 | Quiet hours | P1 | ⬜ Not started | — | |
 | 3.6 | Notification preferences per category | P1 | ⬜ Not started | — | |
@@ -131,7 +131,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | 4.5 | Scheduled sending | P1 | ⬜ Not started | — | |
 | 4.6 | AI auto-translate to Malayalam | P3 | ⬜ Not started | — | |
 | 4.7 | Emergency broadcast | P1 | ⬜ Not started | — | |
-| 4.8 | Circular archive, searchable | P1 | 🔄 In progress | F21 | Keyword search, All/General/Marks filter and paging built and tested 2026-12-21; awaiting demo approval and commit. |
+| 4.8 | Circular archive, searchable | P1 | ✅ Done | F21 | Keyword search (title, body, teacher), All/General/Marks filter and paging; teacher and school notices together. |
 | 4.9 | Pinned notices | P1 | ⬜ Not started | — | |
 
 ## 5. School calendar and events
@@ -524,6 +524,6 @@ Tested (API 152/152, mobile 28/28, typecheck clean) but not yet committed or dem
 3. **Transport:** catalogue expects live GPS, driver app and SOS; F15 is scoped to no GPS.
 4. **Hosting region:** catalogue needs Indian cloud regions; current stack is Cloudflare global.
 5. **Notifications:** no push/SMS delivery exists yet, which many P1 items depend on (absent alerts, emergency broadcasts, reminders).
-6. **Status docs out of sync:** `ROADMAP.md` lists F17 and F18 as in progress, while `project-status.yml` has both demo-approved and done (2026-09-03). F21 is now `in_progress` in the ledger, but still carries `demo_approved: true` and `git_committed: true` from the original list screen; reset or re-stamp those when the new work is demoed.
+6. ~~**Status docs out of sync:**~~ — resolved 2026-12-21: `ROADMAP.md` now shows F17 and F18 done, matching `project-status.yml`. F21 was re-stamped done on 2026-12-21.
 7. **Retention:** chat messages are kept forever and returned in one unpaged list; audit records expire after 90 days. Neither matches a written retention policy yet (catalogue 2.13, 7.11).
 8. **Deployment:** `wrangler.jsonc` now has `staging` and `production` targets (`pnpm deploy:staging`, `pnpm deploy`), but their D1/KV/R2 IDs are placeholders to fill in before the first real deploy.

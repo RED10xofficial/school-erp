@@ -1,4 +1,4 @@
-import { listLinkedContactAnnouncements } from '../announcements/announce-store';
+import { listParentInbox } from '../announcements/parent-inbox';
 import {
   getTodayStatusForStudent,
   listLinkedContactAttendance,
@@ -111,12 +111,6 @@ function studentInAssignment(student: StudentRecord, assignment: TeachingAssignm
   return student.class_id === assignment.class_id && student.division_id === assignment.division_id;
 }
 
-function inferAnnouncementType(title: string, body: string): 'general' | 'marks' {
-  const hay = `${title} ${body}`.toLowerCase();
-  if (/\b(marks?|score|exam|result|grade|assessment)\b/.test(hay)) return 'marks';
-  return 'general';
-}
-
 async function latestPublishedExamTotal(
   kv: KVNamespace,
   student: StudentRecord,
@@ -184,7 +178,7 @@ export async function buildLinkedContactDashboard(
   const [marks, attendance, announcements, student, insights, rank] = await Promise.all([
     listLinkedContactMarks(kv, userId, activeStudentId),
     listLinkedContactAttendance(kv, userId, activeStudentId, { limit: 30 }),
-    listLinkedContactAnnouncements(kv, userId, activeStudentId),
+    listParentInbox(kv, userId, activeStudentId),
     getStudent(kv, activeStudentId),
     getStudentInsights(kv, activeStudentId),
     computeClassRank(kv, activeStudentId),
@@ -218,19 +212,15 @@ export async function buildLinkedContactDashboard(
       ])
     : [[] as DashboardChartPoint[], 'unmarked' as AttendanceStatus, null];
 
-  const announcementItems: DashboardAnnouncementItem[] =
-    announcements.ok && announcements.data
-      ? announcements.data
-          .slice()
-          .sort((a, b) => b.published_at.localeCompare(a.published_at))
-          .slice(0, 3)
-          .map((a) => ({
-            id: a.id,
-            body: a.body.trim() || a.title,
-            published_at: a.published_at,
-            type: inferAnnouncementType(a.title, a.body),
-          }))
-      : [];
+  // F21 AC4 — latest 3 from the same list the inbox shows (teacher + school notices).
+  const announcementItems: DashboardAnnouncementItem[] = announcements.ok
+    ? announcements.items.slice(0, 3).map((a) => ({
+        id: a.id,
+        body: a.body.trim() || a.title,
+        published_at: a.published_at,
+        type: a.announcement_type,
+      }))
+    : [];
 
 
   return {

@@ -86,7 +86,7 @@ async function seedInbox(env: Env) {
   });
   const klass = await post<{ id: string }>(env, '/v1/admin/roster/classes', admin, { name: 'Class 6', grade: '6' });
   const division = await post<{ id: string }>(env, `/v1/admin/roster/classes/${klass.id}/divisions`, admin, { name: 'B' });
-  await post(env, '/v1/admin/roster/students', admin, {
+  const student = await post<{ id: string }>(env, '/v1/admin/roster/students', admin, {
     name: 'F21 Child',
     admission_no: 'ADM-F21',
     class_id: klass.id,
@@ -104,7 +104,14 @@ async function seedInbox(env: Env) {
   const parentAuth = await login(env, 'f21.parent@school.test', 'mobile');
   await post(env, '/v1/mode', parentAuth, { mode: 'LinkedContact' }, 200);
 
-  return { teacherAuth, parentAuth, teacherUserId: teacher.user_id, classId: klass.id, divisionId: division.id };
+  return {
+    teacherAuth,
+    parentAuth,
+    teacherUserId: teacher.user_id,
+    classId: klass.id,
+    divisionId: division.id,
+    studentId: student.id,
+  };
 }
 
 type InboxPage = {
@@ -195,6 +202,50 @@ describe('F21 — Parent announce inbox', () => {
   it('caps page size at 50', async () => {
     const res = (await (await inbox(env, fx.parentAuth, '?limit=500')).json()) as InboxPage;
     expect(res.data).toHaveLength(4);
+  });
+
+  it('AC 4: home teaser shows the latest 3 from the same list as the inbox, school notices included', async () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+    await tick();
+    // A general notice whose words look like marks must stay "general" on the home card.
+    await post(env, '/v1/teacher/announcements', fx.teacherAuth, {
+      title: 'Sports day results',
+      body: 'Well done to every house.',
+    });
+    await tick();
+    const admin = await login(env, 'admin@classsync.school', 'web');
+    await post(env, '/v1/admin/announcements', admin, {
+      title: 'School closed Monday',
+      body: 'Local election holiday.',
+      audience: 'school',
+    });
+
+    const list = (await (await inbox(env, fx.parentAuth)).json()) as InboxPage & {
+      data: Array<{ body: string }>;
+    };
+    expect(list.total).toBe(6);
+    expect(list.data[0]!.title).toBe('School closed Monday');
+
+    const parentJson = new Headers(fx.parentAuth);
+    parentJson.set('Content-Type', 'application/json');
+    const setActive = await app.request(
+      '/v1/me/active-child',
+      { method: 'PUT', headers: parentJson, body: JSON.stringify({ student_id: fx.studentId }) },
+      env,
+    );
+    expect(setActive.status).toBe(200);
+
+    const dash = await app.request('/v1/linked-contact/dashboard', { headers: fx.parentAuth }, env);
+    expect(dash.status).toBe(200);
+    const home = (await dash.json()) as {
+      announcements: Array<{ id: string; type: 'general' | 'marks' }>;
+    };
+    expect(home.announcements).toHaveLength(3);
+    expect(home.announcements.map((a) => a.id)).toEqual(list.data.slice(0, 3).map((a) => a.id));
+    expect(home.announcements.map((a) => a.type)).toEqual(
+      list.data.slice(0, 3).map((a) => a.announcement_type),
+    );
+    expect(home.announcements[1]!.type).toBe('general');
   });
 });
 
