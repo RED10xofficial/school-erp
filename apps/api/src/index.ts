@@ -55,6 +55,7 @@ import {
   updateTeacherRoute,
   updateSubjectRoute,
 } from './modules/roster/routes';
+import { registerImportRoutes } from './modules/roster/import-routes';
 import {
   getLinkedContactDashboardRoute,
   listLinkedContactChildrenRoute,
@@ -383,6 +384,7 @@ app.get(
 );
 
 registerCustomGroupRoutes(app);
+registerImportRoutes(app);
 registerLeaveRoutes(app);
 registerCalendarRoutes(app);
 registerServicesRoutes(app);

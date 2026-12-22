@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F26) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F27) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,15 +25,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 22 |
 | 🟡 Partial | 39 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 5 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 157 |
+| ⬜ Not started | 156 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 29% of catalogue items are fully or partly built (22 done + 39 partial + 4 in progress + 5 on hold).
+About 30% of catalogue items are fully or partly built (22 done + 39 partial + 5 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
 
@@ -66,6 +66,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F16 | AI progress assistant | ✅ Done | M4. Built 2026-12-22: school switch (off by default), primary-guardian AI consent, names removed before the AI step, admin AI helper page, parent AI helper tab with four fixed topics. **No real AI connected**: fixed-rule demo replies, refused in production. API 25 tests; admin page browser-checked; phone screen not yet seen on a device. Demo approved 2026-12-22. |
 | F24 | Admin AI copilot | ⏸ On hold | **To be reworked later; no real AI connected.** M4. Built 2026-12-22: chat page for the office, off by default. Answers four questions with counts and drafts announcements, fee reminders and calendar entries; nothing is sent until the admin approves. Requests naming a person are refused. Fixed rules stand in for AI, refused in production. No voice. API 52 tests, browser-checked in EN and ML. Not demo approved. |
 | F23 | Announcement custom groups | ✅ Done | Built 2026-12-22: admin **Groups** tab on Announcements (named student lists, up to 500 students) and a "Custom group" audience with a reach count. Students only, no teacher groups. Parents never see the group name. API 9 tests, browser-checked in EN and ML. Demo approved 2026-12-22. |
+| F27 | Bulk import from a spreadsheet | 🔄 In progress | Built 2026-12-22: admin **Import** page. Checks every row first, then adds students with up to two guardians, or teachers. Siblings share one parent account; running a file again skips people already added; the office downloads one-time passwords. CSV only, 200 rows per file. API 12 tests, file reader 5 tests, browser-checked in EN and ML. Awaiting demo approval and commit. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 ---
@@ -84,7 +85,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | 1.8 | Class/subject teacher assignments per year and section | P0 | ✅ Done | F4 | Class teachers + teaching assignments (with end dates). |
 | 1.9 | Academic year rollover | P1 | ⬜ Not started | — | |
 | 1.10 | Staff onboarding/offboarding (revoke access, hand over threads) | P0 | 🔄 In progress | F4, F7 | Deactivation removes access and ends all sessions; since 2026-12-21 a teacher with classes must be handed over to a replacement first (classes, class-teacher role and parent chats move). Built and tested; awaiting demo approval and commit. |
-| 1.11 | Bulk import from Excel / existing ERP | P0 | ⬜ Not started | — | Students/parents/staff added one at a time in admin. |
+| 1.11 | Bulk import from Excel / existing ERP | P0 | 🔄 In progress | F27 | Built 2026-12-22: students with guardians, and teachers, from a CSV saved out of Excel. No direct .xlsx or ERP connection; no other staff types. Awaiting demo approval and commit. |
 | 1.12 | Language choice: English / Malayalam | P0 | ✅ Done | F1 | `packages/i18n` en + ml, mobile and admin. |
 | 1.13 | Accessibility: large text, screen-reader labels, voice notes | P1 | 🟡 Partial | F1 | WCAG AA design tokens and touch targets; no voice notes, no dedicated large-text mode. |
 

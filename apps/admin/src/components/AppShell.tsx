@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ClipboardList,
   FileSpreadsheet,
+  FileUp,
   GraduationCap,
   LayoutDashboard,
   Megaphone,
@@ -46,6 +47,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     items: [
       { to: '/admin/students', key: 'roster.nav.students', icon: GraduationCap },
       { to: '/admin/contacts', key: 'roster.nav.contacts', icon: Users },
+      { to: '/admin/import', key: 'roster.nav.import', icon: FileUp },
     ],
   },
   {

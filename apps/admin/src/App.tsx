@@ -21,6 +21,9 @@ const StudentsPage = lazy(() =>
 const StudentDetailPage = lazy(() =>
   import('./routes/StudentDetailPage').then((module) => ({ default: module.StudentDetailPage })),
 );
+const ImportPage = lazy(() =>
+  import('./routes/ImportPage').then((module) => ({ default: module.ImportPage })),
+);
 const ContactsPage = lazy(() =>
   import('./routes/ContactsPage').then((module) => ({ default: module.ContactsPage })),
 );
@@ -149,6 +152,12 @@ export function App() {
             path="/admin/contacts"
             element={
               user ? <ContactsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/import"
+            element={
+              user ? <ImportPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route

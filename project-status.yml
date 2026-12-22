@@ -640,6 +640,22 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F27
+    name: Bulk import from a spreadsheet
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-22: built — admin Import page for students (with up to two guardians) and teachers from CSV; every row is checked before anything is saved; saved in batches of 10; running a file again skips people already added; one-time passwords downloaded by the office; EN+ML; 12 API tests, 5 file-reader tests; browser-checked including a lost server reply."
+      - "New F-id taken from catalogue 1.11 (P0); there was no spec file. F-ids F1-F26 were all built, dropped or on hold."
+      - "Limits: 200 rows per file (KV operations per request), CSV only (not .xlsx), no class or subject assignment for teachers, no staff other than teachers."
+
   - id: F23
     name: Announcement custom groups
     type: product

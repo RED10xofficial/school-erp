@@ -258,6 +258,11 @@ export async function listStudentsInDivision(
   return students.filter((student) => student.division_id === divisionId);
 }
 
+/** Every student record, including frozen and inactive ones. */
+export async function listAllStudents(kv: KVNamespace): Promise<StudentRecord[]> {
+  return listByIds<StudentRecord>(kv, P.listStudents, P.student);
+}
+
 export async function getStudent(kv: KVNamespace, studentId: string): Promise<StudentRecord | null> {
   return getJson<StudentRecord>(kv, `${P.student}${studentId}`);
 }

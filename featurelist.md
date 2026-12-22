@@ -29,6 +29,7 @@ Office staff work mainly on the **website**.
 - **Name a primary guardian** when a student is added (required for privacy rules)
 - **Freeze family access** if that primary consent is withdrawn, until a new primary guardian is set
 - **Correct attendance** when needed (with a clear record of who changed what)
+- **Import students, parents and teachers** from a spreadsheet (CSV), with a check of every row first (F27)
 - **Send school announcements** to the whole school, a class, a division, one student, all teachers, or one teacher; **fee overdue reminders** when fees are enabled (F25)
 - **Override leave decisions** when the office must step in
 - **Publish the school calendar** (official events families can see)
