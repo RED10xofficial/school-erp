@@ -122,7 +122,7 @@ phases:
     mcp_tier: cloudflare
 
 current_phase: feature_loop
-current_feature: F15
+current_feature: F24
 
 milestones:
   - id: M0
@@ -448,24 +448,49 @@ features:
   - id: F25
     name: Smart announcement segments
     type: product
-    status: pending
+    status: done
     risk: medium
     milestone: M3
-    demo_approved: false
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "2026-12-22: built v1 (fee_overdue, AC 1-12) — live overdue query from the F14 ledger, counts-only preview API, class/division/min-days filters, student snapshot stored at publish, admin compose audience + Fees page shortcut; EN+ML; 13 API tests; browser-checked."
+      - "no ff_fees_razorpay flag exists in code: the audience is disabled while the fee ledger is empty instead."
+      - "corrections keep the original filters but work out who is overdue again, so a family that has since paid does not get the correction."
+      - "demo approved 2026-12-22; feature commit 27692de"
   - id: F15
     name: Bus roster & requests
     type: product
-    status: pending
+    status: done
     risk: medium
     milestone: M3
-    demo_approved: false
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "2026-12-21: built — API (routes/stops/roster/requests, AC 1-8, 9 tests), admin Bus page, mobile Bus tab; EN+ML. No GPS. Browser-checked 2026-12-22."
+      - "demo approved 2026-12-22; feature commit c904296"
   - id: F16
     name: AI progress assistant
     type: product
-    status: pending
-    risk: medium
+    status: done
+    risk: high
     milestone: M4
-    demo_approved: false
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "2026-12-22: built AC 1-9 — ff_ai_progress switch (off by default), primary-guardian AI consent with history, redaction with a second fail-closed check, fixed topics (no free text), admin AI helper page, mobile AI helper tab; EN+ML; 25 API tests, 7 mobile source tests. Admin page and API flow checked live; phone screen not seen on a device."
+      - "no real AI connected: a fixed-rule demo provider answers in dev/staging and is refused in production. Provider choice, retention and consent wording still open."
+      - "2026-12-22: tried free ONNX models with Transformers.js on a Mac (Gemma 3 270M, Qwen3 0.6B, Gemma 3 1B). None wrote Malayalam; Qwen 0.6B and Gemma 1B made up statements about the child. Not adopted. On-device use would also need a native dev build (no Expo Go)."
+      - "demo approved 2026-12-22; feature commit 234a2c4"
   - id: F24
     name: Admin AI copilot
     type: product

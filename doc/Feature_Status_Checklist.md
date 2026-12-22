@@ -23,19 +23,19 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 19 |
-| 🟡 Partial | 30 |
+| ✅ Done | 22 |
+| 🟡 Partial | 39 |
 | 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
-| 📝 Planned | 12 |
-| ⬜ Not started | 158 |
+| 📝 Planned | 1 |
+| ⬜ Not started | 157 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 24% of catalogue items are fully or partly built (19 done + 30 partial + 4 in progress + 5 on hold).
+About 29% of catalogue items are fully or partly built (22 done + 39 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus (F15), AI (F16, F24) and fee reminders (F25) have specs but no code. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) has a spec but no code. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -61,9 +61,9 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F21 | Parent announcement inbox | ✅ Done | Finished 2026-12-21: paging, search, All/General/Marks filter; home card now shows the latest 3 from the same list (school notices included). |
 | F26 | Teacher dashboard (mobile) | ✅ Done | |
 | F14 | Fees & payments (Razorpay) | ⏸ On hold | **Razorpay missing.** Built 2026-12-21 with a dummy checkout popup: dues, fines, automatic late fee after the due date, cash and test online payments, admin Fees page, parent Fees tab, service fees. Needs Razorpay keys, signature check and webhook before go-live. |
-| F15 | Bus roster & requests (no live GPS) | 📝 Planned | M3 |
-| F25 | Smart announcement segments / fee reminders | 📝 Planned | Ships with F14 |
-| F16 | AI progress assistant | 📝 Planned | M4 |
+| F15 | Bus roster & requests | ✅ Done | M3. Built 2026-12-22: routes, stops with times, route status (normal/delayed/not running), rider roster, parent requests (join, change stop/route, new stop, leave) with admin approve/reject. No GPS. API 9 tests, mobile UI test, browser-checked. Demo approved 2026-12-22. |
+| F25 | Smart announcement segments / fee reminders | ✅ Done | M3. Built 2026-12-22: new announcement audience "Students with overdue fees" (filter by class, division, minimum days overdue) with a count preview, and a **Send fee reminder** button on the Fees page. In-app notice only; no push/SMS and no automatic sending. API 13 tests, browser-checked in EN and ML. Demo approved 2026-12-22. |
+| F16 | AI progress assistant | ✅ Done | M4. Built 2026-12-22: school switch (off by default), primary-guardian AI consent, names removed before the AI step, admin AI helper page, parent AI helper tab with four fixed topics. **No real AI connected**: fixed-rule demo replies, refused in production. API 25 tests; admin page browser-checked; phone screen not yet seen on a device. Demo approved 2026-12-22. |
 | F24 | Admin AI copilot | 📝 Planned | M4 |
 | F23 | Announcement custom groups | 📝 Deferred | Use F10 audiences meanwhile |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
@@ -94,7 +94,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 |---|---|---|---|---|---|
 | 2.1 | Privacy notice (EN + ML) before data collection | P0 | ⬜ Not started | — | |
 | 2.2 | Verifiable parental consent (admission records / DigiLocker) | P0 | 🟡 Partial | F4 | Admin names a primary guardian; no verification flow or DigiLocker. |
-| 2.3 | Separate consent toggles (core, photos, AI, marketing) | P0 | ⬜ Not started | (F16) | AI consent is part of the F16 spec only. |
+| 2.3 | Separate consent toggles (core, photos, AI, marketing) | P0 | ⬜ Not started | (F16) | Only the AI consent exists (F16). |
 | 2.4 | Withdraw consent as easily as giving it | P0 | 🟡 Partial | F4 | Admin can revoke primary consent → child access frozen. Parent self-service withdraw not built. |
 | 2.5 | Consent log per guardian (notice version, timestamp) | P0 | ⬜ Not started | — | |
 | 2.6 | "My data" view | P1 | ⬜ Not started | — | |
@@ -126,7 +126,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 
 | # | Feature | Phase | Status | F-id | Notes |
 |---|---|---|---|---|---|
-| 4.1 | Broadcast to school, grade, section, bus route, club, custom list | P1 | 🟡 Partial | F8, F10 | School, class, division, one student, all teachers, one teacher. No bus route/club/custom list (F23 deferred). |
+| 4.1 | Broadcast to school, grade, section, bus route, club, custom list | P1 | 🟡 Partial | F8, F10, F25 | School, class, division, one student, all teachers, one teacher, students with overdue fees. No bus route/club/custom list (F23 deferred). |
 | 4.2 | Attachments (PDF, images, video links) | P1 | ⬜ Not started | — | |
 | 4.3 | Read receipts + "who hasn't read" | P1 | ⬜ Not started | — | |
 | 4.4 | Acknowledge button | P1 | ⬜ Not started | — | |
@@ -254,8 +254,8 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 
 | # | Feature | Phase | Status | F-id | Notes |
 |---|---|---|---|---|---|
-| 13.1 | Monthly progress summary per child | P3 | 📝 Planned | F16 | F16 is on-demand (parent asks), not monthly. |
-| 13.2 | Subjects/topics needing care, with evidence | P3 | 📝 Planned | F16 | |
+| 13.1 | Monthly progress summary per child | P3 | 🟡 Partial | F16 | On demand (parent asks), not monthly. Demo replies only. |
+| 13.2 | Subjects/topics needing care, with evidence | P3 | 🟡 Partial | F16 | Demo replies name subjects that need practice; topic-level detail not built. |
 | 13.3 | Home-practice suggestions | P3 | ⬜ Not started | — | |
 | 13.4 | "Talk to the teacher" prompt | P3 | ⬜ Not started | — | |
 | 13.5 | Class insight: hardest topics | P3 | ⬜ Not started | — | |
@@ -264,8 +264,8 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | 13.8 | Report card remark drafts | P3 | ⬜ Not started | — | |
 | 13.9 | Lesson plan help | P3 | ⬜ Not started | — | |
 | 13.10 | Teacher can hide/correct insights | P3 | ⬜ Not started | — | |
-| 13.11 | School AI switch; parent opt-out per child | P3 | 📝 Planned | F16 | Primary-guardian AI consent in F16 spec. |
-| 13.12 | Safeguards (pseudonymised, no training, no labels) | P3 | 📝 Planned | F16, F24 | No names sent to provider (spec). |
+| 13.11 | School AI switch; parent opt-out per child | P3 | ✅ Done | F16 | School switch and per-child consent by the primary guardian. |
+| 13.12 | Safeguards (pseudonymised, no training, no labels) | P3 | 🟡 Partial | F16, F24 | Names and contacts removed, bands instead of marks, request stopped if a name is left (F16). |
 
 ## 14. School transport
 
@@ -279,25 +279,25 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | 14.4 | ETA / "bus 2 stops away" alert | P2 | ⚠️ Differs | — | Needs GPS. |
 | 14.5 | Boarding/drop confirmation by attendant | P2 | ⬜ Not started | — | |
 | 14.6 | "Child not boarded" alert | P2 | ⬜ Not started | — | |
-| 14.7 | Delay / breakdown / replacement bus alert | P2 | ⬜ Not started | — | |
+| 14.7 | Delay / breakdown / replacement bus alert | P2 | 🟡 Partial | F15 | Office sets a route status (delayed / not running) with a note; parents see it on the Bus tab. No push alert. |
 | 14.8 | Admin live map; overspeed/deviation/SOS | P2 | ⚠️ Differs | — | Needs GPS. |
 | 14.9 | Driver SOS button | P2 | ⬜ Not started | — | |
-| 14.10 | Route, stop and pickup-time management | P2 | 📝 Planned | F15 | |
-| 14.11 | Bus details for parents | P2 | 📝 Planned | F15 | Route, stop, status in spec; no driver/masked call. |
+| 14.10 | Route, stop and pickup-time management | P2 | ✅ Done | F15 | Admin Bus page: routes, ordered stops, pickup and drop times, turn routes off. |
+| 14.11 | Bus details for parents | P2 | 🟡 Partial | F15 | Route, stop, times and status on the parent Bus tab; no driver/masked call. |
 | 14.12 | Document expiry reminders | P2 | ⬜ Not started | — | |
 | 14.13 | Vidya Vahan registration help | P2 | ⬜ Not started | — | |
 | 14.14 | Short location history, then deleted | P2 | ⚠️ Differs | — | No GPS collected. |
 | 14.15 | Trip-wise attendance on bus | P2 | ⬜ Not started | — | |
-| 14.16 | Opt in/out of transport, with fee change | P2 | 📝 Planned | F15 | Join-bus request in spec; fee link depends on F14. |
+| 14.16 | Opt in/out of transport, with fee change | P2 | 🟡 Partial | F15 | Join and leave requests built; no fee change yet (F14 on hold). |
 
 ## 15. Bus route requests
 
 | # | Feature | Phase | Status | F-id | Notes |
 |---|---|---|---|---|---|
-| 15.1 | Request a new stop/route (map pin) | P3 | 📝 Planned | F15 | Request flow in spec; no map pin. |
-| 15.2 | Change-of-stop request | P3 | 📝 Planned | F15 | |
+| 15.1 | Request a new stop/route (map pin) | P3 | 🟡 Partial | F15 | New-stop request as typed place name; no map pin (no GPS). |
+| 15.2 | Change-of-stop request | P3 | ✅ Done | F15 | Change stop or route; two guardians asking the same share one request. |
 | 15.3 | Demand map clustering requests | P3 | ⬜ Not started | — | |
-| 15.4 | Approve / reject / waitlist with reasons | P3 | 📝 Planned | F15 | Admin approve in spec. |
+| 15.4 | Approve / reject / waitlist with reasons | P3 | 🟡 Partial | F15 | Approve or reject with a note the family sees; no waitlist. |
 | 15.5 | Parent sees new stop/time/fee and accepts | P3 | ⬜ Not started | — | |
 | 15.6 | Route-change notices to affected parents | P3 | ⬜ Not started | — | |
 
@@ -312,11 +312,11 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | 16.5 | Multi-child checkout | P2 | ⬜ Not started | — | |
 | 16.6 | Partial payments / instalments | P2 | ⏸ On hold | F14 | Partial cash payments built; no instalment plans. |
 | 16.7 | Instant PDF receipts | P2 | ⬜ Not started | — | |
-| 16.8 | Due-date reminders and late fees | P2 | ⏸ On hold | F14, F25 | Late fee added on its own after the due date (F14); reminders still planned in F25. |
+| 16.8 | Due-date reminders and late fees | P2 | ⏸ On hold | F14, F25 | Late fee added on its own after the due date (F14); the office can send reminders to overdue families (F25, built 2026-12-22). No automatic or before-due-date reminders. |
 | 16.9 | Fee history and outstanding balance | P2 | ⏸ On hold | F14 | Built (parent Fees tab, admin Fees page, student profile). |
 | 16.10 | Offline payments recorded | P2 | ⏸ On hold | F14 | Cash at office, built. |
 | 16.11 | Refunds and adjustments | P2 | ⬜ Not started | — | |
-| 16.12 | Defaulter reports (office only) | P2 | 📝 Planned | F25 | Overdue segment. |
+| 16.12 | Defaulter reports (office only) | P2 | 🟡 Partial | F25 | Overdue students can be counted and reminded by class, division and days overdue; no defaulter report or export. |
 | 16.13 | Tally export, daily collection report | P2 | ⬜ Not started | — | |
 | 16.14 | Fee certificates for income tax | P2 | ⬜ Not started | — | |
 | 16.15 | Other payments (exam, trip, books, uniform) | P2 | ⬜ Not started | — | |
@@ -477,7 +477,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | Admin dashboard (overview) | F10 | ✅ Done | |
 | Parent home class-band card | F18 | 🔄 In progress | Was an exact class rank; band only since 2026-12-21 (uncommitted). |
 | Parent home "study hours" and activities cards | F18 | 🟡 Partial | Data is seeded only; no screen to enter it. |
-| Smart announcement segments (fee overdue) | F25 | 📝 Planned | |
+| Smart announcement segments (fee overdue) | F25 | ✅ Done | Demo approved 2026-12-22. |
 | Admin AI copilot | F24 | 📝 Planned | Not in catalogue's AI section (which is parent/teacher-facing). |
 | Announcement custom groups | F23 | 📝 Deferred | Matches catalogue "custom list" (4.1). |
 

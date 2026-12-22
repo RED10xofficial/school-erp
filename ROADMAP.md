@@ -30,6 +30,9 @@
 - [x] **F17** Appearance theme switcher — demo approved 2026-09-03
 - [x] **F18** Parent home briefing — demo approved 2026-09-03
 - [x] **F21** Parent announce inbox — done 2026-12-21
+- [x] **F15** Bus roster & requests — demo approved 2026-12-22
+- [x] **F25** Smart announcement segments (fee reminders) — demo approved 2026-12-22
+- [x] **F16** AI progress assistant — demo approved 2026-12-22 with fixed-rule demo replies; go-live needs a real AI provider
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -40,7 +43,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 ## Planned / deferred
 
 - [ ] **F23** Announcement custom groups — spec written; deferred post-F10 (use F10 audiences until groups ship)
-- [ ] **F25** Smart announcement segments — spec approved; ships with F14 (fee overdue reminders)
 
 ## Out of scope
 
