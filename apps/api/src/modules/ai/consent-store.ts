@@ -29,7 +29,8 @@ export type AiConsentRecord = {
 
 export type AiConsentStatus = 'accepted' | 'withdrawn' | 'none';
 
-const FLAG_KEY = 'flag:ff_ai_progress';
+/** F16 for parents, F24 for the office. Separate, so one never turns on the other. */
+export type AiFlagName = 'ff_ai_progress' | 'ff_admin_copilot';
 const consentKey = (studentId: string) => `ai:consent:${studentId}`;
 
 /** Typed reads skip the per-request cache, so a withdrawal counts at once. */
@@ -39,13 +40,17 @@ async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
 }
 
 /** Off until an Admin turns it on. */
-export async function getAiFlag(kv: KVNamespace): Promise<AiFlag> {
-  return (await getJson<AiFlag>(kv, FLAG_KEY)) ?? { enabled: false, updated_at: null };
+export async function getAiFlag(kv: KVNamespace, name: AiFlagName = 'ff_ai_progress'): Promise<AiFlag> {
+  return (await getJson<AiFlag>(kv, `flag:${name}`)) ?? { enabled: false, updated_at: null };
 }
 
-export async function setAiFlag(kv: KVNamespace, enabled: boolean): Promise<AiFlag> {
+export async function setAiFlag(
+  kv: KVNamespace,
+  enabled: boolean,
+  name: AiFlagName = 'ff_ai_progress',
+): Promise<AiFlag> {
   const flag: AiFlag = { enabled, updated_at: new Date().toISOString() };
-  await kv.put(FLAG_KEY, JSON.stringify(flag));
+  await kv.put(`flag:${name}`, JSON.stringify(flag));
   return flag;
 }
 

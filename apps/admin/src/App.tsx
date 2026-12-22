@@ -54,6 +54,9 @@ const BusPage = lazy(() =>
 const AiHelperPage = lazy(() =>
   import('./routes/AiHelperPage').then((module) => ({ default: module.AiHelperPage })),
 );
+const CopilotPage = lazy(() =>
+  import('./routes/CopilotPage').then((module) => ({ default: module.CopilotPage })),
+);
 const FeesPage = lazy(() =>
   import('./routes/FeesPage').then((module) => ({ default: module.FeesPage })),
 );
@@ -216,6 +219,12 @@ export function App() {
             path="/admin/ai"
             element={
               user ? <AiHelperPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/copilot"
+            element={
+              user ? <CopilotPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />

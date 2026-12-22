@@ -44,3 +44,39 @@ export const aiApi = {
   setEnabled: (enabled: boolean) => send<AiSettings>('PUT', '/v1/admin/ai/settings', { enabled }),
   consents: () => request<{ data: AiConsentRow[] }>('/v1/admin/ai/consents'),
 };
+
+// --- F24 admin copilot ---
+
+export type CopilotTopic = 'attendance_today' | 'pending_leave' | 'overdue_fees' | 'bus_requests';
+
+export type CopilotAction = { class_label: string | null } & (
+  | { type: 'announce'; audience: 'school' | 'class' | 'division' | 'all_teachers' }
+  | { type: 'fee_reminder'; min_days_overdue: number }
+  | { type: 'event'; holiday: boolean }
+);
+
+export type CopilotProposal = {
+  id: string;
+  expires_at: string;
+  action: CopilotAction;
+  reach: { delivered: number; skipped: number } | null;
+  draft: { title: string; body: string; start_date: string | null; end_date: string | null };
+};
+
+export type CopilotReply =
+  | { kind: 'answer'; topic: CopilotTopic; class_label: string | null; data: Record<string, number> }
+  | { kind: 'clarify'; reason: string }
+  | { kind: 'proposal'; proposal: CopilotProposal };
+
+export type CopilotContent = { title: string; body: string; start_date?: string; end_date?: string };
+
+const COPILOT = '/v1/admin/copilot';
+
+export const copilotApi = {
+  settings: () => request<AiSettings>(`${COPILOT}/settings`),
+  setEnabled: (enabled: boolean) => send<AiSettings>('PUT', `${COPILOT}/settings`, { enabled }),
+  ask: (message: string) => send<CopilotReply>('POST', `${COPILOT}/messages`, { message }),
+  approve: (id: string, content: CopilotContent) =>
+    send<{ delivered_count: number | null }>('POST', `${COPILOT}/proposals/${id}/approve`, content),
+  reject: (id: string) => send<unknown>('POST', `${COPILOT}/proposals/${id}/reject`),
+};

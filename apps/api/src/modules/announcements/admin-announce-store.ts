@@ -218,6 +218,16 @@ async function teachersForAudience(
   return { ok: true, teachers: [teacher] };
 }
 
+/** F24 — how many people a school, class, division or all-teachers announcement would reach. */
+export async function previewAdminAudience(
+  kv: KVNamespace,
+  input: { audience: 'school' | 'class' | 'division' | 'all_teachers'; class_id?: string; division_id?: string },
+): Promise<{ delivered: number; skipped: number } | null> {
+  if (input.audience === 'all_teachers') return deliveryCountsForTeachers(await listTeachers(kv));
+  const resolved = await studentsForAudience(kv, input);
+  return resolved.ok ? deliveryCountsForStudents(kv, resolved.students) : null;
+}
+
 export async function createAdminAnnouncement(
   kv: KVNamespace,
   input: {

@@ -19,12 +19,12 @@ const STUDENT = 'the student';
 const OTHER = 'someone';
 const REMOVED = '[removed]';
 
-function fold(text: string): string {
+export function fold(text: string): string {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 /** Name parts worth matching; single-letter initials would hit ordinary text. */
-function nameTokens(name: string): string[] {
+export function nameTokens(name: string): string[] {
   return fold(name)
     .split(/[^\p{L}\p{N}]+/u)
     .filter((token) => token.length > 1);

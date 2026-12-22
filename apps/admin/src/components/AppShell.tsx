@@ -17,6 +17,7 @@ import {
   Sparkles,
   Users,
   Wallet,
+  WandSparkles,
   X,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -35,7 +36,10 @@ type NavItem = { to: string; end?: boolean; key: string; icon: LucideIcon };
 const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
   {
     groupKey: 'roster.nav.group.overview',
-    items: [{ to: '/', end: true, key: 'roster.nav.dashboard', icon: LayoutDashboard }],
+    items: [
+      { to: '/', end: true, key: 'roster.nav.dashboard', icon: LayoutDashboard },
+      { to: '/admin/copilot', key: 'roster.nav.copilot', icon: WandSparkles },
+    ],
   },
   {
     groupKey: 'roster.nav.group.people',

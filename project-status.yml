@@ -494,12 +494,21 @@ features:
   - id: F24
     name: Admin AI copilot
     type: product
-    status: pending
+    status: on_hold
+    on_hold_reason: "To be reworked later — no real AI connected; fixed rules stand in for it"
     risk: high
     milestone: M4
+    tests: true
+    backend: true
+    frontend: true
     demo_approved: false
+    git_committed: true
     notes:
       - "spike: F24-spike.md — chat-first v1; voice deferred; propose→approve→execute; no names in model"
+      - "2026-12-22: built — ff_admin_copilot switch (off by default, separate from F16), 4 questions (attendance today, pending leave, overdue fees, bus requests) and 3 actions (announcement, fee reminder, calendar entry). Each action is an editable draft that runs once on approval and expires after 15 minutes. Commands with a name on record or contact details are refused; text after the colon never reaches the AI step. EN+ML; 52 API tests; checked in the browser."
+      - "built from the one-line note above: F24-spike.md is not in the repo."
+      - "no real AI connected: fixed rules in dev/staging, refused in production. Known gap: nicknames and joined name forms are not detected, which matters once a real provider is connected."
+      - "2026-12-22: put ON HOLD at the owner's request, to rework later. Not demo approved. Rework idea, not agreed yet: an AI connection section in Settings (fixed rules or real AI, status, test button), key kept as a server secret, provider undecided (Claude suggested)."
   - id: F17
     name: Appearance theme switcher
     type: product

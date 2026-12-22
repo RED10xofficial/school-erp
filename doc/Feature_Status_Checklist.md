@@ -35,7 +35,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 About 29% of catalogue items are fully or partly built (22 done + 39 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) has a spec but no code. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. Timetable, homework, PTM, the DPDP consent centre, documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -64,7 +64,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F15 | Bus roster & requests | ✅ Done | M3. Built 2026-12-22: routes, stops with times, route status (normal/delayed/not running), rider roster, parent requests (join, change stop/route, new stop, leave) with admin approve/reject. No GPS. API 9 tests, mobile UI test, browser-checked. Demo approved 2026-12-22. |
 | F25 | Smart announcement segments / fee reminders | ✅ Done | M3. Built 2026-12-22: new announcement audience "Students with overdue fees" (filter by class, division, minimum days overdue) with a count preview, and a **Send fee reminder** button on the Fees page. In-app notice only; no push/SMS and no automatic sending. API 13 tests, browser-checked in EN and ML. Demo approved 2026-12-22. |
 | F16 | AI progress assistant | ✅ Done | M4. Built 2026-12-22: school switch (off by default), primary-guardian AI consent, names removed before the AI step, admin AI helper page, parent AI helper tab with four fixed topics. **No real AI connected**: fixed-rule demo replies, refused in production. API 25 tests; admin page browser-checked; phone screen not yet seen on a device. Demo approved 2026-12-22. |
-| F24 | Admin AI copilot | 📝 Planned | M4 |
+| F24 | Admin AI copilot | ⏸ On hold | **To be reworked later; no real AI connected.** M4. Built 2026-12-22: chat page for the office, off by default. Answers four questions with counts and drafts announcements, fee reminders and calendar entries; nothing is sent until the admin approves. Requests naming a person are refused. Fixed rules stand in for AI, refused in production. No voice. API 52 tests, browser-checked in EN and ML. Not demo approved. |
 | F23 | Announcement custom groups | 📝 Deferred | Use F10 audiences meanwhile |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
@@ -478,7 +478,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | Parent home class-band card | F18 | 🔄 In progress | Was an exact class rank; band only since 2026-12-21 (uncommitted). |
 | Parent home "study hours" and activities cards | F18 | 🟡 Partial | Data is seeded only; no screen to enter it. |
 | Smart announcement segments (fee overdue) | F25 | ✅ Done | Demo approved 2026-12-22. |
-| Admin AI copilot | F24 | 📝 Planned | Not in catalogue's AI section (which is parent/teacher-facing). |
+| Admin AI copilot | F24 | ⏸ On hold | Built 2026-12-22 with fixed rules; to be reworked later. Not in catalogue's AI section (which is parent/teacher-facing). |
 | Announcement custom groups | F23 | 📝 Deferred | Matches catalogue "custom list" (4.1). |
 
 ## Changes on 21 December 2026 (uncommitted)
