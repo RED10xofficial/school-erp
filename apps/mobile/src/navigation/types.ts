@@ -25,6 +25,7 @@ export type ParentTabParamList = {
   Leave: undefined;
   Fees: undefined;
   Bus: undefined;
+  Ai: undefined;
   Settings: undefined;
 };
 

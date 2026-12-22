@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useActiveChild, useSelectedChild } from '../providers/ActiveChildProvider';
 import { useSession } from '../providers/SessionProvider';
+import { ParentAiScreen } from '../features/ai/ParentAiScreen';
 import { ParentAnnouncementsScreen } from '../features/announcements/ParentAnnouncementsScreen';
 import { ParentAttendanceScreen } from '../features/attendance/ParentAttendanceScreen';
 import { ParentCalendarScreen } from '../features/calendar/ParentCalendarScreen';
@@ -34,6 +35,7 @@ export function ParentTabsNavigator() {
       <Tab.Screen name="Leave" component={LeaveRoute} />
       <Tab.Screen name="Fees" component={FeesRoute} />
       <Tab.Screen name="Bus" component={BusRoute} />
+      <Tab.Screen name="Ai" component={AiRoute} />
       <Tab.Screen name="Settings" component={SettingsRoute} />
     </Tab.Navigator>
   );
@@ -79,6 +81,12 @@ function FeesRoute() {
 function BusRoute() {
   const child = useSelectedChild();
   return <ParentBusScreen studentId={child.student_id} />;
+}
+
+function AiRoute() {
+  const child = useSelectedChild();
+  // Keyed: one child's reply must never stay on screen for another.
+  return <ParentAiScreen key={child.student_id} studentId={child.student_id} />;
 }
 
 function ServicesRoute() {

@@ -103,6 +103,7 @@ import { registerCalendarRoutes } from './modules/calendar/routes';
 import { registerServicesRoutes } from './modules/services/routes';
 import { registerFeesRoutes } from './modules/fees/routes';
 import { registerBusRoutes } from './modules/bus/routes';
+import { registerAiRoutes } from './modules/ai/routes';
 import {
   getLinkedContactMarksExamsRoute,
   getTeacherDefinedExamsRoute,
@@ -384,6 +385,7 @@ registerCalendarRoutes(app);
 registerServicesRoutes(app);
 registerFeesRoutes(app);
 registerBusRoutes(app);
+registerAiRoutes(app);
 registerDefinedExamRoutes(app);
 
 export default app;
