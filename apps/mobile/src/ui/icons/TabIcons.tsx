@@ -59,6 +59,21 @@ export function FeesTabIcon({ color, size = 24 }: TabIconProps) {
   );
 }
 
+export function BusTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Rect x={5} y={3.5} width={14} height={14} rx={2.5} fill="none" stroke={color} strokeWidth={1.75} />
+      <Path
+        d="M5 11h14M8.5 14.5h.01M15.5 14.5h.01M7.5 17.5v2.5M16.5 17.5v2.5"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
 export function MoreTabIcon({ color, size = 24 }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>

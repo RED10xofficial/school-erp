@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import {
   AnnouncementsTabIcon,
   AttendanceTabIcon,
+  BusTabIcon,
   CalendarTabIcon,
   ChatTabIcon,
   FeesTabIcon,
@@ -35,6 +36,7 @@ export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList>[] = [
   { route: 'Marks', labelKey: 'parent.tab.marks', Icon: MarksTabIcon },
   { route: 'Leave', labelKey: 'parent.tab.leave', Icon: LeaveTabIcon },
   { route: 'Fees', labelKey: 'parent.tab.fees', Icon: FeesTabIcon },
+  { route: 'Bus', labelKey: 'parent.tab.bus', Icon: BusTabIcon },
   { route: 'Settings', labelKey: 'parent.tab.settings', Icon: SettingsTabIcon },
 ];
 

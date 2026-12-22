@@ -17,6 +17,7 @@ export const parentKeys = {
   marks: (studentId: string) => [...parentKeys.child(studentId), 'marks'] as const,
   services: (studentId: string) => [...parentKeys.child(studentId), 'services'] as const,
   fees: (studentId: string) => [...parentKeys.child(studentId), 'fees'] as const,
+  bus: (studentId: string) => [...parentKeys.child(studentId), 'bus'] as const,
 };
 
 /** Chat lists refresh more eagerly than the read-heavy default. */

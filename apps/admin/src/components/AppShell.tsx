@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
+  Bus,
   CalendarCheck,
   CalendarDays,
   ClipboardList,
@@ -58,6 +59,10 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
   {
     groupKey: 'roster.nav.group.finance',
     items: [{ to: '/admin/fees', key: 'roster.nav.fees', icon: Wallet }],
+  },
+  {
+    groupKey: 'roster.nav.group.transport',
+    items: [{ to: '/admin/bus', key: 'roster.nav.bus', icon: Bus }],
   },
 ];
 

@@ -4,6 +4,7 @@ import { useSession } from '../providers/SessionProvider';
 import { ParentAnnouncementsScreen } from '../features/announcements/ParentAnnouncementsScreen';
 import { ParentAttendanceScreen } from '../features/attendance/ParentAttendanceScreen';
 import { ParentCalendarScreen } from '../features/calendar/ParentCalendarScreen';
+import { ParentBusScreen } from '../features/bus/ParentBusScreen';
 import { ParentChatListScreen } from '../features/chat/ParentChatListScreen';
 import { ParentFeesScreen } from '../features/fees/ParentFeesScreen';
 import { ParentHomeScreen } from '../features/dashboard/ParentHomeScreen';
@@ -32,6 +33,7 @@ export function ParentTabsNavigator() {
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={LeaveRoute} />
       <Tab.Screen name="Fees" component={FeesRoute} />
+      <Tab.Screen name="Bus" component={BusRoute} />
       <Tab.Screen name="Settings" component={SettingsRoute} />
     </Tab.Navigator>
   );
@@ -72,6 +74,11 @@ function CalendarRoute() {
 function FeesRoute() {
   const child = useSelectedChild();
   return <ParentFeesScreen studentId={child.student_id} />;
+}
+
+function BusRoute() {
+  const child = useSelectedChild();
+  return <ParentBusScreen studentId={child.student_id} />;
 }
 
 function ServicesRoute() {
