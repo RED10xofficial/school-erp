@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectEmpty, SelectItem, SelectTrigger, SelectVa
 import { cn } from '@/lib/utils';
 import { FieldLabel } from './FieldLabel';
 
-type FieldSelectOption = { value: string; label: string };
+type FieldSelectOption = { value: string; label: string; disabled?: boolean };
 
 const CLEAR_VALUE = '__clear__';
 
@@ -78,7 +78,7 @@ export function FieldSelect({
               ) : null}
               {options
                 ? options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
+                    <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
                       {option.label}
                     </SelectItem>
                   ))

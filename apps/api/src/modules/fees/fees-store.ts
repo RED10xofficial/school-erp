@@ -162,6 +162,12 @@ function withLateFee(due: FeeDueRecord): FeeDueRecord {
   return due;
 }
 
+/** Whole days past the due date (India time) while money is still owed; 0 when not overdue. */
+export function daysOverdue(due: FeeDueRecord): number {
+  if (!due.due_date || remainingPaise(due) === 0) return 0;
+  return Math.max(0, Math.round((Date.parse(todayIst()) - Date.parse(due.due_date)) / 86_400_000));
+}
+
 export function totalOwedPaise(due: Pick<FeeDueRecord, 'amount_paise' | 'fine_paise'>): number {
   return due.amount_paise + due.fine_paise;
 }
@@ -297,6 +303,17 @@ export async function listAllDues(kv: KVNamespace): Promise<FeeDueRecord[]> {
   const ids = (await getJson<string[]>(kv, P.allDueIds)) ?? [];
   const rows = await Promise.all(ids.map((id) => getDue(kv, id)));
   return rows.filter((row): row is FeeDueRecord => row != null);
+}
+
+/** F25 — students with at least one due that is `minDays` or more days overdue right now. */
+export async function listOverdueStudentIds(kv: KVNamespace, minDays = 1): Promise<string[]> {
+  const dues = await listAllDues(kv);
+  return [...new Set(dues.filter((d) => daysOverdue(d) >= minDays).map((d) => d.student_id))];
+}
+
+/** F25 AC6 — an empty ledger means the school is not using fees yet. */
+export async function hasAnyDues(kv: KVNamespace): Promise<boolean> {
+  return ((await getJson<string[]>(kv, P.allDueIds)) ?? []).length > 0;
 }
 
 export async function listDuePayments(kv: KVNamespace, dueId: string): Promise<FeePaymentRecord[]> {

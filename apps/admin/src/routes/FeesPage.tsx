@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { Ban, Banknote, Eye, Plus } from 'lucide-react';
+import { Ban, Banknote, Eye, Megaphone, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -25,6 +26,7 @@ import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
 import { TableSearch } from '../components/TableSearch';
 import { useTablePagination, DEFAULT_TABLE_PAGE_SIZE } from '../hooks/useTablePagination';
 import { useValidatedForm } from '../hooks/useValidatedForm';
+import type { AnnounceComposePreset } from '../lib/announcements-display';
 import type { MeUser } from '../lib/auth-api';
 import {
   feesApi,
@@ -51,6 +53,7 @@ type Panel =
 /** F14 — school fee ledger: dues and fines per student, cash payments, online payments. */
 export function FeesPage({ user, onLogout }: FeesPageProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [page, setPage] = useState<AdminFeesPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -88,6 +91,16 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
   );
   const pagination = useTablePagination(filtered, DEFAULT_TABLE_PAGE_SIZE, search, statusFilter);
 
+  /** F25 — opens the announcement form with "overdue fees" picked; the office edits and publishes. */
+  function openFeeReminder() {
+    const compose: AnnounceComposePreset = {
+      audience: 'fee_overdue',
+      title: t('admin.fees.reminder.title'),
+      body: t('admin.fees.reminder.body'),
+    };
+    navigate('/admin/announcements', { state: { compose } });
+  }
+
   async function handleCancel(due: AdminFeeDue) {
     if (!window.confirm(t('admin.fees.confirmCancel', { title: due.title, name: due.student_name }))) return;
     const res = await feesApi.cancel(due.id);
@@ -114,10 +127,18 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
           title={t('admin.fees.title')}
           subtitle={t('admin.fees.subtitle')}
           action={
-            <Button onClick={() => setPanel({ kind: 'create' })}>
-              <Plus className="size-4" aria-hidden />
-              {t('admin.fees.add')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {filtered.some((due) => due.days_overdue > 0) ? (
+                <Button variant="secondary" onClick={openFeeReminder}>
+                  <Megaphone className="size-4" aria-hidden />
+                  {t('admin.fees.reminder.send')}
+                </Button>
+              ) : null}
+              <Button onClick={() => setPanel({ kind: 'create' })}>
+                <Plus className="size-4" aria-hidden />
+                {t('admin.fees.add')}
+              </Button>
+            </div>
           }
         />
         {error ? <ErrorState message={error} onRetry={load} /> : null}

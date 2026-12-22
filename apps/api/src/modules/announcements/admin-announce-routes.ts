@@ -7,6 +7,7 @@ import { appendAuditEvent } from '../auth/audit-store';
 import {
   createAdminAnnouncement,
   listAdminAnnouncements,
+  previewFeeOverdue,
   toAdminAnnouncementSummary,
 } from './admin-announce-store';
 
@@ -44,6 +45,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     division_id?: string;
     student_id?: string;
     teacher_id?: string;
+    min_days_overdue?: number;
     in_reply_to?: string;
   };
   try {
@@ -62,6 +64,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     division_id: body.division_id,
     student_id: body.student_id,
     teacher_id: body.teacher_id,
+    min_days_overdue: body.min_days_overdue,
     in_reply_to: body.in_reply_to,
   });
 
@@ -72,6 +75,9 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
       action: 'admin_announce.create_denied',
       meta: { reason: result.code },
     });
+    if (result.code === 'NO_MATCHING_STUDENTS') {
+      return c.json(err('NO_MATCHING_STUDENTS', 'No students with overdue fees match these filters'), 422);
+    }
     return c.json(err('VALIDATION_ERROR', 'Invalid announcement'), 422);
   }
 
@@ -122,4 +128,24 @@ export async function getAdminAnnouncementsRoute(c: Context<{ Bindings: Env; Var
     data: page.data.map(toAdminAnnouncementSummary),
     next_cursor: page.next_cursor,
   });
+}
+
+/** F25 AC 10 — how many families a fee reminder would reach. Counts only, no names. */
+export async function getFeeOverduePreviewRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
+  const minDays = c.req.query('min_days_overdue');
+  const result = await previewFeeOverdue(c.env.KV, {
+    class_id: c.req.query('class_id'),
+    division_id: c.req.query('division_id'),
+    min_days_overdue: minDays ? Number(minDays) : undefined,
+  });
+  if (!result.ok) {
+    logFeatureError(c, FEATURE, 'fee_overdue_preview', result.code);
+    return c.json(err('VALIDATION_ERROR', 'Invalid class, division or days overdue'), 422);
+  }
+  logFeatureSuccess(c, FEATURE, 'fee_overdue_preview', {
+    student_count: result.preview.student_count,
+    duration_ms: Date.now() - start,
+  });
+  return c.json(result.preview);
 }

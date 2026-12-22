@@ -12,6 +12,7 @@ import {
   addFine,
   cancelDue,
   createDue,
+  daysOverdue,
   dueSummary,
   getDue,
   listAllDues,
@@ -97,6 +98,7 @@ export async function getAdminDuesRoute(c: Ctx) {
   return c.json({
     data: dues.map((d) => ({
       ...dueSummary(d),
+      days_overdue: daysOverdue(d),
       student_name: labels.get(d.student_id)?.name ?? '',
       admission_no: labels.get(d.student_id)?.admission_no ?? '',
       class_label: labels.get(d.student_id)?.class_label ?? '',

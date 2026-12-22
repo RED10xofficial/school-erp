@@ -81,6 +81,7 @@ import {
 } from './modules/chat/routes';
 import {
   getAdminAnnouncementsRoute,
+  getFeeOverduePreviewRoute,
   postAdminAnnouncementRoute,
   requireAdminAnnounceCreate,
 } from './modules/announcements/admin-announce-routes';
@@ -336,6 +337,11 @@ app.post(
   postTeacherAnnouncementRoute,
 );
 app.get('/v1/admin/announcements', ...adminRoster, getAdminAnnouncementsRoute);
+app.get(
+  '/v1/admin/announcements/segments/fee-overdue/preview',
+  ...adminRoster,
+  getFeeOverduePreviewRoute,
+);
 app.post(
   '/v1/admin/announcements',
   sessionAuth,

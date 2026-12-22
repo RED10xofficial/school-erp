@@ -50,7 +50,13 @@ export type FeeDue = {
   updated_at: string | null;
 };
 
-export type AdminFeeDue = FeeDue & { student_name: string; admission_no: string; class_label: string };
+export type AdminFeeDue = FeeDue & {
+  student_name: string;
+  admission_no: string;
+  class_label: string;
+  /** Days past the due date with money still owed; 0 when not overdue. */
+  days_overdue: number;
+};
 
 export type FeePayment = {
   id: string;

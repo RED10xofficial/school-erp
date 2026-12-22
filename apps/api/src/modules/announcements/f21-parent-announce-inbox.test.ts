@@ -137,6 +137,8 @@ describe('F21 — Parent announce inbox', () => {
       ['Library week', 'Bring your library card.'],
     ]) {
       await post(env, '/v1/teacher/announcements', fx.teacherAuth, { title, body });
+      // Notices in the same millisecond have no defined order; keep them apart so newest-first is testable.
+      await new Promise((resolve) => setTimeout(resolve, 5));
     }
     await createMarksAdHocAnnouncement(env.KV, {
       userId: fx.teacherUserId,

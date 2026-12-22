@@ -19,7 +19,8 @@ export type AdminAudience =
   | 'division'
   | 'student'
   | 'all_teachers'
-  | 'teacher';
+  | 'teacher'
+  | 'fee_overdue';
 
 export type AdminAnnouncementSummary = {
   id: string;
@@ -31,6 +32,7 @@ export type AdminAnnouncementSummary = {
   division_id: string | null;
   student_id: string | null;
   teacher_id: string | null;
+  min_days_overdue: number | null;
   in_reply_to: string | null;
   author_user_id: string;
   author_display_name?: string;
@@ -49,6 +51,7 @@ export type CreateAdminAnnouncementRequest = {
   division_id?: string;
   student_id?: string;
   teacher_id?: string;
+  min_days_overdue?: number;
   in_reply_to?: string;
 };
 
@@ -58,7 +61,17 @@ export type AdminAnnouncementCreateResult = {
   skipped_count: number;
 };
 
+/** F25 — counts only; `available` is false while the school has no fees recorded. */
+export type FeeOverduePreview = {
+  available: boolean;
+  student_count: number;
+  deliverable_count: number;
+  skipped_count: number;
+};
+
 export const announcementsApi = {
+  feeOverduePreview: (query: string) =>
+    request<FeeOverduePreview>(`/v1/admin/announcements/segments/fee-overdue/preview?${query}`),
   list: (cursor?: string | null, limit = 20) => {
     const params = new URLSearchParams({ limit: String(limit) });
     if (cursor) params.set('cursor', cursor);

@@ -31,6 +31,18 @@ export function audienceScopeLabel(
     return teacher ? teacher.display_name : row.teacher_id ?? '—';
   }
   const cls = classes.find((c) => c.id === row.class_id);
+  if (row.audience === 'fee_overdue') {
+    const division = cls?.divisions.find((d) => d.id === row.division_id);
+    const days = row.min_days_overdue ?? 1;
+    return [
+      t('admin.announce.audience.fee_overdue'),
+      cls?.name,
+      division?.name,
+      days > 1 ? t('admin.announce.scope.minDays', { days: String(days) }) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
   if (row.audience === 'class') {
     return cls ? t('admin.announce.scope.class', { name: cls.name }) : row.class_id ?? '—';
   }

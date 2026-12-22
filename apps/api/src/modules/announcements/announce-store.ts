@@ -82,9 +82,9 @@ export async function deliveryCountsForStudents(
   let skipped = 0;
   const seenContacts = new Set<string>();
 
-  for (const student of students) {
-    const links = await linksForStudent(kv, student.id);
-    for (const link of links) {
+  const linksByStudent = await Promise.all(students.map((s) => linksForStudent(kv, s.id)));
+  for (const [index, student] of students.entries()) {
+    for (const link of linksByStudent[index]!) {
       if (link.status === 'revoked') continue;
       if (seenContacts.has(link.linked_contact_id)) continue;
       seenContacts.add(link.linked_contact_id);

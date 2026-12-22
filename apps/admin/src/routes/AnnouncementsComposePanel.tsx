@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
@@ -12,6 +12,7 @@ import {
   announcementsApi,
   type AdminAnnouncementSummary,
   type AdminAudience,
+  type FeeOverduePreview,
 } from '../lib/announcements-api';
 import type { AnnounceComposePreset } from '../lib/announcements-display';
 import { apiErrorMessage, type ClassWithDivisions, type StudentAdmin, type Teacher } from '../lib/roster-api';
@@ -24,7 +25,11 @@ const AUDIENCES: AdminAudience[] = [
   'student',
   'all_teachers',
   'teacher',
+  'fee_overdue',
 ];
+
+const MIN_DAYS_MAX = 3650;
+
 
 type AnnouncementsComposePanelProps = {
   classes: ClassWithDivisions[];
@@ -58,7 +63,44 @@ export function AnnouncementsComposePanel({
     inReplyTo ? t('admin.announce.correctionTitle', { title: inReplyTo.title }) : preset?.title ?? '',
   );
   const [body, setBody] = useState(preset?.body ?? '');
+  const [minDays, setMinDays] = useState(String(inReplyTo?.min_days_overdue ?? 1));
+  const [preview, setPreview] = useState<FeeOverduePreview | 'loading' | 'error'>('loading');
   const [submitting, setSubmitting] = useState(false);
+
+  const isFeeReminder = audience === 'fee_overdue';
+  const minDaysValid = /^\d+$/.test(minDays) && Number(minDays) >= 1 && Number(minDays) <= MIN_DAYS_MAX;
+  // Other audiences use the unfiltered query, which only tells us whether fees are in use.
+  const previewQuery = !isFeeReminder
+    ? ''
+    : minDaysValid
+      ? new URLSearchParams({
+          min_days_overdue: minDays,
+          ...(classId ? { class_id: classId } : {}),
+          ...(divisionId ? { division_id: divisionId } : {}),
+        }).toString()
+      : null;
+
+  useEffect(() => {
+    if (previewQuery === null) return;
+    let stale = false;
+    setPreview('loading');
+    const timer = setTimeout(() => {
+      announcementsApi
+        .feeOverduePreview(previewQuery)
+        .then((res) => {
+          if (!stale) setPreview(res.ok ? res.body : 'error');
+        })
+        .catch(() => {
+          if (!stale) setPreview('error');
+        });
+    }, 250);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [previewQuery]);
+
+  const feesUnused = typeof preview === 'object' && !preview.available;
 
   const divisions = useMemo(
     () => classes.find((c) => c.id === classId)?.divisions ?? [],
@@ -86,6 +128,13 @@ export function AnnouncementsComposePanel({
         rules.push({ key: 'teacherId', value: teacherId, message: t('admin.announce.error.teacherRequired') });
       }
     }
+    if (isFeeReminder) {
+      rules.push({
+        key: 'minDays',
+        value: minDaysValid ? minDays : '',
+        message: t('admin.announce.error.minDays', { max: String(MIN_DAYS_MAX) }),
+      });
+    }
     if (!validation.validateFields(rules)) return;
 
     setSubmitting(true);
@@ -100,11 +149,22 @@ export function AnnouncementsComposePanel({
       ...(effectiveAudience === 'division' ? { division_id: inReplyTo?.division_id ?? divisionId } : {}),
       ...(effectiveAudience === 'student' ? { student_id: inReplyTo?.student_id ?? studentId } : {}),
       ...(effectiveAudience === 'teacher' ? { teacher_id: inReplyTo?.teacher_id ?? teacherId } : {}),
+      ...(effectiveAudience === 'fee_overdue'
+        ? {
+            min_days_overdue: Number(minDays),
+            ...(classId ? { class_id: classId } : {}),
+            ...(divisionId ? { division_id: divisionId } : {}),
+          }
+        : {}),
       ...(inReplyTo ? { in_reply_to: inReplyTo.id } : {}),
     };
     const res = await announcementsApi.create(payload);
     setSubmitting(false);
     if (!res.ok) {
+      if (res.body.error?.code === 'NO_MATCHING_STUDENTS') {
+        validation.setFormError(t('admin.announce.feeOverdue.none'));
+        return;
+      }
       const fallback =
         res.status === 429
           ? t('admin.announce.error.rateLimit')
@@ -160,12 +220,63 @@ export function AnnouncementsComposePanel({
                 validation.clearField('divisionId');
                 validation.clearField('studentId');
                 validation.clearField('teacherId');
+                validation.clearField('minDays');
+                validation.clearFormError();
               }}
               options={AUDIENCES.map((value) => ({
                 value,
+                disabled: value === 'fee_overdue' && feesUnused,
                 label: t(`admin.announce.audience.${value}`),
               }))}
             />
+            {feesUnused ? (
+              <p className="text-sm text-muted-foreground">{t('admin.announce.feeOverdue.unavailable')}</p>
+            ) : null}
+            {isFeeReminder ? (
+              <>
+                <FieldSelect
+                  label={t('admin.announce.field.class')}
+                  value={classId}
+                  onChange={(value) => {
+                    setClassId(value);
+                    setDivisionId('');
+                  }}
+                  options={classes.map((c) => ({ value: c.id, label: c.name }))}
+                  placeholder={t('admin.announce.feeOverdue.allClasses')}
+                  emptyMessage={t('admin.announce.noClasses')}
+                  required={false}
+                />
+                {classId ? (
+                  <FieldSelect
+                    label={t('admin.announce.field.division')}
+                    value={divisionId}
+                    onChange={setDivisionId}
+                    options={divisions.map((d) => ({ value: d.id, label: d.name }))}
+                    placeholder={t('admin.announce.feeOverdue.allDivisions')}
+                    emptyMessage={t('admin.announce.noDivisions')}
+                    required={false}
+                  />
+                ) : null}
+                <Input
+                  label={t('admin.announce.field.minDays')}
+                  hint={t('admin.announce.feeOverdue.minDaysHint')}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MIN_DAYS_MAX}
+                  value={minDays}
+                  onChange={(event) => {
+                    setMinDays(event.target.value);
+                    validation.clearField('minDays');
+                    validation.clearFormError();
+                  }}
+                  error={validation.fieldError('minDays')}
+                  highlighted={validation.isHighlighted('minDays')}
+                  shakeKey={validation.shakeKey('minDays')}
+                  required
+                />
+              </>
+            ) : null}
             {audience === 'class' || audience === 'division' ? (
               <FieldSelect
                 label={t('admin.announce.field.class')}
@@ -234,6 +345,7 @@ export function AnnouncementsComposePanel({
             ) : null}
           </>
         )}
+        {isFeeReminder && minDaysValid ? <FeeReminderPreview preview={preview} /> : null}
         <Input
           label={t('admin.announce.field.title')}
           value={title}
@@ -274,5 +386,26 @@ export function AnnouncementsComposePanel({
         </div>
       </form>
     </SidePanel>
+  );
+}
+
+function FeeReminderPreview({ preview }: { preview: FeeOverduePreview | 'loading' | 'error' }) {
+  const { t } = useTranslation();
+  const message =
+    preview === 'loading'
+      ? t('admin.announce.feeOverdue.checking')
+      : preview === 'error'
+        ? t('admin.announce.feeOverdue.previewError')
+        : preview.student_count === 0
+          ? t('admin.announce.feeOverdue.none')
+          : t('admin.announce.feeOverdue.preview', {
+              students: String(preview.student_count),
+              contacts: String(preview.deliverable_count),
+              skipped: String(preview.skipped_count),
+            });
+  return (
+    <p role="status" className="rounded-md border border-border bg-surface-sunken px-4 py-3 text-sm text-text">
+      {message}
+    </p>
   );
 }

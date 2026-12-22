@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
@@ -31,8 +32,14 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [correctTarget, setCorrectTarget] = useState<AdminAnnouncementSummary | null | undefined>(undefined);
-  const [composePreset, setComposePreset] = useState<AnnounceComposePreset | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  /** Set when another page (Fees → Send fee reminder) opens this one with a message ready. */
+  const linkedPreset = (location.state as { compose?: AnnounceComposePreset } | null)?.compose ?? null;
+  const [correctTarget, setCorrectTarget] = useState<AdminAnnouncementSummary | null | undefined>(
+    linkedPreset ? null : undefined,
+  );
+  const [composePreset, setComposePreset] = useState<AnnounceComposePreset | null>(linkedPreset);
   const [classes, setClasses] = useState<ClassWithDivisions[]>([]);
   const [students, setStudents] = useState<StudentAdmin[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -85,6 +92,11 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
       if (res.ok) setTeachers(res.body.items);
     });
   }, [loadPage]);
+
+  // Forget the preset once used, so a page refresh does not open the panel again.
+  useEffect(() => {
+    if (linkedPreset) navigate(location.pathname, { replace: true, state: null });
+  }, [linkedPreset, location.pathname, navigate]);
 
   const composeOpen = correctTarget !== undefined;
 

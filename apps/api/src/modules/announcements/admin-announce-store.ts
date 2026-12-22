@@ -10,6 +10,7 @@ import {
   type StudentRecord,
   type TeacherRecord,
 } from '../roster/roster-store';
+import { hasAnyDues, listOverdueStudentIds } from '../fees/fees-store';
 import { deliveryCountsForStudents } from './announce-store';
 
 export type AdminAudience =
@@ -18,7 +19,8 @@ export type AdminAudience =
   | 'division'
   | 'student'
   | 'all_teachers'
-  | 'teacher';
+  | 'teacher'
+  | 'fee_overdue';
 
 export type AdminAnnouncementRecord = {
   id: string;
@@ -30,6 +32,9 @@ export type AdminAnnouncementRecord = {
   student_id: string | null;
   teacher_id: string | null;
   in_reply_to: string | null;
+  /** F25 — `fee_overdue` only: the filter used, and who matched when it was published. */
+  min_days_overdue?: number;
+  segment_student_ids?: string[];
   title: string;
   body: string;
   published_at: string;
@@ -44,10 +49,12 @@ const P = {
   student: 'announce:admin:student:',
   teachers: 'announce:admin:teachers',
   teacher: 'announce:admin:teacher:',
+  segment: 'announce:admin:segment',
 };
 
 const TITLE_MAX = 200;
 const BODY_MAX = 8000;
+const MIN_DAYS_MAX = 3650;
 
 async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
   const raw = await kv.get(key);
@@ -75,6 +82,7 @@ export function toAdminAnnouncementSummary(row: AdminAnnouncementRecord) {
     division_id: row.division_id,
     student_id: row.student_id,
     teacher_id: row.teacher_id,
+    min_days_overdue: row.min_days_overdue ?? null,
     in_reply_to: row.in_reply_to,
     author_user_id: row.author_user_id,
     author_display_name: row.author_display_name,
@@ -139,6 +147,54 @@ async function studentsForAudience(
   return { ok: true, students: [student] };
 }
 
+export type FeeOverdueFilters = {
+  class_id?: string | null;
+  division_id?: string | null;
+  min_days_overdue?: unknown;
+};
+
+/**
+ * F25 — students with overdue fees right now, optionally in one class or division.
+ * Always computed from the live ledger, so a family that has just paid is left out (AC 8).
+ */
+async function studentsWithOverdueFees(
+  kv: KVNamespace,
+  filters: FeeOverdueFilters,
+): Promise<{ ok: true; students: StudentRecord[]; minDays: number } | { ok: false; code: 'UNPROCESSABLE' }> {
+  const minDays = filters.min_days_overdue ?? 1;
+  if (typeof minDays !== 'number' || !Number.isInteger(minDays) || minDays < 1 || minDays > MIN_DAYS_MAX) {
+    return { ok: false, code: 'UNPROCESSABLE' };
+  }
+  const { class_id: classId, division_id: divisionId } = filters;
+  if (classId && !(await getClass(kv, classId))) return { ok: false, code: 'UNPROCESSABLE' };
+  if (divisionId) {
+    const division = await getDivision(kv, divisionId);
+    if (!classId || division?.class_id !== classId) return { ok: false, code: 'UNPROCESSABLE' };
+  }
+  const ids = await listOverdueStudentIds(kv, minDays);
+  const students = (await Promise.all(ids.map((id) => getStudent(kv, id)))).filter(
+    (s): s is StudentRecord =>
+      s != null && (!classId || s.class_id === classId) && (!divisionId || s.division_id === divisionId),
+  );
+  return { ok: true, students, minDays };
+}
+
+/** F25 AC 3/10 — counts only, never names. */
+export async function previewFeeOverdue(kv: KVNamespace, filters: FeeOverdueFilters) {
+  const [resolved, available] = await Promise.all([studentsWithOverdueFees(kv, filters), hasAnyDues(kv)]);
+  if (!resolved.ok) return resolved;
+  const counts = await deliveryCountsForStudents(kv, resolved.students);
+  return {
+    ok: true as const,
+    preview: {
+      available,
+      student_count: resolved.students.length,
+      deliverable_count: counts.delivered,
+      skipped_count: counts.skipped,
+    },
+  };
+}
+
 function deliveryCountsForTeachers(teachers: TeacherRecord[]): { delivered: number; skipped: number } {
   let delivered = 0;
   let skipped = 0;
@@ -173,6 +229,7 @@ export async function createAdminAnnouncement(
     division_id?: string;
     student_id?: string;
     teacher_id?: string;
+    min_days_overdue?: unknown;
     in_reply_to?: string;
   },
 ): Promise<
@@ -182,7 +239,7 @@ export async function createAdminAnnouncement(
       delivered_count: number;
       skipped_count: number;
     }
-  | { ok: false; code: 'UNPROCESSABLE' }
+  | { ok: false; code: 'UNPROCESSABLE' | 'NO_MATCHING_STUDENTS' }
 > {
   const title = input.title.trim();
   const body = input.body.trim();
@@ -198,21 +255,40 @@ export async function createAdminAnnouncement(
     'student',
     'all_teachers',
     'teacher',
+    'fee_overdue',
   ];
   if (!validAudiences.includes(audience)) {
     return { ok: false, code: 'UNPROCESSABLE' };
   }
 
+  let segmentFilters: FeeOverdueFilters = input;
   if (input.in_reply_to) {
     const original = await getAdminAnnouncement(kv, input.in_reply_to);
     if (!original) return { ok: false, code: 'UNPROCESSABLE' };
+    // F25 AC 9 — a correction keeps the original's segment rules, whatever the client sends.
+    if (audience === 'fee_overdue' || original.audience === 'fee_overdue') {
+      if (audience !== original.audience) return { ok: false, code: 'UNPROCESSABLE' };
+      segmentFilters = original;
+    }
   }
 
   const teacherAudience = audience === 'all_teachers' || audience === 'teacher';
   let delivered_count = 0;
   let skipped_count = 0;
+  let segment: { min_days_overdue: number; segment_student_ids: string[] } | null = null;
 
-  if (teacherAudience) {
+  if (audience === 'fee_overdue') {
+    const resolved = await studentsWithOverdueFees(kv, segmentFilters);
+    if (!resolved.ok) return resolved;
+    if (resolved.students.length === 0) return { ok: false, code: 'NO_MATCHING_STUDENTS' };
+    const counts = await deliveryCountsForStudents(kv, resolved.students);
+    delivered_count = counts.delivered;
+    skipped_count = counts.skipped;
+    segment = {
+      min_days_overdue: resolved.minDays,
+      segment_student_ids: resolved.students.map((s) => s.id),
+    };
+  } else if (teacherAudience) {
     const resolvedTeachers = await teachersForAudience(kv, {
       audience,
       teacher_id: input.teacher_id,
@@ -241,11 +317,20 @@ export async function createAdminAnnouncement(
     author_user_id: input.userId,
     author_display_name: author?.display_name ?? 'Admin',
     audience,
-    class_id: audience === 'class' || audience === 'division' ? (input.class_id ?? null) : null,
-    division_id: audience === 'division' ? (input.division_id ?? null) : null,
+    class_id: segment
+      ? segmentFilters.class_id || null
+      : audience === 'class' || audience === 'division'
+        ? (input.class_id ?? null)
+        : null,
+    division_id: segment
+      ? segmentFilters.division_id || null
+      : audience === 'division'
+        ? (input.division_id ?? null)
+        : null,
     student_id: audience === 'student' ? (input.student_id ?? null) : null,
     teacher_id: audience === 'teacher' ? (input.teacher_id ?? null) : null,
     in_reply_to: input.in_reply_to ?? null,
+    ...segment,
     title,
     body,
     published_at,
@@ -261,6 +346,7 @@ export async function createAdminAnnouncement(
   if (audience === 'student' && row.student_id) {
     await prependId(kv, `${P.student}${row.student_id}`, row.id);
   }
+  if (segment) await prependId(kv, P.segment, row.id);
   if (audience === 'all_teachers') await prependId(kv, P.teachers, row.id);
   if (audience === 'teacher' && row.teacher_id) {
     await prependId(kv, `${P.teacher}${row.teacher_id}`, row.id);
@@ -310,15 +396,18 @@ export async function listVisibleAdminAnnouncements(
   kv: KVNamespace,
   student: { id: string; class_id: string; division_id: string },
 ): Promise<AdminAnnouncementRecord[]> {
-  const [school, klass, division, targeted] = await Promise.all([
+  const [school, klass, division, targeted, segment] = await Promise.all([
     loadIds(kv, P.school),
     loadIds(kv, `${P.class}${student.class_id}`),
     loadIds(kv, `${P.division}${student.division_id}`),
     loadIds(kv, `${P.student}${student.id}`),
+    loadIds(kv, P.segment),
   ]);
+  // F25 — the snapshot decides, so a reminder stays visible after the fee is paid.
+  const reminders = segment.filter((row) => row.segment_student_ids?.includes(student.id));
   const seen = new Set<string>();
   const merged: AdminAnnouncementRecord[] = [];
-  for (const row of [...school, ...klass, ...division, ...targeted]) {
+  for (const row of [...school, ...klass, ...division, ...targeted, ...reminders]) {
     if (seen.has(row.id)) continue;
     seen.add(row.id);
     merged.push(row);
