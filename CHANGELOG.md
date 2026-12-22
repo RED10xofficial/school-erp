@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Admin password reset — People page row action sets a new one-time password for a parent or teacher, ends their sessions and is audited; 10 API tests
 - [F16] AI helper for parents (demo replies, no AI service connected) — school switch, primary-guardian consent, names removed before the AI step, admin AI helper page, parent AI helper tab; 25 API tests
 - [F15] Bus routes, rider roster and parent bus requests — admin Bus page, parent Bus tab, office-set route status; no GPS
 - [F25] Fee reminders — announce to students with overdue fees (class/division/minimum days filters), count preview before publishing, shortcut from the Fees page; 13/13 API AC tests
