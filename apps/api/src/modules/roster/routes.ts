@@ -9,6 +9,7 @@ import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import { endAiConsent } from '../ai/consent-store';
 import { appendAuditEvent } from '../auth/audit-store';
 import { revokeAllSessionsForUser } from '../auth/session-store';
+import { findUserById, updateUserPassword } from '../auth/user-store';
 import {
   createClass,
   createClassTeacher,
@@ -41,6 +42,7 @@ import {
   revokeStudentLink,
   getClass,
   getDivision,
+  getLinkedContact,
   getTeacher,
   handOverTeacherWork,
   hasWorkload,
@@ -68,8 +70,8 @@ function isDev(env: Env): boolean {
   return String(env.ENVIRONMENT ?? 'dev') === 'dev';
 }
 
-/** Ends every session of a deactivated account and records who did it. */
-async function closeAccount(
+/** Ends every session of an account (deactivated or password reset) and records who did it. */
+async function endSessionsAndAudit(
   c: Context<{ Bindings: Env; Variables: AuthVars }>,
   action: string,
   record: { id: string; user_id: string },
@@ -80,6 +82,33 @@ async function closeAccount(
     action,
     meta: { target_id: record.id, target_user_id: record.user_id, sessions_revoked: String(revoked) },
   });
+}
+
+/** Office sets a new password for someone locked out; the old one and every session stop working. */
+async function resetAccountPassword(
+  c: Context<{ Bindings: Env; Variables: AuthVars }>,
+  action: string,
+  record: { id: string; user_id: string; status: string } | null,
+): Promise<Response> {
+  let body: { password?: string } | null;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
+  }
+  const password = body?.password;
+  if (typeof password !== 'string' || weakPassword(password)) {
+    return c.json(err('VALIDATION_ERROR', `password must be at least ${MIN_PASSWORD} characters`), 400);
+  }
+  const user = record ? await findUserById(c.env.KV, record.user_id) : null;
+  if (!record || !user) return c.json(err('NOT_FOUND', 'Account not found'), 404);
+  if (record.status !== 'active') {
+    return c.json(err('ACCOUNT_INACTIVE', 'This account is inactive, so its password cannot be reset'), 422);
+  }
+  await updateUserPassword(c.env.KV, user, password);
+  await endSessionsAndAudit(c, action, record);
+  logFeatureSuccess(c, FEATURE, 'reset_account_password', { target_id: record.id });
+  return c.body(null, 204);
 }
 
 /** Matched route params — absent only on misconfigured routes. */
@@ -167,8 +196,13 @@ export async function deactivateTeacherRoute(c: Context<{ Bindings: Env; Variabl
 
   const teacher = await deactivateTeacher(c.env.KV, teacherId);
   if (!teacher) return c.json(err('NOT_FOUND', 'Teacher not found'), 404);
-  await closeAccount(c, 'roster.teacher_deactivate', teacher);
+  await endSessionsAndAudit(c, 'roster.teacher_deactivate', teacher);
   return c.json(teacher);
+}
+
+export async function resetTeacherPasswordRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const teacher = await getTeacher(c.env.KV, pathId(c, 'teacherId'));
+  return resetAccountPassword(c, 'roster.teacher_password_reset', teacher);
 }
 
 /** What a teacher still holds: classes/subjects taught, class-teacher role, and parent chats affected. */
@@ -298,7 +332,7 @@ export async function deactivateAdminRoute(c: Context<{ Bindings: Env; Variables
   }
   const admin = await deactivateAdmin(c.env.KV, adminId);
   if (!admin) return c.json(err('NOT_FOUND', 'Admin not found'), 404);
-  await closeAccount(c, 'roster.admin_deactivate', admin);
+  await endSessionsAndAudit(c, 'roster.admin_deactivate', admin);
   return c.json(admin);
 }
 
@@ -372,8 +406,13 @@ export async function updateLinkedContactRoute(c: Context<{ Bindings: Env; Varia
 export async function deactivateLinkedContactRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
   const lc = await deactivateLinkedContact(c.env.KV, pathId(c, 'linkedContactId'));
   if (!lc) return c.json(err('NOT_FOUND', 'Linked contact not found'), 404);
-  await closeAccount(c, 'roster.linked_contact_deactivate', lc);
+  await endSessionsAndAudit(c, 'roster.linked_contact_deactivate', lc);
   return c.json(lc);
+}
+
+export async function resetLinkedContactPasswordRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const lc = await getLinkedContact(c.env.KV, pathId(c, 'linkedContactId'));
+  return resetAccountPassword(c, 'roster.linked_contact_password_reset', lc);
 }
 
 export async function listStudentsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

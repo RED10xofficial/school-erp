@@ -181,6 +181,12 @@ export const rosterApi = {
       headers: jsonHeaders(),
       body: JSON.stringify(handoverToTeacherId ? { handover_to_teacher_id: handoverToTeacherId } : {}),
     }),
+  resetTeacherPassword: (id: string, password: string) =>
+    request<void>(`/v1/admin/roster/teachers/${id}/reset-password`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ password }),
+    }),
   getTeacherHandover: (id: string) => request<TeacherHandoverSummary>(`/v1/admin/roster/teachers/${id}/handover`),
   handOverTeacher: (id: string, toTeacherId: string) =>
     request(`/v1/admin/roster/teachers/${id}/handover`, {
@@ -213,6 +219,12 @@ export const rosterApi = {
     }),
   deactivateLinkedContact: (id: string) =>
     request<LinkedContact>(`/v1/admin/roster/linked-contacts/${id}/deactivate`, { method: 'POST' }),
+  resetLinkedContactPassword: (id: string, password: string) =>
+    request<void>(`/v1/admin/roster/linked-contacts/${id}/reset-password`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ password }),
+    }),
 
   listStudents: () => request<{ items: StudentAdmin[] }>('/v1/admin/roster/students'),
   getStudentProfile: (studentId: string) =>

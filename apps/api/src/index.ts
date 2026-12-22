@@ -48,6 +48,8 @@ import {
   listTeachersRoute,
   listTeachingAssignmentsRoute,
   reassignPrimaryRoute,
+  resetLinkedContactPasswordRoute,
+  resetTeacherPasswordRoute,
   revokePrimaryGuardianRoute,
   revokeStudentLinkRoute,
   updateStudentLinkFlagsRoute,
@@ -221,6 +223,7 @@ app.get('/v1/admin/roster/teachers', ...adminRoster, listTeachersRoute);
 app.post('/v1/admin/roster/teachers', ...adminRoster, createTeacherRoute);
 app.patch('/v1/admin/roster/teachers/:teacherId', ...adminRoster, updateTeacherRoute);
 app.post('/v1/admin/roster/teachers/:teacherId/deactivate', ...adminRoster, deactivateTeacherRoute);
+app.post('/v1/admin/roster/teachers/:teacherId/reset-password', ...adminRoster, resetTeacherPasswordRoute);
 app.get('/v1/admin/roster/teachers/:teacherId/handover', ...adminRoster, getTeacherHandoverRoute);
 app.post('/v1/admin/roster/teachers/:teacherId/handover', ...adminRoster, handOverTeacherRoute);
 
@@ -235,6 +238,11 @@ app.post(
   '/v1/admin/roster/linked-contacts/:linkedContactId/deactivate',
   ...adminRoster,
   deactivateLinkedContactRoute,
+);
+app.post(
+  '/v1/admin/roster/linked-contacts/:linkedContactId/reset-password',
+  ...adminRoster,
+  resetLinkedContactPasswordRoute,
 );
 
 app.get('/v1/admin/roster/students', ...adminRoster, listStudentsRoute);

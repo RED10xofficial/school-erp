@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRightLeft, UserX } from 'lucide-react';
+import { ArrowRightLeft, KeyRound, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import type { MeUser } from '../lib/auth-api';
@@ -22,6 +22,7 @@ import { LinkedStudentsCell } from '../components/LinkedStudentsCell';
 import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
 import { TablePagination } from '../components/TablePagination';
 import { apiErrorMessage, rosterApi, type Admin, type LinkedContact, type Teacher } from '../lib/roster-api';
+import { ResetPasswordPanel } from './ResetPasswordPanel';
 import { TeacherHandoverPanel } from './TeacherHandoverPanel';
 
 type ContactsPageProps = { user: MeUser; onLogout: () => void };
@@ -76,6 +77,9 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [handover, setHandover] = useState<{ id: string; name: string; mode: 'deactivate' | 'handover' } | null>(
+    null,
+  );
+  const [resetTarget, setResetTarget] = useState<{ id: string; name: string; kind: 'teacher' | 'parent' } | null>(
     null,
   );
   const [search, setSearch] = useState('');
@@ -271,6 +275,12 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
                   showPhone={tabConfig.showPhone}
                   showStudents={showStudents}
                   onDeactivate={onDeactivate}
+                  onResetPassword={
+                    tab === 'admins'
+                      ? undefined
+                      : (id) =>
+                          setResetTarget({ id, name: row.name, kind: tab === 'teachers' ? 'teacher' : 'parent' })
+                  }
                   onHandOver={
                     tab === 'teachers'
                       ? (id) => setHandover({ id, name: row.name, mode: 'handover' })
@@ -295,6 +305,8 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
           }}
         />
       ) : null}
+
+      {resetTarget ? <ResetPasswordPanel account={resetTarget} onClose={() => setResetTarget(null)} /> : null}
 
       {showCreate ? (
         <CreateAccountPanel
@@ -386,12 +398,15 @@ function AccountTableRow({
   showPhone,
   showStudents,
   onDeactivate,
+  onResetPassword,
   onHandOver,
 }: {
   row: AccountRow;
   showPhone: boolean;
   showStudents: boolean;
   onDeactivate: (id: string) => void;
+  /** Teachers and parents only: set a new one-time password for someone locked out. */
+  onResetPassword?: (id: string) => void;
   /** Teachers only: move an inactive teacher's leftover classes and chats to someone else. */
   onHandOver?: (id: string) => void;
 }) {
@@ -428,6 +443,16 @@ function AccountTableRow({
             triggerLabel={t('roster.table.openActionsFor', { name: row.name })}
             triggerTitle={t('roster.table.openActions')}
             actions={[
+              ...(onResetPassword
+                ? [
+                    {
+                      id: 'reset-password',
+                      label: t('roster.resetPassword.action'),
+                      icon: KeyRound,
+                      onSelect: () => onResetPassword(row.id),
+                    },
+                  ]
+                : []),
               {
                 id: 'deactivate',
                 label: t('roster.contacts.deactivate'),
