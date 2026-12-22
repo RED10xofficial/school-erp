@@ -12,6 +12,7 @@ import {
 } from '../roster/roster-store';
 import { hasAnyDues, listOverdueStudentIds } from '../fees/fees-store';
 import { deliveryCountsForStudents } from './announce-store';
+import { getCustomGroup, studentsByIds } from './custom-group-store';
 
 export type AdminAudience =
   | 'school'
@@ -20,7 +21,8 @@ export type AdminAudience =
   | 'student'
   | 'all_teachers'
   | 'teacher'
-  | 'fee_overdue';
+  | 'fee_overdue'
+  | 'custom_group';
 
 export type AdminAnnouncementRecord = {
   id: string;
@@ -32,8 +34,12 @@ export type AdminAnnouncementRecord = {
   student_id: string | null;
   teacher_id: string | null;
   in_reply_to: string | null;
-  /** F25 — `fee_overdue` only: the filter used, and who matched when it was published. */
+  /** F25 — `fee_overdue` only: the filter used. */
   min_days_overdue?: number;
+  /** F23 — `custom_group` only: the group, with its name when this was published. */
+  group_id?: string;
+  group_name?: string;
+  /** F23/F25 — the students matched when this was published. */
   segment_student_ids?: string[];
   title: string;
   body: string;
@@ -83,6 +89,8 @@ export function toAdminAnnouncementSummary(row: AdminAnnouncementRecord) {
     student_id: row.student_id,
     teacher_id: row.teacher_id,
     min_days_overdue: row.min_days_overdue ?? null,
+    group_id: row.group_id ?? null,
+    group_name: row.group_name ?? null,
     in_reply_to: row.in_reply_to,
     author_user_id: row.author_user_id,
     author_display_name: row.author_display_name,
@@ -240,6 +248,7 @@ export async function createAdminAnnouncement(
     student_id?: string;
     teacher_id?: string;
     min_days_overdue?: unknown;
+    group_id?: string;
     in_reply_to?: string;
   },
 ): Promise<
@@ -266,12 +275,14 @@ export async function createAdminAnnouncement(
     'all_teachers',
     'teacher',
     'fee_overdue',
+    'custom_group',
   ];
   if (!validAudiences.includes(audience)) {
     return { ok: false, code: 'UNPROCESSABLE' };
   }
 
   let segmentFilters: FeeOverdueFilters = input;
+  let correctedGroup: AdminAnnouncementRecord | null = null;
   if (input.in_reply_to) {
     const original = await getAdminAnnouncement(kv, input.in_reply_to);
     if (!original) return { ok: false, code: 'UNPROCESSABLE' };
@@ -280,12 +291,20 @@ export async function createAdminAnnouncement(
       if (audience !== original.audience) return { ok: false, code: 'UNPROCESSABLE' };
       segmentFilters = original;
     }
+    // F23 — a correction goes to whoever got the original, even if the group has changed since.
+    if (audience === 'custom_group' || original.audience === 'custom_group') {
+      if (audience !== original.audience) return { ok: false, code: 'UNPROCESSABLE' };
+      correctedGroup = original;
+    }
   }
 
   const teacherAudience = audience === 'all_teachers' || audience === 'teacher';
   let delivered_count = 0;
   let skipped_count = 0;
-  let segment: { min_days_overdue: number; segment_student_ids: string[] } | null = null;
+  let segment: Pick<
+    AdminAnnouncementRecord,
+    'min_days_overdue' | 'group_id' | 'group_name' | 'segment_student_ids'
+  > | null = null;
 
   if (audience === 'fee_overdue') {
     const resolved = await studentsWithOverdueFees(kv, segmentFilters);
@@ -297,6 +316,22 @@ export async function createAdminAnnouncement(
     segment = {
       min_days_overdue: resolved.minDays,
       segment_student_ids: resolved.students.map((s) => s.id),
+    };
+  } else if (audience === 'custom_group') {
+    const group = correctedGroup || !input.group_id ? null : await getCustomGroup(kv, input.group_id);
+    if (!correctedGroup && !group) return { ok: false, code: 'UNPROCESSABLE' };
+    const students = await studentsByIds(
+      kv,
+      correctedGroup?.segment_student_ids ?? group?.student_ids ?? [],
+    );
+    if (students.length === 0) return { ok: false, code: 'NO_MATCHING_STUDENTS' };
+    const counts = await deliveryCountsForStudents(kv, students);
+    delivered_count = counts.delivered;
+    skipped_count = counts.skipped;
+    segment = {
+      group_id: correctedGroup?.group_id ?? group?.id,
+      group_name: correctedGroup?.group_name ?? group?.name,
+      segment_student_ids: students.map((s) => s.id),
     };
   } else if (teacherAudience) {
     const resolvedTeachers = await teachersForAudience(kv, {
@@ -327,12 +362,12 @@ export async function createAdminAnnouncement(
     author_user_id: input.userId,
     author_display_name: author?.display_name ?? 'Admin',
     audience,
-    class_id: segment
+    class_id: audience === 'fee_overdue'
       ? segmentFilters.class_id || null
       : audience === 'class' || audience === 'division'
         ? (input.class_id ?? null)
         : null,
-    division_id: segment
+    division_id: audience === 'fee_overdue'
       ? segmentFilters.division_id || null
       : audience === 'division'
         ? (input.division_id ?? null)
@@ -413,11 +448,11 @@ export async function listVisibleAdminAnnouncements(
     loadIds(kv, `${P.student}${student.id}`),
     loadIds(kv, P.segment),
   ]);
-  // F25 — the snapshot decides, so a reminder stays visible after the fee is paid.
-  const reminders = segment.filter((row) => row.segment_student_ids?.includes(student.id));
+  // The snapshot decides, so a notice stays visible after the fee is paid (F25) or the group changes (F23).
+  const snapshots = segment.filter((row) => row.segment_student_ids?.includes(student.id));
   const seen = new Set<string>();
   const merged: AdminAnnouncementRecord[] = [];
-  for (const row of [...school, ...klass, ...division, ...targeted, ...reminders]) {
+  for (const row of [...school, ...klass, ...division, ...targeted, ...snapshots]) {
     if (seen.has(row.id)) continue;
     seen.add(row.id);
     merged.push(row);

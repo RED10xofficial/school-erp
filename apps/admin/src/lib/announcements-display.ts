@@ -3,6 +3,7 @@ import type { ClassWithDivisions, StudentAdmin, Teacher } from './roster-api';
 
 export type AnnounceComposePreset = {
   audience?: AdminAudience;
+  groupId?: string;
   title?: string;
   body?: string;
 };
@@ -29,6 +30,9 @@ export function audienceScopeLabel(
   if (row.audience === 'teacher') {
     const teacher = teachers.find((item) => item.id === row.teacher_id);
     return teacher ? teacher.display_name : row.teacher_id ?? '—';
+  }
+  if (row.audience === 'custom_group') {
+    return t('admin.announce.scope.group', { name: row.group_name ?? '—' });
   }
   const cls = classes.find((c) => c.id === row.class_id);
   if (row.audience === 'fee_overdue') {

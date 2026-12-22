@@ -20,7 +20,8 @@ export type AdminAudience =
   | 'student'
   | 'all_teachers'
   | 'teacher'
-  | 'fee_overdue';
+  | 'fee_overdue'
+  | 'custom_group';
 
 export type AdminAnnouncementSummary = {
   id: string;
@@ -33,6 +34,9 @@ export type AdminAnnouncementSummary = {
   student_id: string | null;
   teacher_id: string | null;
   min_days_overdue: number | null;
+  group_id: string | null;
+  /** The group's name when this was published; the group may since be renamed or deleted. */
+  group_name: string | null;
   in_reply_to: string | null;
   author_user_id: string;
   author_display_name?: string;
@@ -52,6 +56,7 @@ export type CreateAdminAnnouncementRequest = {
   student_id?: string;
   teacher_id?: string;
   min_days_overdue?: number;
+  group_id?: string;
   in_reply_to?: string;
 };
 

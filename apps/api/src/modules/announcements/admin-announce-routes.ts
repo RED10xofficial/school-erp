@@ -46,6 +46,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     student_id?: string;
     teacher_id?: string;
     min_days_overdue?: number;
+    group_id?: string;
     in_reply_to?: string;
   };
   try {
@@ -65,6 +66,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     student_id: body.student_id,
     teacher_id: body.teacher_id,
     min_days_overdue: body.min_days_overdue,
+    group_id: body.group_id,
     in_reply_to: body.in_reply_to,
   });
 
@@ -76,7 +78,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
       meta: { reason: result.code },
     });
     if (result.code === 'NO_MATCHING_STUDENTS') {
-      return c.json(err('NO_MATCHING_STUDENTS', 'No students with overdue fees match these filters'), 422);
+      return c.json(err('NO_MATCHING_STUDENTS', 'No students match this audience'), 422);
     }
     return c.json(err('VALIDATION_ERROR', 'Invalid announcement'), 422);
   }

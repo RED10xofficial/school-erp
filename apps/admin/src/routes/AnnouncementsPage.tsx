@@ -7,6 +7,7 @@ import { ErrorState } from '../components/ErrorState';
 import { PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
 import type { MeUser } from '../lib/auth-api';
 import { announcementsApi, type AdminAnnouncementSummary } from '../lib/announcements-api';
+import { announcementGroupsApi, type AnnouncementGroup } from '../lib/announcement-groups-api';
 import {
   audienceScopeLabel,
   summarizeAnnouncements,
@@ -15,11 +16,12 @@ import {
 import { matchesTableSearch } from '../lib/table-search';
 import { rosterApi, type ClassWithDivisions, type StudentAdmin, type Teacher } from '../lib/roster-api';
 import { AnnouncementsComposePanel } from './AnnouncementsComposePanel';
+import { AnnouncementsGroupsTab } from './AnnouncementsGroupsTab';
 import { AnnouncementsHistoryTab } from './AnnouncementsHistoryTab';
 import { AnnouncementsOverviewTab } from './AnnouncementsOverviewTab';
 
 type AnnouncementsPageProps = { user: MeUser; onLogout: () => void };
-type AnnounceTab = 'overview' | 'history';
+type AnnounceTab = 'overview' | 'history' | 'groups';
 
 const LIST_LIMIT = 50;
 
@@ -43,6 +45,8 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
   const [classes, setClasses] = useState<ClassWithDivisions[]>([]);
   const [students, setStudents] = useState<StudentAdmin[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [groups, setGroups] = useState<AnnouncementGroup[] | null>(null);
+  const [groupsFailed, setGroupsFailed] = useState(false);
   const [search, setSearch] = useState('');
 
   const filteredItems = useMemo(
@@ -80,8 +84,15 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
     setLoadingMore(false);
   }, [t]);
 
+  const loadGroups = useCallback(async () => {
+    const res = await announcementGroupsApi.list().catch(() => null);
+    setGroupsFailed(!res?.ok);
+    if (res?.ok) setGroups(res.body.items);
+  }, []);
+
   useEffect(() => {
     void loadPage();
+    void loadGroups();
     void rosterApi.listClasses().then((res) => {
       if (res.ok) setClasses(res.body.items);
     });
@@ -91,7 +102,7 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
     void rosterApi.listTeachers().then((res) => {
       if (res.ok) setTeachers(res.body.items);
     });
-  }, [loadPage]);
+  }, [loadGroups, loadPage]);
 
   // Forget the preset once used, so a page refresh does not open the panel again.
   useEffect(() => {
@@ -139,7 +150,7 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
             aria-label={t('admin.announce.tab.label')}
             className="flex gap-1"
           >
-            {(['overview', 'history'] as const).map((value) => {
+            {(['overview', 'history', 'groups'] as const).map((value) => {
               const selected = tab === value;
               return (
                 <button
@@ -179,6 +190,15 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
               onCompose={openCompose}
               onViewHistory={() => setTab('history')}
             />
+          ) : tab === 'groups' ? (
+            <AnnouncementsGroupsTab
+              groups={groups}
+              loadFailed={groupsFailed}
+              classes={classes}
+              students={students}
+              onReload={() => void loadGroups()}
+              onAnnounce={(group) => openCompose({ audience: 'custom_group', groupId: group.id })}
+            />
           ) : (
             <AnnouncementsHistoryTab
               items={items}
@@ -204,6 +224,7 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
           classes={classes}
           students={students}
           teachers={teachers}
+          groups={groups ?? []}
           inReplyTo={correctTarget}
           preset={composePreset}
           onClose={closeCompose}

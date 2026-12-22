@@ -85,6 +85,7 @@ import {
   postAdminAnnouncementRoute,
   requireAdminAnnounceCreate,
 } from './modules/announcements/admin-announce-routes';
+import { registerCustomGroupRoutes } from './modules/announcements/custom-group-routes';
 import {
   getLinkedContactAnnouncementsRoute,
   getTeacherAnnouncementInboxRoute,
@@ -381,6 +382,7 @@ app.get(
   getLinkedContactMarkDetailRoute,
 );
 
+registerCustomGroupRoutes(app);
 registerLeaveRoutes(app);
 registerCalendarRoutes(app);
 registerServicesRoutes(app);

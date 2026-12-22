@@ -14,9 +14,11 @@ import {
   type AdminAudience,
   type FeeOverduePreview,
 } from '../lib/announcements-api';
+import type { AnnouncementGroup } from '../lib/announcement-groups-api';
 import type { AnnounceComposePreset } from '../lib/announcements-display';
 import { apiErrorMessage, type ClassWithDivisions, type StudentAdmin, type Teacher } from '../lib/roster-api';
 import { useValidatedForm } from '../hooks/useValidatedForm';
+import { AnnouncementGroupField } from './AnnouncementGroupField';
 
 const AUDIENCES: AdminAudience[] = [
   'school',
@@ -26,6 +28,7 @@ const AUDIENCES: AdminAudience[] = [
   'all_teachers',
   'teacher',
   'fee_overdue',
+  'custom_group',
 ];
 
 const MIN_DAYS_MAX = 3650;
@@ -35,6 +38,7 @@ type AnnouncementsComposePanelProps = {
   classes: ClassWithDivisions[];
   students: StudentAdmin[];
   teachers: Teacher[];
+  groups: AnnouncementGroup[];
   inReplyTo: AdminAnnouncementSummary | null;
   preset?: AnnounceComposePreset | null;
   onClose: () => void;
@@ -45,6 +49,7 @@ export function AnnouncementsComposePanel({
   classes,
   students,
   teachers,
+  groups,
   inReplyTo,
   preset,
   onClose,
@@ -59,6 +64,7 @@ export function AnnouncementsComposePanel({
   const [divisionId, setDivisionId] = useState(inReplyTo?.division_id ?? '');
   const [studentId, setStudentId] = useState(inReplyTo?.student_id ?? '');
   const [teacherId, setTeacherId] = useState(inReplyTo?.teacher_id ?? '');
+  const [groupId, setGroupId] = useState(preset?.groupId ?? '');
   const [title, setTitle] = useState(
     inReplyTo ? t('admin.announce.correctionTitle', { title: inReplyTo.title }) : preset?.title ?? '',
   );
@@ -127,6 +133,9 @@ export function AnnouncementsComposePanel({
       if (audience === 'teacher') {
         rules.push({ key: 'teacherId', value: teacherId, message: t('admin.announce.error.teacherRequired') });
       }
+      if (audience === 'custom_group') {
+        rules.push({ key: 'groupId', value: groupId, message: t('admin.announce.groups.error.required') });
+      }
     }
     if (isFeeReminder) {
       rules.push({
@@ -149,6 +158,7 @@ export function AnnouncementsComposePanel({
       ...(effectiveAudience === 'division' ? { division_id: inReplyTo?.division_id ?? divisionId } : {}),
       ...(effectiveAudience === 'student' ? { student_id: inReplyTo?.student_id ?? studentId } : {}),
       ...(effectiveAudience === 'teacher' ? { teacher_id: inReplyTo?.teacher_id ?? teacherId } : {}),
+      ...(effectiveAudience === 'custom_group' && !inReplyTo ? { group_id: groupId } : {}),
       ...(effectiveAudience === 'fee_overdue'
         ? {
             min_days_overdue: Number(minDays),
@@ -162,7 +172,13 @@ export function AnnouncementsComposePanel({
     setSubmitting(false);
     if (!res.ok) {
       if (res.body.error?.code === 'NO_MATCHING_STUDENTS') {
-        validation.setFormError(t('admin.announce.feeOverdue.none'));
+        validation.setFormError(
+          t(
+            effectiveAudience === 'custom_group'
+              ? 'admin.announce.groups.noStudentsLeft'
+              : 'admin.announce.feeOverdue.none',
+          ),
+        );
         return;
       }
       const fallback =
@@ -216,21 +232,41 @@ export function AnnouncementsComposePanel({
                 setDivisionId('');
                 setStudentId('');
                 setTeacherId('');
+                setGroupId('');
                 validation.clearField('classId');
                 validation.clearField('divisionId');
                 validation.clearField('studentId');
                 validation.clearField('teacherId');
                 validation.clearField('minDays');
+                validation.clearField('groupId');
                 validation.clearFormError();
               }}
               options={AUDIENCES.map((value) => ({
                 value,
-                disabled: value === 'fee_overdue' && feesUnused,
+                disabled:
+                  (value === 'fee_overdue' && feesUnused) || (value === 'custom_group' && groups.length === 0),
                 label: t(`admin.announce.audience.${value}`),
               }))}
             />
             {feesUnused ? (
               <p className="text-sm text-muted-foreground">{t('admin.announce.feeOverdue.unavailable')}</p>
+            ) : null}
+            {groups.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('admin.announce.groups.unavailable')}</p>
+            ) : null}
+            {audience === 'custom_group' ? (
+              <AnnouncementGroupField
+                groups={groups}
+                value={groupId}
+                onChange={(value) => {
+                  setGroupId(value);
+                  validation.clearField('groupId');
+                  validation.clearFormError();
+                }}
+                error={validation.fieldError('groupId')}
+                highlighted={validation.isHighlighted('groupId')}
+                shakeKey={validation.shakeKey('groupId')}
+              />
             ) : null}
             {isFeeReminder ? (
               <>
