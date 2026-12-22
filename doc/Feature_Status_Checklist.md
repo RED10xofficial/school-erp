@@ -65,7 +65,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F25 | Smart announcement segments / fee reminders | ✅ Done | M3. Built 2026-12-22: new announcement audience "Students with overdue fees" (filter by class, division, minimum days overdue) with a count preview, and a **Send fee reminder** button on the Fees page. In-app notice only; no push/SMS and no automatic sending. API 13 tests, browser-checked in EN and ML. Demo approved 2026-12-22. |
 | F16 | AI progress assistant | ✅ Done | M4. Built 2026-12-22: school switch (off by default), primary-guardian AI consent, names removed before the AI step, admin AI helper page, parent AI helper tab with four fixed topics. **No real AI connected**: fixed-rule demo replies, refused in production. API 25 tests; admin page browser-checked; phone screen not yet seen on a device. Demo approved 2026-12-22. |
 | F24 | Admin AI copilot | ⏸ On hold | **To be reworked later; no real AI connected.** M4. Built 2026-12-22: chat page for the office, off by default. Answers four questions with counts and drafts announcements, fee reminders and calendar entries; nothing is sent until the admin approves. Requests naming a person are refused. Fixed rules stand in for AI, refused in production. No voice. API 52 tests, browser-checked in EN and ML. Not demo approved. |
-| F23 | Announcement custom groups | 📝 Deferred | Use F10 audiences meanwhile |
+| F23 | Announcement custom groups | ✅ Done | Built 2026-12-22: admin **Groups** tab on Announcements (named student lists, up to 500 students) and a "Custom group" audience with a reach count. Students only, no teacher groups. Parents never see the group name. API 9 tests, browser-checked in EN and ML. Demo approved 2026-12-22. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 ---
@@ -126,7 +126,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 
 | # | Feature | Phase | Status | F-id | Notes |
 |---|---|---|---|---|---|
-| 4.1 | Broadcast to school, grade, section, bus route, club, custom list | P1 | 🟡 Partial | F8, F10, F25 | School, class, division, one student, all teachers, one teacher, students with overdue fees. No bus route/club/custom list (F23 deferred). |
+| 4.1 | Broadcast to school, grade, section, bus route, club, custom list | P1 | 🟡 Partial | F8, F10, F23, F25 | School, class, division, one student, all teachers, one teacher, students with overdue fees, custom student list (F23). A bus route or club can be saved as a custom list by hand; neither is a built-in audience. |
 | 4.2 | Attachments (PDF, images, video links) | P1 | ⬜ Not started | — | |
 | 4.3 | Read receipts + "who hasn't read" | P1 | ⬜ Not started | — | |
 | 4.4 | Acknowledge button | P1 | ⬜ Not started | — | |
@@ -479,7 +479,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | Parent home "study hours" and activities cards | F18 | 🟡 Partial | Data is seeded only; no screen to enter it. |
 | Smart announcement segments (fee overdue) | F25 | ✅ Done | Demo approved 2026-12-22. |
 | Admin AI copilot | F24 | ⏸ On hold | Built 2026-12-22 with fixed rules; to be reworked later. Not in catalogue's AI section (which is parent/teacher-facing). |
-| Announcement custom groups | F23 | 📝 Deferred | Matches catalogue "custom list" (4.1). |
+| Announcement custom groups | F23 | ✅ Done | Demo approved 2026-12-22. Matches catalogue "custom list" (4.1). |
 
 ## Changes on 21 December 2026 (uncommitted)
 

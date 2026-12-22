@@ -643,11 +643,18 @@ features:
   - id: F23
     name: Announcement custom groups
     type: product
-    status: deferred
+    status: done
     risk: low
     milestone: M2
-    demo_approved: false
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
     notes:
+      - "2026-12-22: built — admin-only named student lists (1-500 students, unique names), custom_group announcement audience with counts preview, admin Groups tab; EN+ML; 9 API tests; browser-checked. Recipients are saved at publish, so later group edits or deletion do not change who has an announcement, and a correction goes to the original families. Group names are never sent to parents, logs or audit."
+      - "built from the ledger and catalogue 4.1: the F23 spec file is not in the repo. Students only; teacher groups not built."
+      - "demo approved 2026-12-22; feature commit c5b601e"
       - "Planned — deferred post-F10; spec gothamFiles/docs/features/F23-announcement-custom-groups.md"
       - "v1 alternative: F10 student/class/division or all_teachers audiences"
 
