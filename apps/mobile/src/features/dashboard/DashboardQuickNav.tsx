@@ -5,7 +5,7 @@ import { createThemedStyles } from '../../theme/createThemedStyles';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { fonts } from '../../theme/typography';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
-import { CalendarTabIcon, FeesTabIcon, MarksTabIcon } from '../../ui/icons/TabIcons';
+import { CalendarTabIcon, FeesTabIcon, HomeworkTabIcon } from '../../ui/icons/TabIcons';
 import { dashboardTones } from './dashboard-theme';
 
 type DashboardQuickNavProps = {
@@ -21,7 +21,7 @@ export function DashboardQuickNav({ onTimetable, onHomework, onFees }: Dashboard
   const { accent } = dashboardTones(useAppTheme());
   const items = [
     { key: 'parent.dashboard.quickNav.timetable', Icon: CalendarTabIcon, onPress: onTimetable },
-    { key: 'parent.dashboard.quickNav.homework', Icon: MarksTabIcon, onPress: onHomework },
+    { key: 'parent.dashboard.quickNav.homework', Icon: HomeworkTabIcon, onPress: onHomework },
     { key: 'parent.dashboard.quickNav.fees', Icon: FeesTabIcon, onPress: onFees },
   ];
 

@@ -22,6 +22,7 @@ const body = z
     chat: period('chat'),
     announcements: period('announcements'),
     leave: period('leave'),
+    homework: period('homework'),
     audit: period('audit'),
   })
   .strict();

@@ -62,7 +62,7 @@ describe('F18 — Parent home dashboard (AC 1–6)', () => {
     const home = readRelative('ParentHomeScreen.tsx');
     const quickNav = readRelative('DashboardQuickNav.tsx');
     expect(home).toContain('onOpenCalendar');
-    expect(home).toContain('onOpenMarks');
+    expect(home).toContain('onHomework={onOpenHomework}');
     expect(home).toContain('onOpenFees');
     expect(quickNav).toContain('parent.dashboard.quickNav.timetable');
     expect(quickNav).toContain('parent.dashboard.quickNav.homework');

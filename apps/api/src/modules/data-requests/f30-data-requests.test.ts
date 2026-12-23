@@ -171,7 +171,7 @@ describe('F30 parent data requests', () => {
     expect(status).toBe(200);
     expect(body.child).toMatchObject({ name: 'Anjali Menon', admission_no: 'DR-1', class_name: 'Class DR-1', division_name: 'A' });
     expect(body.guardian.name).toBe('Parent b');
-    expect(body.kept_months).toEqual({ chat: 24, announcements: null, leave: null });
+    expect(body.kept_months).toEqual({ chat: 24, announcements: null, leave: null, homework: null });
     expect(JSON.stringify(body)).not.toContain('Parent a');
   });
 
@@ -206,7 +206,7 @@ describe('F30 parent data requests', () => {
       student_id: fx.studentId,
       purpose: 'core',
       granted: false,
-      notice_version: '1',
+      notice_version: '2',
       language: 'en',
     });
     expect(withdrawn.body.frozen).toBe(true);

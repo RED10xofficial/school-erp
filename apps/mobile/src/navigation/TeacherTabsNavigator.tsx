@@ -6,6 +6,7 @@ import { TeacherAnnounceListScreen } from '../features/announcements/TeacherAnno
 import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanceScreen';
 import { TeacherCalendarScreen } from '../features/calendar/TeacherCalendarScreen';
 import { TeacherDashboardScreen } from '../features/dashboard/TeacherDashboardScreen';
+import { TeacherHomeworkClassesScreen } from '../features/homework/TeacherHomeworkClassesScreen';
 import { TeacherLeaveScreen } from '../features/leave/TeacherLeaveScreen';
 import { TeacherMarksAssignmentsScreen } from '../features/marks/TeacherMarksAssignmentsScreen';
 import { TeacherMoreScreen } from '../features/settings/TeacherMoreScreen';
@@ -26,6 +27,7 @@ export function TeacherTabsNavigator() {
       <Tab.Screen name="Chat" component={ChatRoute} />
       <Tab.Screen name="Calendar" component={TeacherCalendarScreen} />
       <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
+      <Tab.Screen name="Homework" component={HomeworkRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={TeacherLeaveScreen} />
       <Tab.Screen name="Settings" component={SettingsRoute} />
@@ -55,6 +57,10 @@ function ChatRoute({ navigation }: TeacherTabScreenProps<'Chat'>) {
 
 function AnnouncementsRoute({ navigation }: TeacherTabScreenProps<'Announcements'>) {
   return <TeacherAnnounceListScreen onCompose={() => navigation.navigate('AnnounceCompose')} />;
+}
+
+function HomeworkRoute({ navigation }: TeacherTabScreenProps<'Homework'>) {
+  return <TeacherHomeworkClassesScreen onOpen={(klass) => navigation.navigate('HomeworkList', { klass })} />;
 }
 
 function MarksRoute({ navigation }: TeacherTabScreenProps<'Marks'>) {

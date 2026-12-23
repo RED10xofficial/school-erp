@@ -8,9 +8,10 @@ import { purgeAdminAnnouncements } from '../announcements/admin-announce-store';
 import { purgeClassAnnouncements } from '../announcements/announce-store';
 import { appendAuditEvent } from '../auth/audit-store';
 import { purgeChatMessages } from '../chat/chat-store';
+import { purgeHomework } from '../homework/homework-store';
 import { purgeLeaveApplications } from '../leave/leave-store';
 import { OpBudget } from './expire';
-import { cleanupCutoffs, getSweepState, putSweepState, type SweepState, type SweptType } from './retention-store';
+import { cleanupCutoffs, getSweepState, NOTHING_DELETED, putSweepState, type SweepState, type SweptType } from './retention-store';
 
 /** Leaves room below the KV limit for settings, state and the audit record. */
 const OPS_PER_RUN = 800;
@@ -20,19 +21,19 @@ type PurgeResult = { deleted: number; complete: boolean };
 export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_PER_RUN): Promise<void> {
   const kv = env.KV;
   const cutoffs = await cleanupCutoffs(kv, now);
-  if (!cutoffs.announcements && !cutoffs.leave && !cutoffs.chat) return;
+  if (Object.values(cutoffs).every((cutoff) => cutoff === null)) return;
 
   const date = now.toISOString().slice(0, 10);
   const previous = await getSweepState(kv);
   const state: SweepState =
     previous?.date === date
-      ? previous
+      ? { ...previous, deleted: { ...NOTHING_DELETED, ...previous.deleted } }
       : {
           date,
           last_run_at: '',
           chat_offset: previous?.chat_offset ?? 0,
           done: [],
-          deleted: { chat: 0, announcements: 0, leave: 0 },
+          deleted: { ...NOTHING_DELETED },
         };
 
   const budget = new OpBudget(ops);
@@ -58,6 +59,7 @@ export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_
     return { deleted: admin.deleted + klass.deleted, complete: admin.complete && klass.complete };
   });
   await run('leave', (cutoff) => purgeLeaveApplications(kv, cutoff, budget));
+  await run('homework', (cutoff) => purgeHomework(kv, cutoff, budget));
   // Last, because it can use everything that is left.
   await run('chat', async (cutoff) => {
     const { deleted, next_offset } = await purgeChatMessages(kv, cutoff, budget, state.chat_offset, now);

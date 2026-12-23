@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useCurrentUser } from '../providers/SessionProvider';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { TeacherAnnounceComposeScreen } from '../features/announcements/TeacherAnnounceComposeScreen';
+import { TeacherHomeworkFormScreen } from '../features/homework/TeacherHomeworkFormScreen';
+import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
 import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPickScreen';
 import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
@@ -17,6 +19,8 @@ export function TeacherNavigator() {
     <Stack.Navigator screenOptions={stackScreenOptions} screenLayout={glassScreenLayout}>
       <Stack.Screen name="Tabs" component={TeacherTabsNavigator} />
       <Stack.Screen name="AnnounceCompose" component={AnnounceComposeRoute} />
+      <Stack.Screen name="HomeworkList" component={HomeworkListRoute} />
+      <Stack.Screen name="HomeworkForm" component={HomeworkFormRoute} />
       <Stack.Screen name="MarksExamPick" component={MarksExamPickRoute} />
       <Stack.Screen name="MarksRoster" component={MarksRosterRoute} />
       <Stack.Screen name="MarksOverview" component={MarksOverviewRoute} />
@@ -27,6 +31,22 @@ export function TeacherNavigator() {
 
 function AnnounceComposeRoute({ navigation }: TeacherStackScreenProps<'AnnounceCompose'>) {
   return <TeacherAnnounceComposeScreen onBack={navigation.goBack} onSent={navigation.goBack} />;
+}
+
+function HomeworkListRoute({ navigation, route }: TeacherStackScreenProps<'HomeworkList'>) {
+  const { klass } = route.params;
+  return (
+    <TeacherHomeworkListScreen
+      klass={klass}
+      onBack={navigation.goBack}
+      onAdd={() => navigation.navigate('HomeworkForm', { klass })}
+      onEdit={(homework) => navigation.navigate('HomeworkForm', { klass, homework })}
+    />
+  );
+}
+
+function HomeworkFormRoute({ navigation, route }: TeacherStackScreenProps<'HomeworkForm'>) {
+  return <TeacherHomeworkFormScreen {...route.params} onDone={navigation.goBack} />;
 }
 
 function MarksExamPickRoute({ navigation, route }: TeacherStackScreenProps<'MarksExamPick'>) {

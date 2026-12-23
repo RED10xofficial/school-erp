@@ -8,6 +8,7 @@ import { ParentCalendarScreen } from '../features/calendar/ParentCalendarScreen'
 import { ParentBusScreen } from '../features/bus/ParentBusScreen';
 import { ParentChatListScreen } from '../features/chat/ParentChatListScreen';
 import { ParentFeesScreen } from '../features/fees/ParentFeesScreen';
+import { ParentHomeworkScreen } from '../features/homework/ParentHomeworkScreen';
 import { ParentHomeScreen } from '../features/dashboard/ParentHomeScreen';
 import { ParentLeaveListScreen } from '../features/leave/ParentLeaveListScreen';
 import { ParentMarksScreen } from '../features/marks/ParentMarksScreen';
@@ -31,6 +32,7 @@ export function ParentTabsNavigator() {
       <Tab.Screen name="Services" component={ServicesRoute} />
       <Tab.Screen name="Attendance" component={AttendanceRoute} />
       <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
+      <Tab.Screen name="Homework" component={HomeworkRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={LeaveRoute} />
       <Tab.Screen name="Fees" component={FeesRoute} />
@@ -50,6 +52,7 @@ function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
       multiChild={multiChild}
       onOpenAttendance={() => navigation.navigate('Attendance')}
       onOpenAnnouncements={() => navigation.navigate('Announcements')}
+      onOpenHomework={() => navigation.navigate('Homework')}
       onOpenMarks={() => navigation.navigate('Marks')}
       onOpenCalendar={() => navigation.navigate('Calendar')}
       onOpenFees={() => navigation.navigate('Fees')}
@@ -109,6 +112,11 @@ function AttendanceRoute({ navigation }: ParentTabScreenProps<'Attendance'>) {
 function AnnouncementsRoute() {
   const child = useSelectedChild();
   return <ParentAnnouncementsScreen studentId={child.student_id} />;
+}
+
+function HomeworkRoute() {
+  const child = useSelectedChild();
+  return <ParentHomeworkScreen studentId={child.student_id} />;
 }
 
 function MarksRoute() {

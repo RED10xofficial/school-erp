@@ -22,6 +22,7 @@ type ParentHomeScreenProps = {
   multiChild?: boolean;
   onOpenAttendance?: () => void;
   onOpenAnnouncements?: () => void;
+  onOpenHomework?: () => void;
   onOpenMarks?: () => void;
   onOpenCalendar?: () => void;
   onOpenFees?: () => void;
@@ -35,6 +36,7 @@ export function ParentHomeScreen({
   multiChild = false,
   onOpenAttendance,
   onOpenAnnouncements,
+  onOpenHomework,
   onOpenMarks,
   onOpenCalendar,
   onOpenFees,
@@ -78,7 +80,7 @@ export function ParentHomeScreen({
               />
               <DashboardQuickNav
                 onTimetable={onOpenCalendar}
-                onHomework={onOpenMarks}
+                onHomework={onOpenHomework}
                 onFees={onOpenFees}
               />
               <DashboardMarksSection

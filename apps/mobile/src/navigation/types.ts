@@ -3,6 +3,7 @@ import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigat
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { ChatThread } from '../api/chat';
+import type { HomeworkClass, TeacherHomework } from '../api/homework';
 import type { LeaveApplication } from '../api/leave';
 import type { TeacherMarksAssignmentSummary } from '../api/marks';
 
@@ -21,6 +22,7 @@ export type ParentTabParamList = {
   Services: undefined;
   Attendance: undefined;
   Announcements: undefined;
+  Homework: undefined;
   Marks: undefined;
   Leave: undefined;
   Fees: undefined;
@@ -48,6 +50,7 @@ export type TeacherTabParamList = {
   Chat: undefined;
   Calendar: undefined;
   Announcements: undefined;
+  Homework: undefined;
   Marks: undefined;
   Leave: undefined;
   Settings: undefined;
@@ -56,6 +59,8 @@ export type TeacherTabParamList = {
 export type TeacherStackParamList = {
   Tabs: NavigatorScreenParams<TeacherTabParamList> | undefined;
   AnnounceCompose: undefined;
+  HomeworkList: { klass: HomeworkClass };
+  HomeworkForm: { klass: HomeworkClass; homework?: TeacherHomework };
   MarksExamPick: { assignment: TeacherMarksAssignmentSummary };
   /** `definedExamId: null` = ad-hoc entry (F20). */
   MarksRoster: {

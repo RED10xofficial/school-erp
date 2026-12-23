@@ -34,7 +34,7 @@ export type ConsentLogEntry = {
 
 export type PrivacyContact = { name: string; email: string; phone: string };
 
-export type RetentionType = 'chat' | 'announcements' | 'leave' | 'audit';
+export type RetentionType = 'chat' | 'announcements' | 'leave' | 'homework' | 'audit';
 /** Months; null keeps the data until the office chooses a period. */
 export type RetentionPeriods = Record<RetentionType, number | null>;
 
