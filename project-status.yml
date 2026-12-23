@@ -640,6 +640,25 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F32
+    name: Phone notifications
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-23: built with a stand-in sender — parents are alerted when their child is marked absent today (or that is corrected), when their bus is delayed, not running or back to normal, and when the office updates their data request. NO ALERT REACHES A REAL PHONE YET: that needs an Expo project with Apple and Google push credentials, and a sender added in apps/api/src/modules/push/sender.ts."
+      - "New F-id covering catalogue 3.6 and the push part of 9.3, 14.7 and 2.10; there was no spec file."
+      - "Alerts never name the child, the route or the reason. Paused, restricted and removed guardians get none; alerts stop on sign-out, and phone registrations are deleted with an erased guardian. Parents turn each kind on or off in Settings."
+      - "9 API tests and mobile UI tests. Checked in the iOS simulator: permission, registration, English and Malayalam alerts, a tap opening the right child and screen, switching a kind off, and sign-out. The alerts were shown with Apple's simulator tool, not sent."
+      - "Also changed: the parent app now remembers the chosen language after a restart, so alerts keep it."
+      - "Limits: refused in production until a real sender exists; not tried on Android, a real phone or Cloudflare; no delivery record for the office; chat, announcements and fees send no alerts; name the push service in the privacy notice before go-live."
+
   - id: F31
     name: Erasing a child's records
     type: product

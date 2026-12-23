@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F31) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F32) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,15 +25,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 32 |
 | 🟡 Partial | 40 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 5 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 146 |
+| ⬜ Not started | 145 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 34% of catalogue items are fully or partly built (32 done + 40 partial + 4 in progress + 5 on hold).
+About 34% of catalogue items are fully or partly built (32 done + 40 partial + 5 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Timetable, homework, PTM, documents, health, driver app and most P2/P3 items are not started.
 
@@ -71,6 +71,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F29 | Data retention settings | ✅ Done | Built 2026-12-23: the office sets how long chat, announcements, leave applications and activity records are kept; expired data is deleted at night. Demo approved 2026-12-23. |
 | F30 | Parent data requests | ✅ Done | Built 2026-12-23: parents see the data held about their child and send correction, erasure or complaint requests, even while access is paused; the office answers them on the admin **Privacy** page. Erasing the records came with F31. Demo approved 2026-12-23. |
 | F31 | Erasing a child's records | ✅ Done | Built 2026-12-23: from a parent's erasure request the office sees what is deleted and kept, then plans the erasure; it runs at night after a 7-day wait and can be stopped until then. The list of kept records needs the school's agreement. Demo approved 2026-12-23. |
+| F32 | Phone notifications | 🔄 In progress | Built 2026-12-23 with a stand-in sender: absence, bus and data request alerts without the child's name, with a switch for each kind. Nothing reaches a real phone until an Expo project and Apple/Google push credentials exist. Awaiting demo approval. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -184,7 +185,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 2.7 | F30 | Correction requests | ✅ Done | Sent from the app; the office corrects the record and replies. Demo approved 2026-12-23. |
 | 2.8 | F30, F31 | Erasure request when child leaves | ✅ Done | Primary guardian asks; the office erases the records after a 7-day wait, keeping the register, attendance, marks and fees. Demo approved 2026-12-23. |
 | 2.9 | — | Nominee for parent's data | ⬜ Not started |  |
-| 2.10 | F30 | Grievance / data request tracker | ✅ Done | Office list with due dates, status and replies; no notifications. Demo approved 2026-12-23. |
+| 2.10 | F30 | Grievance / data request tracker | ✅ Done | Office list with due dates, status and replies; phone alert on a reply built with F32 (stand-in sender). Demo approved 2026-12-23. |
 | 2.11 | — | Per-event photo consent | ⬜ Not started |  |
 | 2.12 | F4, F6, F7, F9 | Audit log of who viewed/changed which record | 🟡 Partial | Audit records for roster, attendance, marks and chat changes; since 2026-12-21 also account deactivations and password resets. No admin screen to view them; record *views* not logged; records expire after 90 days. |
 | 2.13 | F29 | Retention settings per data type | ✅ Done | Chat, announcements, leave applications and activity log; set on the admin Privacy page, deleted at night. Student records, attendance, marks and fees are not covered. |
@@ -194,7 +195,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 3.3 | F21 | Unified notification inbox with filters | 🟡 Partial | Announcements only (search + All/General/Marks filter, F21 done). Fees, transport and other alerts are not in it. |
 | 3.4 | — | Priority levels (emergency with sound/SMS) | ⬜ Not started |  |
 | 3.5 | — | Quiet hours | ⬜ Not started |  |
-| 3.6 | — | Notification preferences per category | ⬜ Not started |  |
+| 3.6 | F32 | Notification preferences per category | 🔄 In progress | Parents turn absence, bus and data request alerts on or off in Settings. Built 2026-12-23, awaiting demo approval. |
 | 3.7 | — | SMS fallback | ⬜ Not started |  |
 | 3.8 | — | WhatsApp channel (opt-in) | ⬜ Not started |  |
 | 4.1 | F8, F10, F23, F25 | Broadcast to school, grade, section, bus route, club, custom list | 🟡 Partial | School, class, division, one student, all teachers, one teacher, students with overdue fees, custom student list (F23). A bus route or club can be saved as a custom list by hand; neither is a built-in audience. |
@@ -242,7 +243,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 8.6 | — | Parent attendance at PTM | ⬜ Not started |  |
 | 9.1 | F6 | Daily attendance by class teacher | ✅ Done | Tap list; corrections logged. |
 | 9.2 | — | Period-wise attendance | ⬜ Not started |  |
-| 9.3 | F6 | Automatic "absent today" alert | 🟡 Partial | Re-notify is queued, but no push/SMS is actually sent. |
+| 9.3 | F6 | Automatic "absent today" alert | 🟡 Partial | Alert built with F32 (once per absence, plus corrections), but only a stand-in sender: nothing reaches a real phone until push credentials exist. No SMS. |
 | 9.4 | — | Late-arrival marking and alert | ⬜ Not started |  |
 | 9.5 | F19 | Monthly percentage and calendar view | ✅ Done | Present / leave / absent / not marked. |
 | 9.6 | — | Low-attendance warning | ⬜ Not started |  |
@@ -298,7 +299,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 14.4 | — | ETA / "bus 2 stops away" alert | ⚠️ Differs | Needs GPS. |
 | 14.5 | — | Boarding/drop confirmation by attendant | ⬜ Not started |  |
 | 14.6 | — | "Child not boarded" alert | ⬜ Not started |  |
-| 14.7 | F15 | Delay / breakdown / replacement bus alert | 🟡 Partial | Office sets a route status (delayed / not running) with a note; parents see it on the Bus tab. No push alert. |
+| 14.7 | F15 | Delay / breakdown / replacement bus alert | 🟡 Partial | Office sets a route status (delayed / not running) with a note; parents see it on the Bus tab. Phone alert built with F32, with a stand-in sender only. |
 | 14.8 | — | Admin live map; overspeed/deviation/SOS | ⚠️ Differs | Needs GPS. |
 | 14.9 | — | Driver SOS button | ⬜ Not started |  |
 | 14.10 | F15 | Route, stop and pickup-time management | ✅ Done | Admin Bus page: routes, ordered stops, pickup and drop times, turn routes off. |

@@ -47,6 +47,10 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
 
+## Awaiting demo approval
+
+- [ ] **F32** Phone notifications (catalogue 3.6, push part of 9.3, 14.7, 2.10) — built 2026-12-23 with a stand-in sender; real phones need an Expo project and Apple/Google push credentials
+
 ## Out of scope
 
 - [ ] ~~**F22** Mobile liquid-glass layout redesign~~ — dropped 2026-08-05 (design change ≠ product feature)

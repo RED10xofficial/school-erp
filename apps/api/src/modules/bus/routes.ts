@@ -5,6 +5,7 @@ import { appendAuditEvent } from '../auth/audit-store';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
+import { afterResponse, notifyBusStatus } from '../push/notify';
 import {
   addStop,
   adminRequestsView,
@@ -16,6 +17,7 @@ import {
   createRoute,
   decideRequest,
   endStudentTransport,
+  getRoute,
   parentBusView,
   parentRouteOptions,
   removeStop,
@@ -94,10 +96,12 @@ async function patchRoute(c: Ctx) {
   const body = await readBody(c);
   if (!body) return invalidJson(c, 'route_update');
   const routeId = c.req.param('routeId') ?? '';
+  const before = await getRoute(c.env.KV, routeId);
   const result = await updateRoute(c.env.KV, routeId, body);
   if (!result.ok) return fail(c, 'route_update', result.code, result.message ?? 'Route not found');
   await audit(c, 'route_update', { route_id: routeId, fields: Object.keys(body).join(',') });
   logFeatureSuccess(c, FEATURE, 'route_update', { route_id: routeId });
+  if (before) await afterResponse(c, notifyBusStatus(c.env, before, result.route));
   return c.json(routeView(result.route));
 }
 

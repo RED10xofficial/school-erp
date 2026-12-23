@@ -1,4 +1,5 @@
 import { revokeAllSessionsForUser } from '../auth/session-store';
+import { deletePushUser } from '../push/device-store';
 import {
   createAuthUser,
   deleteAuthUser,
@@ -991,6 +992,7 @@ export async function guardianErasures(kv: KVNamespace, studentId: string): Prom
 /** Deletes a guardian's login, email and phone. The name stays: the register and consents refer to it. */
 export async function eraseGuardian(kv: KVNamespace, { contact, outcome }: GuardianErasure): Promise<void> {
   if (outcome === 'kept') return;
+  await deletePushUser(kv, contact.user_id);
   if (outcome === 'staff') await removeUserRole(kv, contact.user_id, 'LinkedContact');
   else {
     await revokeAllSessionsForUser(kv, contact.user_id);

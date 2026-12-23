@@ -7,6 +7,7 @@ import { rateLimit } from '../../middleware/rate-limit';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
+import { afterResponse, notifyDataRequest } from '../push/notify';
 import { erasurePreview, scheduleErasure, stopErasure } from './erasure';
 import {
   adminRequestsView,
@@ -116,6 +117,7 @@ async function answerRequest(c: Ctx) {
   const result = await answerDataRequest(c.env.KV, c.get('userId'), id, body.outcome, body.reply);
   if (!result.ok) return fail(c, 'answer', result.code);
   await audit(c, 'answer', result.request);
+  await afterResponse(c, notifyDataRequest(c.env, result.request));
   const { status, reply, closed_at } = result.request;
   return c.json({ status, reply, closed_at });
 }
@@ -133,6 +135,7 @@ async function postErasure(c: Ctx) {
   const result = await scheduleErasure(c.env.KV, c.get('userId'), c.req.param('requestId') ?? '', body.reply);
   if (!result.ok) return fail(c, 'schedule_erasure', result.code);
   await audit(c, 'schedule_erasure', result.request);
+  await afterResponse(c, notifyDataRequest(c.env, result.request));
   return c.json({ erase_on: result.request.erasure!.erase_on }, 201);
 }
 
@@ -140,6 +143,7 @@ async function deleteErasure(c: Ctx) {
   const result = await stopErasure(c.env.KV, c.req.param('requestId') ?? '');
   if (!result.ok) return fail(c, 'stop_erasure', result.code);
   await audit(c, 'stop_erasure', result.request);
+  await afterResponse(c, notifyDataRequest(c.env, result.request));
   return c.json({ status: result.request.status });
 }
 

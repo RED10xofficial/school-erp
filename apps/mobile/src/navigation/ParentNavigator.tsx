@@ -1,3 +1,4 @@
+import { useContext, useEffect, type ReactNode } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { invalidateParentData } from '../api/query-client';
@@ -7,6 +8,8 @@ import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { ChildPickerSheet } from '../features/children/ChildPickerSheet';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
+import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
+import { TappedAlertContext, usePushRegistration, usePushTaps } from '../features/notifications/usePush';
 import { DataRequestFormScreen } from '../features/privacy/DataRequestFormScreen';
 import { DataRequestsScreen } from '../features/privacy/DataRequestsScreen';
 import { MyDataScreen } from '../features/privacy/MyDataScreen';
@@ -23,10 +26,16 @@ const Stack = createNativeStackNavigator<ParentStackParamList>();
 export function ParentNavigator() {
   return (
     <ActiveChildProvider>
-      <ParentStack />
+      <TappedAlerts>
+        <ParentStack />
+      </TappedAlerts>
       <ChildPicker />
     </ActiveChildProvider>
   );
+}
+
+function TappedAlerts({ children }: { children: ReactNode }) {
+  return <TappedAlertContext.Provider value={usePushTaps()}>{children}</TappedAlertContext.Provider>;
 }
 
 function ParentStack() {
@@ -45,10 +54,11 @@ function ParentStack() {
         <Stack.Screen name="PrivacyNotice" component={PrivacyNoticeRoute} options={{ animation: 'fade' }} />
       ) : (
         <>
-          <Stack.Screen name="Tabs" component={ParentTabsNavigator} />
+          <Stack.Screen name="Tabs" component={TabsRoute} />
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
           <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
+          <Stack.Screen name="Notifications" component={NotificationsRoute} />
           <Stack.Screen name="MyData" component={MyDataRoute} />
         </>
       )}
@@ -82,6 +92,27 @@ function ChildSelectRoute({ navigation }: ParentStackScreenProps<'ChildSelect'>)
       onLogout={() => void signOut()}
     />
   );
+}
+
+/** Alerts start here, once a child is chosen and the privacy notice is settled. */
+function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
+  usePushRegistration();
+  const { screen, clear } = useContext(TappedAlertContext);
+  useEffect(() => {
+    if (!screen) return;
+    // Next tick: a move made while these screens are first mounting is lost.
+    const timer = setTimeout(() => {
+      clear();
+      if (screen === 'requests') navigation.navigate('DataRequests');
+      else navigation.popTo('Tabs', { screen: screen === 'bus' ? 'Bus' : 'Attendance' });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [screen, clear, navigation]);
+  return <ParentTabsNavigator />;
+}
+
+function NotificationsRoute({ navigation }: ParentStackScreenProps<'Notifications'>) {
+  return <NotificationsScreen onBack={navigation.goBack} />;
 }
 
 function PrivacyNoticeRoute() {

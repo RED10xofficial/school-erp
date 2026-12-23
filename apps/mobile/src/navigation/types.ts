@@ -33,6 +33,7 @@ export type ParentStackParamList = {
   ChildSelect: undefined;
   PrivacyNotice: undefined;
   Privacy: undefined;
+  Notifications: undefined;
   MyData: undefined;
   DataRequests: undefined;
   DataRequestNew: undefined;

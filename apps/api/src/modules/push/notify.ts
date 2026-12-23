@@ -1,0 +1,173 @@
+/**
+ * F32 — alerts to parents' phones. Anyone can read a lock screen, so the text never holds the
+ * child's name, a route, a reason or what the school wrote.
+ */
+import type { Context } from 'hono';
+
+import type { Env } from '../../env';
+import { logJson } from '../../middleware/logger';
+import { getSession } from '../auth/session-store';
+import { listActiveEnrolments, type BusRoute } from '../bus/bus-store';
+import { todayIst } from '../fees/fees-store';
+import { getLinkedContact, getStudent, linksForStudent } from '../roster/roster-store';
+import { getPushUser, type AlertKind, type PushLanguage } from './device-store';
+import { pushSender, type PushMessage } from './sender';
+
+const TEXTS = {
+  absent: {
+    kind: 'attendance',
+    en: ['Attendance', 'Your child was marked absent today. Open the app for details.'],
+    ml: ['ഹാജർ', 'നിങ്ങളുടെ കുട്ടി ഇന്ന് ഹാജരില്ല എന്ന് രേഖപ്പെടുത്തി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  attendance_changed: {
+    kind: 'attendance',
+    en: ['Attendance corrected', "Your child is no longer marked absent today. Open the app for details."],
+    ml: ['ഹാജർ തിരുത്തി', 'നിങ്ങളുടെ കുട്ടി ഇന്ന് ഹാജരില്ല എന്ന രേഖപ്പെടുത്തൽ മാറ്റി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  bus_delayed: {
+    kind: 'bus',
+    en: ['School bus', "Your child's bus is delayed. Open the app for details."],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് വൈകും. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  bus_not_running: {
+    kind: 'bus',
+    en: ['School bus', "Your child's bus is not running. Open the app for details."],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് ഓടുന്നില്ല. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  bus_normal: {
+    kind: 'bus',
+    en: ['School bus', "Your child's bus is running normally again."],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് വീണ്ടും സാധാരണ പോലെ ഓടുന്നു.'],
+  },
+  request_updated: {
+    kind: 'requests',
+    en: ['Data request', 'The school has updated your data request. Open the app to read it.'],
+    ml: ['വിവരങ്ങളെക്കുറിച്ചുള്ള അപേക്ഷ', 'നിങ്ങളുടെ അപേക്ഷയിൽ സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
+} satisfies Record<string, { kind: AlertKind } & Record<PushLanguage, [title: string, body: string]>>;
+
+type Alert = keyof typeof TEXTS;
+
+/** Children handled together. Small, so a run that hits a KV limit has already sent the earlier ones. */
+const CHUNK = 20;
+
+/** Users who may be told about this child now: never a paused, restricted or removed guardian. */
+async function guardianUserIds(kv: KVNamespace, studentId: string, onlyContactId?: string): Promise<string[]> {
+  const student = await getStudent(kv, studentId);
+  if (!student || student.frozen || student.status !== 'active') return [];
+  const links = (await linksForStudent(kv, studentId)).filter(
+    (l) =>
+      l.status !== 'revoked' &&
+      l.status !== 'frozen' &&
+      !l.is_restricted &&
+      (!onlyContactId || l.linked_contact_id === onlyContactId),
+  );
+  const contacts = await Promise.all(links.map((l) => getLinkedContact(kv, l.linked_contact_id)));
+  return contacts.flatMap((c) => (c?.status === 'active' ? [c.user_id] : []));
+}
+
+async function messagesFor(kv: KVNamespace, userId: string, studentId: string, alert: Alert): Promise<PushMessage[]> {
+  const text = TEXTS[alert];
+  const { devices, preferences } = await getPushUser(kv, userId);
+  if (!preferences[text.kind]) return [];
+  const live = await Promise.all(
+    devices.map(async (d) => ((await getSession(kv, d.session_id))?.userId === userId ? d : null)),
+  );
+  return live.flatMap((d) => {
+    if (!d) return [];
+    const [title, body] = text[d.language];
+    return [{ to: d.token, title, body, data: { screen: text.kind, student_id: studentId } }];
+  });
+}
+
+async function sendAlert(
+  env: Env,
+  alert: Alert,
+  studentIds: string[],
+  { onlyContactId, oncePerUser = false }: { onlyContactId?: string; oncePerUser?: boolean } = {},
+): Promise<void> {
+  const sender = pushSender(env);
+  if (!sender) return;
+  const told = new Set<string>();
+  let sent = 0;
+  for (let i = 0; i < studentIds.length; i += CHUNK) {
+    const chunk = studentIds.slice(i, i + CHUNK);
+    const guardians = await Promise.all(
+      chunk.map(async (studentId) => ({
+        studentId,
+        userIds: await guardianUserIds(env.KV, studentId, onlyContactId),
+      })),
+    );
+    const targets = guardians.flatMap(({ studentId, userIds }) => userIds.map((userId) => ({ userId, studentId })));
+    const due = targets.filter(({ userId }) => {
+      if (!oncePerUser) return true;
+      if (told.has(userId)) return false;
+      told.add(userId);
+      return true;
+    });
+    const messages = (await Promise.all(due.map((d) => messagesFor(env.KV, d.userId, d.studentId, alert)))).flat();
+    if (messages.length > 0) await sender.send(messages);
+    sent += messages.length;
+  }
+  logJson('INFO', 'push alert', { alert, sender: sender.name, children: studentIds.length, sent });
+}
+
+const ABSENT_TTL_S = 60 * 60 * 24 * 2;
+
+/** Today only, and once per absence: saving the register again does not repeat the alert. */
+export async function notifyAttendance(
+  env: Env,
+  date: string,
+  marks: { student_id: string; status: string }[],
+): Promise<void> {
+  if (!pushSender(env) || date !== todayIst()) return;
+  const key = (studentId: string) => `push:absent:${studentId}:${date}`;
+  const told = await Promise.all(marks.map((m) => env.KV.get(key(m.student_id))));
+  const absent = marks.filter((m, i) => m.status === 'absent' && !told[i]).map((m) => m.student_id);
+  const changed = marks.filter((m, i) => m.status !== 'absent' && told[i]).map((m) => m.student_id);
+  if (absent.length > 0) {
+    await sendAlert(env, 'absent', absent);
+    await Promise.all(absent.map((id) => env.KV.put(key(id), '1', { expirationTtl: ABSENT_TTL_S })));
+  }
+  if (changed.length > 0) {
+    await sendAlert(env, 'attendance_changed', changed);
+    await Promise.all(changed.map((id) => env.KV.delete(key(id))));
+  }
+}
+
+/** When the status changes, or the office writes a new note about a bus that is still not normal. */
+export async function notifyBusStatus(env: Env, before: BusRoute, after: BusRoute): Promise<void> {
+  const status = after.service_status;
+  const newNote = status !== 'normal' && after.status_note !== before.status_note;
+  if (!pushSender(env) || (status === before.service_status && !newNote)) return;
+  const riders = (await listActiveEnrolments(env.KV)).filter((e) => e.route_id === after.id);
+  await sendAlert(
+    env,
+    `bus_${status}`,
+    riders.map((r) => r.student_id),
+    { oncePerUser: true },
+  );
+}
+
+/** Only the guardian who sent the request. */
+export async function notifyDataRequest(
+  env: Env,
+  request: { student_id: string; linked_contact_id: string },
+): Promise<void> {
+  await sendAlert(env, 'request_updated', [request.student_id], { onlyContactId: request.linked_contact_id });
+}
+
+/** Sends after the reply has gone out. A failed alert never fails the office's or teacher's action. */
+export async function afterResponse(c: Context, work: Promise<void>): Promise<void> {
+  const safe = work.catch((err) =>
+    logJson('ERROR', 'push alert failed', { error: err instanceof Error ? err.message : String(err) }),
+  );
+  let ctx: { waitUntil(p: Promise<unknown>): void } | null = null;
+  try {
+    ctx = c.executionCtx;
+  } catch {
+    // Tests call the app without a Worker context.
+  }
+  if (ctx) ctx.waitUntil(safe);
+  else await safe;
+}

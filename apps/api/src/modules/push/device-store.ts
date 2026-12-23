@@ -1,0 +1,65 @@
+/** F32 — the phones a parent gets alerts on, and which alerts they want. */
+
+export const ALERT_KINDS = ['attendance', 'bus', 'requests'] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];
+export type AlertPreferences = Record<AlertKind, boolean>;
+export type PushLanguage = 'en' | 'ml';
+
+export type PushDevice = {
+  token: string;
+  language: PushLanguage;
+  /** Alerts stop with this login: sign-out, password reset, closed account or expiry. */
+  session_id: string;
+};
+
+type PushUser = { devices: PushDevice[]; preferences: AlertPreferences };
+
+const MAX_DEVICES = 5;
+/** Same as a login. The app registers again each time it opens. */
+const TOKEN_TTL_S = 60 * 60 * 24 * 14;
+
+const userKey = (userId: string) => `push:user:${userId}`;
+const tokenKey = (token: string) => `push:token:${token}`;
+
+export async function getPushUser(kv: KVNamespace, userId: string): Promise<PushUser> {
+  const raw = await kv.get(userKey(userId));
+  const saved = raw ? (JSON.parse(raw) as PushUser) : null;
+  return {
+    devices: saved?.devices ?? [],
+    preferences: { attendance: true, bus: true, requests: true, ...saved?.preferences },
+  };
+}
+
+const putPushUser = (kv: KVNamespace, userId: string, user: PushUser) =>
+  kv.put(userKey(userId), JSON.stringify(user));
+
+export async function registerDevice(kv: KVNamespace, userId: string, device: PushDevice): Promise<void> {
+  // A shared phone belongs to whoever signed in last, even if the other sign-out never reached us.
+  const previous = await kv.get(tokenKey(device.token));
+  if (previous && previous !== userId) {
+    const other = await getPushUser(kv, previous);
+    await putPushUser(kv, previous, { ...other, devices: other.devices.filter((d) => d.token !== device.token) });
+  }
+  const user = await getPushUser(kv, userId);
+  const others = user.devices.filter((d) => d.token !== device.token && d.session_id !== device.session_id);
+  await putPushUser(kv, userId, { ...user, devices: [device, ...others].slice(0, MAX_DEVICES) });
+  await kv.put(tokenKey(device.token), userId, { expirationTtl: TOKEN_TTL_S });
+}
+
+export async function savePreferences(
+  kv: KVNamespace,
+  userId: string,
+  patch: Partial<AlertPreferences>,
+): Promise<AlertPreferences> {
+  const user = await getPushUser(kv, userId);
+  const preferences = { ...user.preferences, ...patch };
+  await putPushUser(kv, userId, { ...user, preferences });
+  return preferences;
+}
+
+/** F31 — part of erasing a guardian. */
+export async function deletePushUser(kv: KVNamespace, userId: string): Promise<void> {
+  const { devices } = await getPushUser(kv, userId);
+  for (const { token } of devices) await kv.delete(tokenKey(token));
+  await kv.delete(userKey(userId));
+}

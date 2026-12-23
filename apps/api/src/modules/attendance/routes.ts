@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import type { Env } from '../../env';
 import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
+import { afterResponse, notifyAttendance } from '../push/notify';
 import {
   findLinkedContactByUserId,
   hasLinkedStudentsForContact,
@@ -98,6 +99,7 @@ export async function putTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
     date: body.date,
     mark_count: result.result.mark_count,
   });
+  await afterResponse(c, notifyAttendance(c.env, body.date, marks));
   return c.json(result.result);
 }
 
@@ -139,6 +141,7 @@ export async function patchTeacherAttendanceRoute(
     logAttendanceFailure(c, 'correct_mark', 'CORRECTION_FAILED', { student_id: studentId, date });
     return c.json(err('VALIDATION_ERROR', 'Correction failed'), 422);
   }
+  await afterResponse(c, notifyAttendance(c.env, date, [{ student_id: result.result.student_id, status }]));
   logFeatureSuccess(c, FEATURE, 'correct_mark', {
     student_id: result.result.student_id,
     date: result.result.date,
@@ -357,6 +360,7 @@ export async function postAdminAttendanceOverrideRoute(
     logAttendanceFailure(c, 'admin_override', 'OVERRIDE_FAILED', { student_id: studentId, date });
     return c.json(err('VALIDATION_ERROR', 'Override failed'), 422);
   }
+  await afterResponse(c, notifyAttendance(c.env, date, [{ student_id: result.result.student_id, status }]));
   logFeatureSuccess(c, FEATURE, 'admin_override', {
     student_id: result.result.student_id,
     date: result.result.date,
