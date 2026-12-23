@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 32 |
+| ✅ Done | 33 |
 | 🟡 Partial | 40 |
-| 🔄 In progress | 5 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 145 |
@@ -33,7 +33,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 34% of catalogue items are fully or partly built (32 done + 40 partial + 5 in progress + 5 on hold).
+About 34% of catalogue items are fully or partly built (33 done + 40 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Timetable, homework, PTM, documents, health, driver app and most P2/P3 items are not started.
 
@@ -71,7 +71,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F29 | Data retention settings | ✅ Done | Built 2026-12-23: the office sets how long chat, announcements, leave applications and activity records are kept; expired data is deleted at night. Demo approved 2026-12-23. |
 | F30 | Parent data requests | ✅ Done | Built 2026-12-23: parents see the data held about their child and send correction, erasure or complaint requests, even while access is paused; the office answers them on the admin **Privacy** page. Erasing the records came with F31. Demo approved 2026-12-23. |
 | F31 | Erasing a child's records | ✅ Done | Built 2026-12-23: from a parent's erasure request the office sees what is deleted and kept, then plans the erasure; it runs at night after a 7-day wait and can be stopped until then. The list of kept records needs the school's agreement. Demo approved 2026-12-23. |
-| F32 | Phone notifications | 🔄 In progress | Built 2026-12-23 with a stand-in sender: absence, bus and data request alerts without the child's name, with a switch for each kind. Nothing reaches a real phone until an Expo project and Apple/Google push credentials exist. Awaiting demo approval. |
+| F32 | Phone notifications | ✅ Done | Built 2026-12-23 with a stand-in sender: absence, bus and data request alerts without the child's name, with a switch for each kind. Nothing reaches a real phone until an Expo project and Apple/Google push credentials exist. Demo approved 2026-12-23. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -195,7 +195,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 3.3 | F21 | Unified notification inbox with filters | 🟡 Partial | Announcements only (search + All/General/Marks filter, F21 done). Fees, transport and other alerts are not in it. |
 | 3.4 | — | Priority levels (emergency with sound/SMS) | ⬜ Not started |  |
 | 3.5 | — | Quiet hours | ⬜ Not started |  |
-| 3.6 | F32 | Notification preferences per category | 🔄 In progress | Parents turn absence, bus and data request alerts on or off in Settings. Built 2026-12-23, awaiting demo approval. |
+| 3.6 | F32 | Notification preferences per category | ✅ Done | Parents turn absence, bus and data request alerts on or off in Settings. Demo approved 2026-12-23. |
 | 3.7 | — | SMS fallback | ⬜ Not started |  |
 | 3.8 | — | WhatsApp channel (opt-in) | ⬜ Not started |  |
 | 4.1 | F8, F10, F23, F25 | Broadcast to school, grade, section, bus route, club, custom list | 🟡 Partial | School, class, division, one student, all teachers, one teacher, students with overdue fees, custom student list (F23). A bus route or club can be saved as a custom list by hand; neither is a built-in audience. |

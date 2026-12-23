@@ -39,6 +39,7 @@
 - [x] **F29** Data retention settings (catalogue 2.13, part of 7.11) — demo approved 2026-12-23; go-live needs the school to decide the periods
 - [x] **F30** Parent data requests (catalogue 2.6, 2.7, 2.8, 2.10) — demo approved 2026-12-23; erasing the records came with F31
 - [x] **F31** Erasing a child's records (completes catalogue 2.8) — demo approved 2026-12-23; go-live needs the school to agree what is kept
+- [x] **F32** Phone notifications (catalogue 3.6, push part of 9.3, 14.7, 2.10) — demo approved 2026-12-23 with a stand-in sender; real phones need an Expo project and Apple/Google push credentials
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -46,10 +47,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F32** Phone notifications (catalogue 3.6, push part of 9.3, 14.7, 2.10) — built 2026-12-23 with a stand-in sender; real phones need an Expo project and Apple/Google push credentials
 
 ## Out of scope
 
