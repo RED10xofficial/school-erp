@@ -109,6 +109,8 @@ import { registerFeesRoutes } from './modules/fees/routes';
 import { registerBusRoutes } from './modules/bus/routes';
 import { registerAiRoutes } from './modules/ai/routes';
 import { registerConsentRoutes } from './modules/consent/routes';
+import { runRetentionCleanup } from './modules/retention/cleanup';
+import { registerRetentionRoutes } from './modules/retention/routes';
 import { registerCopilotRoutes } from './modules/ai/copilot-routes';
 import {
   getLinkedContactMarksExamsRoute,
@@ -401,7 +403,13 @@ registerFeesRoutes(app);
 registerBusRoutes(app);
 registerAiRoutes(app);
 registerConsentRoutes(app);
+registerRetentionRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 
-export default app;
+/** Cron trigger (wrangler.jsonc): F29 nightly clean-up. */
+async function scheduled(_event: ScheduledController, env: Env): Promise<void> {
+  await runRetentionCleanup(env);
+}
+
+export default Object.assign(app, { scheduled });

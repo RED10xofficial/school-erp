@@ -1,3 +1,4 @@
+import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
 import {
   findClassTeacherForDivision,
   findTeacherByUserId,
@@ -689,4 +690,48 @@ export async function countThreadsForAssignments(
     count += ids.filter(Boolean).length;
   }
   return count;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * F29 — deletes messages sent before the cutoff, thread by thread from `offset`. The thread itself
+ * stays, so the chat can continue. `next_offset` is null once every thread has been checked.
+ */
+export async function purgeChatMessages(
+  kv: KVNamespace,
+  cutoff: string,
+  budget: OpBudget,
+  offset: number,
+  now: Date,
+): Promise<{ deleted: number; next_offset: number | null }> {
+  const threadIds = (await getJson<string[]>(kv, P.list)) ?? [];
+  const quietSince = new Date(now.getTime() - HOUR_MS).toISOString();
+  let deleted = 0;
+  for (let i = offset; i < threadIds.length; i += 1) {
+    // Reading the thread and its list, then writing both back.
+    if (!budget.take(5)) return { deleted, next_offset: i };
+    const thread = await getChatThread(kv, threadIds[i]!);
+    if (!thread || thread.created_at >= cutoff || !thread.last_message_at) continue;
+    // A chat in use now is left for another night: rewriting its list could lose a new message.
+    if (thread.last_message_at >= quietSince) continue;
+
+    const key = `${P.threadMsgs}${thread.id}`;
+    const expired = await collectExpired<ChatMessageRecord>(
+      kv,
+      (await getJson<string[]>(kv, key)) ?? [],
+      (id) => `${P.msg}${id}`,
+      (m) => m.created_at,
+      cutoff,
+      budget,
+    );
+    if (expired.ids.length > 0) {
+      for (const m of expired.rows) await kv.delete(`${P.msg}${m.id}`);
+      const left = await dropFromIndex(kv, key, expired.ids);
+      if (left.length === 0) await putJson(kv, `${P.thread}${thread.id}`, { ...thread, last_message_at: null });
+      deleted += expired.rows.length;
+    }
+    if (!expired.complete) return { deleted, next_offset: i };
+  }
+  return { deleted, next_offset: null };
 }

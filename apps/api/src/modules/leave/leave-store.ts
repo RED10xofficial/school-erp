@@ -1,4 +1,5 @@
 import { appendAuditEvent } from '../auth/audit-store';
+import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
 import {
   getClass,
   getDivision,
@@ -415,4 +416,36 @@ export async function getLeaveApplication(kv: KVNamespace, id: string) {
   const app = await getApplication(kv, id);
   if (!app) return { ok: false as const, code: 'NOT_FOUND' as const };
   return { ok: true as const, application: await enrichApplication(kv, app) };
+}
+
+/**
+ * F29 — deletes leave applications, reasons included, once both the submission and the last day of
+ * leave are before the cutoff. The attendance marks they produced stay.
+ */
+export async function purgeLeaveApplications(
+  kv: KVNamespace,
+  cutoff: string,
+  budget: OpBudget,
+): Promise<{ deleted: number; complete: boolean }> {
+  if (!budget.take(5)) return { deleted: 0, complete: false };
+  const expired = await collectExpired<LeaveApplication>(
+    kv,
+    ((await getJson<string[]>(kv, allIdsKey)) ?? []).reverse(),
+    appKey,
+    (app) => app.submitted_at,
+    cutoff,
+    budget,
+    (app) => app.end_date,
+  );
+  const byStudent = new Map<string, string[]>();
+  for (const app of expired.rows) {
+    await kv.delete(appKey(app.id));
+    byStudent.set(app.student_id, [...(byStudent.get(app.student_id) ?? []), app.id]);
+  }
+  for (const [studentId, ids] of byStudent) await dropFromIndex(kv, studentIndexKey(studentId), ids);
+  if (expired.ids.length > 0) {
+    await dropFromIndex(kv, pendingIndexKey, expired.ids);
+    await dropFromIndex(kv, allIdsKey, expired.ids);
+  }
+  return { deleted: expired.rows.length, complete: expired.complete };
 }

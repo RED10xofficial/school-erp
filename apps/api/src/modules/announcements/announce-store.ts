@@ -1,3 +1,4 @@
+import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
 import {
   findClassTeacherForTeacher,
   findTeacherByUserId,
@@ -313,4 +314,35 @@ export function pageInbox<T>(items: T[], offset: number, limit: number) {
   const data = items.slice(offset, offset + limit);
   const next = offset + limit;
   return { data, next_cursor: next < items.length ? btoa(JSON.stringify({ o: next })) : null };
+}
+
+/** F29 — deletes class announcements published before the cutoff. */
+export async function purgeClassAnnouncements(
+  kv: KVNamespace,
+  cutoff: string,
+  budget: OpBudget,
+): Promise<{ deleted: number; complete: boolean }> {
+  let deleted = 0;
+  let cursor: string | undefined;
+  do {
+    if (!budget.take(1)) return { deleted, complete: false };
+    const page = await kv.list({ prefix: P.classList, cursor });
+    for (const { name: key } of page.keys) {
+      if (!budget.take(3)) return { deleted, complete: false };
+      const expired = await collectExpired<AnnouncementRecord>(
+        kv,
+        ((await getJson<string[]>(kv, key)) ?? []).reverse(),
+        (id) => `${P.item}${id}`,
+        (row) => row.published_at,
+        cutoff,
+        budget,
+      );
+      for (const row of expired.rows) await kv.delete(`${P.item}${row.id}`);
+      if (expired.ids.length > 0) await dropFromIndex(kv, key, expired.ids);
+      deleted += expired.rows.length;
+      if (!expired.complete) return { deleted, complete: false };
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return { deleted, complete: true };
 }

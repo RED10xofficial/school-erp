@@ -4,6 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-02-14",
   "observability": { "enabled": true },
+  // F29 nightly clean-up: every 10 minutes, 00:30 to 04:20 in India (cron times are UTC).
+  "triggers": { "crons": ["*/10 19-22 * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

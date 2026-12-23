@@ -11,6 +11,7 @@ import {
   type TeacherRecord,
 } from '../roster/roster-store';
 import { hasAnyDues, listOverdueStudentIds } from '../fees/fees-store';
+import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
 import { deliveryCountsForStudents } from './announce-store';
 import { getCustomGroup, studentsByIds } from './custom-group-store';
 
@@ -75,6 +76,27 @@ async function prependId(kv: KVNamespace, key: string, id: string): Promise<void
   const ids = (await getJson<string[]>(kv, key)) ?? [];
   ids.unshift(id);
   await putJson(kv, key, ids);
+}
+
+/** The list that readers of this announcement use. */
+function audienceListKey(row: AdminAnnouncementRecord): string | null {
+  switch (row.audience) {
+    case 'school':
+      return P.school;
+    case 'class':
+      return row.class_id ? `${P.class}${row.class_id}` : null;
+    case 'division':
+      return row.division_id ? `${P.division}${row.division_id}` : null;
+    case 'student':
+      return row.student_id ? `${P.student}${row.student_id}` : null;
+    case 'all_teachers':
+      return P.teachers;
+    case 'teacher':
+      return row.teacher_id ? `${P.teacher}${row.teacher_id}` : null;
+    case 'fee_overdue':
+    case 'custom_group':
+      return P.segment;
+  }
 }
 
 export function toAdminAnnouncementSummary(row: AdminAnnouncementRecord) {
@@ -383,19 +405,8 @@ export async function createAdminAnnouncement(
 
   await putJson(kv, `${P.item}${row.id}`, row);
   await prependId(kv, P.list, row.id);
-  if (audience === 'school') await prependId(kv, P.school, row.id);
-  if (audience === 'class' && row.class_id) await prependId(kv, `${P.class}${row.class_id}`, row.id);
-  if (audience === 'division' && row.division_id) {
-    await prependId(kv, `${P.division}${row.division_id}`, row.id);
-  }
-  if (audience === 'student' && row.student_id) {
-    await prependId(kv, `${P.student}${row.student_id}`, row.id);
-  }
-  if (segment) await prependId(kv, P.segment, row.id);
-  if (audience === 'all_teachers') await prependId(kv, P.teachers, row.id);
-  if (audience === 'teacher' && row.teacher_id) {
-    await prependId(kv, `${P.teacher}${row.teacher_id}`, row.id);
-  }
+  const audienceKey = audienceListKey(row);
+  if (audienceKey) await prependId(kv, audienceKey, row.id);
 
   return {
     ok: true,
@@ -478,4 +489,30 @@ export async function listVisibleAdminAnnouncementsForTeacher(
   }
   merged.sort((a, b) => b.published_at.localeCompare(a.published_at));
   return merged;
+}
+
+/** F29 — deletes office announcements published before the cutoff. */
+export async function purgeAdminAnnouncements(
+  kv: KVNamespace,
+  cutoff: string,
+  budget: OpBudget,
+): Promise<{ deleted: number; complete: boolean }> {
+  if (!budget.take(3)) return { deleted: 0, complete: false };
+  const expired = await collectExpired<AdminAnnouncementRecord>(
+    kv,
+    ((await getJson<string[]>(kv, P.list)) ?? []).reverse(),
+    (id) => `${P.item}${id}`,
+    (row) => row.published_at,
+    cutoff,
+    budget,
+  );
+  const byList = new Map<string, string[]>();
+  for (const row of expired.rows) {
+    await kv.delete(`${P.item}${row.id}`);
+    const key = audienceListKey(row);
+    if (key) byList.set(key, [...(byList.get(key) ?? []), row.id]);
+  }
+  for (const [key, ids] of byList) await dropFromIndex(kv, key, ids);
+  if (expired.ids.length > 0) await dropFromIndex(kv, P.list, expired.ids);
+  return { deleted: expired.rows.length, complete: expired.complete };
 }

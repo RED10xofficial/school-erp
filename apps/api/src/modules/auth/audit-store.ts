@@ -1,3 +1,5 @@
+import { auditTtlSeconds } from '../retention/retention-store';
+
 export type AuditEvent = {
   id: string;
   actorUserId: string;
@@ -7,7 +9,6 @@ export type AuditEvent = {
 };
 
 const PREFIX = 'audit:';
-const TTL_S = 60 * 60 * 24 * 90;
 
 export async function appendAuditEvent(
   kv: KVNamespace,
@@ -18,7 +19,9 @@ export async function appendAuditEvent(
     at: new Date().toISOString(),
     ...event,
   };
-  await kv.put(`${PREFIX}${record.id}`, JSON.stringify(record), { expirationTtl: TTL_S });
+  await kv.put(`${PREFIX}${record.id}`, JSON.stringify(record), {
+    expirationTtl: await auditTtlSeconds(kv),
+  });
   return record;
 }
 

@@ -34,7 +34,29 @@ export type ConsentLogEntry = {
 
 export type PrivacyContact = { name: string; email: string; phone: string };
 
+export type RetentionType = 'chat' | 'announcements' | 'leave' | 'audit';
+/** Months; null keeps the data until the office chooses a period. */
+export type RetentionPeriods = Record<RetentionType, number | null>;
+
+export type RetentionView = {
+  types: {
+    type: RetentionType;
+    months: number | null;
+    options: (number | null)[];
+    /** First day on which old data may be deleted; null when nothing is deleted by the clean-up. */
+    cleanup_starts_at: string | null;
+  }[];
+  last_cleanup: { at: string; deleted: Record<Exclude<RetentionType, 'audit'>, number> } | null;
+};
+
 export const privacyApi = {
+  retention: () => request<RetentionView>('/v1/admin/privacy/retention'),
+  saveRetention: (periods: Partial<RetentionPeriods>) =>
+    request<RetentionView>('/v1/admin/privacy/retention', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(periods),
+    }),
   consents: () => request<{ data: ConsentRow[] }>('/v1/admin/privacy/consents'),
   log: (studentId: string) =>
     request<{ data: ConsentLogEntry[] }>(`/v1/admin/privacy/consents/${encodeURIComponent(studentId)}/log`),

@@ -29,6 +29,7 @@ import { matchesTableSearch } from '../lib/table-search';
 import { sortTableRows } from '../lib/table-sort';
 import { ConsentLogPanel } from './ConsentLogPanel';
 import { PrivacyContactForm } from './PrivacyContactForm';
+import { RetentionForm } from './RetentionForm';
 
 const STATUS_TONE = { accepted: 'success', withdrawn: 'warning', none: 'muted' } as const;
 /** Needs attention first; the same order in both languages. */
@@ -99,6 +100,7 @@ export function PrivacyPage({ user, onLogout }: { user: MeUser; onLogout: () => 
         <PageHeader title={t('admin.privacy.title')} subtitle={t('admin.privacy.subtitle')} />
         {failed ? <ErrorState message={t('admin.privacy.error.load')} onRetry={() => void load()} /> : null}
         {contact ? <PrivacyContactForm initial={contact.value} /> : null}
+        <RetentionForm />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
