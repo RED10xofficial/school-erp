@@ -34,6 +34,8 @@
 - [x] **F25** Smart announcement segments (fee reminders) — demo approved 2026-12-22
 - [x] **F16** AI progress assistant — demo approved 2026-12-22 with fixed-rule demo replies; go-live needs a real AI provider
 - [x] **F23** Announcement custom groups — demo approved 2026-12-22 (students only)
+- [x] **F27** Bulk import (catalogue 1.11) — demo approved 2026-12-23 (students with guardians, and teachers, from a CSV file)
+- [x] **F28** Privacy notice and consent centre (catalogue 2.1, 2.3, 2.4, 2.5, 26.4) — demo approved 2026-12-23; go-live needs the school's approval of the notice wording
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -41,10 +43,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F27** Bulk import (catalogue 1.11, P0) — built 2026-12-22 (admin Import page: students with guardians, and teachers, from a CSV file)
 
 ## Out of scope
 

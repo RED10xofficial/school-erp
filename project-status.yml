@@ -640,21 +640,41 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F28
+    name: Privacy notice and consent centre
+    type: product
+    status: done
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "2026-12-23: built — privacy notice (EN+ML) shown to the primary guardian before the app opens, once per child and notice version; separate consents for school communication, photos, AI helper and activity offers, all off until given; same button to allow and withdraw; consent log with guardian, notice version, language and time; admin Privacy page (read-only consents, history, privacy contact). 14 API tests, 5 mobile source tests; admin page browser-checked in EN and ML; phone flow checked in the iOS simulator."
+      - "New F-id taken from catalogue 2.1, 2.3, 2.4, 2.5 and 26.4 (P0); there was no spec file."
+      - "Withdrawing or refusing school communication uses the existing F4 freeze: every guardian loses access to that child until the office restores it. AI consent is the F16 record, so there is one source."
+      - "The app asks but the server does not block guardians who have not answered: the consent on the admission record stands, so existing families are not locked out."
+      - "Limits: notice wording is a draft and needs the school's or a lawyer's approval; photos and activity-offer choices are recorded but nothing uses them yet, as those features do not exist; no identity check beyond the school-created login (2.2)."
+      - "demo approved 2026-12-23; feature commit 169f34a"
+
   - id: F27
     name: Bulk import from a spreadsheet
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-22: built — admin Import page for students (with up to two guardians) and teachers from CSV; every row is checked before anything is saved; saved in batches of 10; running a file again skips people already added; one-time passwords downloaded by the office; EN+ML; 12 API tests, 5 file-reader tests; browser-checked including a lost server reply."
       - "New F-id taken from catalogue 1.11 (P0); there was no spec file. F-ids F1-F26 were all built, dropped or on hold."
       - "Limits: 200 rows per file (KV operations per request), CSV only (not .xlsx), no class or subject assignment for teachers, no staff other than teachers."
+      - "demo approved 2026-12-23; feature commit 14ee952"
 
   - id: F23
     name: Announcement custom groups
