@@ -2,11 +2,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { invalidateParentData } from '../api/query-client';
 import { ActiveChildProvider, useActiveChild, useSelectedChild } from '../providers/ActiveChildProvider';
-import { useCurrentUser } from '../providers/SessionProvider';
+import { useCurrentUser, useSession } from '../providers/SessionProvider';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { ChildPickerSheet } from '../features/children/ChildPickerSheet';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
+import { DataRequestFormScreen } from '../features/privacy/DataRequestFormScreen';
+import { DataRequestsScreen } from '../features/privacy/DataRequestsScreen';
+import { MyDataScreen } from '../features/privacy/MyDataScreen';
 import { ParentPrivacyScreen } from '../features/privacy/ParentPrivacyScreen';
 import { PrivacyNoticeGate } from '../features/privacy/PrivacyNoticeGate';
 import { needsPrivacyNotice, useParentPrivacyQuery } from '../features/privacy/useParentPrivacy';
@@ -46,8 +49,12 @@ function ParentStack() {
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
           <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
+          <Stack.Screen name="MyData" component={MyDataRoute} />
         </>
       )}
+      {/* Open without a selected child: a paused child cannot be selected. */}
+      <Stack.Screen name="DataRequests" component={DataRequestsRoute} />
+      <Stack.Screen name="DataRequestNew" component={DataRequestNewRoute} />
     </Stack.Navigator>
   );
 }
@@ -64,9 +71,17 @@ function ChildPicker() {
   );
 }
 
-function ChildSelectRoute() {
+function ChildSelectRoute({ navigation }: ParentStackScreenProps<'ChildSelect'>) {
   const { searchEnabled, applyChild } = useActiveChild();
-  return <ParentSwitchScreen searchEnabled={searchEnabled} onSelected={applyChild} />;
+  const { signOut } = useSession();
+  return (
+    <ParentSwitchScreen
+      searchEnabled={searchEnabled}
+      onSelected={applyChild}
+      onOpenDataRequests={() => navigation.navigate('DataRequests')}
+      onLogout={() => void signOut()}
+    />
+  );
 }
 
 function PrivacyNoticeRoute() {
@@ -77,7 +92,33 @@ function PrivacyNoticeRoute() {
 
 function PrivacyRoute({ navigation }: ParentStackScreenProps<'Privacy'>) {
   const child = useSelectedChild();
-  return <ParentPrivacyScreen studentId={child.student_id} onBack={navigation.goBack} />;
+  return (
+    <ParentPrivacyScreen
+      studentId={child.student_id}
+      onBack={navigation.goBack}
+      onOpenMyData={() => navigation.navigate('MyData')}
+      onOpenRequests={() => navigation.navigate('DataRequests')}
+    />
+  );
+}
+
+function MyDataRoute({ navigation }: ParentStackScreenProps<'MyData'>) {
+  const child = useSelectedChild();
+  return (
+    <MyDataScreen
+      studentId={child.student_id}
+      onBack={navigation.goBack}
+      onAskCorrection={() => navigation.navigate('DataRequestNew')}
+    />
+  );
+}
+
+function DataRequestsRoute({ navigation }: ParentStackScreenProps<'DataRequests'>) {
+  return <DataRequestsScreen onBack={navigation.goBack} onNew={() => navigation.navigate('DataRequestNew')} />;
+}
+
+function DataRequestNewRoute({ navigation }: ParentStackScreenProps<'DataRequestNew'>) {
+  return <DataRequestFormScreen onBack={navigation.goBack} onSent={() => navigation.popTo('DataRequests')} />;
 }
 
 function LeaveApplyRoute({ navigation, route }: ParentStackScreenProps<'LeaveApply'>) {

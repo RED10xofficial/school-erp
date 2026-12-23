@@ -33,6 +33,9 @@ export type ParentStackParamList = {
   ChildSelect: undefined;
   PrivacyNotice: undefined;
   Privacy: undefined;
+  MyData: undefined;
+  DataRequests: undefined;
+  DataRequestNew: undefined;
   Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   ChatThread: { thread: ChatThread };

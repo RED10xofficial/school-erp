@@ -35,6 +35,9 @@ type ParentSwitchScreenProps = {
   searchEnabled: boolean;
   onSelected: (child: LinkedChildSummary) => void;
   embedded?: boolean;
+  /** Shown when no child can be selected, so a paused family is not stuck here (F30). */
+  onOpenDataRequests?: () => void;
+  onLogout?: () => void;
 };
 
 type SwitchMode = 'gate' | 'browse';
@@ -43,6 +46,8 @@ export function ParentSwitchScreen({
   searchEnabled,
   onSelected,
   embedded = false,
+  onOpenDataRequests,
+  onLogout,
 }: ParentSwitchScreenProps) {
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
@@ -230,6 +235,14 @@ export function ParentSwitchScreen({
         <LiquidGlassSplashBase art="form" lift="form">
           <ClassSyncMark name={t('app.name')} />
           <Text style={styles.emptyTitle}>{t('parent.switch.emptyFrozen')}</Text>
+          {onOpenDataRequests ? (
+            <GlassButton onPress={onOpenDataRequests}>{t('parent.dataRequests.title')}</GlassButton>
+          ) : null}
+          {onLogout ? (
+            <GlassButton variant="ghost" onPress={onLogout}>
+              {t('auth.logout')}
+            </GlassButton>
+          ) : null}
         </LiquidGlassSplashBase>
       );
     }

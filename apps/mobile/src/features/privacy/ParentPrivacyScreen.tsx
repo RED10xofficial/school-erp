@@ -9,6 +9,8 @@ import { fonts } from '../../theme/typography';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { AsyncState } from '../../ui/layout/AsyncState';
+import { ListGroup } from '../../ui/layout/ListGroup';
+import { ListRow } from '../../ui/layout/ListRow';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
@@ -19,7 +21,17 @@ import { useConsentDecision, useParentPrivacyQuery } from './useParentPrivacy';
 const STATUS_TONE = { accepted: 'success', withdrawn: 'warning', none: 'neutral' } as const;
 
 /** F28 — each consent on its own, given and withdrawn with the same button. */
-export function ParentPrivacyScreen({ studentId, onBack }: { studentId: string; onBack: () => void }) {
+export function ParentPrivacyScreen({
+  studentId,
+  onBack,
+  onOpenMyData,
+  onOpenRequests,
+}: {
+  studentId: string;
+  onBack: () => void;
+  onOpenMyData: () => void;
+  onOpenRequests: () => void;
+}) {
   const { t } = useTranslation();
   const styles = useStyles();
   const child = useSelectedChild();
@@ -39,6 +51,20 @@ export function ParentPrivacyScreen({ studentId, onBack }: { studentId: string; 
   return (
     <Screen tabBar={false} onRefresh={() => void query.refetch()}>
       <ScreenHeader title={t('parent.privacy.title')} subtitle={child.display_name} onBack={onBack} />
+      <ListGroup inset={false}>
+        {query.data?.frozen ? null : (
+          <ListRow
+            title={t('parent.myData.title')}
+            subtitle={t('parent.myData.rowHint')}
+            onPress={onOpenMyData}
+          />
+        )}
+        <ListRow
+          title={t('parent.dataRequests.title')}
+          subtitle={t('parent.dataRequests.rowHint')}
+          onPress={onOpenRequests}
+        />
+      </ListGroup>
       <AsyncState
         loading={query.isPending}
         error={query.isError && !query.data}

@@ -109,6 +109,7 @@ import { registerFeesRoutes } from './modules/fees/routes';
 import { registerBusRoutes } from './modules/bus/routes';
 import { registerAiRoutes } from './modules/ai/routes';
 import { registerConsentRoutes } from './modules/consent/routes';
+import { registerDataRequestRoutes } from './modules/data-requests/routes';
 import { runRetentionCleanup } from './modules/retention/cleanup';
 import { registerRetentionRoutes } from './modules/retention/routes';
 import { registerCopilotRoutes } from './modules/ai/copilot-routes';
@@ -404,6 +405,7 @@ registerBusRoutes(app);
 registerAiRoutes(app);
 registerConsentRoutes(app);
 registerRetentionRoutes(app);
+registerDataRequestRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 

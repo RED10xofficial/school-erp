@@ -19,6 +19,9 @@ export const parentKeys = {
   fees: (studentId: string) => [...parentKeys.child(studentId), 'fees'] as const,
   bus: (studentId: string) => [...parentKeys.child(studentId), 'bus'] as const,
   ai: (studentId: string) => [...parentKeys.child(studentId), 'ai'] as const,
+  myData: (studentId: string) => [...parentKeys.child(studentId), 'my-data'] as const,
+  /** Not scoped to a child: a paused child cannot be selected, but can be asked about. */
+  dataRequests: () => [...parentKeys.all, 'data-requests'] as const,
   privacy: (studentId: string) => [...parentKeys.child(studentId), 'privacy'] as const,
 };
 

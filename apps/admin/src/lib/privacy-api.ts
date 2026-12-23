@@ -49,7 +49,35 @@ export type RetentionView = {
   last_cleanup: { at: string; deleted: Record<Exclude<RetentionType, 'audit'>, number> } | null;
 };
 
+export type DataRequestStatus = 'open' | 'done' | 'refused' | 'cancelled';
+
+export type DataRequestRow = {
+  id: string;
+  type: 'correction' | 'erasure' | 'complaint';
+  student_id: string;
+  student_name: string;
+  class_name: string;
+  division_name: string;
+  guardian: { name: string; phone: string | null; email: string } | null;
+  details: string;
+  status: DataRequestStatus;
+  created_at: string;
+  due_at: string;
+  closed_at: string | null;
+  reply: string | null;
+};
+
 export const privacyApi = {
+  requests: () => request<{ data: DataRequestRow[] }>('/v1/admin/privacy/requests'),
+  answerRequest: (id: string, outcome: 'done' | 'refused', reply: string) =>
+    request<Pick<DataRequestRow, 'status' | 'reply' | 'closed_at'>>(
+      `/v1/admin/privacy/requests/${encodeURIComponent(id)}/answer`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ outcome, reply }),
+      },
+    ),
   retention: () => request<RetentionView>('/v1/admin/privacy/retention'),
   saveRetention: (periods: Partial<RetentionPeriods>) =>
     request<RetentionView>('/v1/admin/privacy/retention', {
