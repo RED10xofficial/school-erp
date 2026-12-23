@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 31 |
+| ✅ Done | 32 |
 | 🟡 Partial | 40 |
-| 🔄 In progress | 5 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 146 |
@@ -33,7 +33,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 34% of catalogue items are fully or partly built (31 done + 40 partial + 5 in progress + 5 on hold).
+About 34% of catalogue items are fully or partly built (32 done + 40 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Timetable, homework, PTM, documents, health, driver app and most P2/P3 items are not started.
 
@@ -69,8 +69,8 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F27 | Bulk import from a spreadsheet | ✅ Done | Built 2026-12-22: admin **Import** page. Checks every row first, then adds students with up to two guardians, or teachers. Siblings share one parent account; running a file again skips people already added; the office downloads one-time passwords. CSV only, 200 rows per file. API 12 tests, file reader 5 tests, browser-checked in EN and ML. Demo approved 2026-12-23. |
 | F28 | Privacy notice and consent centre | ✅ Done | Built 2026-12-23: notice in EN and ML before the app opens, four separate consents, withdrawal, consent log, admin **Privacy** page. Refusing or withdrawing school communication freezes the child's access until the office restores it. Notice wording is a draft and needs the school's approval. API 14 tests, mobile UI test, browser-checked in EN and ML, phone flow checked in the iOS simulator. Demo approved 2026-12-23. |
 | F29 | Data retention settings | ✅ Done | Built 2026-12-23: the office sets how long chat, announcements, leave applications and activity records are kept; expired data is deleted at night. Demo approved 2026-12-23. |
-| F30 | Parent data requests | ✅ Done | Built 2026-12-23: parents see the data held about their child and send correction, erasure or complaint requests, even while access is paused; the office answers them on the admin **Privacy** page. Nothing is erased automatically, and the app has no erase tool yet. Demo approved 2026-12-23. |
-| F31 | Erasing a child's records | 🔄 In progress | Built 2026-12-23: from a parent's erasure request the office sees what is deleted and kept, then plans the erasure; it runs at night after a 7-day wait and can be stopped until then. The list of kept records needs the school's agreement. Waiting for demo approval. |
+| F30 | Parent data requests | ✅ Done | Built 2026-12-23: parents see the data held about their child and send correction, erasure or complaint requests, even while access is paused; the office answers them on the admin **Privacy** page. Erasing the records came with F31. Demo approved 2026-12-23. |
+| F31 | Erasing a child's records | ✅ Done | Built 2026-12-23: from a parent's erasure request the office sees what is deleted and kept, then plans the erasure; it runs at night after a 7-day wait and can be stopped until then. The list of kept records needs the school's agreement. Demo approved 2026-12-23. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -182,7 +182,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 2.5 | F28 | Consent log per guardian (notice version, timestamp) | ✅ Done | Kept per child with guardian, notice version, language and time; does not expire after 90 days. |
 | 2.6 | F30 | "My data" view | ✅ Done | Child and own details, plus each kind of record and how long it is kept. Demo approved 2026-12-23. |
 | 2.7 | F30 | Correction requests | ✅ Done | Sent from the app; the office corrects the record and replies. Demo approved 2026-12-23. |
-| 2.8 | F30, F31 | Erasure request when child leaves | 🔄 In progress | Primary guardian asks (F30, done); the office erases the records after a 7-day wait, keeping the register, attendance, marks and fees (F31, waiting for demo approval). |
+| 2.8 | F30, F31 | Erasure request when child leaves | ✅ Done | Primary guardian asks; the office erases the records after a 7-day wait, keeping the register, attendance, marks and fees. Demo approved 2026-12-23. |
 | 2.9 | — | Nominee for parent's data | ⬜ Not started |  |
 | 2.10 | F30 | Grievance / data request tracker | ✅ Done | Office list with due dates, status and replies; no notifications. Demo approved 2026-12-23. |
 | 2.11 | — | Per-event photo consent | ⬜ Not started |  |

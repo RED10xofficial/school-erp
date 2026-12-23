@@ -37,7 +37,8 @@
 - [x] **F27** Bulk import (catalogue 1.11) — demo approved 2026-12-23 (students with guardians, and teachers, from a CSV file)
 - [x] **F28** Privacy notice and consent centre (catalogue 2.1, 2.3, 2.4, 2.5, 26.4) — demo approved 2026-12-23; go-live needs the school's approval of the notice wording
 - [x] **F29** Data retention settings (catalogue 2.13, part of 7.11) — demo approved 2026-12-23; go-live needs the school to decide the periods
-- [x] **F30** Parent data requests (catalogue 2.6, 2.7, 2.8, 2.10) — demo approved 2026-12-23; the app has no tool to erase a child's records yet
+- [x] **F30** Parent data requests (catalogue 2.6, 2.7, 2.8, 2.10) — demo approved 2026-12-23; erasing the records came with F31
+- [x] **F31** Erasing a child's records (completes catalogue 2.8) — demo approved 2026-12-23; go-live needs the school to agree what is kept
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -45,10 +46,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F31** Erasing a child's records (completes catalogue 2.8) — built 2026-12-23; go-live needs the school to agree what is kept
 
 ## Out of scope
 

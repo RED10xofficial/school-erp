@@ -643,14 +643,14 @@ features:
   - id: F31
     name: Erasing a child's records
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-23: built — from an open erasure request the office sees what would be deleted and kept, writes a reply and plans the erasure; it runs with the nightly job after a 7-day wait, in which the office can stop it and the parent can cancel. 9 API tests and mobile UI tests; full flow, including the deletion itself, checked in the browser and the iOS simulator against a local throwaway store."
       - "New F-id completing catalogue 2.8; there was no spec file."
@@ -658,6 +658,7 @@ features:
       - "Kept: admission register entry with guardian names, attendance, marks and feedback, fees and receipts, consent history, data requests. This list was chosen here and needs the school's agreement."
       - "Also changed: children who have left are no longer in class lists or the student list (old attendance registers still show them), and the parent app signs out by itself when its login has ended."
       - "Limits: starts only from the primary guardian's request; class announcements that mention a child by name are not searched; the nightly job has not run on Cloudflare; parents get no notification, and one whose login is deleted cannot see the final result in the app."
+      - "demo approved 2026-12-23; feature commit aabb50e (also holds the parent home redesign)"
 
   - id: F30
     name: Parent data requests
