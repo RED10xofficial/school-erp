@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F28) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F29) in `project-status.yml`.
 
 ## Status legend
 
@@ -23,17 +23,17 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 27 |
-| 🟡 Partial | 39 |
+| ✅ Done | 28 |
+| 🟡 Partial | 40 |
 | 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 152 |
+| ⬜ Not started | 150 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 31% of catalogue items are fully or partly built (27 done + 39 partial + 4 in progress + 5 on hold).
+About 32% of catalogue items are fully or partly built (28 done + 40 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Timetable, homework, PTM, documents, health, driver app and most P2/P3 items are not started.
 
@@ -68,6 +68,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F23 | Announcement custom groups | ✅ Done | Built 2026-12-22: admin **Groups** tab on Announcements (named student lists, up to 500 students) and a "Custom group" audience with a reach count. Students only, no teacher groups. Parents never see the group name. API 9 tests, browser-checked in EN and ML. Demo approved 2026-12-22. |
 | F27 | Bulk import from a spreadsheet | ✅ Done | Built 2026-12-22: admin **Import** page. Checks every row first, then adds students with up to two guardians, or teachers. Siblings share one parent account; running a file again skips people already added; the office downloads one-time passwords. CSV only, 200 rows per file. API 12 tests, file reader 5 tests, browser-checked in EN and ML. Demo approved 2026-12-23. |
 | F28 | Privacy notice and consent centre | ✅ Done | Built 2026-12-23: notice in EN and ML before the app opens, four separate consents, withdrawal, consent log, admin **Privacy** page. Refusing or withdrawing school communication freezes the child's access until the office restores it. Notice wording is a draft and needs the school's approval. API 14 tests, mobile UI test, browser-checked in EN and ML, phone flow checked in the iOS simulator. Demo approved 2026-12-23. |
+| F29 | Data retention settings | ✅ Done | Built 2026-12-23: the office sets how long chat, announcements, leave applications and activity records are kept; expired data is deleted at night. Demo approved 2026-12-23. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -142,7 +143,7 @@ Tested (API 152/152, mobile 28/28, typecheck clean) but not yet committed or dem
 4. **Hosting region:** catalogue needs Indian cloud regions; current stack is Cloudflare global.
 5. **Notifications:** no push/SMS delivery exists yet, which many P1 items depend on (absent alerts, emergency broadcasts, reminders).
 6. ~~**Status docs out of sync:**~~ — resolved 2026-12-21: `ROADMAP.md` now shows F17 and F18 done, matching `project-status.yml`. F21 was re-stamped done on 2026-12-21.
-7. **Retention:** chat messages are kept forever and returned in one unpaged list; audit records expire after 90 days. Neither matches a written retention policy yet (catalogue 2.13, 7.11).
+7. **Retention:** the office can now set periods (F29), but the school still has to decide them. Until then chat messages, announcements and leave applications are kept, and audit records expire after 90 days. Chat messages are still returned in one unpaged list.
 8. **Deployment:** `wrangler.jsonc` now has `staging` and `production` targets (`pnpm deploy:staging`, `pnpm deploy`), but their D1/KV/R2 IDs are placeholders to fill in before the first real deploy.
 
 ---
@@ -184,7 +185,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 2.10 | — | Grievance / data request tracker | ⬜ Not started |  |
 | 2.11 | — | Per-event photo consent | ⬜ Not started |  |
 | 2.12 | F4, F6, F7, F9 | Audit log of who viewed/changed which record | 🟡 Partial | Audit records for roster, attendance, marks and chat changes; since 2026-12-21 also account deactivations and password resets. No admin screen to view them; record *views* not logged; records expire after 90 days. |
-| 2.13 | — | Retention settings per data type | ⬜ Not started |  |
+| 2.13 | F29 | Retention settings per data type | ✅ Done | Chat, announcements, leave applications and activity log; set on the admin Privacy page, deleted at night. Student records, attendance, marks and fees are not covered. |
 | 2.14 | — | Breach response runbook | ⬜ Not started |  |
 | 3.1 | F18 | Parent "Today" card per child | 🟡 Partial | Shows attendance, marks, announcements. No homework, bus, events or fees due yet. |
 | 3.2 | F26 | Teacher home (timetable, pending marks, leave, messages) | 🟡 Partial | Class snapshot: attendance, performance, students needing attention, schedule, announcements, quick actions. No real timetable. |
@@ -229,7 +230,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 7.8 | — | Escalate to principal | ⬜ Not started |  |
 | 7.9 | — | Report / block abuse | ⬜ Not started |  |
 | 7.10 | F7 | Threads move to new teacher | 🔄 In progress | Comes with the 1.10 handover: the replacement reads full history and replies; parents see the new teacher. Awaiting demo approval and commit. |
-| 7.11 | — | Chat retention limits and export | ⬜ Not started |  |
+| 7.11 | F29 | Chat retention limits and export | 🟡 Partial | Retention limit built (F29); no export. |
 | 7.12 | — | Do-not-disturb on Sundays/holidays | ⬜ Not started |  |
 | 8.1 | — | PTM schedule per class | ⬜ Not started |  |
 | 8.2 | — | Parents book slots | ⬜ Not started |  |

@@ -640,6 +640,24 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F29
+    name: Data retention settings
+    type: product
+    status: done
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "2026-12-23: built — the office sets how long chat messages, announcements, leave applications and activity records are kept (admin Privacy page, EN+ML, with a confirmation before anything more is deleted); a nightly cron clean-up deletes expired data in small batches. 13 API tests; admin form and the cron trigger checked against a local throwaway store."
+      - "New F-id taken from catalogue 2.13 (P0) and the retention half of 7.11; there was no spec file."
+      - "Nothing changes until a period is set: chat, announcements and leave are kept, activity records expire after 90 days. A new or changed period starts 7 days later, because deletion cannot be undone."
+      - "Limits: student records, attendance, marks, fees and consent history are never deleted automatically; a new activity-log period applies to new entries only; the parent privacy notice does not yet say how long data is kept; the cron has not run on Cloudflare."
+      - "demo approved 2026-12-23; feature commit 20dc249"
+
   - id: F28
     name: Privacy notice and consent centre
     type: product
