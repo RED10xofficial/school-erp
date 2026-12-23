@@ -89,10 +89,7 @@ export function TeacherDashboardScreen({
         />
       }
     >
-      <TeacherDashboardHero
-        teacherName={dashboard.teacher.display_name}
-        roleLabel={roleLabel}
-      />
+      <TeacherDashboardHero roleLabel={roleLabel} />
 
       <TeacherDashboardSections
         classes={dashboard.classes}

@@ -1,4 +1,5 @@
 import { appendAuditEvent } from '../auth/audit-store';
+import { deleteRecords, type ErasedPart, type OpBudget } from '../retention/expire';
 import type { StudentRecord } from '../roster/roster-store';
 import {
   findClassTeacherForTeacher,
@@ -290,10 +291,11 @@ export async function getAdminAttendanceDay(kv: KVNamespace, divisionId: string,
   const division = await getDivision(kv, divisionId);
   if (!division) return { ok: false as const, code: 'NOT_FOUND' as const };
   const klass = await getClass(kv, division.class_id);
-  const students = await listStudentsInDivision(kv, divisionId);
+  const students = await listStudentsInDivision(kv, divisionId, { includeLeft: true });
   const rows = [];
   for (const student of students) {
     const mark = await getMark(kv, divisionId, date, student.id);
+    if (student.status !== 'active' && !mark) continue;
     const resolved = resolveStudentStatus(student, date, mark);
     rows.push({
       student_id: student.id,
@@ -550,7 +552,7 @@ export async function getAdminDivisionAttendanceRange(
   if (!division) return { ok: false as const, code: 'NOT_FOUND' as const };
 
   const klass = await getClass(kv, division.class_id);
-  const students = await listStudentsInDivision(kv, divisionId);
+  const roster = await listStudentsInDivision(kv, divisionId, { includeLeft: true });
   const to = opts?.to ?? new Date().toISOString().slice(0, 10);
   const limit = Math.min(Math.max(opts?.limit ?? 7, 1), 31);
   const from = opts?.from;
@@ -575,9 +577,11 @@ export async function getAdminDivisionAttendanceRange(
     editable: boolean;
   }> = [];
 
+  const marked = new Set<string>();
   for (const date of dates) {
-    for (const student of students) {
+    for (const student of roster) {
       const mark = await getMark(kv, divisionId, date, student.id);
+      if (mark) marked.add(student.id);
       const resolved = resolveStudentStatus(student, date, mark);
       cells.push({
         date,
@@ -588,6 +592,10 @@ export async function getAdminDivisionAttendanceRange(
       });
     }
   }
+
+  // A child who has left is shown only where the register has marks for them.
+  const students = roster.filter((s) => s.status === 'active' || marked.has(s.id));
+  const shown = new Set(students.map((s) => s.id));
 
   return {
     ok: true as const,
@@ -604,7 +612,7 @@ export async function getAdminDivisionAttendanceRange(
         student_id: student.id,
         display_name: student.name,
       })),
-      cells,
+      cells: cells.filter((cell) => shown.has(cell.student_id)),
     },
   };
 }
@@ -744,4 +752,21 @@ export async function syncLeaveApprovalToAttendance(
   }
 
   return { ok: true as const, corrections };
+}
+
+/** F31 — deletes a child's queued absence notices. The register itself is kept. */
+export async function eraseStudentNotifications(
+  kv: KVNamespace,
+  studentId: string,
+  budget: OpBudget,
+): Promise<ErasedPart> {
+  if (!budget.take(1)) return { deleted: 0, complete: false };
+  const page = await kv.list({ prefix: `attendance:notify:${studentId}:` });
+  const { done, complete } = await deleteRecords(
+    kv,
+    page.keys.map((k) => k.name),
+    (key) => key,
+    budget,
+  );
+  return { deleted: done.length, complete: complete && page.list_complete };
 }

@@ -73,3 +73,8 @@ export async function appendStudyHours(
     study_hours_today: Math.round((current.study_hours_today + hours) * 10) / 10,
   });
 }
+
+/** F31 — study hours and activities. */
+export async function eraseStudentInsights(kv: KVNamespace, studentId: string): Promise<void> {
+  await kv.delete(insightsKey(studentId));
+}

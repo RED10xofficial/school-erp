@@ -57,7 +57,7 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
   }
 
   return (
-    <LiquidGlassSplashBase art="form" lift="form" showLanguageSwitcher>
+    <LiquidGlassSplashBase lift="form" showLanguageSwitcher>
       <ClassSyncMark name={t('app.name')} divider />
 
       {error ? (

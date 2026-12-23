@@ -3,15 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import type { DashboardAnnouncementItem } from '../../api/parent';
 import { createThemedStyles } from '../../theme/createThemedStyles';
-import { type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
-import { GlassCard } from '../../ui/glass/GlassCard';
-import { IconTile } from '../../ui/layout/IconTile';
-import { ListGroup } from '../../ui/layout/ListGroup';
-import { ListRow } from '../../ui/layout/ListRow';
-import { Section } from '../../ui/layout/Section';
-import { MarksTabIcon } from '../../ui/icons/TabIcons';
-import { MegaphoneIcon } from './DashboardIcons';
+import { GlassPressable } from '../../ui/glass/GlassPressable';
+import { dashboardTones } from './dashboard-theme';
+import { DashboardCard, DashboardCardTitle } from './DashboardCard';
 
 type Translate = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -28,39 +23,63 @@ type DashboardAnnouncementsCardProps = {
   onItemPress?: () => void;
 };
 
-/** Latest teacher announcements with a "View all" link to the full list. */
-export function DashboardAnnouncementsCard({ items, onViewAll, onItemPress }: DashboardAnnouncementsCardProps) {
+/** Latest teacher announcements, two lines at most, with a "View all" link to the full list. */
+export function DashboardAnnouncementsCard({
+  items,
+  onViewAll,
+  onItemPress,
+}: DashboardAnnouncementsCardProps) {
   const { t } = useTranslation();
   const styles = useStyles();
 
   return (
-    <Section
-      title={t('parent.dashboard.announcementsTitle')}
-      action={onViewAll ? { label: t('parent.dashboard.viewAll'), onPress: onViewAll } : undefined}
-    >
+    <DashboardCard>
+      <DashboardCardTitle
+        trailing={
+          onViewAll ? (
+            <GlassPressable onPress={onViewAll} hitSlop={12} accessibilityRole="button">
+              <Text style={styles.viewAll}>{t('parent.dashboard.viewAll')}</Text>
+            </GlassPressable>
+          ) : null
+        }
+      >
+        {t('parent.dashboard.announcementsTitle')}
+      </DashboardCardTitle>
       {items.length > 0 ? (
-        <ListGroup>
-          {items.map((item) => (
-            <ListRow
+        items.map((item, index) => {
+          const type = t(`parent.dashboard.announceType.${item.type}`);
+          const time = relativeTime(item.published_at, t);
+          return (
+            <GlassPressable
               key={item.id}
-              title={t(`parent.dashboard.announceType.${item.type}`)}
-              subtitle={item.body}
-              subtitleLines={2}
-              meta={relativeTime(item.published_at, t)}
-              leading={<IconTile Icon={item.type === 'marks' ? MarksTabIcon : MegaphoneIcon} />}
+              style={[styles.item, index > 0 && styles.itemRule]}
               onPress={onItemPress}
-            />
-          ))}
-        </ListGroup>
+              disabled={!onItemPress}
+              accessibilityRole="button"
+              accessibilityLabel={`${type}: ${item.body}, ${time}`}
+            >
+              <Text style={styles.body} numberOfLines={2}>
+                {item.body}
+              </Text>
+              <Text style={styles.time}>{`${type} · ${time}`}</Text>
+            </GlassPressable>
+          );
+        })
       ) : (
-        <GlassCard padding="md">
-          <Text style={styles.empty}>{t('parent.dashboard.announcementsEmpty')}</Text>
-        </GlassCard>
+        <Text style={styles.empty}>{t('parent.dashboard.announcementsEmpty')}</Text>
       )}
-    </Section>
+    </DashboardCard>
   );
 }
 
-const useStyles = createThemedStyles(({ colors }) => ({
-  empty: { fontSize: typeScale.link, fontFamily: fonts.regular, color: colors.textMuted },
-}));
+const useStyles = createThemedStyles((theme) => {
+  const tones = dashboardTones(theme);
+  return {
+    viewAll: { fontSize: 15, fontFamily: fonts.semibold, color: tones.accent },
+    item: { gap: 3 },
+    itemRule: { borderTopWidth: 1, borderTopColor: tones.rule, paddingTop: 12 },
+    body: { fontSize: 15, lineHeight: 21, fontFamily: fonts.regular, color: tones.ink },
+    time: { fontSize: 13, lineHeight: 18, fontFamily: fonts.regular, color: tones.inkSoft },
+    empty: { fontSize: 15, lineHeight: 21, fontFamily: fonts.regular, color: tones.inkSoft },
+  };
+});

@@ -1,76 +1,54 @@
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import type { LinkedChildSummary } from '../../api/parent';
 import { createThemedStyles } from '../../theme/createThemedStyles';
-import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 import { BookHeartMark } from '../../ui/brand/ClassSyncMark';
-import { ChildChip } from '../children/ChildChip';
+import { dashboardTones } from './dashboard-theme';
+import { BrandDisc } from './DashboardCard';
+import { IndiaFlag } from './DashboardIcons';
 
-type ParentHomeHeroProps = {
-  child: LinkedChildSummary;
-  greetingSubtextMl: string;
-  onSwitchChild?: () => void;
-};
-
-const GREETING_KEYS = {
-  morning: 'parent.dashboard.greetingMorning',
-  afternoon: 'parent.dashboard.greetingAfternoon',
-  evening: 'parent.dashboard.greetingEvening',
-} as const;
-
-function greetingSlot(): keyof typeof GREETING_KEYS {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'morning';
-  if (hour < 17) return 'afternoon';
-  return 'evening';
-}
-
-/** Brand line, active-child chip, and time-of-day greeting. */
-export function ParentHomeHero({ child, greetingSubtextMl, onSwitchChild }: ParentHomeHeroProps) {
+/** Logo, wordmark and flag. */
+export function ParentHomeHero() {
   const { t } = useTranslation();
   const styles = useStyles();
-  const firstName = child.display_name.split(/\s+/)[0] ?? child.display_name;
-
   return (
-    <View style={styles.wrap}>
-      <View style={styles.brandRow}>
-        <View style={styles.badge}>
-          <BookHeartMark size={18} />
-        </View>
-        <Text style={styles.brand}>{t('app.name')}</Text>
+    <View style={styles.row}>
+      <BrandDisc size={40}>
+        <BookHeartMark size={27} />
+      </BrandDisc>
+      <Text
+        style={styles.brand}
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.2}
+        accessibilityRole="header"
+      >
+        {t('app.name')}
+      </Text>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={t('parent.dashboard.localeFlag')}
+      >
+        <IndiaFlag width={33} />
       </View>
-      <View style={styles.greeting}>
-        <Text style={styles.title} accessibilityRole="header">
-          {t(GREETING_KEYS[greetingSlot()], { name: firstName })}
-        </Text>
-        {greetingSubtextMl ? <Text style={styles.subtitle}>{greetingSubtextMl}</Text> : null}
-      </View>
-      <ChildChip child={child} onSwitch={onSwitchChild} />
     </View>
   );
 }
 
-const useStyles = createThemedStyles(({ colors }) => ({
-  wrap: { gap: spacing.md },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  badge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.primaryBrand,
+const useStyles = createThemedStyles((theme) => ({
+  row: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 10,
+    paddingHorizontal: 4,
+    marginBottom: 4,
   },
-  brand: { fontSize: typeScale.headline, fontFamily: fonts.semibold, color: colors.primaryAccent },
-  greeting: { gap: 4 },
-  title: {
-    fontSize: typeScale.largeTitle,
-    lineHeight: typeScale.largeTitle * 1.2,
+  brand: {
+    flex: 1,
+    fontSize: 24,
     fontFamily: fonts.semibold,
-    color: colors.text,
+    color: dashboardTones(theme).accent,
     letterSpacing: -0.4,
   },
-  subtitle: { fontSize: typeScale.body, lineHeight: typeScale.body * 1.45, fontFamily: fonts.regular, color: colors.textMuted },
 }));

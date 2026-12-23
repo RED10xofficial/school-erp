@@ -1,4 +1,5 @@
 import { ensureServiceDue, validAmount } from '../fees/fees-store';
+import { dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import { linkedContactStudentView, getStudent } from '../roster/roster-store';
 import {
   normalizeServiceAudience,
@@ -466,4 +467,20 @@ export async function listStudentServiceMemberships(kv: KVNamespace, studentId: 
   enrolled.sort((a, b) => b.enrolled_at.localeCompare(a.enrolled_at));
   waitlisted.sort((a, b) => a.position - b.position);
   return { enrolled, waitlisted };
+}
+
+/** F31 — removes a child from every service and waiting list. Fee dues and payments stay. */
+export async function eraseStudentServices(kv: KVNamespace, studentId: string, budget: OpBudget): Promise<ErasedPart> {
+  const serviceIds = (await getJson<string[]>(kv, P.allIds)) ?? [];
+  if (!budget.take(1 + serviceIds.length * 8)) return { deleted: 0, complete: false };
+  let deleted = 0;
+  for (const id of serviceIds) {
+    const keys = [P.enrolKey(id, studentId), P.waitKey(id, studentId)];
+    const found = (await Promise.all(keys.map((key) => kv.get(key)))).filter((row) => row != null).length;
+    await dropFromIndex(kv, P.enrolled(id), [studentId]);
+    await dropFromIndex(kv, P.waitlist(id), [studentId]);
+    if (found > 0) for (const key of keys) await kv.delete(key);
+    deleted += found;
+  }
+  return { deleted, complete: true };
 }

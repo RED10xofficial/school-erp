@@ -53,6 +53,7 @@ function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
       onOpenMarks={() => navigation.navigate('Marks')}
       onOpenCalendar={() => navigation.navigate('Calendar')}
       onOpenFees={() => navigation.navigate('Fees')}
+      onOpenAi={() => navigation.navigate('Ai')}
       onSwitchChild={() => setPickerOpen(true)}
     />
   );

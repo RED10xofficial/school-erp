@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
+import { IndiaFlag } from './DashboardIcons';
 
 type TeacherDashboardHeroProps = {
-  teacherName: string;
   roleLabel: string;
 };
 
@@ -29,21 +29,9 @@ function BookHeartMark({ size }: { size: number }) {
   );
 }
 
-function timeGreetingKey(): 'morning' | 'afternoon' | 'evening' {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'morning';
-  if (hour < 17) return 'afternoon';
-  return 'evening';
-}
-
-export function TeacherDashboardHero({ teacherName, roleLabel }: TeacherDashboardHeroProps) {
+/** Logo, wordmark and flag, then which class this teacher is looking at. */
+export function TeacherDashboardHero({ roleLabel }: TeacherDashboardHeroProps) {
   const { t } = useTranslation();
-  const slot = timeGreetingKey();
-  const greetingKeys = {
-    morning: 'teacher.dashboard.greetingMorning',
-    afternoon: 'teacher.dashboard.greetingAfternoon',
-    evening: 'teacher.dashboard.greetingEvening',
-  } as const;
 
   return (
     <View style={styles.wrap}>
@@ -54,14 +42,10 @@ export function TeacherDashboardHero({ teacherName, roleLabel }: TeacherDashboar
           </View>
           <Text style={styles.brandName}>{t('app.name')}</Text>
         </View>
-        <Text style={styles.flag} accessibilityLabel={t('parent.dashboard.localeFlag')}>
-          🇮🇳
-        </Text>
+        <View accessible accessibilityRole="image" accessibilityLabel={t('parent.dashboard.localeFlag')}>
+          <IndiaFlag width={36} />
+        </View>
       </View>
-      <Text style={styles.greeting}>
-        {t(greetingKeys[slot], { name: teacherName })}
-        {' 👋'}
-      </Text>
       <Text style={styles.role}>{roleLabel}</Text>
     </View>
   );
@@ -92,16 +76,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.primaryBrand,
   },
-  flag: { fontSize: 22, marginTop: spacing.sm },
-  greeting: {
-    fontSize: typeScale.display,
-    fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
-  },
   role: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
     color: colors.textMuted,
-    marginTop: -spacing.sm,
   },
 });

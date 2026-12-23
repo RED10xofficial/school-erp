@@ -80,7 +80,16 @@ const useStyles = createThemedStyles(({ colors, glass }) => ({
     gap: spacing.sm,
   },
   title: { flex: 1, fontSize: typeScale.display, fontFamily: fonts.semibold, color: colors.text },
-  close: { minHeight: touch.min, minWidth: touch.min, justifyContent: 'center', alignItems: 'flex-end' },
+  close: {
+    minHeight: touch.min,
+    minWidth: touch.min,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // The wash is deep teal in this corner; the pill keeps the teal label readable.
+    backgroundColor: glass.fieldFill,
+  },
   closeLabel: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.primaryAccent },
   list: { paddingHorizontal: spacing.lg, gap: spacing.sm },
   row: {

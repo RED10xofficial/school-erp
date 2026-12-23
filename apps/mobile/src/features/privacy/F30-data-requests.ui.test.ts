@@ -30,6 +30,18 @@ describe('F30 — Data requests (mobile)', () => {
     expect(form).toContain('type: chosenType');
   });
 
+  it('F31 — a planned erasure shows its date and can be cancelled only before it starts', () => {
+    expect(list).toContain("t('parent.dataRequests.eraseOn', { date: date(row.erase_on) })");
+    expect(list).toContain("row.status === 'open' && !row.erasing");
+  });
+
+  it('F31 — an account closed while the app is open leaves no family data on screen', () => {
+    const session = read('../../providers/SessionProvider.tsx');
+    const ended = session.slice(session.indexOf('getQueryCache().subscribe'));
+    expect(ended).toContain('error.status !== 401');
+    expect(ended.indexOf('queryClient.clear()')).toBeLessThan(ended.indexOf('setState(next)'));
+  });
+
   it('every string exists in English and Malayalam', () => {
     const source = list + form + myData;
     const keys = [...source.matchAll(/'(parent\.[a-zA-Z_.]+)'/g)].map((m) => m[1]!);

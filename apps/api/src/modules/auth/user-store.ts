@@ -301,3 +301,14 @@ export async function removeUserRole(
   await putUser(kv, next);
   return next;
 }
+
+/** F31 — deletes an account and its sign-in keys. A key that now belongs to someone else is left. */
+export async function deleteAuthUser(kv: KVNamespace, userId: string): Promise<void> {
+  const user = await findUserById(kv, userId);
+  if (!user) return;
+  for (const identifier of [user.email, user.phone]) {
+    const raw = identifier ? await kv.get(keyFor(identifier)) : null;
+    if (raw && (JSON.parse(raw) as AuthUser).id === userId) await kv.delete(keyFor(identifier!));
+  }
+  await kv.delete(`${ID_PREFIX}${userId}`);
+}

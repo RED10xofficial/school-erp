@@ -24,7 +24,9 @@ export function GlassCard({
   accessibilityLabel,
   ...surface
 }: GlassCardProps) {
-  const inner = [{ padding: PADDING[padding] }, contentStyle];
+  // Without inner padding or layout, children sit directly in the surface so `style` can space them.
+  const inner =
+    padding === 'none' && !contentStyle ? undefined : [{ padding: PADDING[padding] }, contentStyle];
 
   if (!onPress) {
     return (

@@ -109,6 +109,7 @@ import { registerFeesRoutes } from './modules/fees/routes';
 import { registerBusRoutes } from './modules/bus/routes';
 import { registerAiRoutes } from './modules/ai/routes';
 import { registerConsentRoutes } from './modules/consent/routes';
+import { runDueErasures } from './modules/data-requests/erasure';
 import { registerDataRequestRoutes } from './modules/data-requests/routes';
 import { runRetentionCleanup } from './modules/retention/cleanup';
 import { registerRetentionRoutes } from './modules/retention/routes';
@@ -409,9 +410,10 @@ registerDataRequestRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 
-/** Cron trigger (wrangler.jsonc): F29 nightly clean-up. */
+/** Cron trigger (wrangler.jsonc): F31 planned erasures, then the F29 clean-up with what is left. */
 async function scheduled(_event: ScheduledController, env: Env): Promise<void> {
-  await runRetentionCleanup(env);
+  const now = new Date();
+  await runRetentionCleanup(env, now, await runDueErasures(env, now));
 }
 
 export default Object.assign(app, { scheduled });

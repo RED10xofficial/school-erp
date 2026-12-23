@@ -76,7 +76,10 @@ export function DataRequestsScreen({ onBack, onNew }: { onBack: () => void; onNe
               <Text style={styles.title} accessibilityRole="header">
                 {t(`parent.dataRequests.type.${row.type}`)}
               </Text>
-              <StatusPill label={t(`parent.dataRequests.status.${row.status}`)} tone={STATUS_TONE[row.status]} />
+              <StatusPill
+                label={t(row.erase_on ? 'parent.dataRequests.scheduled' : `parent.dataRequests.status.${row.status}`)}
+                tone={row.erase_on ? 'warning' : STATUS_TONE[row.status]}
+              />
               <Text style={styles.meta}>
                 {row.student_name} · {t('parent.dataRequests.sent', { date: date(row.created_at) })}
               </Text>
@@ -84,16 +87,20 @@ export function DataRequestsScreen({ onBack, onNew }: { onBack: () => void; onNe
               {row.reply ? (
                 <View style={styles.reply}>
                   <Text style={styles.label}>
-                    {t('parent.dataRequests.reply', { date: date(row.closed_at ?? row.created_at) })}
+                    {t('parent.dataRequests.reply', { date: date(row.replied_at ?? row.created_at) })}
                   </Text>
                   <Text style={styles.body} selectable>
                     {row.reply}
                   </Text>
                 </View>
               ) : null}
-              {row.status === 'open' ? (
+              {row.status === 'open' && !row.erasing ? (
                 <>
-                  <Text style={styles.meta}>{t('parent.dataRequests.due', { date: date(row.due_at) })}</Text>
+                  <Text style={row.erase_on ? styles.body : styles.meta}>
+                    {row.erase_on
+                      ? t('parent.dataRequests.eraseOn', { date: date(row.erase_on) })
+                      : t('parent.dataRequests.due', { date: date(row.due_at) })}
+                  </Text>
                   <GlassButton
                     size="sm"
                     variant="secondary"

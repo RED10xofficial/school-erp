@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { getMeMobile, logoutMobile, type ActiveMode, type MeUser } from '../api/auth';
+import { ApiError } from '../api/http';
 import { queryClient } from '../api/query-client';
 import { clearSessionToken, getSessionToken } from '../lib/session';
 
@@ -77,6 +78,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       clearTimeout(cap);
     };
   }, []);
+
+  // The account was closed or the login ended while the app was open: check with the server, then
+  // wipe what is on screen, as signing out does.
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((event) => {
+        if (event.type !== 'updated' || event.action.type !== 'error') return;
+        const { error } = event.action;
+        if (!(error instanceof ApiError) || error.status !== 401) return;
+        void loadSession().then((next) => {
+          if (next.status !== 'signedOut') return;
+          queryClient.clear();
+          setState(next);
+        });
+      }),
+    [],
+  );
 
   const value = useMemo(() => ({ ...state, refresh, signOut }), [state, refresh, signOut]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

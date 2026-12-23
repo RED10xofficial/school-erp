@@ -1,5 +1,7 @@
+import { revokeAllSessionsForUser } from '../auth/session-store';
 import {
   createAuthUser,
+  deleteAuthUser,
   findUserById,
   removeUserRole,
   updateAuthUserProfile,
@@ -250,12 +252,14 @@ export async function findClassTeacherForDivision(
   );
 }
 
+/** Children in a class now. `includeLeft` adds those who have left, for looking at old registers. */
 export async function listStudentsInDivision(
   kv: KVNamespace,
   divisionId: string,
+  { includeLeft = false } = {},
 ): Promise<StudentRecord[]> {
   const students = await listByIds<StudentRecord>(kv, P.listStudents, P.student);
-  return students.filter((student) => student.division_id === divisionId);
+  return students.filter((s) => s.division_id === divisionId && (includeLeft || s.status === 'active'));
 }
 
 /** Every student record, including frozen and inactive ones. */
@@ -611,10 +615,13 @@ export async function createStudent(
   return { student, link, primary: primaryLc };
 }
 
-export async function listStudents(kv: KVNamespace) {
+/** The school's students for admin lists. `includeLeft` adds children who have left. */
+export async function listStudents(kv: KVNamespace, { includeLeft = false } = {}) {
   const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
   const rows = await Promise.all(ids.map((sid) => studentAdminView(kv, sid)));
-  return rows.filter((row): row is NonNullable<typeof row> => row != null);
+  return rows.filter(
+    (row): row is NonNullable<typeof row> => row != null && (includeLeft || row.status === 'active'),
+  );
 }
 
 async function studentAdminView(kv: KVNamespace, studentId: string) {
@@ -735,6 +742,7 @@ export async function reassignPrimary(
   }
 
   student.frozen = false;
+  student.status = 'active'; // A child who had left is back at the school.
   await putJson(kv, `${P.student}${studentId}`, student);
   return studentAdminView(kv, studentId);
 }
@@ -942,6 +950,56 @@ export async function linkedContactStudentView(
       access_status: student.frozen ? 'frozen' : 'active',
     },
   };
+}
+
+// --- A child leaves and is erased (F31) ---
+
+/** Takes the child off class lists and ends every guardian's access. The register entry stays. */
+export async function closeStudentAccess(kv: KVNamespace, studentId: string): Promise<void> {
+  const student = await getStudent(kv, studentId);
+  if (!student) return;
+  await putJson(kv, `${P.student}${studentId}`, { ...student, status: 'inactive', frozen: true });
+  for (const link of await linksForStudent(kv, studentId)) {
+    if (link.status !== 'revoked') await putJson(kv, `${P.link}${link.id}`, { ...link, status: 'revoked' });
+  }
+}
+
+export type GuardianErasure = {
+  contact: LinkedContactRecord;
+  /** `kept`: has another child here. `staff`: also works here, so only the parent side goes. */
+  outcome: 'erased' | 'kept' | 'staff';
+};
+
+/** What erasing a child means for each of its guardians, removed ones included. */
+export async function guardianErasures(kv: KVNamespace, studentId: string): Promise<GuardianErasure[]> {
+  const [links, students] = await Promise.all([linksForStudent(kv, studentId), listAllStudents(kv)]);
+  const others = await Promise.all(students.filter((s) => s.id !== studentId).map((s) => linksForStudent(kv, s.id)));
+  const busy = new Set(others.flat().filter((l) => l.status !== 'revoked').map((l) => l.linked_contact_id));
+  const contacts = await getMany<LinkedContactRecord>(
+    kv,
+    [...new Set(links.map((l) => l.linked_contact_id))].map((contactId) => `${P.lc}${contactId}`),
+  );
+  return Promise.all(
+    contacts.map(async (contact) => {
+      if (busy.has(contact.id)) return { contact, outcome: 'kept' as const };
+      const user = await findUserById(kv, contact.user_id);
+      return { contact, outcome: user?.roles.some((r) => r !== 'LinkedContact') ? ('staff' as const) : ('erased' as const) };
+    }),
+  );
+}
+
+/** Deletes a guardian's login, email and phone. The name stays: the register and consents refer to it. */
+export async function eraseGuardian(kv: KVNamespace, { contact, outcome }: GuardianErasure): Promise<void> {
+  if (outcome === 'kept') return;
+  if (outcome === 'staff') await removeUserRole(kv, contact.user_id, 'LinkedContact');
+  else {
+    await revokeAllSessionsForUser(kv, contact.user_id);
+    await deleteAuthUser(kv, contact.user_id);
+  }
+  await kv.delete(`${P.lcUser}${contact.user_id}`);
+  const ids = (await getJson<string[]>(kv, P.listLc)) ?? [];
+  if (ids.includes(contact.id)) await putJson(kv, P.listLc, ids.filter((other) => other !== contact.id));
+  await putJson(kv, `${P.lc}${contact.id}`, { ...contact, email: '', phone: null, status: 'inactive' });
 }
 
 // --- Staff handover (catalogue 1.10 / 7.10) ---

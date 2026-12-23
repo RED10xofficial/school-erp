@@ -7,6 +7,7 @@ import { rateLimit } from '../../middleware/rate-limit';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
+import { erasurePreview, scheduleErasure, stopErasure } from './erasure';
 import {
   adminRequestsView,
   answerDataRequest,
@@ -37,6 +38,8 @@ const answerBody = z.object({
   reply: z.string().trim().min(1).max(TEXT_MAX),
 });
 
+const erasureBody = z.object({ reply: z.string().trim().min(1).max(TEXT_MAX) });
+
 const FAILURES = {
   NOT_SET: [422, 'Choose a child first'],
   NOT_FOUND: [404, 'Not found'],
@@ -47,6 +50,8 @@ const FAILURES = {
   ALREADY_OPEN: [409, 'This request is already open'],
   TOO_MANY_OPEN: [409, 'Too many open requests'],
   NOT_OPEN: [409, 'This request is already closed'],
+  NOT_ERASURE: [422, 'This is not an erasure request'],
+  NOT_SCHEDULED: [409, 'No erasure is planned, or it has already started'],
 } as const;
 
 function fail(c: Ctx, action: string, code: keyof typeof FAILURES) {
@@ -115,6 +120,29 @@ async function answerRequest(c: Ctx) {
   return c.json({ status, reply, closed_at });
 }
 
+// --- F31 erasure ---
+
+async function getErasurePreview(c: Ctx) {
+  const result = await erasurePreview(c.env.KV, c.req.param('requestId') ?? '');
+  return result.ok ? c.json(result.preview) : fail(c, 'erasure_preview', result.code);
+}
+
+async function postErasure(c: Ctx) {
+  const body = await parseBody(c, erasureBody);
+  if (!body) return fail(c, 'schedule_erasure', 'VALIDATION_ERROR');
+  const result = await scheduleErasure(c.env.KV, c.get('userId'), c.req.param('requestId') ?? '', body.reply);
+  if (!result.ok) return fail(c, 'schedule_erasure', result.code);
+  await audit(c, 'schedule_erasure', result.request);
+  return c.json({ erase_on: result.request.erasure!.erase_on }, 201);
+}
+
+async function deleteErasure(c: Ctx) {
+  const result = await stopErasure(c.env.KV, c.req.param('requestId') ?? '');
+  if (!result.ok) return fail(c, 'stop_erasure', result.code);
+  await audit(c, 'stop_erasure', result.request);
+  return c.json({ status: result.request.status });
+}
+
 export function registerDataRequestRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
   const admin = [sessionAuth, requireCapability('Admin')] as const;
   const parent = [sessionAuth, requireCapability('LinkedContact'), requireMode('LinkedContact')] as const;
@@ -127,4 +155,7 @@ export function registerDataRequestRoutes(app: Hono<{ Bindings: Env; Variables: 
 
   app.get('/v1/admin/privacy/requests', ...admin, getAdminRequests);
   app.post('/v1/admin/privacy/requests/:requestId/answer', ...admin, answerRequest);
+  app.get('/v1/admin/privacy/requests/:requestId/erasure', ...admin, getErasurePreview);
+  app.post('/v1/admin/privacy/requests/:requestId/erasure', ...admin, postErasure);
+  app.delete('/v1/admin/privacy/requests/:requestId/erasure', ...admin, deleteErasure);
 }

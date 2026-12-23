@@ -4,19 +4,20 @@ import { createThemedStyles } from '../theme/createThemedStyles';
 import { spacing } from '../theme/tokens';
 import { SkeletonBlock, SkeletonList } from './SkeletonBlock';
 
-/** Mirrors the home layout: greeting, child chip, snapshot list, stat strip, charts. */
+/** Mirrors the home board: brand line, report card, shortcuts, subjects, news. */
 export function ParentHomeSkeleton() {
   const styles = useStyles();
   return (
-    <View style={styles.stack}>
-      <View style={styles.group}>
-        <SkeletonBlock height={18} width="34%" />
-        <SkeletonBlock height={34} width="78%" />
-        <SkeletonBlock height={46} width="56%" style={styles.pill} />
+    <View style={styles.board}>
+      <SkeletonBlock height={40} width="50%" style={styles.pill} />
+      <SkeletonBlock height={236} style={styles.card} />
+      <View style={styles.row}>
+        <SkeletonBlock height={56} width={56} style={styles.round} />
+        <SkeletonBlock height={56} width={56} style={styles.round} />
+        <SkeletonBlock height={56} width={56} style={styles.round} />
       </View>
-      <SkeletonBlock height={132} style={styles.card} />
-      <SkeletonBlock height={96} style={styles.card} />
-      <SkeletonBlock height={280} style={styles.card} />
+      <SkeletonBlock height={210} style={styles.card} />
+      <SkeletonBlock height={150} style={styles.card} />
     </View>
   );
 }
@@ -36,8 +37,10 @@ export function ParentMarksSkeleton() {
 }
 
 const useStyles = createThemedStyles(() => ({
-  stack: { gap: spacing.lg },
+  board: { gap: 12 },
+  row: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12 },
+  round: { borderRadius: 28 },
   group: { gap: spacing.sm },
-  pill: { borderRadius: 23 },
-  card: { borderRadius: 18 },
+  pill: { borderRadius: 24 },
+  card: { borderRadius: 22 },
 }));

@@ -47,7 +47,12 @@ export function DataRequestsTab() {
   );
   const pagination = useTablePagination(visible, DEFAULT_TABLE_PAGE_SIZE, query);
   const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { dateStyle: 'medium' });
-  const overdue = (r: DataRequestRow) => r.status === 'open' && Date.parse(r.due_at) < Date.now();
+  const overdue = (r: DataRequestRow) => r.status === 'open' && !r.erase_on && Date.parse(r.due_at) < Date.now();
+  const statusKey = (r: DataRequestRow) => {
+    if (r.erased) return 'admin.dataRequests.erased';
+    if (r.erase_on) return r.erasing ? 'admin.dataRequests.erasing' : 'admin.dataRequests.scheduled';
+    return overdue(r) ? 'admin.dataRequests.overdue' : `admin.dataRequests.status.${r.status}`;
+  };
 
   /** `stale` when the request had already been closed by someone else. */
   function handleClosed(stale: boolean) {
@@ -117,10 +122,10 @@ export function DataRequestsTab() {
                 </td>
                 <td className="px-4 py-3 text-text-muted">{r.guardian?.name ?? '—'}</td>
                 <td className="px-4 py-3 text-text-muted">{date(r.created_at)}</td>
-                <td className="px-4 py-3 text-text-muted">{r.status === 'open' ? date(r.due_at) : '—'}</td>
+                <td className="px-4 py-3 text-text-muted">{r.status === 'open' && !r.erase_on ? date(r.due_at) : '—'}</td>
                 <td className="px-4 py-3">
                   <Badge tone={overdue(r) ? 'error' : STATUS_TONE[r.status]}>
-                    {t(overdue(r) ? 'admin.dataRequests.overdue' : `admin.dataRequests.status.${r.status}`)}
+                    {t(statusKey(r))}
                   </Badge>
                 </td>
                 <td className="px-4 py-3 text-right">

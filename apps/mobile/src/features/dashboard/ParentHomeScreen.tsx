@@ -1,3 +1,4 @@
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { callAuthed } from '../../api/http';
@@ -6,14 +7,15 @@ import { parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { AsyncState } from '../../ui/layout/AsyncState';
 import { Screen } from '../../ui/layout/Screen';
-import { Section } from '../../ui/layout/Section';
 import { ParentHomeSkeleton } from '../../ui/ParentScreenSkeletons';
+import { AiRobotLauncher, ROBOT_SCROLL_ROOM } from '../ai/AiRobotLauncher';
+import { useRobotClosed } from '../ai/robot-visibility';
+import { CARD_GAP } from './dashboard-theme';
 import { DashboardAnnouncementsCard } from './DashboardAnnouncementsCard';
-import { DashboardActivitiesCard, DashboardChartsRow, DashboardRankCard } from './DashboardInfoCards';
+import { DashboardActivitiesCard, DashboardMarksSection } from './DashboardInfoCards';
 import { DashboardQuickNav } from './DashboardQuickNav';
-import { DashboardStatRow } from './DashboardStatRow';
 import { ParentHomeHero } from './ParentHomeHero';
-import { TodayBriefing } from './TodayBriefing';
+import { StudentReportCard } from './StudentReportCard';
 
 type ParentHomeScreenProps = {
   studentId: string;
@@ -23,10 +25,11 @@ type ParentHomeScreenProps = {
   onOpenMarks?: () => void;
   onOpenCalendar?: () => void;
   onOpenFees?: () => void;
+  onOpenAi: () => void;
   onSwitchChild?: () => void;
 };
 
-/** Parent home: the active child's day at a glance, then term performance and school news. */
+/** Student dashboard: report card, shortcuts, marks, activities and school news. */
 export function ParentHomeScreen({
   studentId,
   multiChild = false,
@@ -35,46 +38,73 @@ export function ParentHomeScreen({
   onOpenMarks,
   onOpenCalendar,
   onOpenFees,
+  onOpenAi,
   onSwitchChild,
 }: ParentHomeScreenProps) {
   const { t } = useTranslation();
-  const { data: dashboard, loading, refreshing, error, refresh } = useRefreshableQuery({
+  const robotClosed = useRobotClosed();
+  const {
+    data: dashboard,
+    loading,
+    refreshing,
+    error,
+    refresh,
+  } = useRefreshableQuery({
     queryKey: parentKeys.home(studentId),
     queryFn: () => callAuthed<DashboardShell>(getDashboardMobile),
   });
 
   return (
-    <Screen refreshing={refreshing} onRefresh={refresh}>
-      <AsyncState
-        loading={loading}
-        error={error || !dashboard}
-        errorMessage={t('parent.error.load')}
-        onRetry={refresh}
-        skeleton={<ParentHomeSkeleton />}
-      >
-        {dashboard ? (
-          <>
-            <ParentHomeHero
-              child={dashboard.student}
-              greetingSubtextMl={dashboard.greeting_subtext_ml}
-              onSwitchChild={multiChild ? onSwitchChild : undefined}
-            />
-            <TodayBriefing briefing={dashboard.briefing} onOpenAttendance={onOpenAttendance} onOpenMarks={onOpenMarks} />
-            <Section title={t('parent.dashboard.achievement')}>
-              <DashboardStatRow stats={dashboard.stats} onPressMarks={onOpenMarks} onPressAttendance={onOpenAttendance} />
-              <DashboardRankCard rank={dashboard.rank} />
-              <DashboardChartsRow subjectPerformance={dashboard.subject_performance} recentTests={dashboard.recent_tests} />
-            </Section>
-            <DashboardAnnouncementsCard
-              items={dashboard.announcements}
-              onViewAll={onOpenAnnouncements}
-              onItemPress={onOpenAnnouncements}
-            />
-            <DashboardActivitiesCard activities={dashboard.activities} />
-            <DashboardQuickNav onTimetable={onOpenCalendar} onHomework={onOpenMarks} onFees={onOpenFees} />
-          </>
-        ) : null}
-      </AsyncState>
-    </Screen>
+    <View style={styles.root}>
+      <Screen refreshing={refreshing} onRefresh={refresh} contentStyle={styles.board}>
+        <AsyncState
+          loading={loading}
+          error={error || !dashboard}
+          errorMessage={t('parent.error.load')}
+          onRetry={refresh}
+          skeleton={<ParentHomeSkeleton />}
+        >
+          {dashboard ? (
+            <>
+              <ParentHomeHero />
+              <StudentReportCard
+                key={studentId}
+                child={dashboard.student}
+                briefing={dashboard.briefing}
+                stats={dashboard.stats}
+                onSwitchChild={multiChild ? onSwitchChild : undefined}
+                onPressMarks={onOpenMarks}
+                onPressAttendance={onOpenAttendance}
+              />
+              <DashboardQuickNav
+                onTimetable={onOpenCalendar}
+                onHomework={onOpenMarks}
+                onFees={onOpenFees}
+              />
+              <DashboardMarksSection
+                subjectPerformance={dashboard.subject_performance}
+                recentTests={dashboard.recent_tests}
+                rank={dashboard.rank}
+                onPressMarks={onOpenMarks}
+              />
+              <DashboardActivitiesCard activities={dashboard.activities} />
+              <DashboardAnnouncementsCard
+                items={dashboard.announcements}
+                onViewAll={onOpenAnnouncements}
+                onItemPress={onOpenAnnouncements}
+              />
+              {robotClosed === false ? <View style={styles.robotRoom} /> : null}
+            </>
+          ) : null}
+        </AsyncState>
+      </Screen>
+      {robotClosed === null ? null : <AiRobotLauncher closed={robotClosed} onOpen={onOpenAi} />}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  board: { gap: CARD_GAP },
+  robotRoom: { height: ROBOT_SCROLL_ROOM },
+});

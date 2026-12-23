@@ -3,6 +3,10 @@
 export class OpBudget {
   constructor(private left: number) {}
 
+  get remaining(): number {
+    return this.left;
+  }
+
   /** False when there is not enough left; the work then waits for the next run. */
   take(ops: number): boolean {
     if (this.left < ops) return false;
@@ -56,4 +60,22 @@ export async function dropFromIndex(kv: KVNamespace, key: string, ids: Iterable<
   const next = current.filter((id) => !gone.has(id));
   if (next.length !== current.length) await kv.put(key, JSON.stringify(next));
   return next;
+}
+
+export type ErasedPart = { deleted: number; complete: boolean };
+
+/** Deletes records by id until the budget ends; `done` lists the ids that are gone. */
+export async function deleteRecords(
+  kv: KVNamespace,
+  ids: string[],
+  keyOf: (id: string) => string,
+  budget: OpBudget,
+): Promise<{ done: string[]; complete: boolean }> {
+  const done: string[] = [];
+  for (const id of ids) {
+    if (!budget.take(1)) return { done, complete: false };
+    await kv.delete(keyOf(id));
+    done.push(id);
+  }
+  return { done, complete: true };
 }

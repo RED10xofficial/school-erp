@@ -22,9 +22,10 @@ export const colors = {
   surfaceElevated: '#FFFFFF',
   surfaceSunken: '#F0EFEB',
   border: '#D8DAD6',
-  text: '#2A5F5A',
-  textMuted: '#4A7A74',
-  textTertiary: '#7A9691',
+  /** Text tones keep AA contrast on the temple wash, not just on white glass. */
+  text: '#1F4C47',
+  textMuted: '#325A55',
+  textTertiary: '#5A7A75',
   /** Netflix-style child switcher / dark shell (F17 only). */
   profileSheet: '#1e2736',
   profileSheetGlass: 'rgba(30, 39, 54, 0.94)',

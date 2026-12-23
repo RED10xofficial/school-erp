@@ -21,7 +21,7 @@ export type RequestType = (typeof REQUEST_TYPES)[number];
 export type RequestOutcome = 'done' | 'refused';
 export type RequestStatus = 'open' | 'cancelled' | RequestOutcome;
 
-type DataRequest = {
+export type DataRequest = {
   id: string;
   type: RequestType;
   student_id: string;
@@ -34,6 +34,19 @@ type DataRequest = {
   closed_at: string | null;
   closed_by_user_id: string | null;
   reply: string | null;
+  /** F31 — set while the office's erasure waits or runs, and kept afterwards as proof. */
+  erasure?: Erasure | null;
+};
+
+/** `reply` is shown to the parent during the wait, because the login may go with the records. */
+export type Erasure = {
+  scheduled_by: string;
+  scheduled_at: string;
+  erase_on: string;
+  reply: string;
+  /** Set when deletion begins; from then on it cannot be stopped. */
+  started_at: string | null;
+  deleted: Record<string, number>;
 };
 
 const REPLY_DAYS = 30;
@@ -43,6 +56,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const itemKey = (id: string) => `datareq:item:${id}`;
 const contactKey = (contactId: string) => `datareq:contact:${contactId}:ids`;
 const ALL_KEY = 'datareq:ids';
+
+/** The erasure to show: none once the request is closed. */
+const waiting = (row: DataRequest) => (row.status === 'open' ? (row.erasure ?? null) : null);
 
 async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
   const raw = await kv.get(key);
@@ -64,7 +80,7 @@ async function loadRequests(kv: KVNamespace, listKey: string): Promise<DataReque
 }
 
 /** The guardian's link to a child, frozen included; never a revoked or custody-restricted one. */
-async function ownLink(kv: KVNamespace, contactId: string, studentId: string) {
+export async function ownLink(kv: KVNamespace, contactId: string, studentId: string) {
   const links = await linksForStudent(kv, studentId);
   return links.find((l) => l.linked_contact_id === contactId && l.status !== 'revoked' && !l.is_restricted) ?? null;
 }
@@ -79,7 +95,11 @@ async function toParentRow(kv: KVNamespace, row: DataRequest) {
     created_at: row.created_at,
     due_at: row.due_at,
     closed_at: row.closed_at,
-    reply: row.reply,
+    reply: row.reply ?? waiting(row)?.reply ?? null,
+    /** The day the records are erased, while the family can still cancel. */
+    erase_on: waiting(row)?.erase_on ?? null,
+    erasing: waiting(row)?.started_at != null,
+    replied_at: row.closed_at ?? waiting(row)?.scheduled_at ?? null,
   };
 }
 
@@ -145,17 +165,24 @@ async function closeRequest(
   close: { status: 'cancelled' | RequestOutcome; userId: string; reply: string | null },
 ): Promise<CloseResult> {
   if (!request) return { ok: false, code: 'NOT_FOUND' };
-  if (request.status !== 'open') return { ok: false, code: 'NOT_OPEN' };
+  if (request.status !== 'open' || request.erasure?.started_at) return { ok: false, code: 'NOT_OPEN' };
+  // The office stops a planned erasure first; the parent may simply cancel.
+  if (request.erasure && close.status !== 'cancelled') return { ok: false, code: 'NOT_OPEN' };
   const next: DataRequest = {
     ...request,
     status: close.status,
     closed_at: new Date().toISOString(),
     closed_by_user_id: close.userId,
     reply: close.reply,
+    erasure: null,
   };
   await putJson(kv, itemKey(request.id), next);
   return { ok: true, request: next };
 }
+
+export const getDataRequest = (kv: KVNamespace, id: string) => getJson<DataRequest>(kv, itemKey(id));
+
+export const saveDataRequest = (kv: KVNamespace, request: DataRequest) => putJson(kv, itemKey(request.id), request);
 
 export async function cancelDataRequest(kv: KVNamespace, userId: string, id: string): Promise<CloseResult> {
   const [contact, request] = await Promise.all([
@@ -202,7 +229,11 @@ export async function adminRequestsView(kv: KVNamespace) {
         created_at: row.created_at,
         due_at: row.due_at,
         closed_at: row.closed_at,
-        reply: row.reply,
+        reply: row.reply ?? waiting(row)?.reply ?? null,
+        erase_on: waiting(row)?.erase_on ?? null,
+        erasing: waiting(row)?.started_at != null,
+        erased: row.status === 'done' && row.erasure != null,
+        replied_at: row.closed_at ?? waiting(row)?.scheduled_at ?? null,
       };
     }),
   );

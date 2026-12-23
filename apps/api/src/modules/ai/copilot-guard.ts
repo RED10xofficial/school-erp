@@ -63,7 +63,7 @@ export function checkCommandText(command: string, names: string[], admissionNos:
 
 export async function checkCommand(kv: KVNamespace, command: string): Promise<CommandCheck> {
   const [students, contacts, teachers, admins] = await Promise.all([
-    listStudents(kv),
+    listStudents(kv, { includeLeft: true }),
     listLinkedContacts(kv),
     listTeachers(kv),
     listAdmins(kv),

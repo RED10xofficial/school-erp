@@ -11,37 +11,40 @@ function readRelative(relativePath: string) {
 }
 
 describe('F18 — Parent home dashboard (AC 1–6)', () => {
-  it('[AC 1] hero shows ClassLink brand, flag, and time-based greeting', () => {
+  it('[AC 1] home shows brand, flag and the active student, with no greeting', () => {
     const home = readRelative('ParentHomeScreen.tsx');
     const hero = readRelative('ParentHomeHero.tsx');
-    expect(home).toContain('ParentHomeHero');
+    const report = readRelative('StudentReportCard.tsx');
+    expect(home).toContain('<ParentHomeHero');
     expect(hero).toContain('app.name');
-    expect(hero).toContain('parent.dashboard.greetingMorning');
-    expect(hero).toContain('greetingSubtextMl');
+    expect(hero).toContain('IndiaFlag');
+    expect(report).toContain('child.display_name');
+    expect(hero + report).not.toContain('greeting');
   });
 
-  it('[AC 2] KPI stat row shows Marks, Attendance, Study hours', () => {
+  it('[AC 2] report card shows Marks, Attendance, Study hours and today', () => {
     const home = readRelative('ParentHomeScreen.tsx');
-    const stats = readRelative('DashboardStatRow.tsx');
-    expect(home).toContain('DashboardStatRow');
-    expect(stats).toContain('parent.dashboard.stat.marks');
-    expect(stats).toContain('parent.dashboard.stat.attendance');
-    expect(stats).toContain('parent.dashboard.stat.studyHours');
+    const report = readRelative('StudentReportCard.tsx');
+    expect(home).toContain('<StudentReportCard');
+    expect(report).toContain('parent.dashboard.stat.marks');
+    expect(report).toContain('parent.dashboard.stat.attendance');
+    expect(report).toContain('parent.dashboard.stat.studyHours');
+    expect(report).toContain('briefing.today_attendance');
   });
 
-  it('[AC 3] charts row shows Subject Performance and Recent Tests', () => {
-    const home = readRelative('ParentHomeScreen.tsx');
-    const charts = readRelative('DashboardInfoCards.tsx');
-    expect(home).toContain('DashboardChartsRow');
-    expect(charts).toContain('parent.dashboard.subjectPerformance');
-    expect(charts).toContain('parent.dashboard.recentTests');
-  });
-
-  it('[AC 4] insight row shows class band (never an exact rank) and extracurricular activities', () => {
+  it('[AC 3] marks section shows Subject Performance and Recent Tests', () => {
     const home = readRelative('ParentHomeScreen.tsx');
     const info = readRelative('DashboardInfoCards.tsx');
-    expect(home).toContain('DashboardRankCard');
-    expect(home).toContain('DashboardActivitiesCard');
+    expect(home).toContain('<DashboardMarksSection');
+    expect(info).toContain('parent.dashboard.subjectPerformance');
+    expect(info).toContain('parent.dashboard.recentTests');
+  });
+
+  it('[AC 4] shows class band (never an exact rank) and extracurricular activities', () => {
+    const home = readRelative('ParentHomeScreen.tsx');
+    const info = readRelative('DashboardInfoCards.tsx');
+    expect(home).toContain('<DashboardActivitiesCard');
+    expect(info).toContain('<DashboardRankCard');
     expect(info).toContain('parent.dashboard.bandTitle');
     expect(info).not.toContain('rankInClass');
     expect(info).toContain('parent.dashboard.extracurricular');

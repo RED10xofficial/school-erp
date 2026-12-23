@@ -1,25 +1,22 @@
 import type { ReactNode } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { liquidGlassSplashBaseSource, loginDeskWashSource } from '../../assets/images';
 import { colors, glass, radius, spacing } from '../../theme/tokens';
 import { GlassSurface } from '../glass/GlassSurface';
+import { TempleWash } from '../glass/TempleWash';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 type LiquidGlassSplashBaseProps = {
   children: ReactNode;
   lift?: 'default' | 'cta' | 'form';
   showLanguageSwitcher?: boolean;
-  art?: 'splash' | 'form' | 'child';
   /** `hero` = ~90% screen frost slab (splash / welcome). */
   size?: 'hug' | 'hero';
 };
@@ -29,12 +26,9 @@ export function LiquidGlassSplashBase({
   children,
   lift = 'default',
   showLanguageSwitcher = false,
-  art = 'splash',
   size = 'hug',
 }: LiquidGlassSplashBaseProps) {
-  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const source = art === 'splash' ? liquidGlassSplashBaseSource : loginDeskWashSource;
   const hero = size === 'hero';
 
   const panel = (
@@ -71,12 +65,7 @@ export function LiquidGlassSplashBase({
 
   return (
     <View style={styles.root}>
-      <Image
-        source={source}
-        style={{ width, height, ...styles.hero }}
-        resizeMode="cover"
-        accessibilityIgnoresInvertColors
-      />
+      <TempleWash />
       {showLanguageSwitcher ? (
         <View style={[styles.langRow, { top: insets.top + spacing.sm, right: spacing.md }]}>
           <LanguageSwitcher />
@@ -121,11 +110,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surfaceWarm,
     overflow: 'hidden',
-  },
-  hero: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
   },
   langRow: {
     position: 'absolute',

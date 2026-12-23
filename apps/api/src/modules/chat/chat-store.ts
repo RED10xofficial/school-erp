@@ -1,4 +1,4 @@
-import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
+import { collectExpired, deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import {
   findClassTeacherForDivision,
   findTeacherByUserId,
@@ -177,7 +177,7 @@ export async function ensureChatThread(
   }
 
   const student = await getStudent(kv, input.studentId);
-  if (!student) return { ok: false, code: 'NOT_FOUND' };
+  if (!student || student.status !== 'active') return { ok: false, code: 'NOT_FOUND' };
   const subject = await getSubject(kv, input.subjectId);
   if (!subject) return { ok: false, code: 'NOT_FOUND' };
 
@@ -734,4 +734,43 @@ export async function purgeChatMessages(
     if (!expired.complete) return { deleted, next_offset: i };
   }
   return { deleted, next_offset: null };
+}
+
+async function studentPairKeys(kv: KVNamespace, studentId: string): Promise<string[]> {
+  // One chat per subject, so this never reaches a second page.
+  return (await kv.list({ prefix: `${P.byPair}${studentId}:` })).keys.map((k) => k.name);
+}
+
+export async function countStudentMessages(kv: KVNamespace, studentId: string): Promise<number> {
+  const counts = await Promise.all(
+    (await studentPairKeys(kv, studentId)).map(async (key) => {
+      const ids = await getJson<string[]>(kv, `${P.threadMsgs}${await kv.get(key)}`);
+      return ids?.length ?? 0;
+    }),
+  );
+  return counts.reduce((sum, n) => sum + n, 0);
+}
+
+/** F31 — deletes every chat about a child, teachers' messages included. The pair key goes last, so a
+ * stopped run finds the chat again. */
+export async function eraseStudentChats(kv: KVNamespace, studentId: string, budget: OpBudget): Promise<ErasedPart> {
+  if (!budget.take(1)) return { deleted: 0, complete: false };
+  let deleted = 0;
+  for (const pair of await studentPairKeys(kv, studentId)) {
+    if (!budget.take(9)) return { deleted, complete: false };
+    const threadId = await kv.get(pair);
+    if (threadId) {
+      const key = `${P.threadMsgs}${threadId}`;
+      const ids = (await getJson<string[]>(kv, key)) ?? [];
+      const { done, complete } = await deleteRecords(kv, ids, (id) => `${P.msg}${id}`, budget);
+      deleted += done.length;
+      const left = await dropFromIndex(kv, key, done);
+      if (!complete || left.length > 0) return { deleted, complete: false };
+      await kv.delete(key);
+      await kv.delete(`${P.thread}${threadId}`);
+      await dropFromIndex(kv, P.list, [threadId]);
+    }
+    await kv.delete(pair);
+  }
+  return { deleted, complete: true };
 }

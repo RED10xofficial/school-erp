@@ -148,7 +148,7 @@ export function ParentSwitchScreen({
   if (!embedded && mode === 'browse') {
     // art=form, lift default — FlatList must not nest inside form ScrollView.
     return (
-      <LiquidGlassSplashBase art="form">
+      <LiquidGlassSplashBase>
         <View style={styles.browseHeader}>
           <Pressable
             onPress={() => setMode('gate')}
@@ -208,7 +208,7 @@ export function ParentSwitchScreen({
   if (loading && items.length === 0) {
     if (!embedded) {
       return (
-        <LiquidGlassSplashBase art="form" lift="form">
+        <LiquidGlassSplashBase lift="form">
           <ClassSyncMark name={t('app.name')} />
           <View style={styles.subtitleRow}>
             <Text style={styles.caption}>{t('parent.switch.title')}</Text>
@@ -232,7 +232,7 @@ export function ParentSwitchScreen({
   if (!loading && items.length === 0) {
     if (!embedded) {
       return (
-        <LiquidGlassSplashBase art="form" lift="form">
+        <LiquidGlassSplashBase lift="form">
           <ClassSyncMark name={t('app.name')} />
           <Text style={styles.emptyTitle}>{t('parent.switch.emptyFrozen')}</Text>
           {onOpenDataRequests ? (
@@ -301,7 +301,7 @@ export function ParentSwitchScreen({
   }
 
   return (
-    <LiquidGlassSplashBase art="form" lift="form">
+    <LiquidGlassSplashBase lift="form">
       <ClassSyncMark name={t('app.name')} compact />
       <View style={styles.subtitleRow}>
         <Text style={styles.caption}>{t('parent.switch.title')}</Text>

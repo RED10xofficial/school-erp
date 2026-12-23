@@ -65,7 +65,22 @@ export type DataRequestRow = {
   due_at: string;
   closed_at: string | null;
   reply: string | null;
+  replied_at: string | null;
+  /** F31 — an erasure waiting to run: the first day it can happen. */
+  erase_on: string | null;
+  /** Deletion has begun and can no longer be stopped. */
+  erasing: boolean;
+  erased: boolean;
 };
+
+export type ErasurePreview = {
+  erase_on: string;
+  deletes: Record<'messages' | 'leave' | 'bus' | 'services' | 'announcements', number>;
+  guardians: { name: string; outcome: 'erased' | 'kept' | 'staff' }[];
+  outstanding_paise: number;
+};
+
+const erasurePath = (id: string) => `/v1/admin/privacy/requests/${encodeURIComponent(id)}/erasure`;
 
 export const privacyApi = {
   requests: () => request<{ data: DataRequestRow[] }>('/v1/admin/privacy/requests'),
@@ -78,6 +93,14 @@ export const privacyApi = {
         body: JSON.stringify({ outcome, reply }),
       },
     ),
+  erasurePreview: (id: string) => request<ErasurePreview>(erasurePath(id)),
+  scheduleErasure: (id: string, reply: string) =>
+    request<{ erase_on: string }>(erasurePath(id), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reply }),
+    }),
+  stopErasure: (id: string) => request<{ status: DataRequestStatus }>(erasurePath(id), { method: 'DELETE' }),
   retention: () => request<RetentionView>('/v1/admin/privacy/retention'),
   saveRetention: (periods: Partial<RetentionPeriods>) =>
     request<RetentionView>('/v1/admin/privacy/retention', {

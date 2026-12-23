@@ -6,6 +6,7 @@
  * guardians sending the same stop request at once still end with one open request (AC 7).
  * ponytail: like the F14 due lock, this serialises inside one Worker isolate only.
  */
+import { deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import {
   findLinkedContactByUserId,
   getClass,
@@ -857,4 +858,33 @@ export async function parentRouteOptions(
       stops: r.stops.map((s) => ({ ...stopView(s)!, is_current: s.id === current.stop_id })),
     })),
   };
+}
+
+export async function countStudentBusRecords(kv: KVNamespace, studentId: string): Promise<number> {
+  const [enrolment, past, requests] = await Promise.all([
+    getEnrolment(kv, studentId),
+    getJson<BusEnrolment[]>(kv, P.pastEnrolments(studentId)),
+    getJson<string[]>(kv, P.studentRequestIds(studentId)),
+  ]);
+  return (enrolment ? 1 : 0) + (past?.length ?? 0) + (requests?.length ?? 0);
+}
+
+/** F31 — deletes a child's bus places and requests, which can tell where the family lives. */
+export async function eraseStudentBus(kv: KVNamespace, studentId: string, budget: OpBudget): Promise<ErasedPart> {
+  return withStudentLock(studentId, async () => {
+    if (!budget.take(12)) return { deleted: 0, complete: false };
+    const places = await countStudentBusRecords(kv, studentId);
+    const ids = (await getJson<string[]>(kv, P.studentRequestIds(studentId))) ?? [];
+    const { done, complete } = await deleteRecords(kv, ids, P.request, budget);
+    if (done.length > 0) await dropFromIndex(kv, P.allRequestIds, done);
+    if (!complete) {
+      await dropFromIndex(kv, P.studentRequestIds(studentId), done);
+      return { deleted: done.length, complete: false };
+    }
+    await dropFromIndex(kv, P.activeStudentIds, [studentId]);
+    await kv.delete(P.studentRequestIds(studentId));
+    await kv.delete(P.pastEnrolments(studentId));
+    await kv.delete(P.enrolment(studentId));
+    return { deleted: places, complete: true };
+  });
 }

@@ -42,8 +42,16 @@ describe('F16 — Parent AI helper (mobile)', () => {
     expect(read('../../navigation/tabs.ts')).toContain("route: 'Ai'");
   });
 
+  it('the floating robot can be closed and brought back', () => {
+    const launcher = read('AiRobotLauncher.tsx');
+    expect(launcher).toContain('setRobotClosed(true)');
+    expect(launcher).toContain('setRobotClosed(false)');
+    // SecureStore rejects keys with characters such as a colon.
+    expect(read('robot-visibility.ts')).toMatch(/STORAGE_KEY = '[\w.-]+'/);
+  });
+
   it('every string exists in English and Malayalam', () => {
-    const keys = [...screen.matchAll(/'(parent\.ai\.[a-zA-Z_.]+)'/g)].map((m) => m[1]!);
+    const keys = [...(screen + read('AiRobotLauncher.tsx')).matchAll(/'(parent\.ai\.[a-zA-Z_.]+)'/g)].map((m) => m[1]!);
     const topics = [...read('../../api/ai.ts').match(/AI_TOPICS = \[(.*?)\]/)![1]!.matchAll(/'(\w+)'/g)].map((m) => m[1]!);
     expect(topics).toHaveLength(4);
     keys.push('parent.tab.ai', ...topics.map((topic) => `parent.ai.topic.${topic}`));

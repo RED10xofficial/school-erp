@@ -40,7 +40,7 @@ export function ForgotPasswordScreen({ onBack }: ForgotPasswordScreenProps) {
   }
 
   return (
-    <LiquidGlassSplashBase art="form" lift="form" showLanguageSwitcher>
+    <LiquidGlassSplashBase lift="form" showLanguageSwitcher>
       <ClassSyncMark name={t('app.name')} />
       <Text style={styles.heading}>{t('auth.forgot.title')}</Text>
 

@@ -13,6 +13,11 @@ export type DataRequest = {
   due_at: string;
   closed_at: string | null;
   reply: string | null;
+  replied_at: string | null;
+  /** The day the child's records are erased; set while the erasure waits or runs. */
+  erase_on: string | null;
+  /** Deletion has begun: too late to cancel. */
+  erasing: boolean;
 };
 
 export type DataRequestChild = {

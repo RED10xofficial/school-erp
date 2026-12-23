@@ -11,7 +11,7 @@ import {
   type TeacherRecord,
 } from '../roster/roster-store';
 import { hasAnyDues, listOverdueStudentIds } from '../fees/fees-store';
-import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
+import { collectExpired, deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import { deliveryCountsForStudents } from './announce-store';
 import { getCustomGroup, studentsByIds } from './custom-group-store';
 
@@ -135,7 +135,7 @@ async function studentRecordsFromViews(
   for (const view of views) {
     if (filter && !filter(view.class_id)) continue;
     const student = await getStudent(kv, view.id);
-    if (student) out.push(student);
+    if (student?.status === 'active') out.push(student);
   }
   return out;
 }
@@ -204,7 +204,7 @@ async function studentsWithOverdueFees(
   const ids = await listOverdueStudentIds(kv, minDays);
   const students = (await Promise.all(ids.map((id) => getStudent(kv, id)))).filter(
     (s): s is StudentRecord =>
-      s != null && (!classId || s.class_id === classId) && (!divisionId || s.division_id === divisionId),
+      s?.status === 'active' && (!classId || s.class_id === classId) && (!divisionId || s.division_id === divisionId),
   );
   return { ok: true, students, minDays };
 }
@@ -515,4 +515,24 @@ export async function purgeAdminAnnouncements(
   for (const [key, ids] of byList) await dropFromIndex(kv, key, ids);
   if (expired.ids.length > 0) await dropFromIndex(kv, P.list, expired.ids);
   return { deleted: expired.rows.length, complete: expired.complete };
+}
+
+export async function countStudentAnnouncements(kv: KVNamespace, studentId: string): Promise<number> {
+  return ((await getJson<string[]>(kv, `${P.student}${studentId}`)) ?? []).length;
+}
+
+/** F31 — deletes announcements sent to this child's family alone. */
+export async function eraseStudentAnnouncements(
+  kv: KVNamespace,
+  studentId: string,
+  budget: OpBudget,
+): Promise<ErasedPart> {
+  if (!budget.take(5)) return { deleted: 0, complete: false };
+  const key = `${P.student}${studentId}`;
+  const ids = (await getJson<string[]>(kv, key)) ?? [];
+  const { done, complete } = await deleteRecords(kv, ids, (id) => `${P.item}${id}`, budget);
+  if (done.length > 0) await dropFromIndex(kv, P.list, done);
+  if (complete) await kv.delete(key);
+  else await dropFromIndex(kv, key, done);
+  return { deleted: done.length, complete };
 }

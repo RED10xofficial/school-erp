@@ -3,6 +3,7 @@
  * students, a trip). Admin-only: parents never see that a group exists or what it is called.
  */
 import { getStudent, type StudentRecord } from '../roster/roster-store';
+import type { ErasedPart, OpBudget } from '../retention/expire';
 import { deliveryCountsForStudents } from './announce-store';
 
 export type CustomGroupRecord = {
@@ -139,4 +140,22 @@ export async function previewCustomGroup(kv: KVNamespace, id: string) {
     deliverable_count: counts.delivered,
     skipped_count: counts.skipped,
   };
+}
+
+/** F31 — takes a child out of every saved group. */
+export async function eraseStudentFromGroups(
+  kv: KVNamespace,
+  studentId: string,
+  budget: OpBudget,
+): Promise<ErasedPart> {
+  const ids = await listIds(kv);
+  if (!budget.take(1 + ids.length * 2)) return { deleted: 0, complete: false };
+  let deleted = 0;
+  for (const group of await listCustomGroups(kv)) {
+    if (!group.student_ids.includes(studentId)) continue;
+    const next = { ...group, student_ids: group.student_ids.filter((id) => id !== studentId) };
+    await kv.put(P.item(group.id), JSON.stringify(next));
+    deleted += 1;
+  }
+  return { deleted, complete: true };
 }

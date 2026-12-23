@@ -3,12 +3,6 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 export const classSyncHeroSource = require('./classsync-hero.png');
 
-/** Desk wash for splash, welcome, login, and child-select. */
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-export const loginDeskWashSource = require('./login-desk-wash.png');
-
-export const liquidGlassSplashBaseSource = loginDeskWashSource;
-
 /** Splash bottom row — chibi boy / school / girl from Duck-ai mock (cute-v3). */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 export const splashBoySource = require('./splash-boy.png');
@@ -19,3 +13,19 @@ export const splashGirlSource = require('./splash-girl.png');
 
 /** @deprecated Use splashBoySource / splashSchoolSource / splashGirlSource. */
 export const splashKidsSource = splashBoySource;
+
+/** Misty temple-and-backwater wash behind every light screen. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+export const templeWashSource = require('./temple-wash.jpg');
+
+/** AI helper robot, one looping sheet per mood: 60 frames, 10 across, 15 a second. Licence: ./robot/LICENSE.txt */
+export const robotSheets = {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  idle: require('./robot/robot-idle.webp'),
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  thinking: require('./robot/robot-thinking.webp'),
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  happy: require('./robot/robot-happy.webp'),
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  error: require('./robot/robot-error.webp'),
+};

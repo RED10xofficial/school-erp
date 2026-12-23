@@ -26,6 +26,9 @@ import { AsyncState } from '../../ui/layout/AsyncState';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
+import { RobotHead, type RobotMood } from './RobotHead';
+
+const ROBOT_SIZE = 128;
 
 const KNOWN_ERRORS: Record<string, string> = {
   AI_DISABLED: 'parent.ai.off',
@@ -55,6 +58,11 @@ export function ParentAiScreen({ studentId }: { studentId: string }) {
   });
   const view = data && !data.frozen ? data.data : null;
   const agreed = view?.consent.status === 'accepted';
+
+  let mood: RobotMood = 'idle';
+  if (busy && busy !== 'consent') mood = 'thinking';
+  else if (actionError) mood = 'error';
+  else if (reply) mood = 'happy';
 
   async function run(kind: AiTopic | 'consent', action: () => Promise<void>) {
     setBusy(kind);
@@ -103,6 +111,9 @@ export function ParentAiScreen({ studentId }: { studentId: string }) {
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>
       <ScreenHeader title={t('parent.ai.title')} subtitle={child.display_name} />
+      <View style={styles.robot}>
+        <RobotHead mood={mood} size={ROBOT_SIZE} />
+      </View>
       <AsyncState
         loading={loading}
         error={error}
@@ -180,6 +191,7 @@ export function ParentAiScreen({ studentId }: { studentId: string }) {
 }
 
 const useStyles = createThemedStyles(({ colors }) => ({
+  robot: { alignItems: 'center' },
   stack: { gap: spacing.md },
   topics: { gap: spacing.sm },
   card: { gap: spacing.sm },

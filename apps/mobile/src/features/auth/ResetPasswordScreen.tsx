@@ -52,7 +52,7 @@ export function ResetPasswordScreen({ token, onBack }: ResetPasswordScreenProps)
   }
 
   return (
-    <LiquidGlassSplashBase art="form" lift="form" showLanguageSwitcher>
+    <LiquidGlassSplashBase lift="form" showLanguageSwitcher>
       <ClassSyncMark name={t('app.name')} />
       <Text style={styles.heading}>{t('auth.reset.title')}</Text>
 

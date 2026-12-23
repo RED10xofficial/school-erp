@@ -1,5 +1,5 @@
 import { appendAuditEvent } from '../auth/audit-store';
-import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
+import { collectExpired, deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import {
   getClass,
   getDivision,
@@ -448,4 +448,22 @@ export async function purgeLeaveApplications(
     await dropFromIndex(kv, allIdsKey, expired.ids);
   }
   return { deleted: expired.rows.length, complete: expired.complete };
+}
+
+export async function countStudentLeave(kv: KVNamespace, studentId: string): Promise<number> {
+  return (await listStudentApplicationIds(kv, studentId)).length;
+}
+
+/** F31 — deletes a child's leave applications. Leave days stay marked in the attendance register. */
+export async function eraseStudentLeave(kv: KVNamespace, studentId: string, budget: OpBudget): Promise<ErasedPart> {
+  if (!budget.take(7)) return { deleted: 0, complete: false };
+  const ids = await listStudentApplicationIds(kv, studentId);
+  const { done, complete } = await deleteRecords(kv, ids, appKey, budget);
+  if (done.length > 0) {
+    await dropFromIndex(kv, pendingIndexKey, done);
+    await dropFromIndex(kv, allIdsKey, done);
+  }
+  if (complete) await kv.delete(studentIndexKey(studentId));
+  else await dropFromIndex(kv, studentIndexKey(studentId), done);
+  return { deleted: done.length, complete };
 }
