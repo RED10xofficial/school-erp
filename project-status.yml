@@ -643,22 +643,23 @@ features:
   - id: F33
     name: Daily homework
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
-      - "2026-12-23: built — teachers post, change and remove homework with a due date for each class and subject they teach; parents see their child's homework and mark it seen or done; teachers see how many families have seen or finished it. Waiting for demo approval."
+      - "2026-12-23: built — teachers post, change and remove homework with a due date for each class and subject they teach; parents see their child's homework and mark it seen or done; teachers see how many families have seen or finished it."
       - "New F-id covering catalogue 11.1 and 11.3; there was no spec file."
       - "Homework belongs to the class and subject, so after a handover the new teacher has it. Either guardian answers for the child; who answered is not stored. Paused and restricted guardians have no access."
       - "Parents see homework due from 14 days ago onward, teachers from 30 days ago. The office can set how long homework is kept (F29); erasing a child removes their marks but not the class homework (F31)."
       - "The privacy notice now names homework marks, so its version went from 1 to 2 and every primary guardian is asked to agree again."
       - "8 API tests and mobile UI tests. Checked in the iOS simulator: teacher flow in English, parent flow in Malayalam; the admin retention setting in the browser."
       - "Limits: no attachments, no phone or in-app alert for new or missed homework (11.6), no holiday packs (11.7), counts only and not names; not tried on Android, a real phone or Cloudflare."
+      - "demo approved 2026-12-23; feature commit b14c8b4"
 
   - id: F32
     name: Phone notifications

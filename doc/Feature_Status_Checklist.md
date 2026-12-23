@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 33 |
+| ✅ Done | 35 |
 | 🟡 Partial | 40 |
-| 🔄 In progress | 6 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 143 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 35% of catalogue items are fully or partly built (33 done + 40 partial + 6 in progress + 5 on hold).
+About 35% of catalogue items are fully or partly built (35 done + 40 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is built and waits for demo approval. Timetable, PTM, documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. Timetable, PTM, documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -72,7 +72,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F30 | Parent data requests | ✅ Done | Built 2026-12-23: parents see the data held about their child and send correction, erasure or complaint requests, even while access is paused; the office answers them on the admin **Privacy** page. Erasing the records came with F31. Demo approved 2026-12-23. |
 | F31 | Erasing a child's records | ✅ Done | Built 2026-12-23: from a parent's erasure request the office sees what is deleted and kept, then plans the erasure; it runs at night after a 7-day wait and can be stopped until then. The list of kept records needs the school's agreement. Demo approved 2026-12-23. |
 | F32 | Phone notifications | ✅ Done | Built 2026-12-23 with a stand-in sender: absence, bus and data request alerts without the child's name, with a switch for each kind. Nothing reaches a real phone until an Expo project and Apple/Google push credentials exist. Demo approved 2026-12-23. |
-| F33 | Daily homework | 🔄 In progress | Built 2026-12-23: teachers post homework with a due date for the classes and subjects they teach; parents mark it seen or done; teachers see the counts. No attachments or alerts. Waiting for demo approval. |
+| F33 | Daily homework | ✅ Done | Built 2026-12-23: teachers post homework with a due date for the classes and subjects they teach; parents mark it seen or done; teachers see the counts. No attachments or alerts. Demo approved 2026-12-23. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -261,9 +261,9 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 10.9 | — | Substitute teacher with temporary access | ⬜ Not started |  |
 | 10.10 | — | Relief driver assignment | ⬜ Not started |  |
 | 10.11 | — | Medical certificate privacy + auto-delete | ⬜ Not started |  |
-| 11.1 | F33 | Daily homework per subject | 🔄 In progress | Built 2026-12-23: title, details and due date per class and subject. No attachments. Waiting for demo approval. |
+| 11.1 | F33 | Daily homework per subject | ✅ Done | Built 2026-12-23: title, details and due date per class and subject. No attachments. Demo approved 2026-12-23. |
 | 11.2 | — | Digital diary (classwork summary) | ⬜ Not started |  |
-| 11.3 | F33 | Parent marks homework seen/done | 🔄 In progress | Built 2026-12-23; teachers see counts, not names. Waiting for demo approval. |
+| 11.3 | F33 | Parent marks homework seen/done | ✅ Done | Built 2026-12-23; teachers see counts, not names. Demo approved 2026-12-23. |
 | 11.4 | — | Student submissions | ⬜ Not started |  |
 | 11.5 | — | Teacher comments on submissions | ⬜ Not started |  |
 | 11.6 | — | Missed-homework alerts | ⬜ Not started |  |
