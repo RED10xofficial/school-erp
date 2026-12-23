@@ -640,6 +640,24 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F30
+    name: Parent data requests
+    type: product
+    status: done
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: true
+    git_committed: true
+    notes:
+      - "2026-12-23: built — parents see the data held about their child and themselves, and send correction, erasure or complaint requests from the app (EN+ML), also while the child's access is paused; the office answers each request on the admin Privacy page, now split into Requests, Consents and Settings. 10 API tests and a mobile UI test; full flow checked in the browser and the iOS simulator against a local throwaway store."
+      - "New F-id taken from catalogue 2.6, 2.7, 2.8 and 2.10; there was no spec file."
+      - "Replies are due 30 days after a request; this target was chosen here and needs the school's agreement. Only the primary guardian can ask for erasure."
+      - "Limits: answering a request changes no other data, and the app has no tool to erase a child's records; parents are not notified of a reply, they see it in the app; the office is not notified of a new request."
+      - "demo approved 2026-12-23; feature commit adcba98"
+
   - id: F29
     name: Data retention settings
     type: product

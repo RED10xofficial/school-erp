@@ -37,6 +37,7 @@
 - [x] **F27** Bulk import (catalogue 1.11) — demo approved 2026-12-23 (students with guardians, and teachers, from a CSV file)
 - [x] **F28** Privacy notice and consent centre (catalogue 2.1, 2.3, 2.4, 2.5, 26.4) — demo approved 2026-12-23; go-live needs the school's approval of the notice wording
 - [x] **F29** Data retention settings (catalogue 2.13, part of 7.11) — demo approved 2026-12-23; go-live needs the school to decide the periods
+- [x] **F30** Parent data requests (catalogue 2.6, 2.7, 2.8, 2.10) — demo approved 2026-12-23; the app has no tool to erase a child's records yet
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
