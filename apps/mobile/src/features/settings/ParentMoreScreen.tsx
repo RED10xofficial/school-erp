@@ -15,6 +15,7 @@ type ParentMoreScreenProps = {
   onOpenAnnouncements: () => void;
   onOpenCalendar: () => void;
   onOpenServices: () => void;
+  onOpenPrivacy: () => void;
 };
 
 export function ParentMoreScreen({
@@ -23,6 +24,7 @@ export function ParentMoreScreen({
   onOpenAnnouncements,
   onOpenCalendar,
   onOpenServices,
+  onOpenPrivacy,
 }: ParentMoreScreenProps) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -87,6 +89,18 @@ export function ParentMoreScreen({
             style={styles.rowHit}
           >
             <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.services.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </GlassPressable>
+        </GlassCard>
+
+        <GlassCard style={styles.row}>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenPrivacy}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.privacy.title')}</Text>
             <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
           </GlassPressable>
         </GlassCard>

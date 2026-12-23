@@ -60,6 +60,9 @@ const AiHelperPage = lazy(() =>
 const CopilotPage = lazy(() =>
   import('./routes/CopilotPage').then((module) => ({ default: module.CopilotPage })),
 );
+const PrivacyPage = lazy(() =>
+  import('./routes/PrivacyPage').then((module) => ({ default: module.PrivacyPage })),
+);
 const FeesPage = lazy(() =>
   import('./routes/FeesPage').then((module) => ({ default: module.FeesPage })),
 );
@@ -234,6 +237,12 @@ export function App() {
             path="/admin/copilot"
             element={
               user ? <CopilotPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/privacy"
+            element={
+              user ? <PrivacyPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route path="/admin/assignments" element={<Navigate to="/admin/classes" replace />} />

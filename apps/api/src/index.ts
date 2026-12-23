@@ -108,6 +108,7 @@ import { registerServicesRoutes } from './modules/services/routes';
 import { registerFeesRoutes } from './modules/fees/routes';
 import { registerBusRoutes } from './modules/bus/routes';
 import { registerAiRoutes } from './modules/ai/routes';
+import { registerConsentRoutes } from './modules/consent/routes';
 import { registerCopilotRoutes } from './modules/ai/copilot-routes';
 import {
   getLinkedContactMarksExamsRoute,
@@ -399,6 +400,7 @@ registerServicesRoutes(app);
 registerFeesRoutes(app);
 registerBusRoutes(app);
 registerAiRoutes(app);
+registerConsentRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 

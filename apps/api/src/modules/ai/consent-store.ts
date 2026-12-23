@@ -25,7 +25,11 @@ export type AiConsentRecord = {
   notice_version: string;
   accepted_at: string;
   revoked_at: string | null;
+  /** Missing on records ended before F28. */
+  ended_by?: ConsentEndedBy;
 };
+
+export type ConsentEndedBy = 'guardian' | 'school';
 
 export type AiConsentStatus = 'accepted' | 'withdrawn' | 'none';
 
@@ -54,17 +58,19 @@ export async function setAiFlag(
   return flag;
 }
 
-async function history(kv: KVNamespace, studentId: string): Promise<AiConsentRecord[]> {
+/** Every AI consent given for a student, oldest first. */
+export async function aiConsentHistory(kv: KVNamespace, studentId: string): Promise<AiConsentRecord[]> {
   return (await getJson<AiConsentRecord[]>(kv, consentKey(studentId))) ?? [];
 }
 
-async function primaryLink(kv: KVNamespace, studentId: string): Promise<StudentLinkRecord | null> {
+/** The active, unrestricted primary guardian link; null while access is frozen. */
+export async function primaryLink(kv: KVNamespace, studentId: string): Promise<StudentLinkRecord | null> {
   const links = await linksForStudent(kv, studentId);
   return links.find((l) => l.is_primary_guardian && l.status === 'active' && !l.is_restricted) ?? null;
 }
 
 export async function aiConsentFor(kv: KVNamespace, studentId: string) {
-  const [link, records] = await Promise.all([primaryLink(kv, studentId), history(kv, studentId)]);
+  const [link, records] = await Promise.all([primaryLink(kv, studentId), aiConsentHistory(kv, studentId)]);
   const last = records.at(-1) ?? null;
   const accepted =
     link != null &&
@@ -90,7 +96,7 @@ export async function isPrimaryGuardian(kv: KVNamespace, userId: string, student
 export async function acceptAiConsent(kv: KVNamespace, studentId: string): Promise<void> {
   const current = await aiConsentFor(kv, studentId);
   if (current.status === 'accepted' || !current.primary) return;
-  const records = await history(kv, studentId);
+  const records = await aiConsentHistory(kv, studentId);
   records.push({
     link_id: current.primary.id,
     linked_contact_id: current.primary.linked_contact_id,
@@ -102,11 +108,16 @@ export async function acceptAiConsent(kv: KVNamespace, studentId: string): Promi
 }
 
 /** Ends consent. Also called when the primary guardian is revoked or changed. */
-export async function endAiConsent(kv: KVNamespace, studentId: string): Promise<boolean> {
-  const records = await history(kv, studentId);
+export async function endAiConsent(
+  kv: KVNamespace,
+  studentId: string,
+  endedBy: ConsentEndedBy = 'guardian',
+): Promise<boolean> {
+  const records = await aiConsentHistory(kv, studentId);
   const last = records.at(-1);
   if (!last || last.revoked_at) return false;
   last.revoked_at = new Date().toISOString();
+  last.ended_by = endedBy;
   await kv.put(consentKey(studentId), JSON.stringify(records));
   return true;
 }

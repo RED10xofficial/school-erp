@@ -15,6 +15,7 @@ import {
   PanelLeft,
   PanelLeftClose,
   School,
+  ShieldCheck,
   Sparkles,
   Users,
   Wallet,
@@ -48,6 +49,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
       { to: '/admin/students', key: 'roster.nav.students', icon: GraduationCap },
       { to: '/admin/contacts', key: 'roster.nav.contacts', icon: Users },
       { to: '/admin/import', key: 'roster.nav.import', icon: FileUp },
+      { to: '/admin/privacy', key: 'roster.nav.privacy', icon: ShieldCheck },
     ],
   },
   {

@@ -6,8 +6,8 @@ import { countThreadsForAssignments } from '../chat/chat-store';
 import type { Env } from '../../env';
 import type { AuthVars } from '../../middleware/session-auth';
 import { logFeatureError, logFeatureSuccess } from '../../middleware/logger';
-import { endAiConsent } from '../ai/consent-store';
 import { appendAuditEvent } from '../auth/audit-store';
+import { endAllConsents } from '../consent/consent-store';
 import { revokeAllSessionsForUser } from '../auth/session-store';
 import { findUserById, updateUserPassword } from '../auth/user-store';
 import {
@@ -515,7 +515,7 @@ export async function reassignPrimaryRoute(c: Context<{ Bindings: Env; Variables
     throw e;
   }
   if (!row) return c.json(err('NOT_FOUND', 'Student or contact not found'), 404);
-  await endAiConsent(c.env.KV, studentId); // F16: the new primary guardian must be asked again.
+  await endAllConsents(c.env.KV, studentId, 'school'); // F16, F28: the new primary guardian must be asked again.
   await appendAuditEvent(c.env.KV, {
     actorUserId: c.get('userId'),
     action: 'roster.reassign_primary',
@@ -644,7 +644,7 @@ export async function revokePrimaryGuardianRoute(c: Context<{ Bindings: Env; Var
   const linkId = pathId(c, 'linkId');
   const link = await revokePrimaryGuardian(c.env.KV, linkId);
   if (!link) return c.json(err('NOT_FOUND', 'Primary link not found'), 404);
-  await endAiConsent(c.env.KV, link.student_id);
+  await endAllConsents(c.env.KV, link.student_id, 'school');
   await appendAuditEvent(c.env.KV, {
     actorUserId: c.get('userId'),
     action: 'roster.revoke_primary',

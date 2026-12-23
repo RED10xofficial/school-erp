@@ -1,0 +1,48 @@
+import type { ApiError } from './auth-api';
+
+type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
+
+async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+  const res = await fetch(path, { credentials: 'include', ...init });
+  const body = (await res.json().catch(() => ({}))) as T & ApiError;
+  if (!res.ok) return { ok: false, status: res.status, body };
+  return { ok: true, body };
+}
+
+export const CONSENT_PURPOSES = ['core', 'photos', 'ai', 'marketing'] as const;
+export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
+export type ConsentStatus = 'accepted' | 'withdrawn' | 'none';
+
+export type ConsentRow = {
+  student_id: string;
+  name: string;
+  class_name: string;
+  division_name: string;
+  primary_guardian: string | null;
+  frozen: boolean;
+} & Record<ConsentPurpose, ConsentStatus>;
+
+export type ConsentLogEntry = {
+  purpose: ConsentPurpose;
+  guardian: string | null;
+  notice_version: string;
+  language: 'en' | 'ml' | null;
+  accepted_at: string | null;
+  revoked_at: string | null;
+  ended_by: 'guardian' | 'school' | null;
+};
+
+export type PrivacyContact = { name: string; email: string; phone: string };
+
+export const privacyApi = {
+  consents: () => request<{ data: ConsentRow[] }>('/v1/admin/privacy/consents'),
+  log: (studentId: string) =>
+    request<{ data: ConsentLogEntry[] }>(`/v1/admin/privacy/consents/${encodeURIComponent(studentId)}/log`),
+  contact: () => request<{ contact: PrivacyContact | null }>('/v1/admin/privacy/contact'),
+  saveContact: (contact: PrivacyContact) =>
+    request<{ contact: PrivacyContact }>('/v1/admin/privacy/contact', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(contact),
+    }),
+};
