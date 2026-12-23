@@ -10,6 +10,7 @@ import { TeacherHomeworkClassesScreen } from '../features/homework/TeacherHomewo
 import { TeacherLeaveScreen } from '../features/leave/TeacherLeaveScreen';
 import { TeacherMarksAssignmentsScreen } from '../features/marks/TeacherMarksAssignmentsScreen';
 import { TeacherMoreScreen } from '../features/settings/TeacherMoreScreen';
+import { TeacherTimetableScreen } from '../features/timetable/TeacherTimetableScreen';
 import { GlassTabBar } from '../ui/glass/GlassTabBar';
 import { TEACHER_TABS } from './tabs';
 import type { TeacherTabParamList, TeacherTabScreenProps } from './types';
@@ -27,6 +28,7 @@ export function TeacherTabsNavigator() {
       <Tab.Screen name="Chat" component={ChatRoute} />
       <Tab.Screen name="Calendar" component={TeacherCalendarScreen} />
       <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
+      <Tab.Screen name="Timetable" component={TeacherTimetableScreen} />
       <Tab.Screen name="Homework" component={HomeworkRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={TeacherLeaveScreen} />
@@ -42,6 +44,7 @@ function DashboardRoute({ navigation }: TeacherTabScreenProps<'Dashboard'>) {
       onAddAnnouncement={() => navigation.navigate('AnnounceCompose')}
       onMessageParents={() => navigation.navigate('Chat')}
       onViewStudents={() => navigation.navigate('Marks')}
+      onOpenTimetable={() => navigation.navigate('Timetable')}
     />
   );
 }

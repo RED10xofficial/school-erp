@@ -24,6 +24,7 @@ type TeacherDashboardScreenProps = {
   onAddAnnouncement?: () => void;
   onMessageParents?: () => void;
   onViewStudents?: () => void;
+  onOpenTimetable?: () => void;
 };
 
 export function TeacherDashboardScreen({
@@ -31,6 +32,7 @@ export function TeacherDashboardScreen({
   onAddAnnouncement,
   onMessageParents,
   onViewStudents,
+  onOpenTimetable,
 }: TeacherDashboardScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -106,6 +108,7 @@ export function TeacherDashboardScreen({
         onAddAnnouncement={onAddAnnouncement}
         onMessageParents={onMessageParents}
         onViewStudents={onViewStudents}
+        onOpenTimetable={onOpenTimetable}
       />
 
       <View style={styles.scrollSpacer} />

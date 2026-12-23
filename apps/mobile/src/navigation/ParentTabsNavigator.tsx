@@ -14,6 +14,7 @@ import { ParentLeaveListScreen } from '../features/leave/ParentLeaveListScreen';
 import { ParentMarksScreen } from '../features/marks/ParentMarksScreen';
 import { ParentMoreScreen } from '../features/settings/ParentMoreScreen';
 import { ParentServicesScreen } from '../features/services/ParentServicesScreen';
+import { ParentTimetableScreen } from '../features/timetable/ParentTimetableScreen';
 import { GlassTabBar } from '../ui/glass/GlassTabBar';
 import { PARENT_TABS } from './tabs';
 import type { ParentTabParamList, ParentTabScreenProps } from './types';
@@ -32,6 +33,7 @@ export function ParentTabsNavigator() {
       <Tab.Screen name="Services" component={ServicesRoute} />
       <Tab.Screen name="Attendance" component={AttendanceRoute} />
       <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
+      <Tab.Screen name="Timetable" component={TimetableRoute} />
       <Tab.Screen name="Homework" component={HomeworkRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={LeaveRoute} />
@@ -54,7 +56,7 @@ function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
       onOpenAnnouncements={() => navigation.navigate('Announcements')}
       onOpenHomework={() => navigation.navigate('Homework')}
       onOpenMarks={() => navigation.navigate('Marks')}
-      onOpenCalendar={() => navigation.navigate('Calendar')}
+      onOpenTimetable={() => navigation.navigate('Timetable')}
       onOpenFees={() => navigation.navigate('Fees')}
       onOpenAi={() => navigation.navigate('Ai')}
       onSwitchChild={() => setPickerOpen(true)}
@@ -112,6 +114,11 @@ function AttendanceRoute({ navigation }: ParentTabScreenProps<'Attendance'>) {
 function AnnouncementsRoute() {
   const child = useSelectedChild();
   return <ParentAnnouncementsScreen studentId={child.student_id} />;
+}
+
+function TimetableRoute() {
+  const child = useSelectedChild();
+  return <ParentTimetableScreen key={child.student_id} studentId={child.student_id} />;
 }
 
 function HomeworkRoute() {

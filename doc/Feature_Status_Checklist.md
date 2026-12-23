@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F33) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F34) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,17 +25,17 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 35 |
 | 🟡 Partial | 40 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 6 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 143 |
+| ⬜ Not started | 141 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 35% of catalogue items are fully or partly built (35 done + 40 partial + 4 in progress + 5 on hold).
+About 36% of catalogue items are fully or partly built (35 done + 40 partial + 6 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. Timetable, PTM, documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is built and awaits demo approval. PTM, documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -73,6 +73,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F31 | Erasing a child's records | ✅ Done | Built 2026-12-23: from a parent's erasure request the office sees what is deleted and kept, then plans the erasure; it runs at night after a 7-day wait and can be stopped until then. The list of kept records needs the school's agreement. Demo approved 2026-12-23. |
 | F32 | Phone notifications | ✅ Done | Built 2026-12-23 with a stand-in sender: absence, bus and data request alerts without the child's name, with a switch for each kind. Nothing reaches a real phone until an Expo project and Apple/Google push credentials exist. Demo approved 2026-12-23. |
 | F33 | Daily homework | ✅ Done | Built 2026-12-23: teachers post homework with a due date for the classes and subjects they teach; parents mark it seen or done; teachers see the counts. No attachments or alerts. Demo approved 2026-12-23. |
+| F34 | Class timetable | 🔄 In progress | Built 2026-12-23: the office sets days, periods and each class's week, with a warning when a teacher is in two classes at once; parents and teachers see the week in the app. Holidays not taken into account. Awaiting demo approval and commit. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -192,7 +193,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 2.13 | F29 | Retention settings per data type | ✅ Done | Chat, announcements, leave applications and activity log; set on the admin Privacy page, deleted at night. Student records, attendance, marks and fees are not covered. |
 | 2.14 | — | Breach response runbook | ⬜ Not started |  |
 | 3.1 | F18 | Parent "Today" card per child | 🟡 Partial | Shows attendance, marks, announcements. No homework, bus, events or fees due yet. |
-| 3.2 | F26 | Teacher home (timetable, pending marks, leave, messages) | 🟡 Partial | Class snapshot: attendance, performance, students needing attention, schedule, announcements, quick actions. No real timetable. |
+| 3.2 | F26 | Teacher home (timetable, pending marks, leave, messages) | 🟡 Partial | Class snapshot: attendance, performance, students needing attention, schedule, announcements, quick actions. The schedule shows the teacher's real classes since F34 (2026-12-23, awaiting demo approval). |
 | 3.3 | F21 | Unified notification inbox with filters | 🟡 Partial | Announcements only (search + All/General/Marks filter, F21 done). Fees, transport and other alerts are not in it. |
 | 3.4 | — | Priority levels (emergency with sound/SMS) | ⬜ Not started |  |
 | 3.5 | — | Quiet hours | ⬜ Not started |  |
@@ -218,8 +219,8 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 5.8 | — | Permission slips with consent and payment | ⬜ Not started |  |
 | 5.9 | — | Volunteer sign-up | ⬜ Not started |  |
 | 5.10 | — | Change/cancellation alerts | ⬜ Not started |  |
-| 6.1 | — | Class timetable | ⬜ Not started | Parent home "Timetable" shortcut currently opens the calendar. |
-| 6.2 | — | Teacher's personal timetable | ⬜ Not started |  |
+| 6.1 | F34 | Class timetable | 🔄 In progress | Built 2026-12-23: office page and parent screen; the home shortcut opens it. Holidays not taken into account. Awaiting demo approval and commit. |
+| 6.2 | F34 | Teacher's personal timetable | 🔄 In progress | Built 2026-12-23: own week in the app and today's classes on the home screen. Awaiting demo approval and commit. |
 | 6.3 | — | Substitution alerts | ⬜ Not started |  |
 | 6.4 | — | Exam timetable and seating plan | ⬜ Not started |  |
 | 6.5 | — | Special schedule days | ⬜ Not started |  |

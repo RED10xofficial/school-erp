@@ -15,6 +15,7 @@ export const parentKeys = {
   chat: (studentId: string) => [...parentKeys.child(studentId), 'chat'] as const,
   leave: (studentId: string) => [...parentKeys.child(studentId), 'leave'] as const,
   homework: (studentId: string) => [...parentKeys.child(studentId), 'homework'] as const,
+  timetable: (studentId: string) => [...parentKeys.child(studentId), 'timetable'] as const,
   marks: (studentId: string) => [...parentKeys.child(studentId), 'marks'] as const,
   services: (studentId: string) => [...parentKeys.child(studentId), 'services'] as const,
   fees: (studentId: string) => [...parentKeys.child(studentId), 'fees'] as const,
@@ -36,6 +37,7 @@ export const teacherKeys = {
   dashboard: (divisionId?: string) => [...teacherKeys.all, 'dashboard', divisionId ?? 'default'] as const,
   chatThreads: () => [...teacherKeys.all, 'chat'] as const,
   leave: () => [...teacherKeys.all, 'leave'] as const,
+  timetable: () => [...teacherKeys.all, 'timetable'] as const,
   homeworkClasses: () => [...teacherKeys.all, 'homework'] as const,
   homework: (assignmentId: string) => [...teacherKeys.homeworkClasses(), assignmentId] as const,
 };

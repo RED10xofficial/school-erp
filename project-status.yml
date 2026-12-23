@@ -640,6 +640,25 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F34
+    name: Class timetable
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-23: built — the office sets the school days and period times once for the school, then fills each class's week with its assigned subjects; it is warned when a teacher is in two classes at once. Parents see their child's week and teachers see their own week."
+      - "New F-id covering catalogue 6.1 and 6.2; there was no spec file."
+      - "Teachers come from the teaching assignments, so the timetable follows a handover. A clash is a warning, not a block."
+      - "The parent home Timetable shortcut now opens the timetable instead of the calendar. The teacher home Today's Schedule showed made-up times and rooms; it now shows the teacher's real classes."
+      - "9 API tests and mobile UI tests. Checked in the browser (office, English and Malayalam) and the iOS simulator (parent in Malayalam, teacher in English)."
+      - "Limits: school holidays are not taken into account; teachers who share a subject in a class are both shown and both counted as busy; one set of period times for every day and class; no substitutions (6.3), exam timetable (6.4), special days (6.5), period-wise attendance (9.2) or change alerts; not tried on Android, a real phone or Cloudflare."
+
   - id: F33
     name: Daily homework
     type: product

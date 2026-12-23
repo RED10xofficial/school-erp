@@ -61,7 +61,7 @@ describe('F18 — Parent home dashboard (AC 1–6)', () => {
   it('[AC 6] quick actions Timetable, Homework, Fee', () => {
     const home = readRelative('ParentHomeScreen.tsx');
     const quickNav = readRelative('DashboardQuickNav.tsx');
-    expect(home).toContain('onOpenCalendar');
+    expect(home).toContain('onTimetable={onOpenTimetable}');
     expect(home).toContain('onHomework={onOpenHomework}');
     expect(home).toContain('onOpenFees');
     expect(quickNav).toContain('parent.dashboard.quickNav.timetable');

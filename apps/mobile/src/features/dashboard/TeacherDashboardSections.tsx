@@ -82,6 +82,7 @@ type TeacherDashboardSectionsProps = {
   onAddAnnouncement?: () => void;
   onMessageParents?: () => void;
   onViewStudents?: () => void;
+  onOpenTimetable?: () => void;
 };
 
 export function TeacherDashboardSections({
@@ -99,6 +100,7 @@ export function TeacherDashboardSections({
   onAddAnnouncement,
   onMessageParents,
   onViewStudents,
+  onOpenTimetable,
 }: TeacherDashboardSectionsProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
@@ -262,17 +264,27 @@ export function TeacherDashboardSections({
           <Text style={styles.cardTitle}>{t('teacher.dashboard.todaySchedule')}</Text>
           {schedule.length > 0 ? (
             schedule.map((slot) => (
-              <View key={`${slot.time}-${slot.subject_name}`} style={styles.scheduleRow}>
+              <View key={`${slot.time}-${slot.subject_name}-${slot.class_label}`} style={styles.scheduleRow}>
                 <Text style={styles.scheduleTime}>{slot.time}</Text>
                 <View style={styles.scheduleCopy}>
                   <Text style={styles.scheduleSubject}>{slot.subject_name}</Text>
-                  <Text style={styles.scheduleRoom}>{slot.room}</Text>
+                  <Text style={styles.scheduleRoom}>{slot.class_label}</Text>
                 </View>
               </View>
             ))
           ) : (
             <Text style={styles.empty}>{t('teacher.dashboard.scheduleEmpty')}</Text>
           )}
+          {onOpenTimetable ? (
+            <GlassPressable
+              style={styles.addAnnounceBtn}
+              onPress={onOpenTimetable}
+              accessibilityRole="button"
+              accessibilityLabel={t('timetable.week')}
+            >
+              <Text style={styles.addAnnounceText}>{t('timetable.week')}</Text>
+            </GlassPressable>
+          ) : null}
         </GlassCard>
 
         <GlassCard style={styles.detailCard}>

@@ -13,6 +13,7 @@ import {
   type ClassTeacherRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
+import { teacherTimetable, weekdayIst } from '../timetable/timetable-store';
 
 export type TeacherClassOption = {
   division_id: string;
@@ -47,7 +48,7 @@ export type TeacherAttentionStudent = {
 export type TeacherScheduleItem = {
   time: string;
   subject_name: string;
-  room: string;
+  class_label: string;
 };
 
 export type TeacherDashboardAnnouncement = {
@@ -79,9 +80,6 @@ const P = {
   announceList: 'announce:list:',
   announceItem: 'announce:item:',
 };
-
-const SCHEDULE_SLOTS = ['08:00', '09:00', '10:00', '11:00', '12:00'] as const;
-const ROOMS = ['Room 201', 'Lab 1', 'Room 202', 'Room 203', 'Computer Lab'];
 
 async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
   const raw = await kv.get(key);
@@ -319,28 +317,16 @@ async function studentsNeedingAttention(
   return out.slice(0, 3);
 }
 
-async function scheduleForDivision(
-  kv: KVNamespace,
-  classId: string,
-  divisionId: string,
-): Promise<TeacherScheduleItem[]> {
-  const assignments = (await listTeachingAssignments(kv)).filter(
-    (a) => isActiveAssignment(a) && a.class_id === classId && a.division_id === divisionId,
-  );
-  const seen = new Set<string>();
-  const subjects: string[] = [];
-  for (const a of assignments) {
-    if (seen.has(a.subject_id)) continue;
-    seen.add(a.subject_id);
-    const subject = await getSubject(kv, a.subject_id);
-    subjects.push(subject?.name ?? 'Subject');
-  }
-
-  return subjects.slice(0, SCHEDULE_SLOTS.length).map((subject_name, i) => ({
-    time: SCHEDULE_SLOTS[i] ?? '12:00',
-    subject_name,
-    room: ROOMS[i % ROOMS.length],
-  }));
+/** The teacher's own lessons today, in every class (F34). */
+async function todaysLessons(kv: KVNamespace, userId: string): Promise<TeacherScheduleItem[]> {
+  const today = weekdayIst();
+  return (await teacherTimetable(kv, userId)).lessons
+    .filter((lesson) => lesson.day === today)
+    .map(({ start, subject_name, class_name, division_name }) => ({
+      time: start,
+      subject_name,
+      class_label: `${class_name} ${division_name}`,
+    }));
 }
 
 async function announcementsForDivision(
@@ -439,7 +425,7 @@ export async function buildTeacherDashboard(
       subject_performance: await subjectPerformanceForDivision(kv, active.class_id, active.division_id),
       recent_assessments: await recentAssessmentsForDivision(kv, active.class_id, active.division_id),
       students_attention: await studentsNeedingAttention(kv, active.class_id, active.division_id, today),
-      schedule: await scheduleForDivision(kv, active.class_id, active.division_id),
+      schedule: await todaysLessons(kv, userId),
       announcements: await announcementsForDivision(kv, active.class_id, active.division_id),
     },
   };

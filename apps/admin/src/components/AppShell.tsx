@@ -17,6 +17,7 @@ import {
   School,
   ShieldCheck,
   Sparkles,
+  Table2,
   Users,
   Wallet,
   WandSparkles,
@@ -57,6 +58,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     items: [
       { to: '/admin/classes', key: 'roster.nav.classes', icon: School },
       { to: '/admin/subjects', key: 'roster.nav.subjects', icon: BookOpen },
+      { to: '/admin/timetable', key: 'roster.nav.timetable', icon: Table2 },
       { to: '/admin/exams', key: 'roster.nav.exams', icon: FileSpreadsheet },
       { to: '/admin/attendance', key: 'roster.nav.attendance', icon: CalendarCheck },
       { to: '/admin/leave', key: 'roster.nav.leave', icon: ClipboardList },

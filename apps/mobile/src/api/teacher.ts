@@ -32,7 +32,7 @@ export type TeacherAttentionStudent = {
 export type TeacherScheduleItem = {
   time: string;
   subject_name: string;
-  room: string;
+  class_label: string;
 };
 
 export type TeacherDashboardAnnouncement = {

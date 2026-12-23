@@ -14,6 +14,7 @@ import {
   MarksTabIcon,
   ServicesTabIcon,
   SettingsTabIcon,
+  TimetableTabIcon,
 } from '../ui/icons/TabIcons';
 import type { ParentTabParamList, TeacherTabParamList } from './types';
 
@@ -35,6 +36,7 @@ export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList>[] = [
   { route: 'Services', labelKey: 'parent.tab.services', Icon: ServicesTabIcon },
   { route: 'Attendance', labelKey: 'parent.tab.attendance', Icon: AttendanceTabIcon },
   { route: 'Announcements', labelKey: 'parent.tab.announcements', Icon: AnnouncementsTabIcon },
+  { route: 'Timetable', labelKey: 'timetable.title', Icon: TimetableTabIcon },
   { route: 'Homework', labelKey: 'parent.tab.homework', Icon: HomeworkTabIcon },
   { route: 'Marks', labelKey: 'parent.tab.marks', Icon: MarksTabIcon },
   { route: 'Leave', labelKey: 'parent.tab.leave', Icon: LeaveTabIcon },
@@ -50,6 +52,7 @@ export const TEACHER_TABS: readonly TabItem<keyof TeacherTabParamList>[] = [
   { route: 'Chat', labelKey: 'teacher.tab.chat', Icon: ChatTabIcon },
   { route: 'Calendar', labelKey: 'teacher.tab.calendar', Icon: CalendarTabIcon },
   { route: 'Announcements', labelKey: 'teacher.tab.announcements', Icon: AnnouncementsTabIcon },
+  { route: 'Timetable', labelKey: 'timetable.title', Icon: TimetableTabIcon },
   { route: 'Homework', labelKey: 'teacher.tab.homework', Icon: HomeworkTabIcon },
   { route: 'Marks', labelKey: 'teacher.tab.marks', Icon: MarksTabIcon },
   { route: 'Leave', labelKey: 'teacher.tab.leave', Icon: LeaveTabIcon },

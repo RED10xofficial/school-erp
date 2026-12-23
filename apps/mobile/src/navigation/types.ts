@@ -22,6 +22,7 @@ export type ParentTabParamList = {
   Services: undefined;
   Attendance: undefined;
   Announcements: undefined;
+  Timetable: undefined;
   Homework: undefined;
   Marks: undefined;
   Leave: undefined;
@@ -50,6 +51,7 @@ export type TeacherTabParamList = {
   Chat: undefined;
   Calendar: undefined;
   Announcements: undefined;
+  Timetable: undefined;
   Homework: undefined;
   Marks: undefined;
   Leave: undefined;
