@@ -640,6 +640,26 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F38
+    name: Announcement readers, confirmation, sending later and pinning
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-24: built — the office sees which families or teachers opened an office announcement and which did not; it can ask readers to confirm, write a notice now and set when it goes out, and keep a notice on top until a chosen day."
+      - "New F-id covering catalogue 4.3, 4.4, 4.5 and 4.9; there was no spec file. Attachments (4.2) and emergency broadcast (4.7) were left out."
+      - "Only office announcements are tracked, not class teachers' posts or marks notices. Opened is recorded when the reader taps the notice open. Families are counted by child and one guardian is enough; children whose guardians have no app access are listed but left out of the total."
+      - "Sending later needs no timer: the notice is saved with its time and readers do not see it before then. It can be changed or cancelled until it goes out, but not its audience. Fee reminders always go at once."
+      - "Records of who opened or confirmed end 180 days after the notice goes out. The privacy notice now names them, so its version went from 4 to 5 and every primary guardian is asked to agree again."
+      - "API tests and mobile UI tests. Checked in the browser (office, English and Malayalam) and the iOS simulator (parent in both languages, teacher in Malayalam), including a notice that went out at its set time."
+      - "Limits: no phone alert for any announcement; no reminder to those who have not opened or confirmed; not tried on Android, a real phone or Cloudflare."
+
   - id: F37
     name: Exam timetable and report cards
     type: product

@@ -26,6 +26,7 @@ import {
   pageInbox,
 } from './announce-store';
 import { listParentInbox } from './parent-inbox';
+import { withReceipts } from './receipt-store';
 
 const FEATURE = 'announcements';
 
@@ -127,7 +128,7 @@ export async function getTeacherAnnouncementInboxRoute(
     duration_ms: Date.now() - start,
   });
   return c.json({
-    data: rows.map(toAdminAnnouncementSummary),
+    data: await withReceipts(c.env.KV, c.get('userId'), rows.map(toAdminAnnouncementSummary)),
     next_cursor: null,
   });
 }
@@ -193,7 +194,7 @@ export async function getLinkedContactAnnouncementsRoute(
 
   return c.json({
     student: result.student,
-    data: page.data,
+    data: await withReceipts(c.env.KV, c.get('userId'), page.data),
     total: filtered.length,
     next_cursor: page.next_cursor,
   });

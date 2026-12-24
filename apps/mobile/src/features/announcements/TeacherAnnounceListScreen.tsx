@@ -12,8 +12,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
-import { listTeacherAnnouncementInboxMobile, listTeacherAnnouncementsMobile } from '../../api/announcements';
-import type { AdminAnnouncementInboxSummary, AnnouncementSummary, TeacherAnnouncementInboxPage, TeacherAnnouncementPage } from '../../api/announcements';
+import { listTeacherAnnouncementInboxMobile, listTeacherAnnouncementsMobile, saveTeacherReceiptMobile } from '../../api/announcements';
+import { callAuthed } from '../../api/http';
+import { OfficeNoticeCard } from './OfficeNoticeCard';
+import type { AdminAnnouncementInboxSummary, AnnouncementSummary, NoticeReceipt, TeacherAnnouncementInboxPage, TeacherAnnouncementPage } from '../../api/announcements';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
 import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
@@ -24,8 +26,8 @@ type TeacherAnnounceListScreenProps = {
   onCompose: () => void;
 };
 
-function formatWhen(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
+function formatWhen(iso: string, language?: string) {
+  return new Date(iso).toLocaleDateString(language, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -36,19 +38,16 @@ function AnnouncementCard({
   title,
   body,
   publishedAt,
-  meta,
 }: {
   title: string;
   body: string;
   publishedAt: string;
-  meta?: string;
 }) {
   return (
     <GlassCard style={styles.card}>
       <Text style={styles.cardTitle}>{title}</Text>
       <Text style={styles.cardMeta}>
         {formatWhen(publishedAt)}
-        {meta ? ` · ${meta}` : ''}
       </Text>
       <Text style={styles.cardBody} numberOfLines={3}>
         {body}
@@ -57,11 +56,16 @@ function AnnouncementCard({
   );
 }
 
+const saveReceipt = async (id: string, acknowledge: boolean) =>
+  (
+    await callAuthed<{ receipt: NoticeReceipt }>((token) => saveTeacherReceiptMobile(token, id, acknowledge))
+  ).receipt;
+
 export function TeacherAnnounceListScreen({
   onBack,
   onCompose,
 }: TeacherAnnounceListScreenProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [inboxItems, setInboxItems] = useState<AdminAnnouncementInboxSummary[]>([]);
   const [sentItems, setSentItems] = useState<AnnouncementSummary[]>([]);
@@ -188,12 +192,11 @@ export function TeacherAnnounceListScreen({
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>{t('teacher.announce.inboxTitle')}</Text>
                   {inboxItems.map((row) => (
-                    <AnnouncementCard
+                    <OfficeNoticeCard
                       key={row.id}
-                      title={row.title}
-                      body={row.body}
-                      publishedAt={row.published_at}
-                      meta={row.author_display_name}
+                      notice={{ ...row, pinned: !!row.pinned_until }}
+                      meta={[formatWhen(row.published_at, i18n.language), row.author_display_name].filter(Boolean).join(' · ')}
+                      onSave={saveReceipt}
                     />
                   ))}
                 </View>

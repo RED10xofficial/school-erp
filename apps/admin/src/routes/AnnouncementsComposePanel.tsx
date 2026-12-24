@@ -15,9 +15,10 @@ import {
   type FeeOverduePreview,
 } from '../lib/announcements-api';
 import type { AnnouncementGroup } from '../lib/announcement-groups-api';
-import type { AnnounceComposePreset } from '../lib/announcements-display';
+import { formatAnnouncementWhen, type AnnounceComposePreset } from '../lib/announcements-display';
 import { apiErrorMessage, type ClassWithDivisions, type StudentAdmin, type Teacher } from '../lib/roster-api';
 import { useValidatedForm } from '../hooks/useValidatedForm';
+import { AnnounceOptionsFields, EMPTY_OPTIONS, readOptions } from './AnnounceOptionsFields';
 import { AnnouncementGroupField } from './AnnouncementGroupField';
 
 const AUDIENCES: AdminAudience[] = [
@@ -55,7 +56,7 @@ export function AnnouncementsComposePanel({
   onClose,
   onPublished,
 }: AnnouncementsComposePanelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const validation = useValidatedForm();
   const [audience, setAudience] = useState<AdminAudience>(
     inReplyTo?.audience ?? preset?.audience ?? 'school',
@@ -72,6 +73,7 @@ export function AnnouncementsComposePanel({
   const [minDays, setMinDays] = useState(String(inReplyTo?.min_days_overdue ?? 1));
   const [preview, setPreview] = useState<FeeOverduePreview | 'loading' | 'error'>('loading');
   const [submitting, setSubmitting] = useState(false);
+  const [options, setOptions] = useState(EMPTY_OPTIONS);
 
   const isFeeReminder = audience === 'fee_overdue';
   const minDaysValid = /^\d+$/.test(minDays) && Number(minDays) >= 1 && Number(minDays) <= MIN_DAYS_MAX;
@@ -145,6 +147,8 @@ export function AnnouncementsComposePanel({
       });
     }
     if (!validation.validateFields(rules)) return;
+    const read = readOptions(isFeeReminder ? { ...options, later: false } : options);
+    if (!read.ok) return validation.setFormError(t(read.error));
 
     setSubmitting(true);
     const effectiveAudience = inReplyTo?.audience ?? audience;
@@ -167,6 +171,7 @@ export function AnnouncementsComposePanel({
           }
         : {}),
       ...(inReplyTo ? { in_reply_to: inReplyTo.id } : {}),
+      ...read.options,
     };
     const res = await announcementsApi.create(payload);
     setSubmitting(false);
@@ -191,7 +196,8 @@ export function AnnouncementsComposePanel({
       return;
     }
     onPublished(
-      t('admin.announce.success', {
+      t(res.body.scheduled ? 'admin.announce.scheduled.success' : 'admin.announce.success', {
+        when: formatAnnouncementWhen(res.body.announcement.published_at, i18n.language),
         delivered: String(res.body.delivered_count),
         skipped: String(res.body.skipped_count),
       }),
@@ -205,18 +211,23 @@ export function AnnouncementsComposePanel({
       title={inReplyTo ? t('admin.announce.correctTitle') : t('admin.announce.composeTitle')}
       onClose={onClose}
       footer={
+        <div className="flex flex-col gap-3">
+        {/* Beside Publish: the form is long, and an error at its top would be out of sight. */}
+        {validation.formError ? <ErrorState message={validation.formError} /> : null}
         <SidePanelFooter>
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('roster.cancel')}
           </Button>
           <Button type="submit" form="announce-compose-form" disabled={submitting}>
-            {submitting ? t('admin.announce.publishing') : t('admin.announce.publish')}
+            {submitting
+              ? t('admin.announce.publishing')
+              : t(options.later && !isFeeReminder ? 'admin.announce.schedule' : 'admin.announce.publish')}
           </Button>
         </SidePanelFooter>
+        </div>
       }
     >
       <form id="announce-compose-form" className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
-        {validation.formError ? <ErrorState message={validation.formError} /> : null}
         {inReplyTo ? (
           <p className="text-sm text-muted-foreground">
             {t('admin.announce.correctionHint', { title: inReplyTo.title })}
@@ -420,6 +431,15 @@ export function AnnouncementsComposePanel({
             </p>
           ) : null}
         </div>
+        <AnnounceOptionsFields
+          value={options}
+          onChange={(next) => {
+            setOptions(next);
+            validation.clearFormError();
+          }}
+          canSchedule={!isFeeReminder}
+          fixedGroup={audience === 'custom_group'}
+        />
       </form>
     </SidePanel>
   );

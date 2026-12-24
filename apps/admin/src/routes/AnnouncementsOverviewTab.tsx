@@ -322,6 +322,7 @@ function RecentRow({
   teachers: Teacher[];
   t: (key: string, opts?: Record<string, string>) => string;
 }) {
+  const { i18n } = useTranslation();
   const audience = audienceScopeLabel(row, classes, students, teachers, t);
 
   return (
@@ -335,7 +336,7 @@ function RecentRow({
       </div>
       <div className={cn('flex shrink-0 flex-col gap-0.5 text-right text-xs text-muted-foreground sm:min-w-[9rem]')}>
         <span className="font-medium text-text">{audience}</span>
-        <time dateTime={row.published_at}>{formatAnnouncementWhen(row.published_at)}</time>
+        <time dateTime={row.published_at}>{formatAnnouncementWhen(row.published_at, i18n.language)}</time>
       </div>
     </div>
   );

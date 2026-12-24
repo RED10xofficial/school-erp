@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import type { AnnouncementTypeFilter } from '../../api/announcements';
+import { saveParentReceiptMobile, type AnnouncementTypeFilter, type NoticeReceipt } from '../../api/announcements';
+import { callAuthed } from '../../api/http';
+import { queryClient } from '../../api/query-client';
+import { parentKeys } from '../../api/query-keys';
 import { useParentInbox } from '../../api/useParentInbox';
-import { formatDateLabel } from '../../lib/dates';
+import { formatDateLabel, schoolDay } from '../../lib/dates';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
@@ -19,6 +22,7 @@ import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { SegmentedControl } from '../../ui/layout/SegmentedControl';
 import { StatusPill } from '../../ui/layout/StatusPill';
+import { OfficeNoticeCard } from './OfficeNoticeCard';
 
 type ParentAnnouncementsScreenProps = {
   studentId: string;
@@ -47,6 +51,19 @@ export function ParentAnnouncementsScreen({ studentId, onBack }: ParentAnnouncem
     { value: 'general' as const, label: t('parent.announce.filter.general') },
     { value: 'marks' as const, label: t('parent.announce.filter.marks') },
   ];
+
+  async function saveReceipt(id: string, acknowledge: boolean) {
+    const { receipt } = await callAuthed<{ receipt: NoticeReceipt }>((token) =>
+      saveParentReceiptMobile(token, id, acknowledge),
+    );
+    // The card already shows it; the saved lists load again the next time they are opened.
+    void queryClient.invalidateQueries({ queryKey: parentKeys.announcements(studentId), refetchType: 'none' });
+    return receipt;
+  }
+
+  const metaOf = (row: { published_at: string; author_display_name: string }) =>
+    formatDateLabel(schoolDay(row.published_at), i18n.language) +
+    (row.author_display_name ? ` · ${row.author_display_name}` : '');
 
   const clearFilters = () => {
     setSearch('');
@@ -94,12 +111,13 @@ export function ParentAnnouncementsScreen({ studentId, onBack }: ParentAnnouncem
         emptyIcon={AnnouncementsTabIcon}
       >
         <View style={[styles.feed, inbox.updating && styles.updating]}>
-          {inbox.items.map((row) => (
+          {inbox.items.map((row) => row.from_office ? (
+            <OfficeNoticeCard key={row.id} notice={row} meta={metaOf(row)} onSave={saveReceipt} />
+          ) : (
             <GlassCard key={row.id} padding="lg" contentStyle={styles.card}>
               <View style={styles.metaRow}>
                 <Text style={styles.meta}>
-                  {formatDateLabel(row.published_at.slice(0, 10), i18n.language)}
-                  {row.author_display_name ? ` · ${row.author_display_name}` : ''}
+                  {metaOf(row)}
                 </Text>
                 {row.announcement_type === 'marks' ? (
                   <StatusPill label={t('parent.announce.filter.marks')} tone="info" />

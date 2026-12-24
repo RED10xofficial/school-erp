@@ -2,6 +2,7 @@ import type { Context, Next } from 'hono';
 
 import type { Env } from '../../env';
 import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
+import type { LogVars } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
 import {
@@ -10,6 +11,7 @@ import {
   previewFeeOverdue,
   toAdminAnnouncementSummary,
 } from './admin-announce-store';
+import { announceFailure } from './reader-routes';
 
 const FEATURE = 'admin_announcements';
 
@@ -35,7 +37,7 @@ export async function requireAdminAnnounceCreate(
   await next();
 }
 
-export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
   const start = Date.now();
   let body: {
     title?: string;
@@ -48,6 +50,9 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     min_days_overdue?: number;
     group_id?: string;
     in_reply_to?: string;
+    publish_at?: unknown;
+    needs_ack?: unknown;
+    pinned_until?: unknown;
   };
   try {
     body = await c.req.json();
@@ -68,19 +73,18 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     min_days_overdue: body.min_days_overdue,
     group_id: body.group_id,
     in_reply_to: body.in_reply_to,
+    publish_at: body.publish_at,
+    needs_ack: body.needs_ack,
+    pinned_until: body.pinned_until,
   });
 
   if (!result.ok) {
-    logFeatureError(c, FEATURE, 'create', result.code, { user_id: c.get('userId') });
     await appendAuditEvent(c.env.KV, {
       actorUserId: c.get('userId'),
       action: 'admin_announce.create_denied',
       meta: { reason: result.code },
     });
-    if (result.code === 'NO_MATCHING_STUDENTS') {
-      return c.json(err('NO_MATCHING_STUDENTS', 'No students match this audience'), 422);
-    }
-    return c.json(err('VALIDATION_ERROR', 'Invalid announcement'), 422);
+    return announceFailure(c, 'create', result.code);
   }
 
   logFeatureSuccess(c, FEATURE, 'create', {
@@ -100,12 +104,14 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
       audience: result.announcement.audience,
       delivered_count: String(result.delivered_count),
       skipped_count: String(result.skipped_count),
+      ...(result.scheduled ? { scheduled_for: result.announcement.published_at } : {}),
     },
   });
 
   return c.json(
     {
       announcement: toAdminAnnouncementSummary(result.announcement),
+      scheduled: result.scheduled,
       delivered_count: result.delivered_count,
       skipped_count: result.skipped_count,
     },

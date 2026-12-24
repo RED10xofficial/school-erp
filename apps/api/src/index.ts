@@ -92,6 +92,7 @@ import {
   postAdminAnnouncementRoute,
   requireAdminAnnounceCreate,
 } from './modules/announcements/admin-announce-routes';
+import { registerAnnounceReaderRoutes } from './modules/announcements/reader-routes';
 import { registerCustomGroupRoutes } from './modules/announcements/custom-group-routes';
 import {
   getLinkedContactAnnouncementsRoute,
@@ -411,6 +412,7 @@ app.get(
 );
 
 registerCustomGroupRoutes(app);
+registerAnnounceReaderRoutes(app);
 registerImportRoutes(app);
 registerLeaveRoutes(app);
 registerCalendarRoutes(app);

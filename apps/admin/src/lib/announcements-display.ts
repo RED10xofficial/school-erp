@@ -8,8 +8,14 @@ export type AnnounceComposePreset = {
   body?: string;
 };
 
-export function formatAnnouncementWhen(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+/** The school's clock (India), YYYY-MM-DDTHH:MM, whatever this computer is set to. */
+export const schoolDateTime = (date = new Date()) => new Date(date.getTime() + 330 * 60_000).toISOString().slice(0, 16);
+export const schoolToday = () => schoolDateTime().slice(0, 10);
+
+export function formatAnnouncementWhen(iso: string, language?: string) {
+  // Day before month in English too, as the school writes it.
+  return new Date(iso).toLocaleString(language === 'en' ? 'en-IN' : language, {
+    timeZone: 'Asia/Kolkata',
     day: 'numeric',
     month: 'short',
     year: 'numeric',

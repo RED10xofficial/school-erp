@@ -18,7 +18,10 @@ import { rosterApi, type ClassWithDivisions, type StudentAdmin, type Teacher } f
 import { AnnouncementsComposePanel } from './AnnouncementsComposePanel';
 import { AnnouncementsGroupsTab } from './AnnouncementsGroupsTab';
 import { AnnouncementsHistoryTab } from './AnnouncementsHistoryTab';
+import { AnnouncementReadersPanel } from './AnnouncementReadersPanel';
 import { AnnouncementsOverviewTab } from './AnnouncementsOverviewTab';
+import { PinAnnouncementDialog } from './PinAnnouncementDialog';
+import { ScheduledAnnouncements, ScheduledEditPanel } from './ScheduledAnnouncements';
 
 type AnnouncementsPageProps = { user: MeUser; onLogout: () => void };
 type AnnounceTab = 'overview' | 'history' | 'groups';
@@ -48,6 +51,8 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
   const [groups, setGroups] = useState<AnnouncementGroup[] | null>(null);
   const [groupsFailed, setGroupsFailed] = useState(false);
   const [search, setSearch] = useState('');
+  const [scheduled, setScheduled] = useState<AdminAnnouncementSummary[]>([]);
+  const [opened, setOpened] = useState<{ panel: 'readers' | 'pin' | 'edit'; row: AdminAnnouncementSummary } | null>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -71,8 +76,12 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
       setLoading(true);
       setError(null);
     }
-    const res = await announcementsApi.list(cursor, LIST_LIMIT);
-    if (!res.ok) {
+    const [res, waiting] = await Promise.all([
+      announcementsApi.list(cursor, LIST_LIMIT),
+      append ? null : announcementsApi.scheduled(),
+    ]);
+    if (waiting?.ok) setScheduled(waiting.body.data);
+    if (!res.ok || waiting?.ok === false) {
       setError(t('admin.announce.error.load'));
       setLoading(false);
       setLoadingMore(false);
@@ -119,6 +128,13 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
   function openCorrection(row: AdminAnnouncementSummary) {
     setCorrectTarget(row);
     setComposePreset(null);
+  }
+
+  /** Reloads after a change, with a message when it worked. */
+  function changed(messageKey: string | null) {
+    setOpened(null);
+    setSuccess(messageKey && t(messageKey));
+    void loadPage();
   }
 
   function closeCompose() {
@@ -179,7 +195,16 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
           role="tabpanel"
           id={`announce-panel-${tab}`}
           aria-labelledby={`announce-tab-${tab}`}
+          className="flex flex-col gap-6"
         >
+          {tab === 'groups' ? null : (
+            <ScheduledAnnouncements
+              items={scheduled}
+              audienceOf={(row) => audienceScopeLabel(row, classes, students, teachers, t)}
+              onEdit={(row) => setOpened({ panel: 'edit', row })}
+              onChanged={changed}
+            />
+          )}
           {tab === 'overview' ? (
             <AnnouncementsOverviewTab
               loading={loading}
@@ -213,12 +238,26 @@ export function AnnouncementsPage({ user, onLogout }: AnnouncementsPageProps) {
               teachers={teachers}
               onCompose={() => openCompose()}
               onCorrect={openCorrection}
+              onReaders={(row) => setOpened({ panel: 'readers', row })}
+              onPin={(row) => setOpened({ panel: 'pin', row })}
               onLoadMore={() => void loadPage(nextCursor, true)}
             />
           )}
         </div>
       </PageLayout>
 
+      {opened?.panel === 'readers' ? <AnnouncementReadersPanel row={opened.row} onClose={() => setOpened(null)} /> : null}
+      {opened?.panel === 'pin' ? (
+        <PinAnnouncementDialog row={opened.row} onClose={() => setOpened(null)} onSaved={changed} />
+      ) : null}
+      {opened?.panel === 'edit' ? (
+        <ScheduledEditPanel
+          row={opened.row}
+          audience={audienceScopeLabel(opened.row, classes, students, teachers, t)}
+          onClose={() => setOpened(null)}
+          onSaved={changed}
+        />
+      ) : null}
       {composeOpen ? (
         <AnnouncementsComposePanel
           classes={classes}

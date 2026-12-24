@@ -1,4 +1,4 @@
-import { MessageSquareReply } from 'lucide-react';
+import { Eye, MessageSquareReply, Pin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -28,6 +28,8 @@ type AnnouncementsHistoryTabProps = {
   teachers: Teacher[];
   onCompose: () => void;
   onCorrect: (row: AdminAnnouncementSummary) => void;
+  onReaders: (row: AdminAnnouncementSummary) => void;
+  onPin: (row: AdminAnnouncementSummary) => void;
   onLoadMore: () => void;
 };
 
@@ -44,9 +46,11 @@ export function AnnouncementsHistoryTab({
   teachers,
   onCompose,
   onCorrect,
+  onReaders,
+  onPin,
   onLoadMore,
 }: AnnouncementsHistoryTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,21 +93,35 @@ export function AnnouncementsHistoryTab({
                   <div className="flex flex-col gap-1">
                     <span className="font-medium text-text">{row.title}</span>
                     <p className="line-clamp-2 text-sm text-muted-foreground">{row.body}</p>
-                    {row.in_reply_to ? (
-                      <Badge tone="muted">{t('admin.announce.correction')}</Badge>
-                    ) : null}
+                    <div className="flex flex-wrap gap-2 empty:hidden">
+                      {row.pinned_until ? <Badge>{t('admin.announce.badge.pinned')}</Badge> : null}
+                      {row.needs_ack ? <Badge tone="muted">{t('admin.announce.badge.needsAck')}</Badge> : null}
+                      {row.in_reply_to ? <Badge tone="muted">{t('admin.announce.correction')}</Badge> : null}
+                    </div>
                   </div>
                 </td>
                 <td className="px-4 py-3 align-top text-sm text-muted-foreground">
                   {audienceScopeLabel(row, classes, students, teachers, t)}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 align-top text-sm text-muted-foreground">
-                  {formatAnnouncementWhen(row.published_at)}
+                  {formatAnnouncementWhen(row.published_at, i18n.language)}
                 </td>
                 <td className="px-4 py-3 align-top">
                   <TableRowActionsMenu
                     triggerLabel={t('admin.announce.actionsFor', { title: row.title })}
                     actions={[
+                      {
+                        id: 'readers',
+                        label: t('admin.announce.readers.title'),
+                        icon: Eye,
+                        onSelect: () => onReaders(row),
+                      },
+                      {
+                        id: 'pin',
+                        label: t(row.pinned_until ? 'admin.announce.pin.change' : 'admin.announce.pin.title'),
+                        icon: Pin,
+                        onSelect: () => onPin(row),
+                      },
                       {
                         id: 'correct',
                         label: t('admin.announce.correct'),

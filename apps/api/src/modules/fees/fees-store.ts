@@ -131,6 +131,9 @@ export function setFeesClock(fn: (() => number) | null): void {
   clock = fn ?? (() => Date.now());
 }
 
+/** This moment. */
+export const schoolNow = (): Date => new Date(clock());
+
 /** The time in India (school time zone), YYYY-MM-DDTHH:MM. */
 export function nowIst(): string {
   return new Date(clock() + 330 * 60_000).toISOString().slice(0, 16);

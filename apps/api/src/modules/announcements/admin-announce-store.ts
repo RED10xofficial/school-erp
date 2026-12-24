@@ -10,10 +10,13 @@ import {
   type StudentRecord,
   type TeacherRecord,
 } from '../roster/roster-store';
-import { hasAnyDues, listOverdueStudentIds } from '../fees/fees-store';
+import { withKeyLock } from '../../lib/key-lock';
+import { hasAnyDues, listOverdueStudentIds, schoolNow, todayIst } from '../fees/fees-store';
 import { collectExpired, deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import { deliveryCountsForStudents } from './announce-store';
+import { parseAnnounceOptions, parsePinnedUntil, type AnnounceOptionsInput, type OptionsFailure } from './announce-options';
 import { getCustomGroup, studentsByIds } from './custom-group-store';
+import { deleteReceipts } from './receipt-store';
 
 export type AdminAudience =
   | 'school'
@@ -44,7 +47,12 @@ export type AdminAnnouncementRecord = {
   segment_student_ids?: string[];
   title: string;
   body: string;
+  /** In the future while it waits to be sent (F38); readers do not see it before then. */
   published_at: string;
+  /** F38 — readers are asked to confirm it. Missing on older records = false. */
+  needs_ack?: boolean;
+  /** F38 — the last day it stays above other notices, in India. */
+  pinned_until?: string | null;
 };
 
 const P = {
@@ -57,6 +65,8 @@ const P = {
   teachers: 'announce:admin:teachers',
   teacher: 'announce:admin:teacher:',
   segment: 'announce:admin:segment',
+  /** F38 — ids that wait to be sent. They join `list` once their time has come. */
+  scheduled: 'announce:admin:scheduled',
 };
 
 const TITLE_MAX = 200;
@@ -76,6 +86,55 @@ async function prependId(kv: KVNamespace, key: string, id: string): Promise<void
   const ids = (await getJson<string[]>(kv, key)) ?? [];
   ids.unshift(id);
   await putJson(kv, key, ids);
+}
+
+const hasGoneOut = (row: AdminAnnouncementRecord) => row.published_at <= schoolNow().toISOString();
+
+export const isPinned = (row: { pinned_until?: string | null }) => !!row.pinned_until && row.pinned_until >= todayIst();
+
+/** F38 — pinned notices first, then the newest. */
+export function byPinThenNewest(
+  a: { pinned: boolean; published_at: string; id: string },
+  b: { pinned: boolean; published_at: string; id: string },
+): number {
+  return (
+    Number(b.pinned) - Number(a.pinned) || b.published_at.localeCompare(a.published_at) || b.id.localeCompare(a.id)
+  );
+}
+
+const sortForReaders = (rows: AdminAnnouncementRecord[]) =>
+  rows
+    .map((row) => ({ row, pinned: isPinned(row), published_at: row.published_at, id: row.id }))
+    .sort(byPinThenNewest)
+    .map(({ row }) => row);
+
+/** Skips the per-request cache, so work that waited for the lock sees the latest list. */
+async function scheduledIds(kv: KVNamespace): Promise<string[]> {
+  const raw = await kv.get(P.scheduled, { type: 'text' });
+  return raw ? (JSON.parse(raw) as string[]) : [];
+}
+
+async function scheduledRows(kv: KVNamespace): Promise<AdminAnnouncementRecord[]> {
+  const rows = await Promise.all((await scheduledIds(kv)).map((id) => getAdminAnnouncement(kv, id)));
+  return rows
+    .filter((row): row is AdminAnnouncementRecord => row != null)
+    .sort((a, b) => a.published_at.localeCompare(b.published_at));
+}
+
+/**
+ * F38 — moves announcements whose time has come into the sent list. Readers do not depend on it:
+ * they go by `published_at`, so a notice appears on time without a timer. Runs before anything else
+ * is added to the sent list, which therefore stays newest first.
+ */
+async function settleScheduled(kv: KVNamespace): Promise<void> {
+  if ((await scheduledIds(kv)).length === 0) return;
+  await withKeyLock(P.scheduled, async () => {
+    const due = (await scheduledRows(kv)).filter(hasGoneOut).map((row) => row.id);
+    if (due.length === 0) return;
+    const sent = (await getJson<string[]>(kv, P.list)) ?? [];
+    await putJson(kv, P.list, [...due.reverse().filter((id) => !sent.includes(id)), ...sent]);
+    await dropFromIndex(kv, P.scheduled, due);
+  });
 }
 
 /** The list that readers of this announcement use. */
@@ -116,6 +175,8 @@ export function toAdminAnnouncementSummary(row: AdminAnnouncementRecord) {
     in_reply_to: row.in_reply_to,
     author_user_id: row.author_user_id,
     author_display_name: row.author_display_name,
+    needs_ack: row.needs_ack ?? false,
+    pinned_until: isPinned(row) ? row.pinned_until! : null,
   };
 }
 
@@ -272,15 +333,16 @@ export async function createAdminAnnouncement(
     min_days_overdue?: unknown;
     group_id?: string;
     in_reply_to?: string;
-  },
+  } & AnnounceOptionsInput,
 ): Promise<
   | {
       ok: true;
+      scheduled: boolean;
       announcement: AdminAnnouncementRecord;
       delivered_count: number;
       skipped_count: number;
     }
-  | { ok: false; code: 'UNPROCESSABLE' | 'NO_MATCHING_STUDENTS' }
+  | { ok: false; code: OptionsFailure | 'NO_MATCHING_STUDENTS' }
 > {
   const title = input.title.trim();
   const body = input.body.trim();
@@ -303,11 +365,17 @@ export async function createAdminAnnouncement(
     return { ok: false, code: 'UNPROCESSABLE' };
   }
 
+  const parsed = parseAnnounceOptions(input);
+  if (!parsed.ok) return parsed;
+  const { published_at, scheduled, needs_ack, pinned_until } = parsed.options;
+  // Fee reminders go to whoever owes money now; a family that pays before a later time would still get it.
+  if (scheduled && audience === 'fee_overdue') return { ok: false, code: 'UNPROCESSABLE' };
+
   let segmentFilters: FeeOverdueFilters = input;
   let correctedGroup: AdminAnnouncementRecord | null = null;
   if (input.in_reply_to) {
     const original = await getAdminAnnouncement(kv, input.in_reply_to);
-    if (!original) return { ok: false, code: 'UNPROCESSABLE' };
+    if (!original || !hasGoneOut(original)) return { ok: false, code: 'UNPROCESSABLE' };
     // F25 AC 9 — a correction keeps the original's segment rules, whatever the client sends.
     if (audience === 'fee_overdue' || original.audience === 'fee_overdue') {
       if (audience !== original.audience) return { ok: false, code: 'UNPROCESSABLE' };
@@ -378,7 +446,6 @@ export async function createAdminAnnouncement(
   }
 
   const author = await findUserById(kv, input.userId);
-  const published_at = new Date().toISOString();
   const row: AdminAnnouncementRecord = {
     id: `ann_${crypto.randomUUID().slice(0, 12)}`,
     author_user_id: input.userId,
@@ -401,15 +468,23 @@ export async function createAdminAnnouncement(
     title,
     body,
     published_at,
+    needs_ack,
+    pinned_until,
   };
 
   await putJson(kv, `${P.item}${row.id}`, row);
-  await prependId(kv, P.list, row.id);
+  if (scheduled) {
+    await withKeyLock(P.scheduled, async () => putJson(kv, P.scheduled, [...(await scheduledIds(kv)), row.id]));
+  } else {
+    await settleScheduled(kv);
+    await prependId(kv, P.list, row.id);
+  }
   const audienceKey = audienceListKey(row);
   if (audienceKey) await prependId(kv, audienceKey, row.id);
 
   return {
     ok: true,
+    scheduled,
     announcement: row,
     delivered_count,
     skipped_count,
@@ -420,6 +495,7 @@ export async function listAdminAnnouncements(
   kv: KVNamespace,
   opts?: { limit?: number; cursor?: string | null },
 ): Promise<{ data: AdminAnnouncementRecord[]; next_cursor: string | null }> {
+  await settleScheduled(kv);
   const ids = (await getJson<string[]>(kv, P.list)) ?? [];
   const limit = Math.min(Math.max(opts?.limit ?? 20, 1), 50);
   let start = 0;
@@ -443,9 +519,88 @@ async function loadIds(kv: KVNamespace, key: string): Promise<AdminAnnouncementR
   const out: AdminAnnouncementRecord[] = [];
   for (const id of ids) {
     const row = await getAdminAnnouncement(kv, id);
-    if (row) out.push(row);
+    if (row && hasGoneOut(row)) out.push(row);
   }
   return out;
+}
+
+export const listScheduledAnnouncements = async (kv: KVNamespace) =>
+  (await scheduledRows(kv)).filter((row) => !hasGoneOut(row));
+
+type ChangeResult = { ok: true; announcement: AdminAnnouncementRecord } | { ok: false; code: OptionsFailure | 'NOT_FOUND' | 'ALREADY_SENT' };
+
+/** F38 — changes text, time or options before it goes out. The audience stays. `publish_at: null` = send now. */
+export function updateScheduledAnnouncement(
+  kv: KVNamespace,
+  id: string,
+  input: { title: string; body: string } & AnnounceOptionsInput,
+): Promise<ChangeResult> {
+  return withKeyLock(P.scheduled, async () => {
+    const row = await getAdminAnnouncement(kv, id);
+    if (!row) return { ok: false, code: 'NOT_FOUND' };
+    if (hasGoneOut(row)) return { ok: false, code: 'ALREADY_SENT' };
+    const title = input.title.trim();
+    const body = input.body.trim();
+    if (!title || !body || title.length > TITLE_MAX || body.length > BODY_MAX) return { ok: false, code: 'UNPROCESSABLE' };
+    // Left out by mistake must not send it at once.
+    if (input.publish_at === undefined) return { ok: false, code: 'BAD_PUBLISH_AT' };
+    const parsed = parseAnnounceOptions(input);
+    if (!parsed.ok) return parsed;
+    const { published_at, needs_ack, pinned_until } = parsed.options;
+    const announcement = { ...row, title, body, published_at, needs_ack, pinned_until };
+    await putJson(kv, `${P.item}${id}`, announcement);
+    return { ok: true, announcement };
+  });
+}
+
+export function cancelScheduledAnnouncement(kv: KVNamespace, id: string): Promise<ChangeResult> {
+  return withKeyLock(P.scheduled, async () => {
+    const row = await getAdminAnnouncement(kv, id);
+    if (!row) return { ok: false, code: 'NOT_FOUND' };
+    if (hasGoneOut(row)) return { ok: false, code: 'ALREADY_SENT' };
+    await kv.delete(`${P.item}${id}`);
+    await dropFromIndex(kv, P.scheduled, [id]);
+    const audienceKey = audienceListKey(row);
+    if (audienceKey) await dropFromIndex(kv, audienceKey, [id]);
+    return { ok: true, announcement: row };
+  });
+}
+
+/** F38 — pins a sent announcement until a day, or unpins it (null). */
+export async function pinAnnouncement(kv: KVNamespace, id: string, pinnedUntil: unknown): Promise<ChangeResult> {
+  const row = await getAdminAnnouncement(kv, id);
+  if (!row || !hasGoneOut(row)) return { ok: false, code: 'NOT_FOUND' };
+  if (pinnedUntil === undefined) return { ok: false, code: 'BAD_PINNED_UNTIL' };
+  const parsed = parsePinnedUntil(pinnedUntil);
+  if (!parsed.ok) return parsed;
+  const announcement = { ...row, pinned_until: parsed.pinned_until };
+  await putJson(kv, `${P.item}${id}`, announcement);
+  return { ok: true, announcement };
+}
+
+/** F38 — who can read this announcement today. */
+export async function recipientsOf(
+  kv: KVNamespace,
+  row: AdminAnnouncementRecord,
+): Promise<{ teachers: TeacherRecord[] } | { students: StudentRecord[] }> {
+  const target = {
+    audience: row.audience,
+    class_id: row.class_id ?? undefined,
+    division_id: row.division_id ?? undefined,
+    student_id: row.student_id ?? undefined,
+    teacher_id: row.teacher_id ?? undefined,
+  };
+  if (row.audience === 'all_teachers' || row.audience === 'teacher') {
+    const resolved = await teachersForAudience(kv, target);
+    return { teachers: resolved.ok ? resolved.teachers.filter((teacher) => teacher.status === 'active') : [] };
+  }
+  let students: StudentRecord[] = [];
+  if (row.segment_student_ids) students = await studentsByIds(kv, row.segment_student_ids);
+  else {
+    const resolved = await studentsForAudience(kv, target);
+    if (resolved.ok) students = resolved.students;
+  }
+  return { students: students.filter((student) => student.status === 'active') };
 }
 
 export async function listVisibleAdminAnnouncements(
@@ -468,8 +623,7 @@ export async function listVisibleAdminAnnouncements(
     seen.add(row.id);
     merged.push(row);
   }
-  merged.sort((a, b) => b.published_at.localeCompare(a.published_at));
-  return merged;
+  return sortForReaders(merged);
 }
 
 export async function listVisibleAdminAnnouncementsForTeacher(
@@ -487,8 +641,7 @@ export async function listVisibleAdminAnnouncementsForTeacher(
     seen.add(row.id);
     merged.push(row);
   }
-  merged.sort((a, b) => b.published_at.localeCompare(a.published_at));
-  return merged;
+  return sortForReaders(merged);
 }
 
 /** F29 — deletes office announcements published before the cutoff. */
@@ -497,7 +650,8 @@ export async function purgeAdminAnnouncements(
   cutoff: string,
   budget: OpBudget,
 ): Promise<{ deleted: number; complete: boolean }> {
-  if (!budget.take(3)) return { deleted: 0, complete: false };
+  if (!budget.take(6)) return { deleted: 0, complete: false };
+  await settleScheduled(kv);
   const expired = await collectExpired<AdminAnnouncementRecord>(
     kv,
     ((await getJson<string[]>(kv, P.list)) ?? []).reverse(),
@@ -527,11 +681,17 @@ export async function eraseStudentAnnouncements(
   studentId: string,
   budget: OpBudget,
 ): Promise<ErasedPart> {
-  if (!budget.take(5)) return { deleted: 0, complete: false };
+  if (!budget.take(7)) return { deleted: 0, complete: false };
   const key = `${P.student}${studentId}`;
   const ids = (await getJson<string[]>(kv, key)) ?? [];
+  for (const id of ids) {
+    if (!(await deleteReceipts(kv, id, budget))) return { deleted: 0, complete: false };
+  }
   const { done, complete } = await deleteRecords(kv, ids, (id) => `${P.item}${id}`, budget);
-  if (done.length > 0) await dropFromIndex(kv, P.list, done);
+  if (done.length > 0) {
+    await dropFromIndex(kv, P.list, done);
+    await dropFromIndex(kv, P.scheduled, done);
+  }
   if (complete) await kv.delete(key);
   else await dropFromIndex(kv, key, done);
   return { deleted: done.length, complete };

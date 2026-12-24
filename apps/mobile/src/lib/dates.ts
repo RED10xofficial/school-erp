@@ -24,6 +24,11 @@ export function formatDateLabel(iso: string, locale?: string): string {
   });
 }
 
+/** The day in India of a moment, whatever this phone is set to. */
+export function schoolDay(iso: string): string {
+  return new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 10);
+}
+
 /** Time of day as `HH:MM` on this phone. */
 export function toTime(date: Date): string {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
