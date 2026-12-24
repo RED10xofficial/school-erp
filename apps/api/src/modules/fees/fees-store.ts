@@ -14,6 +14,7 @@
  * Two isolates can still race; move dues/payments to D1 (or a Durable Object per due)
  * before real money flows — recorded in project-status F14 notes.
  */
+import { withKeyLock } from '../../lib/key-lock';
 
 export type FeeDueSourceType = 'manual' | 'service';
 export type FeeDueStatus = 'open' | 'partial' | 'paid' | 'cancelled';
@@ -81,19 +82,8 @@ export const NOTE_MAX = 300;
 /** ₹10,00,000 — a sanity cap, not a business rule. */
 export const AMOUNT_MAX_PAISE = 100_000_000;
 
-const dueLocks = new Map<string, Promise<unknown>>();
-
-/** Run `fn` after any earlier write to the same due has finished (AC 4: no double-pay). */
-export async function withDueLock<T>(dueId: string, fn: () => Promise<T>): Promise<T> {
-  const previous = dueLocks.get(dueId) ?? Promise.resolve();
-  const run = previous.catch(() => undefined).then(fn);
-  dueLocks.set(dueId, run);
-  try {
-    return await run;
-  } finally {
-    if (dueLocks.get(dueId) === run) dueLocks.delete(dueId);
-  }
-}
+/** Run work after any earlier write to the same due has finished (AC 4: no double-pay). */
+export const withDueLock = withKeyLock;
 
 /**
  * Ledger reads skip the per-request KV cache (middleware/kv-request-cache passes typed reads
@@ -141,9 +131,14 @@ export function setFeesClock(fn: (() => number) | null): void {
   clock = fn ?? (() => Date.now());
 }
 
-/** Today's date in India (school time zone), YYYY-MM-DD. */
+/** The time in India (school time zone), YYYY-MM-DDTHH:MM. */
+export function nowIst(): string {
+  return new Date(clock() + 330 * 60_000).toISOString().slice(0, 16);
+}
+
+/** Today's date in India, YYYY-MM-DD. */
 export function todayIst(): string {
-  return new Date(clock() + 330 * 60_000).toISOString().slice(0, 10);
+  return nowIst().slice(0, 10);
 }
 
 /**

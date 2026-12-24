@@ -39,7 +39,7 @@ export type MyData = {
   };
   guardian: { name: string; email: string; phone: string | null };
   /** Months; null when the school has set no period. */
-  kept_months: { chat: number | null; announcements: number | null; leave: number | null; homework: number | null };
+  kept_months: Record<'chat' | 'announcements' | 'leave' | 'homework' | 'meetings', number | null>;
 };
 
 const BASE = '/v1/linked-contact';

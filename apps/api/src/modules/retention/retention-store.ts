@@ -1,8 +1,8 @@
 /**
  * F29 — how long each type of data is kept (KV). Until the office sets a period, nothing changes:
- * chat, announcements, leave applications and homework are kept, activity records expire after 90 days.
+ * chat, announcements, leave applications, homework and meetings are kept, activity records expire after 90 days.
  */
-export const RETENTION_TYPES = ['chat', 'announcements', 'leave', 'homework', 'audit'] as const;
+export const RETENTION_TYPES = ['chat', 'announcements', 'leave', 'homework', 'meetings', 'audit'] as const;
 export type RetentionType = (typeof RETENTION_TYPES)[number];
 /** Types removed by the nightly clean-up. Activity records expire on their own instead. */
 export type SweptType = Exclude<RetentionType, 'audit'>;
@@ -13,6 +13,7 @@ export const RETENTION_OPTIONS: Record<RetentionType, readonly (number | null)[]
   announcements: [12, 24, 36, 60, null],
   leave: [12, 24, 36, 60, null],
   homework: [12, 24, 36, 60, null],
+  meetings: [12, 24, 36, 60, null],
   audit: [3, 12, 24, 36],
 };
 
@@ -21,6 +22,7 @@ const DEFAULT_MONTHS: Record<RetentionType, number | null> = {
   announcements: null,
   leave: null,
   homework: null,
+  meetings: null,
   audit: 3,
 };
 
@@ -42,7 +44,13 @@ export type SweepState = {
 };
 
 /** Also fills in a type added after the last clean-up was recorded. */
-export const NOTHING_DELETED: Record<SweptType, number> = { chat: 0, announcements: 0, leave: 0, homework: 0 };
+export const NOTHING_DELETED: Record<SweptType, number> = {
+  chat: 0,
+  announcements: 0,
+  leave: 0,
+  homework: 0,
+  meetings: 0,
+};
 
 const SETTINGS_KEY = 'retention:settings';
 const STATE_KEY = 'retention:sweep';
@@ -110,6 +118,7 @@ export async function cleanupCutoffs(kv: KVNamespace, now: Date): Promise<Record
     announcements: cutoff('announcements'),
     leave: cutoff('leave'),
     homework: cutoff('homework'),
+    meetings: cutoff('meetings'),
   };
 }
 

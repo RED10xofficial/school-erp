@@ -6,6 +6,7 @@ import type { ChatThread } from '../api/chat';
 import type { HomeworkClass, TeacherHomework } from '../api/homework';
 import type { LeaveApplication } from '../api/leave';
 import type { TeacherMarksAssignmentSummary } from '../api/marks';
+import type { MeetingSummary, TeacherBooking } from '../api/meetings';
 
 
 export type AuthStackParamList = {
@@ -24,6 +25,7 @@ export type ParentTabParamList = {
   Announcements: undefined;
   Timetable: undefined;
   Homework: undefined;
+  Meetings: undefined;
   Marks: undefined;
   Leave: undefined;
   Fees: undefined;
@@ -53,6 +55,7 @@ export type TeacherTabParamList = {
   Announcements: undefined;
   Timetable: undefined;
   Homework: undefined;
+  Meetings: undefined;
   Marks: undefined;
   Leave: undefined;
   Settings: undefined;
@@ -63,6 +66,8 @@ export type TeacherStackParamList = {
   AnnounceCompose: undefined;
   HomeworkList: { klass: HomeworkClass };
   HomeworkForm: { klass: HomeworkClass; homework?: TeacherHomework };
+  MeetingSlots: { meeting: MeetingSummary };
+  MeetingOutcome: { meeting: MeetingSummary; booking: TeacherBooking };
   MarksExamPick: { assignment: TeacherMarksAssignmentSummary };
   /** `definedExamId: null` = ad-hoc entry (F20). */
   MarksRoster: {

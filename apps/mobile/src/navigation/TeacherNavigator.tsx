@@ -8,6 +8,8 @@ import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkL
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
 import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPickScreen';
 import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
+import { TeacherMeetingOutcomeScreen } from '../features/meetings/TeacherMeetingOutcomeScreen';
+import { TeacherMeetingScreen } from '../features/meetings/TeacherMeetingScreen';
 import { glassScreenLayout, stackScreenOptions } from './stack-options';
 import { TeacherTabsNavigator } from './TeacherTabsNavigator';
 import type { TeacherStackParamList, TeacherStackScreenProps } from './types';
@@ -21,6 +23,8 @@ export function TeacherNavigator() {
       <Stack.Screen name="AnnounceCompose" component={AnnounceComposeRoute} />
       <Stack.Screen name="HomeworkList" component={HomeworkListRoute} />
       <Stack.Screen name="HomeworkForm" component={HomeworkFormRoute} />
+      <Stack.Screen name="MeetingSlots" component={MeetingSlotsRoute} />
+      <Stack.Screen name="MeetingOutcome" component={MeetingOutcomeRoute} />
       <Stack.Screen name="MarksExamPick" component={MarksExamPickRoute} />
       <Stack.Screen name="MarksRoster" component={MarksRosterRoute} />
       <Stack.Screen name="MarksOverview" component={MarksOverviewRoute} />
@@ -47,6 +51,21 @@ function HomeworkListRoute({ navigation, route }: TeacherStackScreenProps<'Homew
 
 function HomeworkFormRoute({ navigation, route }: TeacherStackScreenProps<'HomeworkForm'>) {
   return <TeacherHomeworkFormScreen {...route.params} onDone={navigation.goBack} />;
+}
+
+function MeetingSlotsRoute({ navigation, route }: TeacherStackScreenProps<'MeetingSlots'>) {
+  const { meeting } = route.params;
+  return (
+    <TeacherMeetingScreen
+      meeting={meeting}
+      onBack={navigation.goBack}
+      onRecord={(booking) => navigation.navigate('MeetingOutcome', { meeting, booking })}
+    />
+  );
+}
+
+function MeetingOutcomeRoute({ navigation, route }: TeacherStackScreenProps<'MeetingOutcome'>) {
+  return <TeacherMeetingOutcomeScreen {...route.params} onDone={navigation.goBack} />;
 }
 
 function MarksExamPickRoute({ navigation, route }: TeacherStackScreenProps<'MarksExamPick'>) {

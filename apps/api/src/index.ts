@@ -110,6 +110,7 @@ import { registerBusRoutes } from './modules/bus/routes';
 import { registerAiRoutes } from './modules/ai/routes';
 import { registerConsentRoutes } from './modules/consent/routes';
 import { registerTimetableRoutes } from './modules/timetable/routes';
+import { registerMeetingRoutes } from './modules/meetings/routes';
 import { registerHomeworkRoutes } from './modules/homework/routes';
 import { registerPushRoutes } from './modules/push/routes';
 import { runDueErasures } from './modules/data-requests/erasure';
@@ -413,6 +414,7 @@ registerDataRequestRoutes(app);
 registerPushRoutes(app);
 registerHomeworkRoutes(app);
 registerTimetableRoutes(app);
+registerMeetingRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 

@@ -16,7 +16,18 @@ import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { Section } from '../../ui/layout/Section';
 
-const RECORDS = ['attendance', 'marks', 'homework', 'chat', 'announcements', 'leave', 'fees', 'services', 'consents'] as const;
+const RECORDS = [
+  'attendance',
+  'marks',
+  'homework',
+  'meetings',
+  'chat',
+  'announcements',
+  'leave',
+  'fees',
+  'services',
+  'consents',
+] as const;
 
 type Props = { studentId: string; onBack: () => void; onAskCorrection: () => void };
 

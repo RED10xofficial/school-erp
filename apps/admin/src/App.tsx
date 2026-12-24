@@ -54,6 +54,12 @@ const ExamsPage = lazy(() =>
 const TimetablePage = lazy(() =>
   import('./routes/TimetablePage').then((module) => ({ default: module.TimetablePage })),
 );
+const MeetingsPage = lazy(() =>
+  import('./routes/MeetingsPage').then((module) => ({ default: module.MeetingsPage })),
+);
+const MeetingDetailPage = lazy(() =>
+  import('./routes/MeetingDetailPage').then((module) => ({ default: module.MeetingDetailPage })),
+);
 const BusPage = lazy(() =>
   import('./routes/BusPage').then((module) => ({ default: module.BusPage })),
 );
@@ -216,6 +222,18 @@ export function App() {
             path="/admin/timetable"
             element={
               user ? <TimetablePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/meetings"
+            element={
+              user ? <MeetingsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/meetings/:meetingId"
+            element={
+              user ? <MeetingDetailPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route

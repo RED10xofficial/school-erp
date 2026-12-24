@@ -9,6 +9,7 @@ import { TeacherDashboardScreen } from '../features/dashboard/TeacherDashboardSc
 import { TeacherHomeworkClassesScreen } from '../features/homework/TeacherHomeworkClassesScreen';
 import { TeacherLeaveScreen } from '../features/leave/TeacherLeaveScreen';
 import { TeacherMarksAssignmentsScreen } from '../features/marks/TeacherMarksAssignmentsScreen';
+import { TeacherMeetingsScreen } from '../features/meetings/TeacherMeetingsScreen';
 import { TeacherMoreScreen } from '../features/settings/TeacherMoreScreen';
 import { TeacherTimetableScreen } from '../features/timetable/TeacherTimetableScreen';
 import { GlassTabBar } from '../ui/glass/GlassTabBar';
@@ -30,6 +31,7 @@ export function TeacherTabsNavigator() {
       <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
       <Tab.Screen name="Timetable" component={TeacherTimetableScreen} />
       <Tab.Screen name="Homework" component={HomeworkRoute} />
+      <Tab.Screen name="Meetings" component={MeetingsRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={TeacherLeaveScreen} />
       <Tab.Screen name="Settings" component={SettingsRoute} />
@@ -64,6 +66,10 @@ function AnnouncementsRoute({ navigation }: TeacherTabScreenProps<'Announcements
 
 function HomeworkRoute({ navigation }: TeacherTabScreenProps<'Homework'>) {
   return <TeacherHomeworkClassesScreen onOpen={(klass) => navigation.navigate('HomeworkList', { klass })} />;
+}
+
+function MeetingsRoute({ navigation }: TeacherTabScreenProps<'Meetings'>) {
+  return <TeacherMeetingsScreen onOpen={(meeting) => navigation.navigate('MeetingSlots', { meeting })} />;
 }
 
 function MarksRoute({ navigation }: TeacherTabScreenProps<'Marks'>) {

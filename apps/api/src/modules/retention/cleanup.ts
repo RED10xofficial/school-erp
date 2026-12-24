@@ -10,6 +10,7 @@ import { appendAuditEvent } from '../auth/audit-store';
 import { purgeChatMessages } from '../chat/chat-store';
 import { purgeHomework } from '../homework/homework-store';
 import { purgeLeaveApplications } from '../leave/leave-store';
+import { purgeMeetings } from '../meetings/meetings-store';
 import { OpBudget } from './expire';
 import { cleanupCutoffs, getSweepState, NOTHING_DELETED, putSweepState, type SweepState, type SweptType } from './retention-store';
 
@@ -60,6 +61,7 @@ export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_
   });
   await run('leave', (cutoff) => purgeLeaveApplications(kv, cutoff, budget));
   await run('homework', (cutoff) => purgeHomework(kv, cutoff, budget));
+  await run('meetings', (cutoff) => purgeMeetings(kv, cutoff, budget));
   // Last, because it can use everything that is left.
   await run('chat', async (cutoff) => {
     const { deleted, next_offset } = await purgeChatMessages(kv, cutoff, budget, state.chat_offset, now);
