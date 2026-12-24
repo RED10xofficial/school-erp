@@ -8,6 +8,7 @@ import {
   CalendarTabIcon,
   ChatTabIcon,
   FeesTabIcon,
+  HealthTabIcon,
   HomeTabIcon,
   HomeworkTabIcon,
   LeaveTabIcon,
@@ -42,6 +43,7 @@ export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList>[] = [
   { route: 'Meetings', labelKey: 'meetings.tab', Icon: MeetingsTabIcon },
   { route: 'Marks', labelKey: 'parent.tab.marks', Icon: MarksTabIcon },
   { route: 'Leave', labelKey: 'parent.tab.leave', Icon: LeaveTabIcon },
+  { route: 'Health', labelKey: 'health.tab', Icon: HealthTabIcon },
   { route: 'Fees', labelKey: 'parent.tab.fees', Icon: FeesTabIcon },
   { route: 'Bus', labelKey: 'parent.tab.bus', Icon: BusTabIcon },
   { route: 'Ai', labelKey: 'parent.tab.ai', Icon: AiTabIcon },
@@ -59,6 +61,7 @@ export const TEACHER_TABS: readonly TabItem<keyof TeacherTabParamList>[] = [
   { route: 'Meetings', labelKey: 'meetings.tab', Icon: MeetingsTabIcon },
   { route: 'Marks', labelKey: 'teacher.tab.marks', Icon: MarksTabIcon },
   { route: 'Leave', labelKey: 'teacher.tab.leave', Icon: LeaveTabIcon },
+  { route: 'Health', labelKey: 'health.tab', Icon: HealthTabIcon },
   { route: 'Settings', labelKey: 'teacher.tab.settings', Icon: SettingsTabIcon },
 ];
 

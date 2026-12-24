@@ -7,6 +7,8 @@ import { useCurrentUser, useSession } from '../providers/SessionProvider';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { ChildPickerSheet } from '../features/children/ChildPickerSheet';
 import { ReportCardScreen } from '../features/exams/ReportCardScreen';
+import { HealthDetailsScreen } from '../features/health/HealthDetailsScreen';
+import { MedicineFormScreen } from '../features/health/MedicineFormScreen';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
 import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
@@ -61,6 +63,8 @@ function ParentStack() {
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
           <Stack.Screen name="Pickup" component={PickupRoute} />
           <Stack.Screen name="PickupRequest" component={PickupRequestRoute} />
+          <Stack.Screen name="HealthDetails" component={HealthDetailsRoute} />
+          <Stack.Screen name="MedicineForm" component={MedicineFormRoute} />
           <Stack.Screen name="ReportCard" component={ReportCardRoute} />
           <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
@@ -100,6 +104,8 @@ function ChildSelectRoute({ navigation }: ParentStackScreenProps<'ChildSelect'>)
   );
 }
 
+const TAB_OF_ALERT = { attendance: 'Attendance', bus: 'Bus', health: 'Health' } as const;
+
 /** Alerts start here, once a child is chosen and the privacy notice is settled. */
 function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
   usePushRegistration();
@@ -110,7 +116,7 @@ function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
     const timer = setTimeout(() => {
       clear();
       if (screen === 'requests') navigation.navigate('DataRequests');
-      else navigation.popTo('Tabs', { screen: screen === 'bus' ? 'Bus' : 'Attendance' });
+      else navigation.popTo('Tabs', { screen: TAB_OF_ALERT[screen] });
     }, 0);
     return () => clearTimeout(timer);
   }, [screen, clear, navigation]);
@@ -190,6 +196,34 @@ function PickupRequestRoute({ navigation, route }: ParentStackScreenProps<'Picku
   const child = useSelectedChild();
   return (
     <PickupRequestScreen
+      {...route.params}
+      onBack={navigation.goBack}
+      onSent={() => {
+        invalidateParentData(child.student_id);
+        navigation.goBack();
+      }}
+    />
+  );
+}
+
+function HealthDetailsRoute({ navigation, route }: ParentStackScreenProps<'HealthDetails'>) {
+  const child = useSelectedChild();
+  return (
+    <HealthDetailsScreen
+      {...route.params}
+      onBack={navigation.goBack}
+      onSaved={() => {
+        invalidateParentData(child.student_id);
+        navigation.goBack();
+      }}
+    />
+  );
+}
+
+function MedicineFormRoute({ navigation, route }: ParentStackScreenProps<'MedicineForm'>) {
+  const child = useSelectedChild();
+  return (
+    <MedicineFormScreen
       {...route.params}
       onBack={navigation.goBack}
       onSent={() => {

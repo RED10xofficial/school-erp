@@ -10,6 +10,7 @@ import { ParentChatListScreen } from '../features/chat/ParentChatListScreen';
 import { ParentFeesScreen } from '../features/fees/ParentFeesScreen';
 import { ParentHomeworkScreen } from '../features/homework/ParentHomeworkScreen';
 import { ParentHomeScreen } from '../features/dashboard/ParentHomeScreen';
+import { ParentHealthScreen } from '../features/health/ParentHealthScreen';
 import { ParentLeaveListScreen } from '../features/leave/ParentLeaveListScreen';
 import { ParentMarksScreen } from '../features/marks/ParentMarksScreen';
 import { ParentMeetingsScreen } from '../features/meetings/ParentMeetingsScreen';
@@ -39,6 +40,7 @@ export function ParentTabsNavigator() {
       <Tab.Screen name="Meetings" component={MeetingsRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={LeaveRoute} />
+      <Tab.Screen name="Health" component={HealthRoute} />
       <Tab.Screen name="Fees" component={FeesRoute} />
       <Tab.Screen name="Bus" component={BusRoute} />
       <Tab.Screen name="Ai" component={AiRoute} />
@@ -151,6 +153,20 @@ function LeaveRoute({ navigation }: ParentTabScreenProps<'Leave'>) {
       studentId={child.student_id}
       onApply={() => navigation.navigate('LeaveApply')}
       onEdit={(application) => navigation.navigate('LeaveApply', { application })}
+    />
+  );
+}
+
+function HealthRoute({ navigation }: ParentTabScreenProps<'Health'>) {
+  const child = useSelectedChild();
+  return (
+    <ParentHealthScreen
+      key={child.student_id}
+      studentId={child.student_id}
+      onEditDetails={({ profile }) => navigation.navigate('HealthDetails', { profile })}
+      onAddMedicine={({ today, last_start, max_days }) =>
+        navigation.navigate('MedicineForm', { today, lastStart: last_start, maxDays: max_days })
+      }
     />
   );
 }

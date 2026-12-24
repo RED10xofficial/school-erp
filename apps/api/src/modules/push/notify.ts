@@ -34,6 +34,12 @@ const TEXTS = {
     en: ['Early pickup', 'The school has answered your early pickup request. Open the app to read it.'],
     ml: ['നേരത്തെ കൂട്ടിക്കൊണ്ടുപോകൽ', 'നിങ്ങളുടെ അപേക്ഷയ്ക്ക് സ്കൂൾ മറുപടി നൽകി. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
+  // Nothing about health: the lock screen may be read by others.
+  sick_room: {
+    kind: 'health',
+    en: ['School office', 'The school has written a note for you today. Open the app to read it.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'സ്കൂൾ ഇന്ന് നിങ്ങൾക്ക് ഒരു കുറിപ്പ് എഴുതിയിട്ടുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
   bus_delayed: {
     kind: 'bus',
     en: ['School bus', "Your child's bus is delayed. Open the app for details."],
@@ -160,6 +166,11 @@ export async function notifyAttendance(
 /** Only the guardian who asked to collect the child (F36). */
 export async function notifyPickup(env: Env, pickup: { student_id: string; contact_id: string }): Promise<void> {
   await sendAlert(env, 'pickup_answered', [pickup.student_id], { onlyContactId: pickup.contact_id });
+}
+
+/** Only for a visit today (F39); one written down later can be read in the app. */
+export async function notifySickRoom(env: Env, studentId: string, date: string): Promise<void> {
+  if (date === todayIst()) await sendAlert(env, 'sick_room', [studentId]);
 }
 
 /** When the status changes, or the office writes a new note about a bus that is still not normal. */

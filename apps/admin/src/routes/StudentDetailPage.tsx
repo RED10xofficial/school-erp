@@ -19,6 +19,7 @@ import { rosterApi, type AdminStudentProfile, type LinkedContact } from '../lib/
 import { formatInr, statusTone } from '../lib/fees-api';
 import { ReassignPrimaryPanel } from './ReassignPrimaryPanel';
 import { StudentGuardiansSection } from './StudentGuardiansSection';
+import { StudentHealthSection } from './StudentHealthSection';
 import {
   DetailRow,
   DetailSection,
@@ -206,6 +207,8 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
               guardians={profile.guardians}
               onChanged={() => load({ quiet: true })}
             />
+
+            <StudentHealthSection studentId={profile.student.id} />
 
             <DetailSection title={t('admin.studentDetail.section.services')}>
               {profile.extra_services.enrolled.length === 0 &&

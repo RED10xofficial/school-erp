@@ -222,6 +222,21 @@ export function TimetableTabIcon({ color, size = 24 }: TabIconProps) {
 }
 
 /** Two people: parent–teacher meetings. */
+export function HealthTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path
+        d="M12 20.5S4 15.9 4 10a4.4 4.4 0 0 1 8-2.6A4.4 4.4 0 0 1 20 10c0 5.9-8 10.5-8 10.5ZM12 10v5M9.5 12.5h5"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
 export function MeetingsTabIcon({ color, size = 24 }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>

@@ -5,6 +5,7 @@
  *
  * Keys start with the date, so one day or month is read with a prefix.
  */
+import { addDays, addToIndex, datedRows, indexedRows, newDatedId, purgeDated } from '../../lib/dated-keys';
 import { withKeyLock } from '../../lib/key-lock';
 import { resolveTeacherContext } from '../attendance/attendance-store';
 import { nowIst, todayIst } from '../fees/fees-store';
@@ -56,10 +57,6 @@ async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
 
 const put = (kv: KVNamespace, pickup: Pickup) => kv.put(pickupKey(pickup.id), JSON.stringify(pickup));
 
-function addDays(date: string, days: number): string {
-  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
-}
-
 /** The day has passed, or nobody can act on the request any more. */
 const isOver = (p: Pickup) => p.date < todayIst();
 const isOpen = (p: Pickup) => p.status === 'pending' || p.status === 'approved';
@@ -77,27 +74,11 @@ async function mayCollect(kv: KVNamespace, studentId: string, contactId: string)
 }
 
 async function childPickupRows(kv: KVNamespace, studentId: string): Promise<Pickup[]> {
-  const ids = (await getJson<string[]>(kv, childKey(studentId))) ?? [];
-  const rows = await Promise.all(ids.map((id) => getJson<Pickup>(kv, pickupKey(id))));
-  return rows.filter((p): p is Pickup => p !== null).sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
+  const rows = await indexedRows<Pickup>(kv, childKey(studentId), PREFIX);
+  return rows.sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
 }
 
-async function datedPickups(kv: KVNamespace, from: string, to: string): Promise<Pickup[]> {
-  const ids: string[] = [];
-  for (const month of new Set([from.slice(0, 7), addDays(from, 15).slice(0, 7), to.slice(0, 7)])) {
-    let cursor: string | undefined;
-    do {
-      const page: KVNamespaceListResult<unknown> = await kv.list({ prefix: `${PREFIX}${month}`, cursor });
-      for (const { name } of page.keys) {
-        const id = name.slice(PREFIX.length);
-        if (id.slice(0, 10) >= from && id.slice(0, 10) <= to) ids.push(id);
-      }
-      cursor = page.list_complete ? undefined : page.cursor;
-    } while (cursor);
-  }
-  const rows = await Promise.all(ids.map((id) => getJson<Pickup>(kv, pickupKey(id))));
-  return rows.filter((p): p is Pickup => p !== null);
-}
+const datedPickups = (kv: KVNamespace, from: string, to: string) => datedRows<Pickup>(kv, PREFIX, from, to);
 
 // --- Parent ---
 
@@ -161,7 +142,7 @@ export async function requestPickup(
   return withKeyLock(childKey(studentId), async () => {
     const rows = await childPickupRows(kv, studentId);
     if (rows.some((p) => p.date === input.date && isOpen(p))) return { ok: false as const, code: 'EXISTS' as const };
-    const id = `${input.date}_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+    const id = newDatedId(input.date);
     await put(kv, {
       id,
       student_id: studentId,
@@ -174,8 +155,7 @@ export async function requestPickup(
       note: '',
       collected_at: null,
     });
-    const ids = (await getJson<string[]>(kv, childKey(studentId))) ?? [];
-    await kv.put(childKey(studentId), JSON.stringify([id, ...ids]));
+    await addToIndex(kv, childKey(studentId), id);
     return { ok: true as const, id };
   });
 }
@@ -312,27 +292,8 @@ export async function classPickupsToday(kv: KVNamespace, userId: string) {
 // --- Retention (F29) and erasure (F31) ---
 
 /** Deletes requests for days before the cutoff. */
-export async function purgePickups(kv: KVNamespace, cutoff: string, budget: OpBudget): Promise<ErasedPart> {
-  const before = cutoff.slice(0, 10);
-  let deleted = 0;
-  let cursor: string | undefined;
-  do {
-    if (!budget.take(1)) return { deleted, complete: false };
-    // Oldest first, because the keys start with the date.
-    const page: KVNamespaceListResult<unknown> = await kv.list({ prefix: PREFIX, cursor });
-    for (const { name } of page.keys) {
-      const id = name.slice(PREFIX.length);
-      if (id.slice(0, 10) >= before) return { deleted, complete: true };
-      if (!budget.take(4)) return { deleted, complete: false };
-      const pickup = await getJson<Pickup>(kv, name);
-      if (pickup) await dropFromIndex(kv, childKey(pickup.student_id), [id]);
-      await kv.delete(name);
-      deleted += 1;
-    }
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
-  return { deleted, complete: true };
-}
+export const purgePickups = (kv: KVNamespace, cutoff: string, budget: OpBudget) =>
+  purgeDated(kv, PREFIX, childKey, cutoff, budget);
 
 export async function eraseStudentPickups(kv: KVNamespace, studentId: string, budget: OpBudget): Promise<ErasedPart> {
   if (!budget.take(3)) return { deleted: 0, complete: false };

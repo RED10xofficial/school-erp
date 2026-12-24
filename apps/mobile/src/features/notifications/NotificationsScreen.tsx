@@ -25,7 +25,7 @@ import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { turnOnPush, usePushPermission, usePushSettings } from './usePush';
 
-const KINDS: AlertKind[] = ['attendance', 'bus', 'requests'];
+const KINDS: AlertKind[] = ['attendance', 'health', 'bus', 'requests'];
 
 /** F32 — which alerts reach this parent's phone. */
 export function NotificationsScreen({ onBack }: { onBack: () => void }) {

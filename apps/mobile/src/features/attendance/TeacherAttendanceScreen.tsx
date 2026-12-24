@@ -26,6 +26,7 @@ import { teacherKeys } from '../../api/query-keys';
 import { toTime } from '../../lib/dates';
 import { Notice } from '../../ui/layout/Notice';
 import { TimePicker } from '../../ui/TimePicker';
+import { useClassHealth } from '../health/useClassHealth';
 import { LeavingEarlyCard } from './LeavingEarlyCard';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
@@ -74,6 +75,9 @@ export function TeacherAttendanceScreen() {
     queryFn: () => callAuthed<ClassLowAttendance>(getTeacherLowAttendanceMobile),
   });
   const lowPercent = new Map(low.data?.students.map((s) => [s.student_id, s.percent]));
+
+  const health = useClassHealth();
+  const withAlert = new Set(health.data?.filter((r) => r.alert).map((r) => r.student_id));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -258,6 +262,9 @@ export function TeacherAttendanceScreen() {
           <GlassCard key={row.student_id} style={styles.studentRow}>
             <View style={styles.studentInfo}>
               <Text style={styles.studentName}>{row.display_name}</Text>
+              {withAlert.has(row.student_id) ? (
+                <Text style={styles.alert}>{t('teacher.attendance.alert')}</Text>
+              ) : null}
               {lowPercent.has(row.student_id) ? (
                 <Text style={styles.low}>
                   {t('teacher.attendance.low', { percent: lowPercent.get(row.student_id) })}
@@ -434,6 +441,7 @@ const styles = StyleSheet.create({
   },
   studentInfo: { flex: 1, gap: 2 },
   low: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.warningText },
+  alert: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.error },
   lateLink: { alignSelf: 'flex-start', paddingVertical: 4 },
   lateText: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.primaryBrand },
   studentName: {

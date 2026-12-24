@@ -6,6 +6,7 @@ import { TeacherAnnounceListScreen } from '../features/announcements/TeacherAnno
 import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanceScreen';
 import { TeacherCalendarScreen } from '../features/calendar/TeacherCalendarScreen';
 import { TeacherDashboardScreen } from '../features/dashboard/TeacherDashboardScreen';
+import { TeacherHealthScreen } from '../features/health/TeacherHealthScreen';
 import { TeacherHomeworkClassesScreen } from '../features/homework/TeacherHomeworkClassesScreen';
 import { TeacherLeaveScreen } from '../features/leave/TeacherLeaveScreen';
 import { TeacherMarksAssignmentsScreen } from '../features/marks/TeacherMarksAssignmentsScreen';
@@ -34,6 +35,7 @@ export function TeacherTabsNavigator() {
       <Tab.Screen name="Meetings" component={MeetingsRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={TeacherLeaveScreen} />
+      <Tab.Screen name="Health" component={TeacherHealthScreen} />
       <Tab.Screen name="Settings" component={SettingsRoute} />
     </Tab.Navigator>
   );

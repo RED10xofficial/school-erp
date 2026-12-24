@@ -1,6 +1,6 @@
 import { apiFetch } from './http';
 
-export type AlertKind = 'attendance' | 'bus' | 'requests';
+export type AlertKind = 'attendance' | 'bus' | 'requests' | 'health';
 export type AlertPreferences = Record<AlertKind, boolean>;
 /** `available` is false when the school's server has no push service. */
 export type PushSettings = { available: boolean; preferences: AlertPreferences };

@@ -261,10 +261,10 @@ describe('F32 phone notifications', () => {
   it('respects each choice', async () => {
     expect((await call(env, fx.parentA, 'GET', PUSH)).body).toEqual({
       available: true,
-      preferences: { attendance: true, bus: true, requests: true },
+      preferences: { attendance: true, bus: true, requests: true, health: true },
     });
     const saved = await call(env, fx.parentA, 'PUT', `${PUSH}/preferences`, { attendance: false });
-    expect(saved.body.preferences).toEqual({ attendance: false, bus: true, requests: true });
+    expect(saved.body.preferences).toEqual({ attendance: false, bus: true, requests: true, health: true });
     await mark('absent');
     expect(to(take())).toEqual(['StandInToken[b]']);
     expect((await call(env, fx.parentA, 'PUT', `${PUSH}/preferences`, { fees: true })).status).toBe(422);

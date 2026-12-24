@@ -69,7 +69,7 @@ export function usePushRegistration() {
   }, [available, permission]);
 }
 
-const SCREENS: AlertKind[] = ['attendance', 'bus', 'requests'];
+const SCREENS: AlertKind[] = ['attendance', 'bus', 'requests', 'health'];
 
 type TappedAlert = { screen: AlertKind | null; clear: () => void };
 

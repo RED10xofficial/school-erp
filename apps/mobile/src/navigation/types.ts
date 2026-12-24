@@ -3,6 +3,7 @@ import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigat
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { ChatThread } from '../api/chat';
+import type { HealthProfile } from '../api/child-health';
 import type { ReportCard } from '../api/exams';
 import type { HomeworkClass, TeacherHomework } from '../api/homework';
 import type { LeaveApplication } from '../api/leave';
@@ -29,6 +30,7 @@ export type ParentTabParamList = {
   Meetings: undefined;
   Marks: undefined;
   Leave: undefined;
+  Health: undefined;
   Fees: undefined;
   Bus: undefined;
   Ai: undefined;
@@ -47,6 +49,8 @@ export type ParentStackParamList = {
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   Pickup: undefined;
   ReportCard: { card: ReportCard };
+  HealthDetails: { profile: HealthProfile };
+  MedicineForm: { today: string; lastStart: string; maxDays: number };
   PickupRequest: { today: string; lastDate: string };
   ChatThread: { thread: ChatThread };
 };
@@ -62,6 +66,7 @@ export type TeacherTabParamList = {
   Meetings: undefined;
   Marks: undefined;
   Leave: undefined;
+  Health: undefined;
   Settings: undefined;
 };
 

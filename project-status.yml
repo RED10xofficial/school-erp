@@ -640,6 +640,27 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F39
+    name: Child health and emergency details
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-24: built — guardians enter emergency contacts, allergies, health conditions and what the school should do, and allow a medicine for set days; the office records each dose and each sick-room visit; guardians and the class teacher see them."
+      - "New F-id covering catalogue 20.1 to 20.4; there was no spec file. Pickup persons with photo (20.5) was left out because it needs file storage."
+      - "Only the child's guardians, the class teacher and the office see health details; subject teachers do not. A teacher who is class teacher of several classes sees all of them."
+      - "A medicine can be recorded as given only while the guardian who allowed it has active, unrestricted access to the child. The office is warned when a dose was already given that day. There is no office approval step."
+      - "A sick-room visit sends guardians a phone alert (kind health) whose lock-screen text does not mention health; it uses the stand-in sender."
+      - "Medicines and visits are removed with the leave retention period, and health details with an erasure. The privacy notice now names them, so its version went from 5 to 6 and every primary guardian is asked to agree again."
+      - "API tests and mobile UI tests. Checked in the browser (office, English and Malayalam) and the iOS simulator (parent in both languages, class teacher in Malayalam)."
+      - "Limits: the office cannot enter details for families without the app; removing a dose and changing or deleting a visit were checked by tests only; not tried on Android, a real phone or Cloudflare."
+
   - id: F38
     name: Announcement readers, confirmation, sending later and pinning
     type: product

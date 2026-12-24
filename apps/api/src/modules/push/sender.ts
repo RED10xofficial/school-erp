@@ -16,7 +16,7 @@ export type PushMessage = {
   title: string;
   body: string;
   /** Read by the app when the alert is tapped. Ids only, never names. */
-  data: { screen: 'attendance' | 'bus' | 'requests'; student_id: string };
+  data: { screen: 'attendance' | 'bus' | 'requests' | 'health'; student_id: string };
 };
 
 export type PushSender = { name: 'stand-in'; send(messages: PushMessage[]): Promise<void> };

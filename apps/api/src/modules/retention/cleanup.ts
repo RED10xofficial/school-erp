@@ -8,6 +8,7 @@ import { purgeAdminAnnouncements } from '../announcements/admin-announce-store';
 import { purgeClassAnnouncements } from '../announcements/announce-store';
 import { appendAuditEvent } from '../auth/audit-store';
 import { purgeChatMessages } from '../chat/chat-store';
+import { purgeHealth } from '../child-health/views';
 import { purgeHomework } from '../homework/homework-store';
 import { purgeLeaveApplications } from '../leave/leave-store';
 import { purgeMeetings } from '../meetings/meetings-store';
@@ -60,11 +61,15 @@ export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_
     const klass = await purgeClassAnnouncements(kv, cutoff, budget);
     return { deleted: admin.deleted + klass.deleted, complete: admin.complete && klass.complete };
   });
-  // Early pickup requests are kept as long as leave applications.
+  // Early pickups, medicines and sick-room visits are kept as long as leave applications.
   await run('leave', async (cutoff) => {
     const leave = await purgeLeaveApplications(kv, cutoff, budget);
     const pickups = await purgePickups(kv, cutoff, budget);
-    return { deleted: leave.deleted + pickups.deleted, complete: leave.complete && pickups.complete };
+    const health = await purgeHealth(kv, cutoff, budget);
+    return {
+      deleted: leave.deleted + pickups.deleted + health.deleted,
+      complete: leave.complete && pickups.complete && health.complete,
+    };
   });
   await run('homework', (cutoff) => purgeHomework(kv, cutoff, budget));
   await run('meetings', (cutoff) => purgeMeetings(kv, cutoff, budget));

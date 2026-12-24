@@ -66,6 +66,9 @@ const TimetablePage = lazy(() =>
 const LowAttendancePage = lazy(() =>
   import('./routes/LowAttendancePage').then((module) => ({ default: module.LowAttendancePage })),
 );
+const HealthPage = lazy(() =>
+  import('./routes/HealthPage').then((module) => ({ default: module.HealthPage })),
+);
 const PickupsPage = lazy(() =>
   import('./routes/PickupsPage').then((module) => ({ default: module.PickupsPage })),
 );
@@ -244,6 +247,10 @@ export function App() {
             element={
               user ? <LowAttendancePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
+          />
+          <Route
+            path="/admin/health"
+            element={user ? <HealthPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />}
           />
           <Route
             path="/admin/pickups"

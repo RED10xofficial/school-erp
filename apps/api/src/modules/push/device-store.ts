@@ -1,6 +1,6 @@
 /** F32 — the phones a parent gets alerts on, and which alerts they want. */
 
-export const ALERT_KINDS = ['attendance', 'bus', 'requests'] as const;
+export const ALERT_KINDS = ['attendance', 'bus', 'requests', 'health'] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export type AlertPreferences = Record<AlertKind, boolean>;
 export type PushLanguage = 'en' | 'ml';
@@ -26,7 +26,7 @@ export async function getPushUser(kv: KVNamespace, userId: string): Promise<Push
   const saved = raw ? (JSON.parse(raw) as PushUser) : null;
   return {
     devices: saved?.devices ?? [],
-    preferences: { attendance: true, bus: true, requests: true, ...saved?.preferences },
+    preferences: { attendance: true, bus: true, requests: true, health: true, ...saved?.preferences },
   };
 }
 
