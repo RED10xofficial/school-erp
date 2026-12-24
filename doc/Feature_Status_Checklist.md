@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 48 |
+| ✅ Done | 52 |
 | 🟡 Partial | 42 |
-| 🔄 In progress | 8 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 124 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 43% of catalogue items are fully or partly built (48 done + 42 partial + 8 in progress + 5 on hold).
+About 43% of catalogue items are fully or partly built (52 done + 42 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are built and waiting for demo approval. Documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Documents, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -78,7 +78,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F36 | Late arrival, early pickup and low attendance | ✅ Done | Built 2026-12-24: late arrivals with the time, early pickup requests approved by the office, and a warning below a percentage the office sets. Phone alerts use a stand-in sender. Demo approved 2026-12-24. |
 | F37 | Exam timetable and report cards | ✅ Done | Built 2026-12-24: exam dates per class for parents and teachers; report cards from published marks and attendance, approved by the principal, with a PDF. Demo approved 2026-12-24. |
 | F38 | Announcement readers, confirmation, sending later and pinning | ✅ Done | Built 2026-12-24: the office sees who opened a notice, can ask readers to confirm, set when it goes out and keep it on top until a day. Demo approved 2026-12-24. |
-| F39 | Child health and emergency details | 🔄 In progress | Built 2026-12-24: emergency contacts, allergies and medical alerts, medicine at school and sick-room visits. Waiting for demo approval. |
+| F39 | Child health and emergency details | ✅ Done | Built 2026-12-24: emergency contacts, allergies and medical alerts, medicine at school and sick-room visits. Demo approved 2026-12-24. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -354,10 +354,10 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 19.2 | — | Consent-based photo filtering | ⬜ Not started |  |
 | 19.3 | — | Downloads disabled, watermarked | ⬜ Not started |  |
 | 19.4 | — | Auto-delete galleries | ⬜ Not started |  |
-| 20.1 | F39 | Emergency contacts per child | 🔄 In progress | Built 2026-12-24: guardians list who to call, in order; office and class teacher can call them. Waiting for demo approval. |
-| 20.2 | F39 | Allergy / critical medical alert | 🔄 In progress | Built 2026-12-24: guardians enter it; the class teacher sees an alert on attendance. Waiting for demo approval. |
-| 20.3 | F39 | Medicine-at-school authorisation | 🔄 In progress | Built 2026-12-24: a guardian allows a medicine for set days; the office records each dose. Waiting for demo approval. |
-| 20.4 | F39 | Sick-room visit note | 🔄 In progress | Built 2026-12-24: the office records the visit; guardians get a notice. Phone alert uses the stand-in sender. Waiting for demo approval. |
+| 20.1 | F39 | Emergency contacts per child | ✅ Done | Built 2026-12-24: guardians list who to call, in order; office and class teacher can call them. Demo approved 2026-12-24. |
+| 20.2 | F39 | Allergy / critical medical alert | ✅ Done | Built 2026-12-24: guardians enter it; the class teacher sees an alert on attendance. Demo approved 2026-12-24. |
+| 20.3 | F39 | Medicine-at-school authorisation | ✅ Done | Built 2026-12-24: a guardian allows a medicine for set days; the office records each dose. Demo approved 2026-12-24. |
+| 20.4 | F39 | Sick-room visit note | ✅ Done | Built 2026-12-24: the office records the visit; guardians get a notice. Phone alert uses the stand-in sender. Demo approved 2026-12-24. |
 | 20.5 | — | Authorised pickup persons with photo | ⬜ Not started |  |
 | 20.6 | — | Visitor log | ⬜ Not started |  |
 | 20.7 | — | Emergency drill / incident notifications | ⬜ Not started |  |
