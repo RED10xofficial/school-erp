@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 37 |
+| ✅ Done | 41 |
 | 🟡 Partial | 40 |
-| 🔄 In progress | 8 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 137 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 38% of catalogue items are fully or partly built (37 done + 40 partial + 8 in progress + 5 on hold).
+About 38% of catalogue items are fully or partly built (41 done + 40 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are built and waiting for demo approval. Documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -74,7 +74,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F32 | Phone notifications | ✅ Done | Built 2026-12-23 with a stand-in sender: absence, bus and data request alerts without the child's name, with a switch for each kind. Nothing reaches a real phone until an Expo project and Apple/Google push credentials exist. Demo approved 2026-12-23. |
 | F33 | Daily homework | ✅ Done | Built 2026-12-23: teachers post homework with a due date for the classes and subjects they teach; parents mark it seen or done; teachers see the counts. No attachments or alerts. Demo approved 2026-12-23. |
 | F34 | Class timetable | ✅ Done | Built 2026-12-23: the office sets days, periods and each class's week, with a warning when a teacher is in two classes at once; parents and teachers see the week in the app. Holidays not taken into account. Demo approved 2026-12-23. |
-| F35 | Parent–teacher meetings | 🔄 In progress | Built 2026-12-24, waiting for demo approval: the office sets the date, times and classes; parents book a time with each teacher; teachers record who came and write a note for the family. No alerts, video calls or waiting queue. |
+| F35 | Parent–teacher meetings | ✅ Done | Built 2026-12-24: the office sets the date, times and classes; parents book a time with each teacher; teachers record who came and write a note for the family. No alerts, video calls or waiting queue. Demo approved 2026-12-24. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -238,12 +238,12 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 7.10 | F7 | Threads move to new teacher | 🔄 In progress | Comes with the 1.10 handover: the replacement reads full history and replies; parents see the new teacher. Awaiting demo approval and commit. |
 | 7.11 | F29 | Chat retention limits and export | 🟡 Partial | Retention limit built (F29); no export. |
 | 7.12 | — | Do-not-disturb on Sundays/holidays | ⬜ Not started |  |
-| 8.1 | F35 | PTM schedule per class | 🔄 In progress | Built 2026-12-24, waiting for demo approval: office page with date, times and classes; teachers come from the class assignments. |
-| 8.2 | F35 | Parents book slots | 🔄 In progress | Built 2026-12-24, waiting for demo approval: book, change or cancel in the app; taken times are hidden. No reminders. |
+| 8.1 | F35 | PTM schedule per class | ✅ Done | Built 2026-12-24: office page with date, times and classes; teachers come from the class assignments. Demo approved 2026-12-24. |
+| 8.2 | F35 | Parents book slots | ✅ Done | Built 2026-12-24: book, change or cancel in the app; taken times are hidden. No reminders. Demo approved 2026-12-24. |
 | 8.3 | — | Video call option | ⬜ Not started |  |
 | 8.4 | — | Waiting-queue view | ⬜ Not started |  |
-| 8.5 | F35 | Meeting notes and action points | 🔄 In progress | Built 2026-12-24, waiting for demo approval: the teacher writes both; the family reads them in the app. The office does not see them. |
-| 8.6 | F35 | Parent attendance at PTM | 🔄 In progress | Built 2026-12-24, waiting for demo approval: the teacher records it; the office sees it for each booking. |
+| 8.5 | F35 | Meeting notes and action points | ✅ Done | Built 2026-12-24: the teacher writes both; the family reads them in the app. The office does not see them. Demo approved 2026-12-24. |
+| 8.6 | F35 | Parent attendance at PTM | ✅ Done | Built 2026-12-24: the teacher records it; the office sees it for each booking. Demo approved 2026-12-24. |
 | 9.1 | F6 | Daily attendance by class teacher | ✅ Done | Tap list; corrections logged. |
 | 9.2 | — | Period-wise attendance | ⬜ Not started |  |
 | 9.3 | F6 | Automatic "absent today" alert | 🟡 Partial | Alert built with F32 (once per absence, plus corrections), but only a stand-in sender: nothing reaches a real phone until push credentials exist. No SMS. |

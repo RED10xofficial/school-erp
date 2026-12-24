@@ -42,6 +42,7 @@
 - [x] **F32** Phone notifications (catalogue 3.6, push part of 9.3, 14.7, 2.10) — demo approved 2026-12-23 with a stand-in sender; real phones need an Expo project and Apple/Google push credentials
 - [x] **F33** Daily homework (catalogue 11.1, 11.3) — demo approved 2026-12-23; no attachments or homework alerts yet
 - [x] **F34** Class timetable (catalogue 6.1, 6.2) — demo approved 2026-12-23; holidays, substitutions and exam timetables not covered yet
+- [x] **F35** Parent–teacher meetings (catalogue 8.1, 8.2, 8.5, 8.6) — demo approved 2026-12-24; no alerts, video calls or waiting queue yet
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -49,10 +50,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F35** Parent–teacher meetings (catalogue 8.1, 8.2, 8.5, 8.6) — built 2026-12-24; no alerts, video calls or waiting queue yet
 
 ## Out of scope
 
