@@ -44,6 +44,8 @@ export type ParentStackParamList = {
   DataRequestNew: undefined;
   Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
+  Pickup: undefined;
+  PickupRequest: { today: string; lastDate: string };
   ChatThread: { thread: ChatThread };
 };
 

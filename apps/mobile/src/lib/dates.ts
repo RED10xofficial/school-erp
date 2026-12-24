@@ -23,3 +23,15 @@ export function formatDateLabel(iso: string, locale?: string): string {
     year: 'numeric',
   });
 }
+
+/** Time of day as `HH:MM` on this phone. */
+export function toTime(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+export function timeToLocalDate(time: string): Date {
+  const [h, m] = time.split(':').map(Number);
+  const date = new Date();
+  date.setHours(h, m, 0, 0);
+  return date;
+}

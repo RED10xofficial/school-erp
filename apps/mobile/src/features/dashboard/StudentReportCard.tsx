@@ -44,7 +44,9 @@ export function StudentReportCard({
   const classLine = `${child.class_name} ${child.division_name}`.trim();
   const marksLabel = t('parent.dashboard.stat.marks');
   const attendanceLabel = t('parent.dashboard.stat.attendance');
-  const todayLabel = t(`parent.dashboard.status.${briefing.today_attendance}`);
+  const todayLabel = briefing.today_late_at
+    ? t('attendance.lateAt', { time: briefing.today_late_at })
+    : t(`parent.dashboard.status.${briefing.today_attendance}`);
   const noMarks = t('parent.dashboard.subjectPerformanceEmpty');
   const noAttendance = t('parent.dashboard.chartEmpty');
 

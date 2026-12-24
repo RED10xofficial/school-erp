@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarOff, Check, SlidersHorizontal, X } from 'lucide-react';
+import { CalendarOff, Check, Clock, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import { Badge } from '../components/Badge';
@@ -57,6 +57,8 @@ type AttendanceTableRow = {
   divisionId: string;
   date: string;
   status: AttendanceStatus;
+  /** HH:MM, when the child came late (F36). */
+  lateAt: string | null;
   lastChangedBy: 'class_teacher' | 'admin' | 'system' | null;
   editable: boolean;
 };
@@ -83,11 +85,19 @@ type OverrideTarget = {
   divisionId: string;
   date: string;
   currentStatus: AttendanceStatus;
-  nextStatus: AttendanceMarkStatus;
+  currentLateAt: string | null;
+  nextStatus: MarkChoice;
 };
 
-const STATUS_OPTIONS: AttendanceMarkStatus[] = ['present', 'absent', 'leave'];
+/** Late is saved as present, with the time the child came. */
+type MarkChoice = AttendanceMarkStatus | 'late';
+const STATUS_OPTIONS: MarkChoice[] = ['present', 'late', 'absent', 'leave'];
 const STUDENT_SEARCH_LISTBOX_ID = 'attendance-student-suggestions';
+
+function timeNow() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
 
 function todayIso() {
   return todayLocalIso();
@@ -119,6 +129,7 @@ function dayStudentsToRows(
     student_id: string;
     display_name: string;
     status: AttendanceStatus;
+    late_at: string | null;
     last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
     editable: boolean;
   }>,
@@ -136,6 +147,7 @@ function dayStudentsToRows(
       divisionId,
       date,
       status: row.status,
+      lateAt: row.late_at,
       lastChangedBy: row.last_changed_by,
       editable: row.editable,
     };
@@ -156,12 +168,12 @@ function AttendanceStatusSelect({
   onChange,
   labels,
 }: {
-  value: AttendanceMarkStatus;
-  onChange: (value: AttendanceMarkStatus) => void;
-  labels: Record<AttendanceMarkStatus, string>;
+  value: MarkChoice;
+  onChange: (value: MarkChoice) => void;
+  labels: Record<MarkChoice, string>;
 }) {
   return (
-    <Select value={value} onValueChange={(next) => onChange(next as AttendanceMarkStatus)}>
+    <Select value={value} onValueChange={(next) => onChange(next as MarkChoice)}>
       <SelectTrigger className="min-w-36">
         <SelectValue />
       </SelectTrigger>
@@ -176,8 +188,9 @@ function AttendanceStatusSelect({
   );
 }
 
-function statusActionIcon(status: AttendanceMarkStatus) {
+function statusActionIcon(status: MarkChoice) {
   if (status === 'present') return Check;
+  if (status === 'late') return Clock;
   if (status === 'absent') return X;
   return CalendarOff;
 }
@@ -199,6 +212,8 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [override, setOverride] = useState<OverrideTarget | null>(null);
   const [reason, setReason] = useState('');
+  const [lateAt, setLateAt] = useState('');
+  const [overrideError, setOverrideError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [initialLoadDone, setInitialLoadDone] = useState(false);
@@ -207,6 +222,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
     () => ({
       present: t('teacher.attendance.status.present'),
       absent: t('teacher.attendance.status.absent'),
+      late: t('attendance.late'),
       leave: t('teacher.attendance.status.leave'),
       unmarked: t('teacher.attendance.status.unmarked'),
     }),
@@ -367,6 +383,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
             divisionId: result.body.student.division_id,
             date: row.date,
             status: row.status,
+            lateAt: row.late_at,
             lastChangedBy: row.last_changed_by,
             editable: row.editable,
           })),
@@ -427,6 +444,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
                 divisionId: group.division_id,
                 date: cell.date,
                 status: cell.status,
+                lateAt: cell.late_at,
                 lastChangedBy: cell.last_changed_by,
                 editable: cell.editable,
               };
@@ -483,6 +501,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
             divisionId: result.body.class_division.division_id,
             date: cell.date,
             status: cell.status,
+                lateAt: cell.late_at,
             lastChangedBy: cell.last_changed_by,
             editable: cell.editable,
           };
@@ -565,32 +584,49 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
     void loadRows(next);
   }
 
-  function openOverride(row: AttendanceTableRow, nextStatus: AttendanceMarkStatus) {
+  function statusText(status: AttendanceStatus, late: string | null) {
+    return late ? t('attendance.lateAt', { time: late }) : statusLabels[status];
+  }
+
+  function openOverride(row: AttendanceTableRow, nextStatus: MarkChoice) {
     setOverride({
       studentId: row.studentId,
       studentName: row.studentName,
       divisionId: row.divisionId,
       date: row.date,
       currentStatus: row.status,
+      currentLateAt: row.lateAt,
       nextStatus,
     });
+    setLateAt(row.lateAt ?? (row.date === todayIso() ? timeNow() : ''));
+    setOverrideError(null);
     setReason('');
   }
 
   async function confirmOverride() {
     if (!override) return;
+    const late = override.nextStatus === 'late';
+    if (late && !lateAt) {
+      setOverrideError(t('admin.attendance.error.lateTime'));
+      return;
+    }
     setSubmitting(true);
-    setError(null);
+    setOverrideError(null);
     const result = await attendanceApi.override({
       student_id: override.studentId,
       division_id: override.divisionId,
       date: override.date,
-      status: override.nextStatus,
+      status: override.nextStatus === 'late' ? 'present' : override.nextStatus,
+      late_at: late ? lateAt : null,
       reason: reason.trim() || undefined,
     });
     setSubmitting(false);
     if (!result.ok) {
-      setError(apiErrorMessage(result.body, t('admin.attendance.error.override')));
+      setOverrideError(
+        result.body.error?.code === 'LATE_FUTURE'
+          ? t('attendance.error.lateFuture')
+          : apiErrorMessage(result.body, t('admin.attendance.error.override')),
+      );
       return;
     }
     setSuccess(t('admin.attendance.success'));
@@ -797,7 +833,9 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
                             <td className="px-4 py-3 whitespace-nowrap">{row.date}</td>
                           ) : null}
                           <td className="px-4 py-3">
-                            <Badge tone={statusTone(row.status)}>{statusLabels[row.status]}</Badge>
+                            <Badge tone={row.lateAt ? 'warning' : statusTone(row.status)}>
+                              {statusText(row.status, row.lateAt)}
+                            </Badge>
                           </td>
                           <td className="px-4 py-3 text-muted-foreground">
                             {row.lastChangedBy
@@ -813,7 +851,8 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
                                   id: status,
                                   label: statusLabels[status],
                                   icon: statusActionIcon(status),
-                                  disabled: row.status === status,
+                                  // "Late" stays open so the time can be changed.
+                                  disabled: status !== 'late' && row.status === status && !row.lateAt,
                                   onSelect: () => openOverride(row, status),
                                 }))}
                               />
@@ -881,7 +920,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
             <DialogTitle>{t('admin.attendance.confirmOverride')}</DialogTitle>
             {override ? (
               <p className="text-sm text-muted-foreground">
-                {`${override.studentName} · ${override.date}: ${statusLabels[override.currentStatus === 'unmarked' ? 'unmarked' : override.currentStatus]} → ${statusLabels[override.nextStatus]}`}
+                {`${override.studentName} · ${override.date}: ${statusText(override.currentStatus, override.currentLateAt)} → ${statusLabels[override.nextStatus]}`}
               </p>
             ) : null}
           </DialogHeader>
@@ -892,11 +931,25 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
               onChange={(next) => setOverride({ ...override, nextStatus: next })}
             />
           ) : null}
+          {override?.nextStatus === 'late' ? (
+            <Input
+              label={t('attendance.cameAt')}
+              type="time"
+              value={lateAt}
+              onChange={(e) => setLateAt(e.target.value)}
+              required
+            />
+          ) : null}
           <Input
             label={t('admin.attendance.reason')}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />
+          {overrideError ? (
+            <p className="text-sm text-error" role="alert">
+              {overrideError}
+            </p>
+          ) : null}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setOverride(null)}>
               {t('common.close')}

@@ -206,7 +206,7 @@ describe('F30 parent data requests', () => {
       student_id: fx.studentId,
       purpose: 'core',
       granted: false,
-      notice_version: '3',
+      notice_version: '4',
       language: 'en',
     });
     expect(withdrawn.body.frozen).toBe(true);

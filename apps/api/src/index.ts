@@ -73,6 +73,10 @@ import {
   patchTeacherAttendanceRoute,
   postAdminAttendanceOverrideRoute,
   putTeacherAttendanceRoute,
+  getAdminLowAttendanceRoute,
+  getLinkedContactLowAttendanceRoute,
+  getTeacherLowAttendanceRoute,
+  putAdminLowAttendanceRoute,
 } from './modules/attendance/routes';
 import {
   ensureChatThreadRoute,
@@ -111,6 +115,7 @@ import { registerAiRoutes } from './modules/ai/routes';
 import { registerConsentRoutes } from './modules/consent/routes';
 import { registerTimetableRoutes } from './modules/timetable/routes';
 import { registerMeetingRoutes } from './modules/meetings/routes';
+import { registerPickupRoutes } from './modules/pickup/routes';
 import { registerHomeworkRoutes } from './modules/homework/routes';
 import { registerPushRoutes } from './modules/push/routes';
 import { runDueErasures } from './modules/data-requests/erasure';
@@ -311,6 +316,7 @@ app.get('/v1/linked-contact/children', ...linkedContactParent, listLinkedContact
 app.put('/v1/me/active-child', ...linkedContactParent, putActiveChildRoute);
 app.get('/v1/linked-contact/dashboard', ...linkedContactParent, getLinkedContactDashboardRoute);
 app.get('/v1/linked-contact/attendance', ...linkedContactParent, getLinkedContactAttendanceRoute);
+app.get('/v1/linked-contact/attendance/low', ...linkedContactParent, getLinkedContactLowAttendanceRoute);
 app.get(
   '/v1/linked-contact/chat/targets',
   ...linkedContactParent,
@@ -325,12 +331,15 @@ const teacherAttendance = [
 
 app.get('/v1/teacher/dashboard', ...teacherAttendance, getTeacherDashboardRoute);
 app.get('/v1/teacher/attendance', ...teacherAttendance, getTeacherAttendanceRoute);
+app.get('/v1/teacher/attendance/low', ...teacherAttendance, getTeacherLowAttendanceRoute);
 app.put('/v1/teacher/attendance', ...teacherAttendance, putTeacherAttendanceRoute);
 app.patch('/v1/teacher/attendance/:studentId', ...teacherAttendance, patchTeacherAttendanceRoute);
 
 app.get('/v1/admin/attendance/students/:studentId', ...adminRoster, getAdminStudentAttendanceHistoryRoute);
 app.get('/v1/admin/attendance/divisions/:divisionId', ...adminRoster, getAdminDivisionAttendanceRangeRoute);
 app.get('/v1/admin/attendance', ...adminRoster, getAdminAttendanceRoute);
+app.get('/v1/admin/attendance/low', ...adminRoster, getAdminLowAttendanceRoute);
+app.put('/v1/admin/attendance/low', ...adminRoster, putAdminLowAttendanceRoute);
 app.post('/v1/admin/attendance/override', ...adminRoster, postAdminAttendanceOverrideRoute);
 
 const chatAuth = [
@@ -415,6 +424,7 @@ registerPushRoutes(app);
 registerHomeworkRoutes(app);
 registerTimetableRoutes(app);
 registerMeetingRoutes(app);
+registerPickupRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 

@@ -4,22 +4,18 @@ import DateTimePicker, {
 import { useState } from 'react';
 import {
   Keyboard,
-  Modal,
   Platform,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatDateLabel, isoToLocalDate, localDateToIso } from '../lib/dates';
 import { radius, spacing, touch, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 import { createThemedStyles } from '../theme/createThemedStyles';
-import { useAppTheme } from '../theme/ThemeProvider';
+import { PickerSheet } from './PickerSheet';
 
 type MobileDatePickerFieldProps = {
   label: string;
@@ -45,9 +41,7 @@ export function MobileDatePickerField({
   accessibilityLabel,
 }: MobileDatePickerFieldProps) {
   const styles = useStyles();
-  const { glass } = useAppTheme();
-  const { t, i18n } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const { i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(() => isoToLocalDate(value));
 
@@ -82,19 +76,12 @@ export function MobileDatePickerField({
 
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <Pressable
+      <PickerTrigger
+        label={label}
+        text={displayLabel}
         onPress={openPicker}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityHint={displayLabel}
-        style={({ pressed }) => [styles.trigger, pressed && styles.triggerPressed]}
-      >
-        <Text style={styles.value}>{displayLabel}</Text>
-        <Text style={styles.chevron} accessibilityElementsHidden importantForAccessibility="no">
-          ›
-        </Text>
-      </Pressable>
+        accessibilityLabel={accessibilityLabel}
+      />
 
       {Platform.OS === 'android' && open ? (
         <DateTimePicker
@@ -109,65 +96,53 @@ export function MobileDatePickerField({
       ) : null}
 
       {Platform.OS === 'ios' ? (
-        <Modal
-          visible={open}
-          animationType="slide"
-          transparent
-          presentationStyle="overFullScreen"
-          onRequestClose={closePicker}
-        >
-          <View style={styles.backdrop}>
-            <Pressable
-              onPress={closePicker}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.cancel')}
-              style={styles.backdropTap}
-            />
-            <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
-              <BlurView intensity={glass.blurIntensity} tint={glass.blurTint} style={StyleSheet.absoluteFill} />
-              <View
-                pointerEvents="none"
-                style={[StyleSheet.absoluteFill, { backgroundColor: glass.sheetFill }]}
-              />
-              <View style={styles.sheetInner}>
-                <View style={styles.sheetHeader}>
-                  <Pressable
-                    onPress={closePicker}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common.cancel')}
-                    style={styles.headerBtn}
-                  >
-                    <Text style={styles.cancel}>{t('common.cancel')}</Text>
-                  </Pressable>
-                  <Text style={styles.sheetTitle} numberOfLines={1}>
-                    {label}
-                  </Text>
-                  <Pressable
-                    onPress={confirmIosPicker}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common.done')}
-                    style={styles.headerBtn}
-                  >
-                    <Text style={styles.done}>{t('common.done')}</Text>
-                  </Pressable>
-                </View>
-                <DateTimePicker
-                  value={draft}
-                  mode="date"
-                  display="inline"
-                  minimumDate={minimumDate}
-                  maximumDate={maximumDate}
-                  onChange={handleIosChange}
-                  themeVariant="light"
-                  style={styles.picker}
-                  {...(locale ? { locale } : {})}
-                />
-              </View>
-            </View>
-          </View>
-        </Modal>
+        <PickerSheet visible={open} title={label} onCancel={closePicker} onDone={confirmIosPicker}>
+          <DateTimePicker
+            value={draft}
+            mode="date"
+            display="inline"
+            minimumDate={minimumDate}
+            maximumDate={maximumDate}
+            onChange={handleIosChange}
+            themeVariant="light"
+            style={styles.picker}
+            {...(locale ? { locale } : {})}
+          />
+        </PickerSheet>
       ) : null}
     </View>
+  );
+}
+
+/** Labelled field that opens a picker. */
+export function PickerTrigger({
+  label,
+  text,
+  onPress,
+  accessibilityLabel,
+}: {
+  label: string;
+  text: string;
+  onPress: () => void;
+  accessibilityLabel?: string;
+}) {
+  const styles = useStyles();
+  return (
+    <>
+      <Text style={styles.label}>{label}</Text>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityHint={text}
+        style={({ pressed }) => [styles.trigger, pressed && styles.triggerPressed]}
+      >
+        <Text style={styles.value}>{text}</Text>
+        <Text style={styles.chevron} accessibilityElementsHidden importantForAccessibility="no">
+          ›
+        </Text>
+      </Pressable>
+    </>
   );
 }
 
@@ -201,52 +176,6 @@ const useStyles = createThemedStyles(({ colors, glass }) => ({
     fontFamily: fonts.regular,
     color: colors.textMuted,
     marginLeft: spacing.sm,
-  },
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.overlayScrim,
-  },
-  backdropTap: { flex: 1 },
-  sheet: {
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    overflow: 'hidden',
-    minHeight: 420,
-  },
-  sheetInner: {
-    paddingTop: spacing.md,
-    paddingHorizontal: spacing.md,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm,
-    gap: spacing.sm,
-  },
-  headerBtn: {
-    minHeight: touch.min,
-    minWidth: 72,
-    justifyContent: 'center',
-  },
-  sheetTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: typeScale.input,
-    fontFamily: fonts.semibold,
-    color: colors.text,
-  },
-  cancel: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.semibold,
-    color: colors.textMuted,
-  },
-  done: {
-    fontSize: typeScale.link,
-    fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
-    textAlign: 'right',
   },
   picker: {
     alignSelf: 'stretch',

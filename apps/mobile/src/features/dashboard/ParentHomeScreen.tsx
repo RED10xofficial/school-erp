@@ -8,6 +8,7 @@ import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { AsyncState } from '../../ui/layout/AsyncState';
 import { Screen } from '../../ui/layout/Screen';
 import { ParentHomeSkeleton } from '../../ui/ParentScreenSkeletons';
+import { LowAttendanceNotice } from '../attendance/LowAttendanceNotice';
 import { AiRobotLauncher, ROBOT_SCROLL_ROOM } from '../ai/AiRobotLauncher';
 import { useRobotClosed } from '../ai/robot-visibility';
 import { CARD_GAP } from './dashboard-theme';
@@ -78,6 +79,7 @@ export function ParentHomeScreen({
                 onPressMarks={onOpenMarks}
                 onPressAttendance={onOpenAttendance}
               />
+              <LowAttendanceNotice studentId={studentId} />
               <DashboardQuickNav
                 onTimetable={onOpenTimetable}
                 onHomework={onOpenHomework}

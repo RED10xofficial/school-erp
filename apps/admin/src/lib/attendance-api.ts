@@ -1,4 +1,5 @@
 import type { ApiError } from './auth-api';
+import { request as call } from './request';
 
 type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
 
@@ -23,6 +24,7 @@ export type AdminAttendanceDay = {
     student_id: string;
     display_name: string;
     status: AttendanceStatus;
+    late_at: string | null;
     last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
     editable: boolean;
   }>;
@@ -49,6 +51,7 @@ export type AdminStudentAttendanceHistory = {
   items: Array<{
     date: string;
     status: AttendanceStatus;
+    late_at: string | null;
     last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
     editable: boolean;
   }>;
@@ -64,6 +67,7 @@ export type AdminDivisionAttendanceRange = {
     date: string;
     student_id: string;
     status: AttendanceStatus;
+    late_at: string | null;
     last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
     editable: boolean;
   }>;
@@ -92,7 +96,26 @@ export type AdminSchoolAttendanceRange = {
   }>;
 };
 
+/** `limit` null: the warning is off. */
+export type LowAttendance = {
+  limit: number | null;
+  since: string;
+  min_days: number;
+  students: {
+    student_id: string;
+    name: string;
+    admission_no: string;
+    class_name: string;
+    division_name: string;
+    present: number;
+    marked: number;
+    percent: number;
+  }[];
+};
+
 export const attendanceApi = {
+  getLow: () => call<LowAttendance>('/v1/admin/attendance/low'),
+  setLowLimit: (limit: number | null) => call<LowAttendance>('/v1/admin/attendance/low', 'PUT', { limit }),
   getSchoolDay: (date: string) =>
     request<AdminSchoolAttendanceDay>(
       `/v1/admin/attendance?date=${encodeURIComponent(date)}`,
@@ -136,6 +159,8 @@ export const attendanceApi = {
     division_id: string;
     date: string;
     status: AttendanceMarkStatus;
+    /** HH:MM the child arrived; null when not late. */
+    late_at: string | null;
     reason?: string;
   }) =>
     request<AttendanceOverrideResult>('/v1/admin/attendance/override', {

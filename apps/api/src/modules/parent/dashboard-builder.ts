@@ -47,6 +47,8 @@ export type DashboardAnnouncementItem = {
 
 export type DashboardBriefing = {
   today_attendance: AttendanceStatus;
+  /** HH:MM when the child came late today (F36). */
+  today_late_at: string | null;
   latest_exam: { label: string; total: number } | null;
 };
 
@@ -210,7 +212,7 @@ export async function buildLinkedContactDashboard(
         getTodayStatusForStudent(kv, student),
         latestPublishedExamTotal(kv, student, activeStudentId),
       ])
-    : [[] as DashboardChartPoint[], 'unmarked' as AttendanceStatus, null];
+    : [[] as DashboardChartPoint[], { status: 'unmarked' as AttendanceStatus, late_at: null }, null];
 
   // F21 AC4 — latest 3 from the same list the inbox shows (teacher + school notices).
   const announcementItems: DashboardAnnouncementItem[] = announcements.ok
@@ -226,7 +228,8 @@ export async function buildLinkedContactDashboard(
   return {
     greeting_subtext_ml: 'പഠനം ഇന്ന്, വിജയം നാളെ',
     briefing: {
-      today_attendance: todayAttendance,
+      today_attendance: todayAttendance.status,
+      today_late_at: todayAttendance.late_at,
       latest_exam: latestExam,
     },
     stats: [

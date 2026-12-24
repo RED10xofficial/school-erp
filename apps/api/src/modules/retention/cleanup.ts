@@ -11,6 +11,7 @@ import { purgeChatMessages } from '../chat/chat-store';
 import { purgeHomework } from '../homework/homework-store';
 import { purgeLeaveApplications } from '../leave/leave-store';
 import { purgeMeetings } from '../meetings/meetings-store';
+import { purgePickups } from '../pickup/pickup-store';
 import { OpBudget } from './expire';
 import { cleanupCutoffs, getSweepState, NOTHING_DELETED, putSweepState, type SweepState, type SweptType } from './retention-store';
 
@@ -59,7 +60,12 @@ export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_
     const klass = await purgeClassAnnouncements(kv, cutoff, budget);
     return { deleted: admin.deleted + klass.deleted, complete: admin.complete && klass.complete };
   });
-  await run('leave', (cutoff) => purgeLeaveApplications(kv, cutoff, budget));
+  // Early pickup requests are kept as long as leave applications.
+  await run('leave', async (cutoff) => {
+    const leave = await purgeLeaveApplications(kv, cutoff, budget);
+    const pickups = await purgePickups(kv, cutoff, budget);
+    return { deleted: leave.deleted + pickups.deleted, complete: leave.complete && pickups.complete };
+  });
   await run('homework', (cutoff) => purgeHomework(kv, cutoff, budget));
   await run('meetings', (cutoff) => purgeMeetings(kv, cutoff, budget));
   // Last, because it can use everything that is left.

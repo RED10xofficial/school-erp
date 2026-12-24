@@ -10,20 +10,22 @@ export type TeacherAttendanceSheet = {
     student_id: string;
     display_name: string;
     status: AttendanceStatus;
+    /** HH:MM the child arrived, when late (F36). */
+    late_at: string | null;
     editable: boolean;
   }>;
 };
 
 export type LinkedContactAttendancePage = {
   student: LinkedChildSummary;
-  items: Array<{ date: string; status: AttendanceStatus; label: string }>;
+  items: Array<{ date: string; status: AttendanceStatus; late_at: string | null; label: string }>;
   next_cursor: string | null;
 };
 
 export type LinkedContactAttendanceMonthPage = {
   student: LinkedChildSummary;
   month: string;
-  items: Array<{ date: string; status: AttendanceStatus; label: string }>;
+  items: Array<{ date: string; status: AttendanceStatus; late_at: string | null; label: string }>;
 };
 
 export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
@@ -35,7 +37,7 @@ export async function getTeacherAttendanceMobile(token: string, date: string) {
 
 export async function putTeacherAttendanceMobile(
   token: string,
-  body: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus }> },
+  body: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus; late_at: string | null }> },
 ) {
   return apiFetch('/v1/teacher/attendance', { method: 'PUT', body: JSON.stringify(body) }, token);
 }
@@ -43,13 +45,27 @@ export async function putTeacherAttendanceMobile(
 export async function patchTeacherAttendanceMobile(
   token: string,
   studentId: string,
-  body: { date: string; status: AttendanceMarkStatus },
+  body: { date: string; status: AttendanceMarkStatus; late_at: string | null },
 ) {
   return apiFetch(
     `/v1/teacher/attendance/${encodeURIComponent(studentId)}`,
     { method: 'PATCH', body: JSON.stringify(body) },
     token,
   );
+}
+
+/** Days since the school year started. */
+type AttendanceCount = { present: number; marked: number; percent: number };
+export type LowAttendance = AttendanceCount & { limit: number; since: string };
+export type ClassLowAttendance = { students: (AttendanceCount & { student_id: string })[] };
+
+/** `low` is null unless the child is below the school's limit. */
+export async function getLinkedContactLowAttendanceMobile(token: string) {
+  return apiFetch('/v1/linked-contact/attendance/low', { method: 'GET' }, token);
+}
+
+export async function getTeacherLowAttendanceMobile(token: string) {
+  return apiFetch('/v1/teacher/attendance/low', { method: 'GET' }, token);
 }
 
 export async function getLinkedContactAttendanceMobile(token: string) {

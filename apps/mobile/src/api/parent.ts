@@ -45,6 +45,8 @@ export type DashboardAnnouncementItem = {
 
 export type DashboardBriefing = {
   today_attendance: 'present' | 'absent' | 'leave' | 'unmarked';
+  /** HH:MM when the child came late today. */
+  today_late_at: string | null;
   latest_exam: { label: string; total: number } | null;
 };
 

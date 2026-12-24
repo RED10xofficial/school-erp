@@ -10,8 +10,14 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AttendanceMonthCalendar } from './AttendanceMonthCalendar';
+import { LowAttendanceNotice } from './LowAttendanceNotice';
+import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
+import { ListGroup } from '../../ui/layout/ListGroup';
+import { ListRow } from '../../ui/layout/ListRow';
+import { Section } from '../../ui/layout/Section';
+import { StatusPill } from '../../ui/layout/StatusPill';
 import { SkeletonList } from '../../ui/SkeletonBlock';
 import { getLinkedContactAttendanceMonthMobile } from '../../api/attendance';
 import type { LinkedContactAttendanceMonthPage } from '../../api/attendance';
@@ -19,7 +25,7 @@ import { callConsented } from '../../api/http';
 import type { LinkedChildSummary } from '../../api/parent';
 import { parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
-import { localDateToIso, todayIsoLocal } from '../../lib/dates';
+import { formatDateLabel, localDateToIso, todayIsoLocal } from '../../lib/dates';
 import { glassScrollInsets } from '../../theme/glassInsets';
 import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
@@ -29,6 +35,7 @@ type ParentAttendanceScreenProps = {
   studentId: string;
   onBack?: () => void;
   onApplyLeave?: (startDate: string, endDate: string) => void;
+  onOpenPickup?: () => void;
 };
 
 function currentMonthIso(): string {
@@ -40,8 +47,9 @@ export function ParentAttendanceScreen({
   studentId,
   onBack,
   onApplyLeave,
+  onOpenPickup,
 }: ParentAttendanceScreenProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [month, setMonth] = useState(currentMonthIso);
   const todayIso = todayIsoLocal();
@@ -56,6 +64,7 @@ export function ParentAttendanceScreen({
 
   const frozen = result?.frozen ?? false;
   const data = result && !result.frozen ? result.data : null;
+  const lateDays = data?.items.filter((day) => day.late_at) ?? [];
 
   return (
     <View style={styles.root}>
@@ -106,13 +115,34 @@ export function ParentAttendanceScreen({
           ) : !data ? (
             <Text style={styles.empty}>{t('parent.error.load')}</Text>
           ) : (
-            <AttendanceMonthCalendar
-              month={month}
-              items={data.items}
-              todayIso={todayIso}
-              onMonthChange={setMonth}
-              onFutureDayPress={(date) => onApplyLeave?.(date, date)} // F19 AC-3 date prefilled
-            />
+            <>
+              <LowAttendanceNotice studentId={studentId} />
+              {onOpenPickup ? (
+                <GlassButton variant="secondary" onPress={onOpenPickup}>
+                  {t('parent.pickup.title')}
+                </GlassButton>
+              ) : null}
+              <AttendanceMonthCalendar
+                month={month}
+                items={data.items}
+                todayIso={todayIso}
+                onMonthChange={setMonth}
+                onFutureDayPress={(date) => onApplyLeave?.(date, date)} // F19 AC-3 date prefilled
+              />
+              {lateDays.length > 0 ? (
+                <Section title={t('parent.attendance.lateDays')}>
+                  <ListGroup inset={false}>
+                    {[...lateDays].reverse().map((day) => (
+                      <ListRow
+                        key={day.date}
+                        title={formatDateLabel(day.date, i18n.language)}
+                        trailing={<StatusPill tone="warning" label={t('attendance.lateAt', { time: day.late_at })} />}
+                      />
+                    ))}
+                  </ListGroup>
+                </Section>
+              ) : null}
+            </>
           )}
         </View>
       </ScrollView>

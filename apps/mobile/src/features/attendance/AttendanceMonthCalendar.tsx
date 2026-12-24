@@ -9,7 +9,7 @@ import { isoToLocalDate, localDateToIso } from '../../lib/dates';
 import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
-type DayItem = { date: string; status: AttendanceStatus };
+type DayItem = { date: string; status: AttendanceStatus; late_at: string | null };
 
 type AttendanceMonthCalendarProps = {
   month: string;
@@ -52,6 +52,7 @@ export function AttendanceMonthCalendar({
 }: AttendanceMonthCalendarProps) {
   const { t, i18n } = useTranslation();
   const statusMap = statusByDate(items);
+  const lateByDate = new Map(items.map((i) => [i.date, i.late_at]));
   const [year, mon] = month.split('-').map(Number);
   const monthLabel = isoToLocalDate(`${month}-01`).toLocaleDateString(i18n.language, {
     month: 'long',
@@ -136,7 +137,12 @@ export function AttendanceMonthCalendar({
           }
 
           return (
-            <View key={date} style={styles.cell} accessibilityLabel={date}>
+            <View
+              key={date}
+              style={styles.cell}
+              accessible
+              accessibilityLabel={`${date}, ${lateByDate.get(date) ? t('attendance.lateAt', { time: lateByDate.get(date) }) : t(`teacher.attendance.status.${status}`)}`}
+            >
               {cell}
             </View>
           );

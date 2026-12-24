@@ -1,4 +1,5 @@
 import { appendAuditEvent } from '../auth/audit-store';
+import { nowIst } from '../fees/fees-store';
 import { deleteRecords, type ErasedPart, type OpBudget } from '../retention/expire';
 import type { StudentRecord } from '../roster/roster-store';
 import {
@@ -19,6 +20,8 @@ type StoredMark = {
   division_id: string;
   date: string;
   status: AttendanceMarkStatus;
+  /** HH:MM in India, only with `present`: the child came late (F36). */
+  late_at?: string;
   updated_at: string;
   updated_by_user_id: string;
   changed_by: 'class_teacher' | 'admin';
@@ -31,8 +34,14 @@ type DayMeta = {
   submitted_by_user_id: string;
 };
 
+/** Kept in the KV list, so attendance is counted without reading every mark (low-attendance.ts). */
+export type MarkMetadata = { status: AttendanceMarkStatus };
+
+type ParentDay = { date: string; status: AttendanceStatus; late_at: string | null; label: string };
+
+export const MARK_PREFIX = 'attendance:mark:';
 const markKey = (divisionId: string, date: string, studentId: string) =>
-  `attendance:mark:${divisionId}:${date}:${studentId}`;
+  `${MARK_PREFIX}${divisionId}:${date}:${studentId}`;
 const dayKey = (divisionId: string, date: string) => `attendance:day:${divisionId}:${date}`;
 
 async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
@@ -56,13 +65,36 @@ export function resolveStudentStatus(
   student: StudentRecord,
   date: string,
   mark: StoredMark | null,
-): { status: AttendanceStatus; editable: boolean } {
+): { status: AttendanceStatus; late_at: string | null; editable: boolean } {
   if (isBeforeAdmission(student, date)) {
-    return { status: 'unmarked', editable: false };
+    return { status: 'unmarked', late_at: null, editable: false };
   }
-  if (mark) return { status: mark.status, editable: true };
-  return { status: 'unmarked', editable: true };
+  if (mark) return { status: mark.status, late_at: mark.late_at ?? null, editable: true };
+  return { status: 'unmarked', late_at: null, editable: true };
 }
+
+async function putMark(kv: KVNamespace, mark: StoredMark): Promise<void> {
+  const metadata: MarkMetadata = { status: mark.status };
+  await kv.put(markKey(mark.division_id, mark.date, mark.student_id), JSON.stringify(mark), { metadata });
+}
+
+/**
+ * The late time to save with a mark. `undefined` keeps the one already there: an app from before
+ * F36 does not know about it, and saving the register again must not wipe it.
+ */
+function lateFor(
+  status: AttendanceMarkStatus,
+  lateAt: string | null | undefined,
+  previous: StoredMark | null,
+): { late_at?: string } {
+  if (status !== 'present') return {};
+  const time = lateAt === undefined ? previous?.late_at : lateAt;
+  return time ? { late_at: time } : {};
+}
+
+/** A child cannot have arrived at a time that has not come yet. */
+const isFutureLate = (date: string, lateAt: string | null | undefined) =>
+  Boolean(lateAt) && `${date}T${lateAt}` > nowIst();
 
 async function getMark(
   kv: KVNamespace,
@@ -81,9 +113,9 @@ export async function getTodayStatusForStudent(
   kv: KVNamespace,
   student: StudentRecord,
   date = new Date().toISOString().slice(0, 10),
-): Promise<AttendanceStatus> {
+): Promise<{ status: AttendanceStatus; late_at: string | null }> {
   const mark = await getMark(kv, student.division_id, date, student.id);
-  return resolveStudentStatus(student, date, mark).status;
+  return resolveStudentStatus(student, date, mark);
 }
 
 type TeacherContext =
@@ -149,6 +181,7 @@ export async function getTeacherAttendanceSheet(kv: KVNamespace, userId: string,
       student_id: student.id,
       display_name: student.name,
       status: resolved.status,
+      late_at: resolved.late_at,
       editable: resolved.editable,
       admission_date: admissionDate(student),
     });
@@ -170,10 +203,12 @@ export async function getTeacherAttendanceSheet(kv: KVNamespace, userId: string,
   };
 }
 
+export type SavedMark = { student_id: string; status: AttendanceMarkStatus; late_at: string | null };
+
 export async function submitTeacherAttendanceDay(
   kv: KVNamespace,
   userId: string,
-  input: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus }> },
+  input: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus; late_at?: string | null }> },
 ) {
   const ctx = await resolveTeacherContext(kv, userId);
   if (!ctx.ok) {
@@ -183,7 +218,11 @@ export async function submitTeacherAttendanceDay(
   const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
   const studentIds = new Set(students.map((s) => s.id));
   const now = new Date().toISOString();
+  if (input.marks.some((m) => isFutureLate(input.date, m.late_at))) {
+    return { ok: false as const, code: 'LATE_FUTURE' as const };
+  }
 
+  const saved: SavedMark[] = [];
   for (const mark of input.marks) {
     if (!studentIds.has(mark.student_id)) {
       return { ok: false as const, code: 'INVALID_STUDENT' as const };
@@ -192,16 +231,23 @@ export async function submitTeacherAttendanceDay(
     if (isBeforeAdmission(student, input.date)) {
       return { ok: false as const, code: 'INVALID_STUDENT' as const };
     }
+    const previous =
+      mark.late_at === undefined
+        ? await getMark(kv, ctx.classTeacher.division_id, input.date, mark.student_id)
+        : null;
+    const late = lateFor(mark.status, mark.late_at, previous);
     const stored: StoredMark = {
       student_id: mark.student_id,
       division_id: ctx.classTeacher.division_id,
       date: input.date,
       status: mark.status,
+      ...late,
       updated_at: now,
       updated_by_user_id: userId,
       changed_by: 'class_teacher',
     };
-    await putJson(kv, markKey(ctx.classTeacher.division_id, input.date, mark.student_id), stored);
+    await putMark(kv, stored);
+    saved.push({ student_id: mark.student_id, status: mark.status, late_at: late.late_at ?? null });
     enqueueRenotify(kv, mark.student_id, input.date);
   }
 
@@ -219,6 +265,7 @@ export async function submitTeacherAttendanceDay(
       submitted_at: now,
       mark_count: input.marks.length,
     },
+    saved,
   };
 }
 
@@ -226,7 +273,7 @@ export async function patchTeacherAttendanceMark(
   kv: KVNamespace,
   userId: string,
   studentId: string,
-  input: { date: string; status: AttendanceMarkStatus },
+  input: { date: string; status: AttendanceMarkStatus; late_at?: string | null },
 ) {
   const student = await getStudent(kv, studentId);
   if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
@@ -243,7 +290,10 @@ export async function patchTeacherAttendanceMark(
     return { ok: false as const, code: 'INVALID_STATUS' as const };
   }
 
+  if (isFutureLate(input.date, input.late_at)) return { ok: false as const, code: 'LATE_FUTURE' as const };
+
   const previous = await getMark(kv, student.division_id, input.date, studentId);
+  const late = lateFor(input.status, input.late_at, previous);
   const previousStatus: AttendanceStatus = previous?.status ?? 'unmarked';
   const now = new Date().toISOString();
 
@@ -252,11 +302,12 @@ export async function patchTeacherAttendanceMark(
     division_id: student.division_id,
     date: input.date,
     status: input.status,
+    ...late,
     updated_at: now,
     updated_by_user_id: userId,
     changed_by: 'class_teacher',
   };
-  await putJson(kv, markKey(student.division_id, input.date, studentId), stored);
+  await putMark(kv, stored);
 
   const audit = await appendAuditEvent(kv, {
     actorUserId: userId,
@@ -266,6 +317,7 @@ export async function patchTeacherAttendanceMark(
       date: input.date,
       previous_status: previousStatus,
       status: input.status,
+      ...late,
     },
   });
 
@@ -280,6 +332,7 @@ export async function patchTeacherAttendanceMark(
       student_id: studentId,
       date: input.date,
       status: input.status,
+      late_at: late.late_at ?? null,
       previous_status: previousStatus,
       audit_id: audit.id,
       renotify_enqueued,
@@ -301,6 +354,7 @@ export async function getAdminAttendanceDay(kv: KVNamespace, divisionId: string,
       student_id: student.id,
       display_name: student.name,
       status: resolved.status,
+      late_at: resolved.late_at,
       last_changed_by: mark?.changed_by ?? null,
       editable: resolved.editable,
     });
@@ -329,6 +383,7 @@ export async function getAdminAttendanceSchoolDay(kv: KVNamespace, date: string)
       student_id: string;
       display_name: string;
       status: AttendanceStatus;
+      late_at: string | null;
       last_changed_by: StoredMark['changed_by'] | null;
       editable: boolean;
     }>;
@@ -364,6 +419,7 @@ export async function adminOverrideAttendance(
     division_id: string;
     date: string;
     status: AttendanceMarkStatus;
+    late_at?: string | null;
     reason?: string;
   },
 ) {
@@ -375,7 +431,10 @@ export async function adminOverrideAttendance(
     return { ok: false as const, code: 'INVALID_STATUS' as const };
   }
 
+  if (isFutureLate(input.date, input.late_at)) return { ok: false as const, code: 'LATE_FUTURE' as const };
+
   const previous = await getMark(kv, input.division_id, input.date, input.student_id);
+  const late = lateFor(input.status, input.late_at, previous);
   const previousStatus: AttendanceStatus = previous?.status ?? 'unmarked';
   const now = new Date().toISOString();
 
@@ -384,11 +443,12 @@ export async function adminOverrideAttendance(
     division_id: input.division_id,
     date: input.date,
     status: input.status,
+    ...late,
     updated_at: now,
     updated_by_user_id: adminUserId,
     changed_by: 'admin',
   };
-  await putJson(kv, markKey(input.division_id, input.date, input.student_id), stored);
+  await putMark(kv, stored);
 
   const audit = await appendAuditEvent(kv, {
     actorUserId: adminUserId,
@@ -398,6 +458,7 @@ export async function adminOverrideAttendance(
       date: input.date,
       previous_status: previousStatus,
       status: input.status,
+      ...late,
       reason: input.reason ?? '',
     },
   });
@@ -411,6 +472,7 @@ export async function adminOverrideAttendance(
       student_id: input.student_id,
       date: input.date,
       status: input.status,
+      late_at: late.late_at ?? null,
       previous_status: previousStatus,
       audit_id: audit.id,
       renotify_enqueued,
@@ -428,7 +490,7 @@ export async function listLinkedContactAttendance(
   if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
 
   const limit = Math.min(Math.max(opts?.limit ?? 30, 1), 60);
-  const items: Array<{ date: string; status: AttendanceStatus; label: string }> = [];
+  const items: ParentDay[] = [];
   const today = new Date().toISOString().slice(0, 10);
 
   for (let i = 0; i < limit; i++) {
@@ -440,6 +502,7 @@ export async function listLinkedContactAttendance(
     items.push({
       date,
       status: resolved.status,
+      late_at: resolved.late_at,
       label: resolved.status.charAt(0).toUpperCase() + resolved.status.slice(1),
     });
   }
@@ -468,7 +531,7 @@ export async function listLinkedContactAttendanceMonth(
   const year = Number(yearStr);
   const mon = Number(monthStr);
   const daysInMonth = new Date(year, mon, 0).getDate();
-  const items: Array<{ date: string; status: AttendanceStatus; label: string }> = [];
+  const items: ParentDay[] = [];
 
   for (let day = 1; day <= daysInMonth; day++) {
     const date = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
@@ -477,6 +540,7 @@ export async function listLinkedContactAttendanceMonth(
     items.push({
       date,
       status: resolved.status,
+      late_at: resolved.late_at,
       label: resolved.status.charAt(0).toUpperCase() + resolved.status.slice(1),
     });
   }
@@ -501,6 +565,7 @@ export async function getAdminStudentAttendanceHistory(
   const items: Array<{
     date: string;
     status: AttendanceStatus;
+    late_at: string | null;
     last_changed_by: StoredMark['changed_by'] | null;
     editable: boolean;
   }> = [];
@@ -517,6 +582,7 @@ export async function getAdminStudentAttendanceHistory(
     items.push({
       date,
       status: resolved.status,
+      late_at: resolved.late_at,
       last_changed_by: mark?.changed_by ?? null,
       editable: resolved.editable,
     });
@@ -573,6 +639,7 @@ export async function getAdminDivisionAttendanceRange(
     date: string;
     student_id: string;
     status: AttendanceStatus;
+    late_at: string | null;
     last_changed_by: StoredMark['changed_by'] | null;
     editable: boolean;
   }> = [];
@@ -587,7 +654,8 @@ export async function getAdminDivisionAttendanceRange(
         date,
         student_id: student.id,
         status: resolved.status,
-        last_changed_by: mark?.changed_by ?? null,
+        late_at: resolved.late_at,
+      last_changed_by: mark?.changed_by ?? null,
         editable: resolved.editable,
       });
     }
@@ -631,6 +699,7 @@ export async function getAdminSchoolAttendanceRange(
       date: string;
       student_id: string;
       status: AttendanceStatus;
+      late_at: string | null;
       last_changed_by: StoredMark['changed_by'] | null;
       editable: boolean;
     }>;
@@ -727,7 +796,7 @@ export async function syncLeaveApprovalToAttendance(
       updated_by_user_id: input.actor_user_id,
       changed_by: input.changed_by,
     };
-    await putJson(kv, markKey(student.division_id, date, student.id), stored);
+    await putMark(kv, stored);
 
     await appendAuditEvent(kv, {
       actorUserId: input.actor_user_id,

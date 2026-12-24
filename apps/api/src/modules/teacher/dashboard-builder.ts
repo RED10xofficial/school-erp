@@ -1,4 +1,5 @@
 import { resolveStudentStatus, type AttendanceStatus } from '../attendance/attendance-store';
+import { divisionLowIds } from '../attendance/low-attendance';
 import type { ChatMessageRecord, ChatThreadRecord } from '../chat/chat-store';
 import type { MarksEntryRecord } from '../marks/marks-store';
 import { findUserById } from '../auth/user-store';
@@ -264,6 +265,7 @@ async function studentsNeedingAttention(
   classId: string,
   divisionId: string,
   today: string,
+  lowIds: Set<string>,
 ): Promise<TeacherAttentionStudent[]> {
   const students = await listStudentsInDivision(kv, divisionId);
   const assignments = (await listTeachingAssignments(kv)).filter(
@@ -276,7 +278,7 @@ async function studentsNeedingAttention(
 
     const mark = await getAttendanceMark(kv, divisionId, today, student.id);
     const status = resolveStudentStatus(student, today, mark as never).status;
-    if (status === 'absent') {
+    if (status === 'absent' || lowIds.has(student.id)) {
       out.push({
         student_id: student.id,
         display_name: student.name,
@@ -424,7 +426,14 @@ export async function buildTeacherDashboard(
       },
       subject_performance: await subjectPerformanceForDivision(kv, active.class_id, active.division_id),
       recent_assessments: await recentAssessmentsForDivision(kv, active.class_id, active.division_id),
-      students_attention: await studentsNeedingAttention(kv, active.class_id, active.division_id, today),
+      students_attention: await studentsNeedingAttention(
+        kv,
+        active.class_id,
+        active.division_id,
+        today,
+        // Low attendance is shown only to the class teacher.
+        active.role === 'main' ? await divisionLowIds(kv, active.division_id) : new Set<string>(),
+      ),
       schedule: await todaysLessons(kv, userId),
       announcements: await announcementsForDivision(kv, active.class_id, active.division_id),
     },

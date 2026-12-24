@@ -24,6 +24,16 @@ const TEXTS = {
     en: ['Attendance corrected', "Your child is no longer marked absent today. Open the app for details."],
     ml: ['ഹാജർ തിരുത്തി', 'നിങ്ങളുടെ കുട്ടി ഇന്ന് ഹാജരില്ല എന്ന രേഖപ്പെടുത്തൽ മാറ്റി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
   },
+  late: {
+    kind: 'attendance',
+    en: ['Attendance', 'Your child was marked late today. Open the app for details.'],
+    ml: ['ഹാജർ', 'നിങ്ങളുടെ കുട്ടി ഇന്ന് വൈകി എത്തി എന്ന് രേഖപ്പെടുത്തി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  pickup_answered: {
+    kind: 'attendance',
+    en: ['Early pickup', 'The school has answered your early pickup request. Open the app to read it.'],
+    ml: ['നേരത്തെ കൂട്ടിക്കൊണ്ടുപോകൽ', 'നിങ്ങളുടെ അപേക്ഷയ്ക്ക് സ്കൂൾ മറുപടി നൽകി. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
   bus_delayed: {
     kind: 'bus',
     en: ['School bus', "Your child's bus is delayed. Open the app for details."],
@@ -112,27 +122,44 @@ async function sendAlert(
   logJson('INFO', 'push alert', { alert, sender: sender.name, children: studentIds.length, sent });
 }
 
-const ABSENT_TTL_S = 60 * 60 * 24 * 2;
+const ALERT_TTL_S = 60 * 60 * 24 * 2;
 
-/** Today only, and once per absence: saving the register again does not repeat the alert. */
+/** Today only, and once per absence or late arrival: saving the register again does not repeat the alert. */
 export async function notifyAttendance(
   env: Env,
   date: string,
-  marks: { student_id: string; status: string }[],
+  marks: { student_id: string; status: string; late_at: string | null }[],
 ): Promise<void> {
   if (!pushSender(env) || date !== todayIst()) return;
   const key = (studentId: string) => `push:absent:${studentId}:${date}`;
   const told = await Promise.all(marks.map((m) => env.KV.get(key(m.student_id))));
   const absent = marks.filter((m, i) => m.status === 'absent' && !told[i]).map((m) => m.student_id);
-  const changed = marks.filter((m, i) => m.status !== 'absent' && told[i]).map((m) => m.student_id);
+  const lateKey = (studentId: string) => `push:late:${studentId}:${date}`;
+  const lateTold = await Promise.all(marks.map((m) => (m.late_at ? env.KV.get(lateKey(m.student_id)) : null)));
+  const late = marks.filter((m, i) => m.late_at && !lateTold[i]).map((m) => m.student_id);
+  // "Marked late" already says that an absent child has come.
+  const changed = marks
+    .filter((m, i) => m.status !== 'absent' && told[i] && !late.includes(m.student_id))
+    .map((m) => m.student_id);
   if (absent.length > 0) {
     await sendAlert(env, 'absent', absent);
-    await Promise.all(absent.map((id) => env.KV.put(key(id), '1', { expirationTtl: ABSENT_TTL_S })));
+    await Promise.all(absent.map((id) => env.KV.put(key(id), '1', { expirationTtl: ALERT_TTL_S })));
+  }
+  if (late.length > 0) {
+    await sendAlert(env, 'late', late);
+    await Promise.all(
+      late.flatMap((id) => [env.KV.put(lateKey(id), '1', { expirationTtl: ALERT_TTL_S }), env.KV.delete(key(id))]),
+    );
   }
   if (changed.length > 0) {
     await sendAlert(env, 'attendance_changed', changed);
     await Promise.all(changed.map((id) => env.KV.delete(key(id))));
   }
+}
+
+/** Only the guardian who asked to collect the child (F36). */
+export async function notifyPickup(env: Env, pickup: { student_id: string; contact_id: string }): Promise<void> {
+  await sendAlert(env, 'pickup_answered', [pickup.student_id], { onlyContactId: pickup.contact_id });
 }
 
 /** When the status changes, or the office writes a new note about a bus that is still not normal. */

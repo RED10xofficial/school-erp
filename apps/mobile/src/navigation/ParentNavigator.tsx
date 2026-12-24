@@ -10,6 +10,8 @@ import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
 import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
 import { TappedAlertContext, usePushRegistration, usePushTaps } from '../features/notifications/usePush';
+import { ParentPickupScreen } from '../features/pickup/ParentPickupScreen';
+import { PickupRequestScreen } from '../features/pickup/PickupRequestScreen';
 import { DataRequestFormScreen } from '../features/privacy/DataRequestFormScreen';
 import { DataRequestsScreen } from '../features/privacy/DataRequestsScreen';
 import { MyDataScreen } from '../features/privacy/MyDataScreen';
@@ -56,6 +58,8 @@ function ParentStack() {
         <>
           <Stack.Screen name="Tabs" component={TabsRoute} />
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
+          <Stack.Screen name="Pickup" component={PickupRoute} />
+          <Stack.Screen name="PickupRequest" component={PickupRequestRoute} />
           <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
           <Stack.Screen name="Notifications" component={NotificationsRoute} />
@@ -163,6 +167,32 @@ function LeaveApplyRoute({ navigation, route }: ParentStackScreenProps<'LeaveApp
       onSaved={() => {
         invalidateParentData(child.student_id);
         navigation.navigate('Tabs', { screen: 'Leave' });
+      }}
+    />
+  );
+}
+
+function PickupRoute({ navigation }: ParentStackScreenProps<'Pickup'>) {
+  const child = useSelectedChild();
+  return (
+    <ParentPickupScreen
+      key={child.student_id}
+      studentId={child.student_id}
+      onBack={navigation.goBack}
+      onAsk={({ today, last_date }) => navigation.navigate('PickupRequest', { today, lastDate: last_date })}
+    />
+  );
+}
+
+function PickupRequestRoute({ navigation, route }: ParentStackScreenProps<'PickupRequest'>) {
+  const child = useSelectedChild();
+  return (
+    <PickupRequestScreen
+      {...route.params}
+      onBack={navigation.goBack}
+      onSent={() => {
+        invalidateParentData(child.student_id);
+        navigation.goBack();
       }}
     />
   );

@@ -22,6 +22,7 @@ import { listStudentDues, remainingPaise } from '../fees/fees-store';
 import { eraseStudentHomework } from '../homework/homework-store';
 import { countStudentLeave, eraseStudentLeave } from '../leave/leave-store';
 import { eraseStudentMeetings } from '../meetings/meetings-store';
+import { eraseStudentPickups } from '../pickup/pickup-store';
 import { eraseStudentInsights } from '../parent/student-insights-store';
 import { dropFromIndex, OpBudget, type ErasedPart } from '../retention/expire';
 import {
@@ -148,6 +149,7 @@ const STEPS: Step[] = [
   ['notifications', eraseStudentNotifications],
   ['homework', eraseStudentHomework],
   ['meetings', eraseStudentMeetings],
+  ['pickups', eraseStudentPickups],
   ['messages', eraseStudentChats],
   ['guardians', eraseGuardians],
 ];

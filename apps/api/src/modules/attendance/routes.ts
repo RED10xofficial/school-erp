@@ -1,8 +1,10 @@
 import type { Context } from 'hono';
+import { z } from 'zod';
 
 import type { Env } from '../../env';
 import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
+import { appendAuditEvent } from '../auth/audit-store';
 import { afterResponse, notifyAttendance } from '../push/notify';
 import {
   findLinkedContactByUserId,
@@ -25,6 +27,7 @@ import {
   submitTeacherAttendanceDay,
   type AttendanceMarkStatus,
 } from './attendance-store';
+import { childLowAttendance, classLowAttendance, schoolLowAttendance, setLowLimit } from './low-attendance';
 
 const FEATURE = 'attendance';
 
@@ -35,6 +38,14 @@ function err(code: string, message: string) {
 function pathId(c: Context<{ Bindings: Env; Variables: AuthVars }>, name: string): string {
   return c.req.param(name) ?? '';
 }
+
+/** HH:MM the child arrived, `null` for not late; leaving it out keeps the saved time. */
+const lateSchema = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+  .nullish();
+
+const LATE_FUTURE = err('LATE_FUTURE', 'The arrival time has not come yet');
 
 const MARK_STATUSES = new Set<AttendanceMarkStatus>(['present', 'absent', 'leave']);
 
@@ -59,7 +70,7 @@ export async function getTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
 }
 
 export async function putTeacherAttendanceRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  let body: { date?: string; marks?: Array<{ student_id?: string; status?: string }> };
+  let body: { date?: string; marks?: Array<{ student_id?: string; status?: string; late_at?: unknown }> };
   try {
     body = await c.req.json();
   } catch {
@@ -73,10 +84,11 @@ export async function putTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
   for (const row of body.marks) {
     const studentId = row.student_id?.trim();
     const status = row.status?.trim() as AttendanceMarkStatus;
-    if (!studentId || !status || !MARK_STATUSES.has(status)) {
+    const late = lateSchema.safeParse(row.late_at);
+    if (!studentId || !status || !MARK_STATUSES.has(status) || !late.success) {
       return c.json(err('VALIDATION_ERROR', 'Invalid mark row'), 422);
     }
-    marks.push({ student_id: studentId, status });
+    marks.push({ student_id: studentId, status, late_at: late.data });
   }
 
   const result = await submitTeacherAttendanceDay(c.env.KV, c.get('userId'), {
@@ -87,6 +99,10 @@ export async function putTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
     if (result.code === 'NO_CLASS_TEACHER' || result.code === 'NOT_TEACHER') {
       logAttendanceFailure(c, 'submit_day', result.code, { date: body.date });
       return c.json(err('FORBIDDEN', 'ClassTeacher not assigned for this class'), 403);
+    }
+    if (result.code === 'LATE_FUTURE') {
+      logAttendanceFailure(c, 'submit_day', result.code, { date: body.date });
+      return c.json(LATE_FUTURE, 422);
     }
     if (result.code === 'INVALID_STUDENT') {
       logAttendanceFailure(c, 'submit_day', result.code, { date: body.date });
@@ -99,14 +115,14 @@ export async function putTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
     date: body.date,
     mark_count: result.result.mark_count,
   });
-  await afterResponse(c, notifyAttendance(c.env, body.date, marks));
+  await afterResponse(c, notifyAttendance(c.env, body.date, result.saved));
   return c.json(result.result);
 }
 
 export async function patchTeacherAttendanceRoute(
   c: Context<{ Bindings: Env; Variables: AuthVars }>,
 ) {
-  let body: { date?: string; status?: string };
+  let body: { date?: string; status?: string; late_at?: unknown };
   try {
     body = await c.req.json();
   } catch {
@@ -114,7 +130,8 @@ export async function patchTeacherAttendanceRoute(
   }
   const date = body.date?.trim();
   const status = body.status?.trim() as AttendanceMarkStatus;
-  if (!date || !status || !MARK_STATUSES.has(status)) {
+  const late = lateSchema.safeParse(body.late_at);
+  if (!date || !status || !MARK_STATUSES.has(status) || !late.success) {
     return c.json(err('VALIDATION_ERROR', 'date and valid status are required'), 400);
   }
 
@@ -122,7 +139,7 @@ export async function patchTeacherAttendanceRoute(
     c.env.KV,
     c.get('userId'),
     pathId(c, 'studentId'),
-    { date, status },
+    { date, status, late_at: late.data },
   );
   if (!result.ok) {
     const studentId = pathId(c, 'studentId');
@@ -134,6 +151,10 @@ export async function patchTeacherAttendanceRoute(
       logAttendanceFailure(c, 'correct_mark', result.code, { student_id: studentId, date });
       return c.json(err('NOT_FOUND', 'Student not found'), 404);
     }
+    if (result.code === 'LATE_FUTURE') {
+      logAttendanceFailure(c, 'correct_mark', result.code, { student_id: studentId, date });
+      return c.json(LATE_FUTURE, 422);
+    }
     if (result.code === 'INVALID_STATUS') {
       logAttendanceFailure(c, 'correct_mark', result.code, { student_id: studentId, date });
       return c.json(err('VALIDATION_ERROR', 'Cannot set status for this date'), 422);
@@ -141,7 +162,9 @@ export async function patchTeacherAttendanceRoute(
     logAttendanceFailure(c, 'correct_mark', 'CORRECTION_FAILED', { student_id: studentId, date });
     return c.json(err('VALIDATION_ERROR', 'Correction failed'), 422);
   }
-  await afterResponse(c, notifyAttendance(c.env, date, [{ student_id: result.result.student_id, status }]));
+  await afterResponse(c, notifyAttendance(c.env, date, [
+    { student_id: result.result.student_id, status, late_at: result.result.late_at },
+  ]));
   logFeatureSuccess(c, FEATURE, 'correct_mark', {
     student_id: result.result.student_id,
     date: result.result.date,
@@ -325,6 +348,7 @@ export async function postAdminAttendanceOverrideRoute(
     division_id?: string;
     date?: string;
     status?: string;
+    late_at?: unknown;
     reason?: string;
   };
   try {
@@ -337,7 +361,8 @@ export async function postAdminAttendanceOverrideRoute(
   const divisionId = body.division_id?.trim();
   const date = body.date?.trim();
   const status = body.status?.trim() as AttendanceMarkStatus;
-  if (!studentId || !divisionId || !date || !status || !MARK_STATUSES.has(status)) {
+  const late = lateSchema.safeParse(body.late_at);
+  if (!studentId || !divisionId || !date || !status || !MARK_STATUSES.has(status) || !late.success) {
     return c.json(err('VALIDATION_ERROR', 'student_id, division_id, date, status required'), 400);
   }
 
@@ -346,12 +371,17 @@ export async function postAdminAttendanceOverrideRoute(
     division_id: divisionId,
     date,
     status,
+    late_at: late.data,
     reason: body.reason,
   });
   if (!result.ok) {
     if (result.code === 'NOT_FOUND') {
       logAttendanceFailure(c, 'admin_override', result.code, { student_id: studentId, date });
       return c.json(err('NOT_FOUND', 'Student not found'), 404);
+    }
+    if (result.code === 'LATE_FUTURE') {
+      logAttendanceFailure(c, 'admin_override', result.code, { student_id: studentId, date });
+      return c.json(LATE_FUTURE, 422);
     }
     if (result.code === 'INVALID_STATUS') {
       logAttendanceFailure(c, 'admin_override', result.code, { student_id: studentId, date });
@@ -360,11 +390,50 @@ export async function postAdminAttendanceOverrideRoute(
     logAttendanceFailure(c, 'admin_override', 'OVERRIDE_FAILED', { student_id: studentId, date });
     return c.json(err('VALIDATION_ERROR', 'Override failed'), 422);
   }
-  await afterResponse(c, notifyAttendance(c.env, date, [{ student_id: result.result.student_id, status }]));
+  await afterResponse(c, notifyAttendance(c.env, date, [
+    { student_id: result.result.student_id, status, late_at: result.result.late_at },
+  ]));
   logFeatureSuccess(c, FEATURE, 'admin_override', {
     student_id: result.result.student_id,
     date: result.result.date,
     audit_id: result.result.audit_id,
   });
   return c.json(result.result);
+}
+
+// --- Low attendance (F36) ---
+
+export async function getAdminLowAttendanceRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  return c.json(await schoolLowAttendance(c.env.KV));
+}
+
+const limitBody = z.object({ limit: z.number().int().min(1).max(100).nullable() });
+
+export async function putAdminLowAttendanceRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const body = limitBody.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return c.json(err('VALIDATION_ERROR', 'limit must be 1 to 100, or null'), 422);
+  await setLowLimit(c.env.KV, body.data.limit);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'attendance.low_limit',
+    meta: { limit: String(body.data.limit ?? 'off') },
+  });
+  logFeatureSuccess(c, FEATURE, 'low_limit');
+  return c.json(await schoolLowAttendance(c.env.KV));
+}
+
+export async function getTeacherLowAttendanceRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const result = await classLowAttendance(c.env.KV, c.get('userId'));
+  return result ? c.json(result) : c.json(err('FORBIDDEN', 'Not a class teacher'), 403);
+}
+
+export async function getLinkedContactLowAttendanceRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return c.json(err('NOT_SET', 'Choose a child first'), 422);
+  const view = await linkedContactStudentView(c.env.KV, c.get('userId'), studentId);
+  if (!view.ok) {
+    logAuthFailure(c, view.code, 'attendance low');
+    return c.json(err('FORBIDDEN', 'No access to this student'), 403);
+  }
+  return c.json(await childLowAttendance(c.env.KV, studentId));
 }

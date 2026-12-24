@@ -24,6 +24,7 @@ const RECORDS = [
   'chat',
   'announcements',
   'leave',
+  'pickups',
   'fees',
   'services',
   'consents',
@@ -41,7 +42,9 @@ export function MyDataScreen({ studentId, onBack, onAskCorrection }: Props) {
   });
   const view = data && !data.frozen ? data.data : null;
 
-  function keptFor(record: (typeof RECORDS)[number]) {
+  function keptFor(row: (typeof RECORDS)[number]) {
+    // Pickup requests are kept as long as leave applications.
+    const record = row === 'pickups' ? 'leave' : row;
     if (!view || !(record in view.kept_months)) return t('parent.myData.kept.record');
     const months = view.kept_months[record as keyof MyData['kept_months']];
     if (months === null) return t('parent.myData.kept.open');

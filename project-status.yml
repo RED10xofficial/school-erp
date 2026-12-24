@@ -640,6 +640,26 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F36
+    name: Late arrival, early pickup and low attendance
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-24: built — the class teacher or office marks a child late with the time and parents see it; guardians ask to collect a child early and the office approves, declines or records that the child left; the office sets a lowest attendance percentage and children below it are flagged to the office, the class teacher and their parents."
+      - "New F-id covering catalogue 9.4, 9.6 and 9.7; there was no spec file. Period-wise attendance (9.2) and staff attendance (9.8) were left out."
+      - "Only guardians marked pickup allowed can ask, and the one who asks is the one who collects. The permission is checked again on approval and when the child leaves. Other guardians of the child see the request but not who asked or why."
+      - "Low attendance counts marked days since 1 June, needs at least 10 of them, and is off until the office sets a percentage. Late counts as present; leave does not."
+      - "The privacy notice now names late arrivals and early pickups, so its version went from 3 to 4 and every primary guardian is asked to agree again. Pickup requests are kept as long as leave applications and are erased with the child."
+      - "16 API tests and mobile UI tests. Checked in the browser (office, English and the pickup list in Malayalam) and the iOS simulator (parent in English and Malayalam, teacher in English)."
+      - "Limits: late and pickup alerts use the stand-in sender, so nothing reaches a real phone; the office gets no alert for a new request, but the page refreshes every minute; low attendance sends no alert; no printed gate pass or code; someone who is not a guardian in the app cannot be named to collect; not tried on Android, a real phone or Cloudflare."
+
   - id: F35
     name: Parent-teacher meetings
     type: product

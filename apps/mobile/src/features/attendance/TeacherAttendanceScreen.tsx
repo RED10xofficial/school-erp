@@ -6,14 +6,27 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassButton } from '../../ui/glass/GlassButton';
-import { getTeacherAttendanceMobile, patchTeacherAttendanceMobile, putTeacherAttendanceMobile } from '../../api/attendance';
-import type { AttendanceMarkStatus, TeacherAttendanceSheet } from '../../api/attendance';
+import {
+  getTeacherAttendanceMobile,
+  getTeacherLowAttendanceMobile,
+  patchTeacherAttendanceMobile,
+  putTeacherAttendanceMobile,
+} from '../../api/attendance';
+import type { AttendanceMarkStatus, ClassLowAttendance, TeacherAttendanceSheet } from '../../api/attendance';
+import { callAuthed } from '../../api/http';
+import { queryClient } from '../../api/query-client';
+import { teacherKeys } from '../../api/query-keys';
+import { toTime } from '../../lib/dates';
+import { Notice } from '../../ui/layout/Notice';
+import { TimePicker } from '../../ui/TimePicker';
+import { LeavingEarlyCard } from './LeavingEarlyCard';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
 import { colors, glass, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
@@ -37,7 +50,11 @@ function formatDateLabel(iso: string) {
   });
 }
 
-type MarkMap = Record<string, AttendanceMarkStatus | null>;
+type Mark = { status: AttendanceMarkStatus; lateAt: string | null };
+type MarkMap = Record<string, Mark | null>;
+
+const savedMark = ({ status, late_at }: TeacherAttendanceSheet['students'][number]): Mark | null =>
+  status === 'unmarked' ? null : { status, lateAt: late_at };
 
 export function TeacherAttendanceScreen() {
   const { t } = useTranslation();
@@ -49,6 +66,14 @@ export function TeacherAttendanceScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
+  /** Kept apart from `error`, which replaces the list: unsaved marks must stay on screen. */
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [pickingFor, setPickingFor] = useState<string | null>(null);
+  const low = useQuery({
+    queryKey: teacherKeys.attendanceLow(),
+    queryFn: () => callAuthed<ClassLowAttendance>(getTeacherLowAttendanceMobile),
+  });
+  const lowPercent = new Map(low.data?.students.map((s) => [s.student_id, s.percent]));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,8 +105,7 @@ export function TeacherAttendanceScreen() {
         next[row.student_id] = null;
         continue;
       }
-      next[row.student_id] =
-        row.status === 'unmarked' ? null : (row.status as AttendanceMarkStatus);
+      next[row.student_id] = savedMark(row);
     }
     setMarks(next);
     setLoading(false);
@@ -104,10 +128,12 @@ export function TeacherAttendanceScreen() {
   async function handleSubmit() {
     if (!sheet || !allMarked) return;
     setSubmitting(true);
-    setError(null);
+    setSaveError(null);
+    const failed = (code?: string) =>
+      setSaveError(t(code === 'LATE_FUTURE' ? 'attendance.error.lateFuture' : 'teacher.attendance.error.submit'));
     const token = await getSessionToken();
     if (!token) {
-      setError(t('teacher.attendance.error.submit'));
+      failed();
       setSubmitting(false);
       return;
     }
@@ -115,26 +141,27 @@ export function TeacherAttendanceScreen() {
     if (!sheet.submitted) {
       const payload = editableRows.map((row) => ({
         student_id: row.student_id,
-        status: marks[row.student_id]!,
+        status: marks[row.student_id]!.status,
+        late_at: marks[row.student_id]!.lateAt,
       }));
       const result = await putTeacherAttendanceMobile(token, { date, marks: payload });
       if (!result.ok) {
-        setError(t('teacher.attendance.error.submit'));
+        failed(result.body.error?.code);
         setSubmitting(false);
         return;
       }
     } else {
       for (const row of editableRows) {
         const next = marks[row.student_id];
-        const prev =
-          row.status === 'unmarked' ? null : (row.status as AttendanceMarkStatus | null);
-        if (!next || next === prev) continue;
+        const prev = savedMark(row);
+        if (!next || (next.status === prev?.status && next.lateAt === prev.lateAt)) continue;
         const patch = await patchTeacherAttendanceMobile(token, row.student_id, {
           date,
-          status: next,
+          status: next.status,
+          late_at: next.lateAt,
         });
         if (!patch.ok) {
-          setError(t('teacher.attendance.error.submit'));
+          failed(patch.body.error?.code);
           setSubmitting(false);
           return;
         }
@@ -142,6 +169,7 @@ export function TeacherAttendanceScreen() {
     }
 
     setSubmitting(false);
+    void queryClient.invalidateQueries({ queryKey: teacherKeys.attendanceLow() });
     void load();
   }
 
@@ -173,6 +201,18 @@ export function TeacherAttendanceScreen() {
       </View>
     );
   }
+
+  const setMark = (studentId: string, status: AttendanceMarkStatus, lateAt: string | null) => {
+    setSaveError(null);
+    setMarks((prev) => ({ ...prev, [studentId]: { status, lateAt } }));
+  };
+  const lateLabel = (mark: Mark | null | undefined) =>
+    mark?.lateAt ? t('attendance.lateAt', { time: mark.lateAt }) : t('teacher.attendance.cameLate');
+  const picked = pickingFor ? marks[pickingFor] : null;
+  const pickLate = (studentId: string, lateAt: string | null) => {
+    setPickingFor(null);
+    setMark(studentId, 'present', lateAt);
+  };
 
   const header = `${sheet.class_division.class_name} · ${sheet.class_division.division_name}`;
 
@@ -212,14 +252,38 @@ export function TeacherAttendanceScreen() {
         </GlassPressable>
         </GlassCard>
 
+        {date === todayIso() ? <LeavingEarlyCard /> : null}
+
         {sheet.students.map((row) => (
           <GlassCard key={row.student_id} style={styles.studentRow}>
-            <Text style={styles.studentName}>{row.display_name}</Text>
+            <View style={styles.studentInfo}>
+              <Text style={styles.studentName}>{row.display_name}</Text>
+              {lowPercent.has(row.student_id) ? (
+                <Text style={styles.low}>
+                  {t('teacher.attendance.low', { percent: lowPercent.get(row.student_id) })}
+                </Text>
+              ) : null}
+              {marks[row.student_id]?.status === 'present' ? (
+                <GlassPressable
+                  haptic="light"
+                  onPress={() => setPickingFor(row.student_id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${row.display_name}, ${lateLabel(marks[row.student_id])}`}
+                  hitSlop={12}
+                  style={styles.lateLink}
+                >
+                  <Text style={[styles.lateText, marks[row.student_id]?.lateAt ? styles.low : null]}>
+                    {lateLabel(marks[row.student_id])}
+                  </Text>
+                </GlassPressable>
+              ) : null}
+            </View>
             {row.editable ? (
               <StatusPicker
-                value={marks[row.student_id]}
+                value={marks[row.student_id]?.status ?? null}
+                // Tapping "present" again must not lose the arrival time.
                 onChange={(status) =>
-                  setMarks((prev) => ({ ...prev, [row.student_id]: status }))
+                  setMark(row.student_id, status, status === 'present' ? (marks[row.student_id]?.lateAt ?? null) : null)
                 }
               />
             ) : (
@@ -229,6 +293,7 @@ export function TeacherAttendanceScreen() {
         ))}
 
         <View style={styles.footer}>
+          {saveError ? <Notice message={saveError} /> : null}
           {!allMarked ? (
             <Text style={styles.hint}>{t('teacher.attendance.allMarked')}</Text>
           ) : null}
@@ -243,6 +308,19 @@ export function TeacherAttendanceScreen() {
           </GlassButton>
         </View>
       </View>
+      {pickingFor ? (
+        <TimePicker
+          title={t('attendance.cameAt')}
+          value={picked?.lateAt ?? toTime(new Date())}
+          onClose={() => setPickingFor(null)}
+          onPick={(time) => pickLate(pickingFor, time)}
+          clear={
+            picked?.lateAt
+              ? { label: t('teacher.attendance.notLate'), onPress: () => pickLate(pickingFor, null) }
+              : undefined
+          }
+        />
+      ) : null}
     </ScrollView>
   );
 }
@@ -272,6 +350,7 @@ function StatusPicker({
             haptic="selection"
             onPress={() => onChange(opt)}
             accessibilityRole="button"
+            accessibilityLabel={labels[opt]}
             accessibilityState={{ selected }}
             style={[styles.chip, selected ? styles.chipSelected : null]}
           >
@@ -353,8 +432,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
   },
+  studentInfo: { flex: 1, gap: 2 },
+  low: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.warningText },
+  lateLink: { alignSelf: 'flex-start', paddingVertical: 4 },
+  lateText: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.primaryBrand },
   studentName: {
-    flex: 1,
     fontSize: typeScale.input,
     fontFamily: fonts.regular,
     color: colors.text,

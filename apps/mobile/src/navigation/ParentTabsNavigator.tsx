@@ -109,6 +109,7 @@ function AttendanceRoute({ navigation }: ParentTabScreenProps<'Attendance'>) {
       child={child}
       studentId={child.student_id}
       onApplyLeave={(start, end) => navigation.navigate('LeaveApply', { prefill: { start, end } })}
+      onOpenPickup={() => navigation.navigate('Pickup')}
     />
   );
 }
