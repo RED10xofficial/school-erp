@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { getChildExamsMobile, type ExamDates } from '../../api/exams';
 import { callConsented } from '../../api/http';
 import { parentKeys } from '../../api/query-keys';
 import { getChildTimetableMobile, type Timetable } from '../../api/timetable';
@@ -9,6 +10,7 @@ import { TimetableTabIcon } from '../../ui/icons/TabIcons';
 import { AsyncState } from '../../ui/layout/AsyncState';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
+import { ExamDatesSection } from '../exams/ExamDatesSection';
 import { TimetableWeek } from './TimetableWeek';
 
 /** F34 — the weekly timetable of the child's class. */
@@ -19,11 +21,16 @@ export function ParentTimetableScreen({ studentId }: { studentId: string }) {
     queryKey: parentKeys.timetable(studentId),
     queryFn: () => callConsented<Timetable>(getChildTimetableMobile),
   });
+  const exams = useRefreshableQuery({
+    queryKey: parentKeys.exams(studentId),
+    queryFn: () => callConsented<ExamDates>(getChildExamsMobile),
+  });
   const timetable = data && !data.frozen ? data.data : null;
 
   return (
-    <Screen refreshing={refreshing} onRefresh={refresh}>
+    <Screen refreshing={refreshing} onRefresh={() => (refresh(), exams.refresh())}>
       <ScreenHeader title={t('timetable.title')} subtitle={child.display_name} />
+      <ExamDatesSection exams={exams.data?.frozen ? null : exams.data?.data} error={exams.error} />
       <AsyncState
         loading={loading}
         error={error}

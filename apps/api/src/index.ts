@@ -115,6 +115,7 @@ import { registerAiRoutes } from './modules/ai/routes';
 import { registerConsentRoutes } from './modules/consent/routes';
 import { registerTimetableRoutes } from './modules/timetable/routes';
 import { registerMeetingRoutes } from './modules/meetings/routes';
+import { registerExamRoutes } from './modules/exams/routes';
 import { registerPickupRoutes } from './modules/pickup/routes';
 import { registerHomeworkRoutes } from './modules/homework/routes';
 import { registerPushRoutes } from './modules/push/routes';
@@ -425,6 +426,7 @@ registerHomeworkRoutes(app);
 registerTimetableRoutes(app);
 registerMeetingRoutes(app);
 registerPickupRoutes(app);
+registerExamRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 

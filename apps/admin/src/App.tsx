@@ -51,6 +51,15 @@ const ServicesPage = lazy(() =>
 const ExamsPage = lazy(() =>
   import('./routes/ExamsPage').then((module) => ({ default: module.ExamsPage })),
 );
+const ExamTimetablePage = lazy(() =>
+  import('./routes/ExamTimetablePage').then((module) => ({ default: module.ExamTimetablePage })),
+);
+const ReportCardsPage = lazy(() =>
+  import('./routes/ReportCardsPage').then((module) => ({ default: module.ReportCardsPage })),
+);
+const ReportCardsClassPage = lazy(() =>
+  import('./routes/ReportCardsClassPage').then((module) => ({ default: module.ReportCardsClassPage })),
+);
 const TimetablePage = lazy(() =>
   import('./routes/TimetablePage').then((module) => ({ default: module.TimetablePage })),
 );
@@ -258,6 +267,24 @@ export function App() {
             path="/admin/exams"
             element={
               user ? <ExamsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/exams/:examId/timetable"
+            element={
+              user ? <ExamTimetablePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/exams/:examId/report-cards"
+            element={
+              user ? <ReportCardsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/exams/:examId/report-cards/:divisionId"
+            element={
+              user ? <ReportCardsClassPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route

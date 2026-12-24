@@ -45,7 +45,8 @@ function monthsBetween(from: string, to: string): string[] {
   }
 }
 
-async function countDivision(kv: KVNamespace, divisionId: string): Promise<Map<string, Count>> {
+/** Also used for the report card (F37). */
+export async function countDivision(kv: KVNamespace, divisionId: string): Promise<Map<string, Count>> {
   const today = todayIst();
   const counts = new Map<string, Count>();
   const base = `${MARK_PREFIX}${divisionId}:`;

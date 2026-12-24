@@ -19,6 +19,8 @@ export const parentKeys = {
   homework: (studentId: string) => [...parentKeys.child(studentId), 'homework'] as const,
   meetings: (studentId: string) => [...parentKeys.child(studentId), 'meetings'] as const,
   timetable: (studentId: string) => [...parentKeys.child(studentId), 'timetable'] as const,
+  exams: (studentId: string) => [...parentKeys.child(studentId), 'exams'] as const,
+  reportCards: (studentId: string) => [...parentKeys.child(studentId), 'report-cards'] as const,
   marks: (studentId: string) => [...parentKeys.child(studentId), 'marks'] as const,
   services: (studentId: string) => [...parentKeys.child(studentId), 'services'] as const,
   fees: (studentId: string) => [...parentKeys.child(studentId), 'fees'] as const,
@@ -45,6 +47,7 @@ export const teacherKeys = {
   meetings: () => [...teacherKeys.all, 'meetings'] as const,
   meeting: (meetingId: string) => [...teacherKeys.meetings(), meetingId] as const,
   timetable: () => [...teacherKeys.all, 'timetable'] as const,
+  exams: () => [...teacherKeys.all, 'exams'] as const,
   homeworkClasses: () => [...teacherKeys.all, 'homework'] as const,
   homework: (assignmentId: string) => [...teacherKeys.homeworkClasses(), assignmentId] as const,
 };

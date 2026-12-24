@@ -3,7 +3,7 @@
  * which the office can stop it and the parent can cancel, then runs with the nightly job.
  *
  * Kept, because the school has to be able to show them: the register entry (name, admission number,
- * class, admission date), attendance, marks, fees, consent history, the data requests themselves,
+ * class, admission date), attendance, marks, report cards, fees, consent history, the data requests themselves,
  * and the names of the guardians.
  */
 import type { Env } from '../../env';

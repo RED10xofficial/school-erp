@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import type { MeUser } from '../lib/auth-api';
 import { Button } from '../components/Button';
@@ -143,7 +144,17 @@ export function ExamsPage({ user, onLogout }: ExamsPageProps) {
                 return (
                 <tr key={exam.id}>
                   <td className="px-4 py-3 text-text tabular-nums">{exam.sort_order}</td>
-                  <td className="px-4 py-3 text-text">{exam.name}</td>
+                  <td className="px-4 py-3 text-text">
+                    <span className="font-medium">{exam.name}</span>
+                    <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      <Link to={`/admin/exams/${exam.id}/timetable`} className="whitespace-nowrap font-medium text-primary underline-offset-4 hover:underline">
+                        {t('admin.exams.timetable')}
+                      </Link>
+                      <Link to={`/admin/exams/${exam.id}/report-cards`} className="whitespace-nowrap font-medium text-primary underline-offset-4 hover:underline">
+                        {t('admin.reportCards.title')}
+                      </Link>
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-text-muted">{exam.school_year}</td>
                   <td className="px-4 py-3 text-center">
                     <TableRowActionsMenu

@@ -134,9 +134,14 @@ function MeetingsRoute() {
   return <ParentMeetingsScreen key={child.student_id} studentId={child.student_id} />;
 }
 
-function MarksRoute() {
+function MarksRoute({ navigation }: ParentTabScreenProps<'Marks'>) {
   const child = useSelectedChild();
-  return <ParentMarksScreen studentId={child.student_id} />;
+  return (
+    <ParentMarksScreen
+      studentId={child.student_id}
+      onOpenReportCard={(card) => navigation.navigate('ReportCard', { card })}
+    />
+  );
 }
 
 function LeaveRoute({ navigation }: ParentTabScreenProps<'Leave'>) {

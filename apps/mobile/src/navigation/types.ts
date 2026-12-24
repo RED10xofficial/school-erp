@@ -3,6 +3,7 @@ import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigat
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { ChatThread } from '../api/chat';
+import type { ReportCard } from '../api/exams';
 import type { HomeworkClass, TeacherHomework } from '../api/homework';
 import type { LeaveApplication } from '../api/leave';
 import type { TeacherMarksAssignmentSummary } from '../api/marks';
@@ -45,6 +46,7 @@ export type ParentStackParamList = {
   Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   Pickup: undefined;
+  ReportCard: { card: ReportCard };
   PickupRequest: { today: string; lastDate: string };
   ChatThread: { thread: ChatThread };
 };

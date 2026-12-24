@@ -15,13 +15,16 @@ import { ParentMarksExamSection } from './ParentMarksExamSection';
 import { ParentMarksSkeleton } from '../../ui/ParentScreenSkeletons';
 import { getLinkedContactMarkDetailMobile, getLinkedContactMarksExamsMobile, listLinkedContactMarksMobile } from '../../api/marks';
 import type { DefinedExam, LinkedContactMarkDetail, LinkedContactMarksExamsPage, LinkedContactMarksSubjectRow } from '../../api/marks';
+import type { ReportCard } from '../../api/exams';
 import { callConsented } from '../../api/http';
+import { queryClient } from '../../api/query-client';
 import { parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
 import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
+import { ReportCardsSection } from '../exams/ReportCardsSection';
 
 const MAX_COMPARE = 3;
 
@@ -29,9 +32,10 @@ const MAX_COMPARE = 3;
 type ParentMarksScreenProps = {
   studentId: string;
   onBack?: () => void;
+  onOpenReportCard: (card: ReportCard) => void;
 };
 
-export function ParentMarksScreen({ studentId, onBack }: ParentMarksScreenProps) {
+export function ParentMarksScreen({ studentId, onBack, onOpenReportCard }: ParentMarksScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [detail, setDetail] = useState<LinkedContactMarkDetail | null>(null);
@@ -119,6 +123,7 @@ export function ParentMarksScreen({ studentId, onBack }: ParentMarksScreenProps)
   function handleRefresh() {
     setDetail(null);
     refresh();
+    void queryClient.invalidateQueries({ queryKey: parentKeys.reportCards(studentId) });
     void loadExams(
       compareMode && compareIds.length > 0
         ? { examIds: compareIds }
@@ -189,6 +194,8 @@ export function ParentMarksScreen({ studentId, onBack }: ParentMarksScreenProps)
       >
         <View style={styles.stack}>
           <Text style={styles.title}>{t('parent.marks.title')}</Text>
+
+          <ReportCardsSection studentId={studentId} onOpen={onOpenReportCard} />
 
           {catalog.length > 0 ? (
             <ParentMarksExamSection

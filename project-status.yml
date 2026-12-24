@@ -640,6 +640,28 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F37
+    name: Exam timetable and report cards
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-24: built — the office sets the date, time and an optional note for each subject of an exam, class by class, and parents and teachers see it above the weekly timetable. The office prepares report cards for a class from the published marks and attendance; the principal approves the class; parents then see the card and can save or share it as a PDF. The office can print one card or the whole class."
+      - "New F-id covering the timetable part of catalogue 6.4 and 12.11, and 12.9; there was no spec file. Seating plans, hall tickets, syllabus, co-scholastic grades (12.10) and re-evaluation requests (12.12) were left out."
+      - "There was no principal role, so the office marks one office account as the principal. Only that account can approve or take back report cards, and once chosen only it can hand the role on. If the account is switched off, the office can choose again."
+      - "A report card is a copy made when the office prepares it. A mark corrected later does not change it: the principal takes the class back and the office prepares it again. Cards prepared again after the principal opened the page cannot be approved unseen."
+      - "Every subject is out of 100, because marks are 0 to 100. A subject without a mark shows a dash and is left out of the total and percentage. A subject nobody has a mark in is not on the card. Attendance counts marked days since 1 June."
+      - "Report cards are kept with the marks when a child's records are erased, and close with the child's access."
+      - "New phone packages: expo-print, expo-sharing and expo-file-system."
+      - "13 API tests and mobile UI tests. Checked in the browser (office, English and Malayalam) and the iOS simulator (parent in both languages with the PDF, teacher in Malayalam)."
+      - "Limits: the layout is a simple one, without logo, grades or rank; no alert when dates or report cards appear; no check that the other divisions or teachers are free; the browser's own print window was not opened in the check; not tried on Android, a real phone or Cloudflare."
+
   - id: F36
     name: Late arrival, early pickup and low attendance
     type: product

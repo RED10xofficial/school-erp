@@ -6,6 +6,7 @@ import { ActiveChildProvider, useActiveChild, useSelectedChild } from '../provid
 import { useCurrentUser, useSession } from '../providers/SessionProvider';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { ChildPickerSheet } from '../features/children/ChildPickerSheet';
+import { ReportCardScreen } from '../features/exams/ReportCardScreen';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
 import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
@@ -60,6 +61,7 @@ function ParentStack() {
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
           <Stack.Screen name="Pickup" component={PickupRoute} />
           <Stack.Screen name="PickupRequest" component={PickupRequestRoute} />
+          <Stack.Screen name="ReportCard" component={ReportCardRoute} />
           <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
           <Stack.Screen name="Notifications" component={NotificationsRoute} />
@@ -196,6 +198,10 @@ function PickupRequestRoute({ navigation, route }: ParentStackScreenProps<'Picku
       }}
     />
   );
+}
+
+function ReportCardRoute({ navigation, route }: ParentStackScreenProps<'ReportCard'>) {
+  return <ReportCardScreen card={route.params.card} onBack={navigation.goBack} />;
 }
 
 function ChatThreadRoute({ navigation, route }: ParentStackScreenProps<'ChatThread'>) {

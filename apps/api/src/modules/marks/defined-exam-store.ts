@@ -1,3 +1,5 @@
+import { deleteExamTimetables } from '../exams/exam-timetable-store';
+
 export type DefinedExamRecord = {
   id: string;
   name: string;
@@ -147,6 +149,7 @@ export async function deleteDefinedExam(
   if (!row) return { ok: false, code: 'NOT_FOUND' };
   if (await kv.get(`${P.used}${examId}`)) return { ok: false, code: 'IN_USE' };
 
+  await deleteExamTimetables(kv, examId);
   await kv.delete(`${P.item}${examId}`);
   const ids = (await listIds(kv)).filter((id) => id !== examId);
   await persistList(kv, ids);

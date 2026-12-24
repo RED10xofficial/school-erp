@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F36) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F37) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,17 +25,17 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 43 |
 | 🟡 Partial | 41 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 6 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 134 |
+| ⬜ Not started | 132 |
 | ⚠️ Differs | 10 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 39% of catalogue items are fully or partly built (43 done + 41 partial + 4 in progress + 5 on hold).
+About 40% of catalogue items are fully or partly built (43 done + 41 partial + 6 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. Documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are built and wait for demo approval. Documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -76,6 +76,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F34 | Class timetable | ✅ Done | Built 2026-12-23: the office sets days, periods and each class's week, with a warning when a teacher is in two classes at once; parents and teachers see the week in the app. Holidays not taken into account. Demo approved 2026-12-23. |
 | F35 | Parent–teacher meetings | ✅ Done | Built 2026-12-24: the office sets the date, times and classes; parents book a time with each teacher; teachers record who came and write a note for the family. No alerts, video calls or waiting queue. Demo approved 2026-12-24. |
 | F36 | Late arrival, early pickup and low attendance | ✅ Done | Built 2026-12-24: late arrivals with the time, early pickup requests approved by the office, and a warning below a percentage the office sets. Phone alerts use a stand-in sender. Demo approved 2026-12-24. |
+| F37 | Exam timetable and report cards | 🔄 In progress | Built 2026-12-24: exam dates per class for parents and teachers; report cards from published marks and attendance, approved by the principal, with a PDF. Waiting for demo approval. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -224,7 +225,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 6.1 | F34 | Class timetable | ✅ Done | Built 2026-12-23: office page and parent screen; the home shortcut opens it. Holidays not taken into account. Demo approved 2026-12-23. |
 | 6.2 | F34 | Teacher's personal timetable | ✅ Done | Built 2026-12-23: own week in the app and today's classes on the home screen. Demo approved 2026-12-23. |
 | 6.3 | — | Substitution alerts | ⬜ Not started |  |
-| 6.4 | — | Exam timetable and seating plan | ⬜ Not started |  |
+| 6.4 | F37 | Exam timetable and seating plan | 🔄 In progress | Built 2026-12-24: the office sets the dates and times; parents and teachers see them in the app. No seating plan. Waiting for demo approval. |
 | 6.5 | — | Special schedule days | ⬜ Not started |  |
 | 6.6 | — | "What to bring tomorrow" | ⬜ Not started |  |
 | 7.1 | F7 | One-to-one chat per child | ✅ Done | One thread per child per subject. |
@@ -280,9 +281,9 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 12.6 | — | Topic/competency view | ⬜ Not started |  |
 | 12.7 | F18 | Class comparison in bands only (no ranks) | 🔄 In progress | Exact rank replaced by a broad band (Top 20% / Top 40%) on 2026-12-21; tested, not yet committed. |
 | 12.8 | F9 | Teacher remarks per subject | 🟡 Partial | Reports published with marks; no structured per-subject remark. |
-| 12.9 | — | Report cards (PDF, principal-approved) | ⬜ Not started |  |
+| 12.9 | F37 | Report cards (PDF, principal-approved) | 🔄 In progress | Built 2026-12-24: prepared by the office from published marks and attendance, approved by the principal, then shown to parents with a PDF. Simple layout. Waiting for demo approval. |
 | 12.10 | — | Co-scholastic grades | ⬜ Not started |  |
-| 12.11 | F20 | Exam timetable, syllabus, hall tickets | 🟡 Partial | Admin exam catalog (names and order) only, done. No timetable, syllabus or hall tickets. |
+| 12.11 | F20, F37 | Exam timetable, syllabus, hall tickets | 🟡 Partial | Admin exam catalog (names and order) done. Exam timetable built 2026-12-24 (F37), waiting for demo approval. No syllabus or hall tickets. |
 | 12.12 | — | Re-evaluation request | ⬜ Not started |  |
 | 12.13 | — | Board exam registration info | ⬜ Not started |  |
 | 13.1 | F16 | Monthly progress summary per child | 🟡 Partial | On demand (parent asks), not monthly. Demo replies only. |
