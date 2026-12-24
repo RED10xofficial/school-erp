@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 41 |
-| 🟡 Partial | 40 |
-| 🔄 In progress | 7 |
+| ✅ Done | 43 |
+| 🟡 Partial | 41 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 134 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 39% of catalogue items are fully or partly built (41 done + 40 partial + 7 in progress + 5 on hold).
+About 39% of catalogue items are fully or partly built (43 done + 41 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are built and await demo approval. Documents, health, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. Documents, health, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -75,7 +75,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F33 | Daily homework | ✅ Done | Built 2026-12-23: teachers post homework with a due date for the classes and subjects they teach; parents mark it seen or done; teachers see the counts. No attachments or alerts. Demo approved 2026-12-23. |
 | F34 | Class timetable | ✅ Done | Built 2026-12-23: the office sets days, periods and each class's week, with a warning when a teacher is in two classes at once; parents and teachers see the week in the app. Holidays not taken into account. Demo approved 2026-12-23. |
 | F35 | Parent–teacher meetings | ✅ Done | Built 2026-12-24: the office sets the date, times and classes; parents book a time with each teacher; teachers record who came and write a note for the family. No alerts, video calls or waiting queue. Demo approved 2026-12-24. |
-| F36 | Late arrival, early pickup and low attendance | 🔄 In progress | Built 2026-12-24: late arrivals with the time, early pickup requests approved by the office, and a warning below a percentage the office sets. Phone alerts use a stand-in sender. Awaiting demo approval. |
+| F36 | Late arrival, early pickup and low attendance | ✅ Done | Built 2026-12-24: late arrivals with the time, early pickup requests approved by the office, and a warning below a percentage the office sets. Phone alerts use a stand-in sender. Demo approved 2026-12-24. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -248,10 +248,10 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 9.1 | F6 | Daily attendance by class teacher | ✅ Done | Tap list; corrections logged. |
 | 9.2 | — | Period-wise attendance | ⬜ Not started |  |
 | 9.3 | F6 | Automatic "absent today" alert | 🟡 Partial | Alert built with F32 (once per absence, plus corrections), but only a stand-in sender: nothing reaches a real phone until push credentials exist. No SMS. |
-| 9.4 | F36 | Late-arrival marking and alert | 🔄 In progress | Built 2026-12-24: the class teacher or office marks late with the time; parents see it in the app. The alert has only a stand-in sender, so nothing reaches a real phone yet. Awaiting demo approval. |
+| 9.4 | F36 | Late-arrival marking and alert | 🟡 Partial | Built 2026-12-24: the class teacher or office marks late with the time; parents see it in the app. The alert has only a stand-in sender, so nothing reaches a real phone yet. Demo approved 2026-12-24. |
 | 9.5 | F19 | Monthly percentage and calendar view | ✅ Done | Present / leave / absent / not marked. |
-| 9.6 | F36 | Low-attendance warning | 🔄 In progress | Built 2026-12-24: the office sets the percentage; children below it are shown to the office, the class teacher and their parents. No phone alert. Awaiting demo approval. |
-| 9.7 | F36 | Early pickup / gate pass | 🔄 In progress | Built 2026-12-24: guardians allowed to collect ask in the app; the office approves and records when the child leaves; the class teacher sees it. No printed pass or code. Awaiting demo approval. |
+| 9.6 | F36 | Low-attendance warning | ✅ Done | Built 2026-12-24: the office sets the percentage; children below it are shown to the office, the class teacher and their parents. No phone alert. Demo approved 2026-12-24. |
+| 9.7 | F36 | Early pickup / gate pass | ✅ Done | Built 2026-12-24: guardians allowed to collect ask in the app; the office approves and records when the child leaves; the class teacher sees it. No printed pass or code. Demo approved 2026-12-24. |
 | 9.8 | — | Staff attendance | ⬜ Not started |  |
 | 10.1 | F11 | Parent applies (dates, half/full day, reason, medical cert) | 🟡 Partial | Single/multi-day and future leave with reason. No half-day, no certificate upload. |
 | 10.2 | F11 | Class teacher approves/rejects/asks for details | ✅ Done | Approve/reject; no "ask for details" state. |
