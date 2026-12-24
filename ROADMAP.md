@@ -45,6 +45,7 @@
 - [x] **F35** Parent–teacher meetings (catalogue 8.1, 8.2, 8.5, 8.6) — demo approved 2026-12-24; no alerts, video calls or waiting queue yet
 - [x] **F36** Late arrival, early pickup and low attendance (catalogue 9.4, 9.6, 9.7) — demo approved 2026-12-24; alerts do not reach real phones yet
 - [x] **F37** Exam timetable and report cards (catalogue 12.9, timetable part of 6.4 and 12.11) — demo approved 2026-12-24; simple layout, no seating plans or alerts yet
+- [x] **F38** Announcement readers, confirmation, sending later and pinning (catalogue 4.3, 4.4, 4.5, 4.9) — demo approved 2026-12-24; no phone alerts yet
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -52,10 +53,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F38** Announcement readers, confirmation, sending later and pinning — built 2026-12-24; waiting for demo approval, not committed.
 
 ## Out of scope
 
