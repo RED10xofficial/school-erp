@@ -69,9 +69,12 @@ export function usePushRegistration() {
   }, [available, permission]);
 }
 
-const SCREENS: AlertKind[] = ['attendance', 'bus', 'requests', 'health'];
+type AlertScreen = AlertKind | 'certificates';
+const SCREENS: AlertScreen[] = ['attendance', 'bus', 'requests', 'health', 'certificates'];
+/** These pages show every child of the parent, also one who cannot be selected. */
+const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates'];
 
-type TappedAlert = { screen: AlertKind | null; clear: () => void };
+type TappedAlert = { screen: AlertScreen | null; clear: () => void };
 
 export const TappedAlertContext = createContext<TappedAlert>({ screen: null, clear: () => {} });
 
@@ -81,7 +84,7 @@ export const TappedAlertContext = createContext<TappedAlert>({ screen: null, cle
  */
 export function usePushTaps(): TappedAlert {
   const [data, setData] = useState<Record<string, unknown> | null>(null);
-  const [screen, setScreen] = useState<AlertKind | null>(null);
+  const [screen, setScreen] = useState<AlertScreen | null>(null);
   const active = useActiveChild();
   const childId = active.status === 'ready' ? active.child.student_id : null;
 
@@ -89,7 +92,7 @@ export function usePushTaps(): TappedAlert {
     const target = SCREENS.find((s) => s === alert.screen);
     if (!target) return;
     const studentId = alert.student_id;
-    if (target !== 'requests' && typeof studentId === 'string' && studentId !== childId) {
+    if (!WITHOUT_CHILD.includes(target) && typeof studentId === 'string' && studentId !== childId) {
       const page = await callAuthed<LinkedChildrenPage>(listChildrenMobile);
       const child = page.items.find((item) => item.student_id === studentId);
       // Not one of this account's children (any more): opening another child's page would mislead.

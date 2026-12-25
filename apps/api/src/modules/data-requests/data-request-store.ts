@@ -85,6 +85,13 @@ export async function ownLink(kv: KVNamespace, contactId: string, studentId: str
   return links.find((l) => l.linked_contact_id === contactId && l.status !== 'revoked' && !l.is_restricted) ?? null;
 }
 
+/** Every child a guardian may still ask about, children who left included. */
+export async function childrenOfContact(kv: KVNamespace, contactId: string) {
+  const students = await listAllStudents(kv);
+  const links = await Promise.all(students.map((s) => ownLink(kv, contactId, s.id)));
+  return students.flatMap((student, i) => (links[i] ? [{ student, link: links[i] }] : []));
+}
+
 async function toParentRow(kv: KVNamespace, row: DataRequest) {
   return {
     id: row.id,
@@ -107,15 +114,13 @@ async function toParentRow(kv: KVNamespace, row: DataRequest) {
 export async function parentRequestsView(kv: KVNamespace, userId: string) {
   const contact = await findLinkedContactByUserId(kv, userId);
   if (!contact) return { children: [], data: [] };
-  const [students, requests] = await Promise.all([listAllStudents(kv), loadRequests(kv, contactKey(contact.id))]);
-  const children = await Promise.all(
-    students.map(async (s) => {
-      const link = await ownLink(kv, contact.id, s.id);
-      return link ? { student_id: s.id, name: s.name, can_erase: link.is_primary_guardian } : null;
-    }),
-  );
+  const [own, requests] = await Promise.all([childrenOfContact(kv, contact.id), loadRequests(kv, contactKey(contact.id))]);
   return {
-    children: children.filter((c) => c != null),
+    children: own.map(({ student, link }) => ({
+      student_id: student.id,
+      name: student.name,
+      can_erase: link.is_primary_guardian,
+    })),
     data: await Promise.all(requests.map((row) => toParentRow(kv, row))),
   };
 }

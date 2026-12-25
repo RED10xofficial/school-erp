@@ -3,7 +3,7 @@
  * which the office can stop it and the parent can cancel, then runs with the nightly job.
  *
  * Kept, because the school has to be able to show them: the register entry (name, admission number,
- * class, admission date), attendance, marks, report cards, fees, consent history, the data requests themselves,
+ * class, admission date), attendance, marks, report cards, issued certificates, fees, consent history, the data requests themselves,
  * and the names of the guardians.
  */
 import type { Env } from '../../env';
@@ -16,6 +16,7 @@ import { eraseStudentFromGroups } from '../announcements/custom-group-store';
 import { eraseStudentNotifications } from '../attendance/attendance-store';
 import { appendAuditEvent } from '../auth/audit-store';
 import { countStudentBusRecords, eraseStudentBus } from '../bus/bus-store';
+import { eraseStudentCertificates } from '../certificates/certificate-store';
 import { eraseStudentHealth } from '../child-health/views';
 import { countStudentMessages, eraseStudentChats } from '../chat/chat-store';
 import { endAllConsents } from '../consent/consent-store';
@@ -152,6 +153,7 @@ const STEPS: Step[] = [
   ['meetings', eraseStudentMeetings],
   ['pickups', eraseStudentPickups],
   ['health', eraseStudentHealth],
+  ['certificates', eraseStudentCertificates],
   ['messages', eraseStudentChats],
   ['guardians', eraseGuardians],
 ];

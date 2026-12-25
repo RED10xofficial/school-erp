@@ -10,6 +10,7 @@ import {
   ClipboardList,
   DoorOpen,
   TriangleAlert,
+  FileBadge,
   FileSpreadsheet,
   FileUp,
   GraduationCap,
@@ -55,6 +56,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     items: [
       { to: '/admin/students', key: 'roster.nav.students', icon: GraduationCap },
       { to: '/admin/contacts', key: 'roster.nav.contacts', icon: Users },
+      { to: '/admin/certificates', key: 'roster.nav.certificates', icon: FileBadge },
       { to: '/admin/import', key: 'roster.nav.import', icon: FileUp },
       { to: '/admin/privacy', key: 'roster.nav.privacy', icon: ShieldCheck },
     ],

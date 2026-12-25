@@ -79,6 +79,9 @@ async function inChunks<A, B>(items: A[], run: (item: A) => Promise<B>): Promise
 
 // --- Settings ---
 
+/** The school's name and address, printed on report cards and certificates. */
+export const schoolHeader = (kv: KVNamespace) => readSettings(kv);
+
 const readSettings = async (kv: KVNamespace) =>
   (await getJson<ReportSettings>(kv, SETTINGS)) ?? { school_name: '', address: '', principal_user_id: null };
 

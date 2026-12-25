@@ -228,7 +228,8 @@ export const rosterApi = {
       body: JSON.stringify({ password }),
     }),
 
-  listStudents: () => request<{ items: StudentAdmin[] }>('/v1/admin/roster/students'),
+  listStudents: ({ left = false } = {}) =>
+    request<{ items: StudentAdmin[] }>(`/v1/admin/roster/students${left ? '?left=1' : ''}`),
   getStudentProfile: (studentId: string) =>
     request<AdminStudentProfile>(`/v1/admin/roster/students/${studentId}/profile`),
   createStudent: (body: {

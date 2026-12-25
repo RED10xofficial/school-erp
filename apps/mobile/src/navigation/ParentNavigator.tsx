@@ -4,6 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { invalidateParentData } from '../api/query-client';
 import { ActiveChildProvider, useActiveChild, useSelectedChild } from '../providers/ActiveChildProvider';
 import { useCurrentUser, useSession } from '../providers/SessionProvider';
+import { CertificateFormScreen } from '../features/certificates/CertificateFormScreen';
+import { CertificatesScreen } from '../features/certificates/CertificatesScreen';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { ChildPickerSheet } from '../features/children/ChildPickerSheet';
 import { ReportCardScreen } from '../features/exams/ReportCardScreen';
@@ -75,6 +77,8 @@ function ParentStack() {
       {/* Open without a selected child: a paused child cannot be selected. */}
       <Stack.Screen name="DataRequests" component={DataRequestsRoute} />
       <Stack.Screen name="DataRequestNew" component={DataRequestNewRoute} />
+      <Stack.Screen name="Certificates" component={CertificatesRoute} />
+      <Stack.Screen name="CertificateNew" component={CertificateNewRoute} />
     </Stack.Navigator>
   );
 }
@@ -99,6 +103,7 @@ function ChildSelectRoute({ navigation }: ParentStackScreenProps<'ChildSelect'>)
       searchEnabled={searchEnabled}
       onSelected={applyChild}
       onOpenDataRequests={() => navigation.navigate('DataRequests')}
+      onOpenCertificates={() => navigation.navigate('Certificates')}
       onLogout={() => void signOut()}
     />
   );
@@ -116,6 +121,7 @@ function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
     const timer = setTimeout(() => {
       clear();
       if (screen === 'requests') navigation.navigate('DataRequests');
+      else if (screen === 'certificates') navigation.navigate('Certificates');
       else navigation.popTo('Tabs', { screen: TAB_OF_ALERT[screen] });
     }, 0);
     return () => clearTimeout(timer);
@@ -162,6 +168,14 @@ function DataRequestsRoute({ navigation }: ParentStackScreenProps<'DataRequests'
 
 function DataRequestNewRoute({ navigation }: ParentStackScreenProps<'DataRequestNew'>) {
   return <DataRequestFormScreen onBack={navigation.goBack} onSent={() => navigation.popTo('DataRequests')} />;
+}
+
+function CertificatesRoute({ navigation }: ParentStackScreenProps<'Certificates'>) {
+  return <CertificatesScreen onBack={navigation.goBack} onNew={() => navigation.navigate('CertificateNew')} />;
+}
+
+function CertificateNewRoute({ navigation }: ParentStackScreenProps<'CertificateNew'>) {
+  return <CertificateFormScreen onBack={navigation.goBack} onSent={() => navigation.popTo('Certificates')} />;
 }
 
 function LeaveApplyRoute({ navigation, route }: ParentStackScreenProps<'LeaveApply'>) {

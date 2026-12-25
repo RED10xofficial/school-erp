@@ -6,11 +6,11 @@ import { createDataRequestMobile, type DataRequestType } from '../../api/data-re
 import { ApiError, callAuthed } from '../../api/http';
 import { useActiveChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
-import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
+import { ChoiceRow } from '../../ui/form/ChoiceRow';
 import { TextField } from '../../ui/form/TextField';
 import { GlassButton } from '../../ui/glass/GlassButton';
-import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { AsyncState } from '../../ui/layout/AsyncState';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
@@ -20,28 +20,6 @@ import { reloadDataRequests, useDataRequests } from './useDataRequests';
 
 const TYPES: DataRequestType[] = ['correction', 'erasure', 'complaint'];
 const KNOWN_ERRORS = ['ALREADY_OPEN', 'TOO_MANY_OPEN'];
-
-type ChoiceProps = { label: string; hint?: string; selected: boolean; onPress: () => void };
-
-function Choice({ label, hint, selected, onPress }: ChoiceProps) {
-  const styles = useStyles();
-  return (
-    <GlassPressable
-      haptic="selection"
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      accessibilityLabel={hint ? `${label}. ${hint}` : label}
-      style={[styles.choice, selected && styles.choiceSelected]}
-    >
-      <View style={[styles.radio, selected && styles.radioSelected]} />
-      <View style={styles.choiceText}>
-        <Text style={styles.label}>{label}</Text>
-        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
-      </View>
-    </GlassPressable>
-  );
-}
 
 /** F30 — ask the school to correct or erase data, or raise a complaint. */
 export function DataRequestFormScreen({ onBack, onSent }: { onBack: () => void; onSent: () => void }) {
@@ -103,7 +81,7 @@ export function DataRequestFormScreen({ onBack, onSent }: { onBack: () => void; 
           {children.length > 1 ? (
             <Section title={t('parent.dataRequests.child')}>
               {children.map((c) => (
-                <Choice
+                <ChoiceRow
                   key={c.student_id}
                   label={c.name}
                   selected={c.student_id === child?.student_id}
@@ -114,7 +92,7 @@ export function DataRequestFormScreen({ onBack, onSent }: { onBack: () => void; 
           ) : null}
           <Section title={t('parent.dataRequests.what')}>
             {types.map((value) => (
-              <Choice
+              <ChoiceRow
                 key={value}
                 label={t(`parent.dataRequests.type.${value}`)}
                 hint={t(`parent.dataRequests.typeHint.${value}`)}
@@ -148,24 +126,7 @@ export function DataRequestFormScreen({ onBack, onSent }: { onBack: () => void; 
   );
 }
 
-const useStyles = createThemedStyles(({ colors, glass }) => ({
+const useStyles = createThemedStyles(({ colors }) => ({
   stack: { gap: spacing.lg },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: touch.comfort,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderCurve: 'continuous',
-    borderWidth: 1,
-    borderColor: colors.fieldBorder,
-    backgroundColor: glass.fieldFill,
-  },
-  choiceSelected: { borderColor: colors.primaryAccent, backgroundColor: glass.fieldFillFocused },
-  choiceText: { flex: 1, gap: 2 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.textTertiary },
-  radioSelected: { borderWidth: 6, borderColor: colors.primaryAccent },
-  label: { fontSize: typeScale.body, fontFamily: fonts.semibold, color: colors.text },
   hint: { fontSize: typeScale.link, lineHeight: 20, fontFamily: fonts.regular, color: colors.textMuted },
 }));

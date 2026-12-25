@@ -11,7 +11,7 @@ import { listActiveEnrolments, type BusRoute } from '../bus/bus-store';
 import { todayIst } from '../fees/fees-store';
 import { getLinkedContact, getStudent, linksForStudent } from '../roster/roster-store';
 import { getPushUser, type AlertKind, type PushLanguage } from './device-store';
-import { pushSender, type PushMessage } from './sender';
+import { pushSender, type AlertScreen, type PushMessage } from './sender';
 
 const TEXTS = {
   absent: {
@@ -60,7 +60,13 @@ const TEXTS = {
     en: ['Data request', 'The school has updated your data request. Open the app to read it.'],
     ml: ['വിവരങ്ങളെക്കുറിച്ചുള്ള അപേക്ഷ', 'നിങ്ങളുടെ അപേക്ഷയിൽ സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
-} satisfies Record<string, { kind: AlertKind } & Record<PushLanguage, [title: string, body: string]>>;
+  certificate: {
+    kind: 'requests',
+    screen: 'certificates',
+    en: ['School office', 'The school has news about a certificate. Open the app to read it.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'ഒരു സർട്ടിഫിക്കറ്റിനെക്കുറിച്ച് സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
+} satisfies Record<string, { kind: AlertKind; /** The page to open, when it is not named like the kind. */ screen?: AlertScreen } & Record<PushLanguage, [title: string, body: string]>>;
 
 type Alert = keyof typeof TEXTS;
 
@@ -92,7 +98,7 @@ async function messagesFor(kv: KVNamespace, userId: string, studentId: string, a
   return live.flatMap((d) => {
     if (!d) return [];
     const [title, body] = text[d.language];
-    return [{ to: d.token, title, body, data: { screen: text.kind, student_id: studentId } }];
+    return [{ to: d.token, title, body, data: { screen: 'screen' in text ? text.screen : text.kind, student_id: studentId } }];
   });
 }
 
@@ -193,6 +199,17 @@ export async function notifyDataRequest(
   request: { student_id: string; linked_contact_id: string },
 ): Promise<void> {
   await sendAlert(env, 'request_updated', [request.student_id], { onlyContactId: request.linked_contact_id });
+}
+
+/**
+ * Only the guardian who asked (F42). A family whose child has left gets no alerts and reads the
+ * answer in the app.
+ */
+export async function notifyCertificate(
+  env: Env,
+  row: { student_id: string; contact_id: string | null },
+): Promise<void> {
+  if (row.contact_id) await sendAlert(env, 'certificate', [row.student_id], { onlyContactId: row.contact_id });
 }
 
 /** Sends after the reply has gone out. A failed alert never fails the office's or teacher's action. */

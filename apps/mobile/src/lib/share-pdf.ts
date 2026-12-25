@@ -17,14 +17,14 @@ export function pdfName(parts: string[]): string {
 }
 
 /** Turns the page into a PDF and lets the parent open, save or send it. */
-export async function shareReportCard(html: string, nameParts: string[]): Promise<void> {
+export async function sharePdf(html: string, nameParts: string[]): Promise<void> {
   const { uri } = await printToFileAsync({
     html,
     ...PAGE,
     margins: { top: MARGIN, right: MARGIN, bottom: MARGIN, left: MARGIN },
   });
-  // One folder, emptied each time, so old cards do not pile up on the phone.
-  const folder = new Directory(Paths.cache, 'report-cards');
+  // One folder, emptied each time, so old files do not pile up on the phone.
+  const folder = new Directory(Paths.cache, 'shared-pdfs');
   if (folder.exists) folder.delete();
   folder.create();
   const pdf = new File(folder, pdfName(nameParts));

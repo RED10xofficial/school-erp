@@ -45,6 +45,8 @@ export type ParentStackParamList = {
   MyData: undefined;
   DataRequests: undefined;
   DataRequestNew: undefined;
+  Certificates: undefined;
+  CertificateNew: undefined;
   Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   Pickup: undefined;

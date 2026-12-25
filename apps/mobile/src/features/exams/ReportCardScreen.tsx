@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getReportCardPageMobile, type ReportCard } from '../../api/exams';
 import { callAuthed } from '../../api/http';
+import { sharePdf } from '../../lib/share-pdf';
 import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { type as typeScale } from '../../theme/tokens';
@@ -15,7 +16,6 @@ import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { Section } from '../../ui/layout/Section';
-import { shareReportCard } from './report-card-pdf';
 
 /** F37 — one approved report card, and its PDF. */
 export function ReportCardScreen({ card, onBack }: { card: ReportCard; onBack: () => void }) {
@@ -33,7 +33,7 @@ export function ReportCardScreen({ card, onBack }: { card: ReportCard; onBack: (
       const { html } = await callAuthed<{ html: string }>((token) =>
         getReportCardPageMobile(token, card.exam_id, card.division_id, i18n.language),
       );
-      await shareReportCard(html, [child.display_name, card.exam_name]);
+      await sharePdf(html, [child.display_name, card.exam_name]);
     } catch {
       setFailed(true);
     }

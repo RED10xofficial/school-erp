@@ -3,7 +3,7 @@ import { formatInr } from '../lib/fees-api';
 import type { ErasurePreview } from '../lib/privacy-api';
 
 const DELETES = ['messages', 'leave', 'bus', 'services', 'announcements'] as const;
-const KEEPS = ['register', 'attendance', 'marks', 'fees', 'consents', 'requests'] as const;
+const KEEPS = ['register', 'attendance', 'marks', 'fees', 'certificates', 'consents', 'requests'] as const;
 
 /** F31 — what an erasure deletes and keeps, shown before the office decides. */
 export function ErasurePreviewSection({ preview }: { preview: ErasurePreview }) {

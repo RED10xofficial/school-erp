@@ -50,9 +50,9 @@ const LABELS = {
 };
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const esc = (text: string) => text.replace(/[&<>"']/g, (c) => ENTITIES[c]!);
+export const esc = (text: string) => text.replace(/[&<>"']/g, (c) => ENTITIES[c]!);
 
-function dateLabel(iso: string, language: PrintLanguage): string {
+export function dateLabel(iso: string, language: PrintLanguage): string {
   return new Date(iso).toLocaleDateString(language === 'ml' ? 'ml-IN' : 'en-IN', {
     day: 'numeric',
     month: 'long',
@@ -61,7 +61,7 @@ function dateLabel(iso: string, language: PrintLanguage): string {
   });
 }
 
-const STYLE = `
+export const PRINT_STYLE = `
 @page { size: A4; margin: 16mm; }
 * { box-sizing: border-box; }
 body { margin: 0; color: #111; font: 12pt/1.45 -apple-system, "Noto Sans", "Noto Sans Malayalam", "Malayalam Sangam MN", Roboto, "Segoe UI", sans-serif; }
@@ -135,7 +135,7 @@ export function reportCardsHtml(cards: PrintableCard[], settings: ReportSettings
   const title = [LABELS[language].title, cards.length === 1 ? first.student_name : first.class_label, first.exam_name].join(' - ');
   return `<!DOCTYPE html>
 <html lang="${language}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${STYLE}</style></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${PRINT_STYLE}</style></head>
 <body>
 ${cards.map((card) => cardHtml(card, settings, language)).join('\n')}
 </body>

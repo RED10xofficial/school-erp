@@ -416,7 +416,8 @@ export async function resetLinkedContactPasswordRoute(c: Context<{ Bindings: Env
 }
 
 export async function listStudentsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  return c.json({ items: await listStudents(c.env.KV) });
+  // `left=1`: also children who have left, for certificates (F42).
+  return c.json({ items: await listStudents(c.env.KV, { includeLeft: c.req.query('left') === '1' }) });
 }
 
 export async function createStudentRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

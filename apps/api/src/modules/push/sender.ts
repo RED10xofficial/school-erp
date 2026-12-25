@@ -1,5 +1,8 @@
 import type { Env } from '../../env';
 
+/** The page of the app a tapped alert opens. */
+export type AlertScreen = 'attendance' | 'bus' | 'requests' | 'health' | 'certificates';
+
 /**
  * F32 — push sender seam.
  *
@@ -16,7 +19,7 @@ export type PushMessage = {
   title: string;
   body: string;
   /** Read by the app when the alert is tapped. Ids only, never names. */
-  data: { screen: 'attendance' | 'bus' | 'requests' | 'health'; student_id: string };
+  data: { screen: AlertScreen; student_id: string };
 };
 
 export type PushSender = { name: 'stand-in'; send(messages: PushMessage[]): Promise<void> };

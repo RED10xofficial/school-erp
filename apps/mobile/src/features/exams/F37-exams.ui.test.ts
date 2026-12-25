@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import en from '../../../../../packages/i18n/src/locales/en/common.json';
 import ml from '../../../../../packages/i18n/src/locales/ml/common.json';
-import { pdfName } from './report-card-pdf';
+import { pdfName } from '../../lib/share-pdf';
 
 vi.mock('expo-file-system', () => ({}));
 vi.mock('expo-print', () => ({}));

@@ -37,6 +37,7 @@ type ParentSwitchScreenProps = {
   embedded?: boolean;
   /** Shown when no child can be selected, so a paused family is not stuck here (F30). */
   onOpenDataRequests?: () => void;
+  onOpenCertificates?: () => void;
   onLogout?: () => void;
 };
 
@@ -47,6 +48,7 @@ export function ParentSwitchScreen({
   onSelected,
   embedded = false,
   onOpenDataRequests,
+  onOpenCertificates,
   onLogout,
 }: ParentSwitchScreenProps) {
   const { t } = useTranslation();
@@ -235,6 +237,9 @@ export function ParentSwitchScreen({
         <LiquidGlassSplashBase lift="form">
           <ClassSyncMark name={t('app.name')} />
           <Text style={styles.emptyTitle}>{t('parent.switch.emptyFrozen')}</Text>
+          {onOpenCertificates ? (
+            <GlassButton onPress={onOpenCertificates}>{t('parent.certificates.title')}</GlassButton>
+          ) : null}
           {onOpenDataRequests ? (
             <GlassButton onPress={onOpenDataRequests}>{t('parent.dataRequests.title')}</GlassButton>
           ) : null}
