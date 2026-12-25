@@ -375,4 +375,162 @@ describe('F9 Marks & reports publish', () => {
     const res = await upsertDraft(otherAuth, env, fx.assignmentId, fx.studentId, 50);
     expect(res.status).toBe(403);
   });
+
+  type Entries = {
+    subject_name: string;
+    entries: Array<{
+      student_id: string;
+      student_display_name: string;
+      score: number | null;
+      feedback: string | null;
+      status: string;
+      updated_at: string | null;
+    }>;
+  };
+
+  function getEntries(auth: Record<string, string>, assignmentId: string, query = '') {
+    return app.request(
+      `/v1/teacher/marks/assignments/${assignmentId}/entries${query}`,
+      { headers: auth },
+      env,
+    );
+  }
+
+  function getOverview(auth: Record<string, string>) {
+    return app.request('/v1/teacher/marks/class-overview', { headers: auth }, env);
+  }
+
+  async function adminPost(fx: MarksFixture, path: string, body: unknown) {
+    const res = await app.request(
+      path,
+      { method: 'POST', headers: jsonHeaders(fx.admin), body: JSON.stringify(body) },
+      env,
+    );
+    expect(res.status).toBe(201);
+    return (await res.json()) as { id: string; email: string };
+  }
+
+  async function addTeacher(fx: MarksFixture, tag: string) {
+    const teacher = await adminPost(fx, '/v1/admin/roster/teachers', {
+      email: `${tag}@classsync.school`,
+      display_name: tag,
+      password: PASSWORD,
+    });
+    const auth = await loginMobile(env, teacher.email);
+    await app.request(
+      '/v1/mode',
+      { method: 'POST', headers: jsonHeaders(auth), body: JSON.stringify({ mode: 'Teacher' }) },
+      env,
+    );
+    return { id: teacher.id, auth };
+  }
+
+  async function placeOf(fx: MarksFixture) {
+    const res = await getEntries(fx.teacherAuth, fx.assignmentId);
+    const { class_id, division_id } = (await res.json()) as { class_id: string; division_id: string };
+    return { class_id, division_id };
+  }
+
+  it('roster: the assignment teacher sees every child, saved or not', async () => {
+    const fx = await seedMarksFixture(env, 'roster-ok');
+    const before = (await (await getEntries(fx.teacherAuth, fx.assignmentId)).json()) as Entries;
+    expect(before.subject_name).toBe('Subject roster-ok');
+    expect(before.entries).toEqual([
+      expect.objectContaining({
+        student_id: fx.studentId,
+        student_display_name: 'Student roster-ok',
+        score: null,
+        status: 'draft',
+        updated_at: null,
+      }),
+    ]);
+
+    await upsertDraft(fx.teacherAuth, env, fx.assignmentId, fx.studentId, 64);
+    const res = await getEntries(fx.teacherAuth, fx.assignmentId);
+    expect(res.status).toBe(200);
+    const after = (await res.json()) as Entries;
+    expect(after.entries[0]).toMatchObject({ score: 64, feedback: 'Good progress', status: 'draft' });
+    expect(after.entries[0]!.updated_at).toEqual(expect.any(String));
+  });
+
+  it('roster: marks of an exam, ad-hoc marks and marks without a choice stay apart', async () => {
+    const fx = await seedMarksFixture(env, 'roster-scope');
+    const exam = await adminPost(fx, '/v1/admin/defined-exams', { name: 'Term 1' });
+    for (const [defined_exam_id, score] of [
+      [exam.id, 71],
+      [null, 42],
+    ] as const) {
+      const put = await app.request(
+        `/v1/teacher/marks/assignments/${fx.assignmentId}/entries/${fx.studentId}`,
+        {
+          method: 'PUT',
+          headers: jsonHeaders(fx.teacherAuth),
+          body: JSON.stringify({ score, defined_exam_id }),
+        },
+        env,
+      );
+      expect(put.status).toBe(200);
+    }
+    const score = async (query: string) =>
+      ((await (await getEntries(fx.teacherAuth, fx.assignmentId, query)).json()) as Entries).entries[0]!.score;
+    expect(await score(`?defined_exam_id=${exam.id}`)).toBe(71);
+    expect(await score('?defined_exam_id=adhoc')).toBe(42);
+    expect(await score('')).toBeNull();
+    expect((await getEntries(fx.teacherAuth, fx.assignmentId, '?defined_exam_id=nope')).status).toBe(404);
+  });
+
+  it('roster: refused to anyone but the teacher of the assignment', async () => {
+    const fx = await seedMarksFixture(env, 'roster-no');
+    const { class_id, division_id } = await placeOf(fx);
+    // Not even the class teacher of the same class.
+    const other = await addTeacher(fx, 'roster-other');
+    await adminPost(fx, '/v1/admin/roster/class-teachers', { teacher_id: other.id, class_id, division_id });
+
+    expect((await getEntries({}, fx.assignmentId)).status).toBe(401);
+    expect((await getEntries(fx.parentAuth, fx.assignmentId)).status).toBe(403);
+    expect((await getEntries(other.auth, fx.assignmentId)).status).toBe(403);
+    expect((await getEntries(fx.teacherAuth, 'ta_missing')).status).toBe(404);
+  });
+
+  it('F9-AC4: class teacher reads all subjects of the own class only', async () => {
+    const fx = await seedMarksFixture(env, 'overview-ok');
+    const elsewhere = await seedMarksFixture(env, 'overview-elsewhere');
+    await upsertDraft(elsewhere.teacherAuth, env, elsewhere.assignmentId, elsewhere.studentId, 11);
+    const { class_id, division_id } = await placeOf(fx);
+    const lead = await addTeacher(fx, 'overview-lead');
+    await adminPost(fx, '/v1/admin/roster/class-teachers', { teacher_id: lead.id, class_id, division_id });
+
+    const child = { student_id: fx.studentId, display_name: 'Student overview-ok' };
+    const empty = await getOverview(lead.auth);
+    expect(empty.status).toBe(200);
+    expect(await empty.json()).toEqual({
+      class_id,
+      division_id,
+      subjects: [{ subject_id: fx.subjectId, subject_name: 'Subject overview-ok' }],
+      students: [{ ...child, cells: [] }],
+    });
+
+    // Marks saved by the phone always carry an exam choice; they count too.
+    const put = await app.request(
+      `/v1/teacher/marks/assignments/${fx.assignmentId}/entries/${fx.studentId}`,
+      {
+        method: 'PUT',
+        headers: jsonHeaders(fx.teacherAuth),
+        body: JSON.stringify({ score: 77, defined_exam_id: null }),
+      },
+      env,
+    );
+    expect(put.status).toBe(200);
+    const page = (await (await getOverview(lead.auth)).json()) as { students: unknown[] };
+    expect(page.students).toEqual([
+      { ...child, cells: [{ subject_id: fx.subjectId, status: 'draft', score: 77 }] },
+    ]);
+  });
+
+  it('F9-AC4: class overview refused without a class of one’s own', async () => {
+    const fx = await seedMarksFixture(env, 'overview-no');
+    expect((await getOverview({})).status).toBe(401);
+    expect((await getOverview(fx.parentAuth)).status).toBe(403);
+    expect((await getOverview(fx.teacherAuth)).status).toBe(403);
+  });
 });
