@@ -45,7 +45,7 @@ export type CoverClass = {
   class_label: string;
   /** This teacher keeps the attendance today. */
   register: boolean;
-  students: { student_id: string; name: string; status: AttendanceStatus; late_at: string | null }[];
+  students: { student_id: string; name: string; status: AttendanceStatus; late_at: string | null; half_leave: 'morning' | 'afternoon' | null }[];
 };
 
 const LEAVE = '/v1/teacher/staff-leave';

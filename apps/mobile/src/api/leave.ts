@@ -1,6 +1,10 @@
+import type { FileRef } from './files';
 import { apiFetch } from './http';
 
 export type LeaveApplicationStatus = 'pending' | 'approved' | 'rejected';
+
+/** Half a day only for a leave of one day (F49). */
+export type DayPart = 'full' | 'morning' | 'afternoon';
 
 export type LeaveApplication = {
   id: string;
@@ -11,7 +15,12 @@ export type LeaveApplication = {
   division_name: string;
   start_date: string;
   end_date: string;
+  day_part: DayPart;
   reason: string;
+  /** Medical certificates; gone after `certificates_until`. */
+  certificates: FileRef[];
+  certificates_until: string | null;
+  can_change_certificates: boolean;
   status: LeaveApplicationStatus;
   submitted_at: string;
   admin_override?: boolean;
@@ -27,7 +36,7 @@ export async function listLinkedContactLeaveApplicationsMobile(token: string) {
 
 export async function createLinkedContactLeaveApplicationMobile(
   token: string,
-  payload: { start_date: string; end_date: string; reason: string },
+  payload: { start_date: string; end_date: string; day_part: DayPart; reason: string; files: string[] },
 ) {
   return apiFetch('/v1/linked-contact/leave-applications', {
     method: 'POST',
@@ -38,11 +47,20 @@ export async function createLinkedContactLeaveApplicationMobile(
 export async function updateLinkedContactLeaveApplicationMobile(
   token: string,
   applicationId: string,
-  payload: { start_date: string; end_date: string; reason: string },
+  payload: { start_date: string; end_date: string; day_part: DayPart; reason: string },
 ) {
   return apiFetch(
     `/v1/linked-contact/leave-applications/${encodeURIComponent(applicationId)}`,
     { method: 'PATCH', body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+/** The whole new list of certificates of a leave. */
+export async function setLeaveCertificatesMobile(token: string, applicationId: string, files: string[]) {
+  return apiFetch(
+    `/v1/linked-contact/leave-applications/${encodeURIComponent(applicationId)}/certificates`,
+    { method: 'PUT', body: JSON.stringify({ files }) },
     token,
   );
 }
@@ -58,8 +76,9 @@ export async function deleteLinkedContactLeaveApplicationMobile(
   );
 }
 
-export async function listTeacherLeaveApplicationsMobile(token: string) {
-  return apiFetch('/v1/teacher/leave-applications?status=pending', { method: 'GET' }, token);
+/** `recent`: answered, with a last day in the past 30 days or later. */
+export async function listTeacherLeaveApplicationsMobile(token: string, status: 'pending' | 'recent') {
+  return apiFetch(`/v1/teacher/leave-applications?status=${status}`, { method: 'GET' }, token);
 }
 
 export async function decideTeacherLeaveApplicationMobile(

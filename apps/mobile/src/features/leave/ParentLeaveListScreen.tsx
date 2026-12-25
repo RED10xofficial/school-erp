@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { callConsentedList } from '../../api/http';
@@ -16,7 +16,9 @@ import { getSessionToken } from '../../lib/session';
 import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import type { Tone } from '../../theme/tones';
-import { spacing } from '../../theme/tokens';
+import { spacing, type as typeScale } from '../../theme/tokens';
+import { fonts } from '../../theme/typography';
+import { FileList } from '../../ui/files/FileList';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { LeaveTabIcon } from '../../ui/icons/TabIcons';
 import { AsyncState } from '../../ui/layout/AsyncState';
@@ -26,6 +28,7 @@ import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { StatusPill } from '../../ui/layout/StatusPill';
+import { leaveDates } from './leave-dates';
 
 type LeaveList = { frozen: boolean; items: LeaveApplication[] };
 
@@ -40,10 +43,11 @@ type ParentLeaveListScreenProps = {
   onBack?: () => void;
   onApply: () => void;
   onEdit: (application: LeaveApplication) => void;
+  onCertificates: (application: LeaveApplication) => void;
 };
 
 /** The active child's leave applications; pending ones can be edited or withdrawn. */
-export function ParentLeaveListScreen({ studentId, onBack, onApply, onEdit }: ParentLeaveListScreenProps) {
+export function ParentLeaveListScreen({ studentId, onBack, onApply, onEdit, onCertificates }: ParentLeaveListScreenProps) {
   const { t, i18n } = useTranslation();
   const styles = useStyles();
   const child = useSelectedChild();
@@ -80,11 +84,6 @@ export function ParentLeaveListScreen({ studentId, onBack, onApply, onEdit }: Pa
     );
   }
 
-  const dateRange = (row: LeaveApplication) =>
-    row.start_date === row.end_date
-      ? formatDateLabel(row.start_date, i18n.language)
-      : `${formatDateLabel(row.start_date, i18n.language)} – ${formatDateLabel(row.end_date, i18n.language)}`;
-
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>
       <ScreenHeader
@@ -114,10 +113,25 @@ export function ParentLeaveListScreen({ studentId, onBack, onApply, onEdit }: Pa
           {rows.map((row) => (
             <ListRow
               key={row.id}
-              title={dateRange(row)}
+              title={leaveDates(row, t, i18n.language)}
               subtitle={row.reason}
               trailing={<StatusPill label={t(`parent.leave.status.${row.status}`)} tone={STATUS_TONE[row.status]} />}
             >
+              {row.certificates.length > 0 ? (
+                <View style={styles.certificates}>
+                  <FileList files={row.certificates} />
+                  <Text style={styles.until}>
+                    {t('leave.certificate.until', { date: formatDateLabel(row.certificates_until!, i18n.language) })}
+                  </Text>
+                </View>
+              ) : null}
+              {row.can_change_certificates ? (
+                <View style={styles.actions}>
+                  <GlassButton size="sm" variant="secondary" disabled={busyId === row.id} onPress={() => onCertificates(row)}>
+                    {t(row.certificates.length > 0 ? 'leave.certificate.change' : 'leave.certificate.add')}
+                  </GlassButton>
+                </View>
+              ) : null}
               {row.status === 'pending' ? (
                 <View style={styles.actions}>
                   <GlassButton size="sm" variant="secondary" disabled={busyId === row.id} onPress={() => onEdit(row)}>
@@ -141,6 +155,8 @@ export function ParentLeaveListScreen({ studentId, onBack, onApply, onEdit }: Pa
   );
 }
 
-const useStyles = createThemedStyles(() => ({
+const useStyles = createThemedStyles(({ colors }) => ({
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  certificates: { gap: spacing.sm, marginTop: spacing.sm },
+  until: { fontSize: typeScale.caption, fontFamily: fonts.regular, color: colors.textMuted },
 }));

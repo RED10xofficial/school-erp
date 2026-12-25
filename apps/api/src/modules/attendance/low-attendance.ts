@@ -5,7 +5,7 @@
 import { schoolYearStart } from '../../lib/school-year';
 import { todayIst } from '../fees/fees-store';
 import { getStudent, listClassesWithDivisions, listStudentsInDivision, type StudentRecord } from '../roster/roster-store';
-import { MARK_PREFIX, resolveTeacherContext, type AttendanceMarkStatus, type MarkMetadata } from './attendance-store';
+import { MARK_PREFIX, presentShare, resolveTeacherContext, type AttendanceStatus, type MarkMetadata } from './attendance-store';
 
 const LIMIT_KEY = 'attendance:low-limit';
 /** One absence in the first week must not flag a child. */
@@ -13,6 +13,7 @@ export const MIN_MARKED_DAYS = 10;
 /** Classes counted together, to stay within the requests a Worker may have open. */
 const CHUNK = 5;
 
+/** Half a day of approved leave makes `present` a half (F49). */
 type Count = { present: number; marked: number };
 /** `percent` is rounded as on the parent's home, but a flagged child never shows the limit itself. */
 export type AttendanceCount = Count & { percent: number };
@@ -49,22 +50,24 @@ async function countMarks(kv: KVNamespace, divisionId: string): Promise<Map<stri
       let cursor: string | undefined;
       do {
         const page: KVNamespaceListResult<MarkMetadata> = await kv.list<MarkMetadata>({ prefix: `${base}${month}`, cursor });
-        const statuses = await Promise.all(
-          page.keys.map(async ({ name, metadata }) => {
-            if (metadata?.status) return metadata.status;
+        const days = await Promise.all(
+          page.keys.map(async ({ name, metadata }): Promise<MarkMetadata | null> => {
+            if (metadata?.status) return metadata;
             // Marks saved before F36 have no metadata.
             const raw = await kv.get(name);
-            return raw ? (JSON.parse(raw) as { status: AttendanceMarkStatus }).status : null;
+            if (!raw) return null;
+            const mark = JSON.parse(raw) as { status: AttendanceStatus; half_leave?: string };
+            return { status: mark.status, ...(mark.half_leave ? { half: true as const } : {}) };
           }),
         );
         page.keys.forEach(({ name }, i) => {
-          const status = statuses[i];
+          const day = days[i];
           const [date, studentId] = name.slice(base.length).split(':') as [string, string];
           // Approved leave is marked ahead; those days have not come yet.
-          if (!status || date > today) return;
+          if (!day || day.status === 'unmarked' || date > today) return;
           const count = counts.get(studentId) ?? { present: 0, marked: 0 };
           count.marked += 1;
-          if (status === 'present') count.present += 1;
+          count.present += presentShare(day.status, day.half);
           counts.set(studentId, count);
         });
         cursor = page.list_complete ? undefined : page.cursor;

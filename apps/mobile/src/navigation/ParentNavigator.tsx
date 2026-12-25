@@ -12,6 +12,7 @@ import { ChildPickerSheet } from '../features/children/ChildPickerSheet';
 import { ReportCardScreen } from '../features/exams/ReportCardScreen';
 import { HealthDetailsScreen } from '../features/health/HealthDetailsScreen';
 import { MedicineFormScreen } from '../features/health/MedicineFormScreen';
+import { LeaveCertificatesScreen } from '../features/leave/LeaveCertificatesScreen';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
 import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
@@ -67,6 +68,7 @@ function ParentStack() {
         <>
           <Stack.Screen name="Tabs" component={TabsRoute} />
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
+          <Stack.Screen name="LeaveCertificates" component={LeaveCertificatesRoute} />
           <Stack.Screen name="Pickup" component={PickupRoute} />
           <Stack.Screen name="PickupRequest" component={PickupRequestRoute} />
           <Stack.Screen name="HealthDetails" component={HealthDetailsRoute} />
@@ -226,6 +228,20 @@ function LeaveApplyRoute({ navigation, route }: ParentStackScreenProps<'LeaveApp
       onSaved={() => {
         invalidateParentData(child.student_id);
         navigation.navigate('Tabs', { screen: 'Leave' });
+      }}
+    />
+  );
+}
+
+function LeaveCertificatesRoute({ navigation, route }: ParentStackScreenProps<'LeaveCertificates'>) {
+  const child = useSelectedChild();
+  return (
+    <LeaveCertificatesScreen
+      application={route.params.application}
+      onBack={navigation.goBack}
+      onSaved={() => {
+        invalidateParentData(child.student_id);
+        navigation.goBack();
       }}
     />
   );

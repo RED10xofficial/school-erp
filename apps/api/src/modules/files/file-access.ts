@@ -6,6 +6,7 @@ import { listParentInbox } from '../announcements/parent-inbox';
 import { authorizeThreadRead, getChatMessage, getChatThread } from '../chat/chat-store';
 import { childHomework, teacherHomeworkFiles } from '../homework/homework-store';
 import { findTeacherByUserId } from '../roster/roster-store';
+import { mayOpenCertificate } from '../leave/leave-store';
 import { officeCase } from '../safety/case-store';
 import { hasOpenedChat } from '../safety/chat-access-store';
 import type { FileRecord, FileRef } from './file-store';
@@ -31,6 +32,8 @@ export async function mayOpenFile(kv: KVNamespace, who: Reader, file: FileRecord
     const thread = await getChatThread(kv, owner.thread_id);
     return !!thread && (await authorizeThreadRead(kv, { ...who, thread })).ok;
   }
+
+  if (owner.kind === 'leave') return mayOpenCertificate(kv, who, owner.id, file.id);
 
   if (who.isAdmin) {
     if (owner.kind === 'office_announcement' && has(await getAdminAnnouncement(kv, owner.id))) return true;

@@ -341,7 +341,7 @@ describe('F40 staff leave and substitutes', () => {
     const open = await klass(dev);
     expect(open.status).toBe(200);
     expect(open.body).toMatchObject({ register: false, students: [{ student_id: fx.studentId, status: 'unmarked' }] });
-    expect(Object.keys(open.body.students[0]).sort()).toEqual(['late_at', 'name', 'status', 'student_id']);
+    expect(Object.keys(open.body.students[0]).sort()).toEqual(['half_leave', 'late_at', 'name', 'status', 'student_id']);
     expect((await klass(biju)).status).toBe(403);
     expect((await klass(dev, otherDivision)).status).toBe(403);
     // Seeing the class does not include its attendance, chats or health details.

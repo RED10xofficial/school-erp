@@ -640,6 +640,26 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F49
+    name: Half-day leave and private medical certificates
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — a parent can ask for leave for a morning or an afternoon (one day only), and add up to five photos or PDFs as medical certificates, also after the leave is approved."
+      - "An approved half day is noted on that day in the register, the parent's calendar and home, the substitute's class list and the office page. The teacher still marks the child as usual. A present day with half a day of leave counts as half in every attendance percentage; both halves make a full day of leave."
+      - "Certificates open only for the child's guardians, the class teacher and the office. Subject teachers and substitutes cannot open them. Every opening by the school is written to the audit log."
+      - "Each certificate is deleted by the nightly job 30 days after the leave ends, or 30 days after it was added if that is later; at once when it is removed, the application is withdrawn or the child is erased. The leave record itself keeps no file name."
+      - "The class teacher has an 'Answered' list, so certificates added after approval are found. Leave dates must be real and within a year."
+      - "The privacy notice names medical certificates (version 10), so guardians are asked to agree again. The wording and the 30 days need the lawyer's check."
+      - "API tests (15) and one mobile test file. Tried in the iOS simulator as parent and class teacher, in English and Malayalam, and in the browser as the office. Not tried: Android, a real phone, Cloudflare. No spec file."
+
   - id: F48
     name: One inbox and a fuller Today card
     type: product

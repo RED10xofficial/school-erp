@@ -17,14 +17,18 @@ import { coverAccess } from '../staff-leave/cover-store';
 
 export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
 export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
+export type DayHalf = 'morning' | 'afternoon';
 
 type StoredMark = {
   student_id: string;
   division_id: string;
   date: string;
-  status: AttendanceMarkStatus;
+  /** `unmarked` only with `half_leave`: approved ahead, the register has not been kept yet. */
+  status: AttendanceStatus;
   /** HH:MM in India, only with `present`: the child came late (F36). */
   late_at?: string;
+  /** Approved leave for half of the day (F49). It stays when the status is changed. */
+  half_leave?: DayHalf;
   updated_at: string;
   updated_by_user_id: string;
   changed_by: 'class_teacher' | 'substitute' | 'admin';
@@ -38,9 +42,19 @@ type DayMeta = {
 };
 
 /** Kept in the KV list, so attendance is counted without reading every mark (low-attendance.ts). */
-export type MarkMetadata = { status: AttendanceMarkStatus };
+export type MarkMetadata = { status: AttendanceStatus; half?: true };
 
-type ParentDay = { date: string; status: AttendanceStatus; late_at: string | null; label: string };
+type ParentDay = {
+  date: string;
+  status: AttendanceStatus;
+  late_at: string | null;
+  half_leave: DayHalf | null;
+  label: string;
+};
+
+/** How much of a day the child was there: half, when the other half was approved leave (F49). */
+export const presentShare = (status: AttendanceStatus, half: unknown): number =>
+  status !== 'present' ? 0 : half ? 0.5 : 1;
 
 export const MARK_PREFIX = 'attendance:mark:';
 const markKey = (divisionId: string, date: string, studentId: string) =>
@@ -68,16 +82,21 @@ export function resolveStudentStatus(
   student: StudentRecord,
   date: string,
   mark: StoredMark | null,
-): { status: AttendanceStatus; late_at: string | null; editable: boolean } {
+): { status: AttendanceStatus; late_at: string | null; half_leave: DayHalf | null; editable: boolean } {
   if (isBeforeAdmission(student, date)) {
-    return { status: 'unmarked', late_at: null, editable: false };
+    return { status: 'unmarked', late_at: null, half_leave: null, editable: false };
   }
-  if (mark) return { status: mark.status, late_at: mark.late_at ?? null, editable: true };
-  return { status: 'unmarked', late_at: null, editable: true };
+  if (!mark) return { status: 'unmarked', late_at: null, half_leave: null, editable: true };
+  return {
+    status: mark.status,
+    late_at: mark.late_at ?? null,
+    half_leave: mark.status === 'leave' ? null : (mark.half_leave ?? null),
+    editable: true,
+  };
 }
 
 async function putMark(kv: KVNamespace, mark: StoredMark): Promise<void> {
-  const metadata: MarkMetadata = { status: mark.status };
+  const metadata: MarkMetadata = { status: mark.status, ...(mark.half_leave ? { half: true } : {}) };
   await kv.put(markKey(mark.division_id, mark.date, mark.student_id), JSON.stringify(mark), { metadata });
 }
 
@@ -94,6 +113,8 @@ function lateFor(
   const time = lateAt === undefined ? previous?.late_at : lateAt;
   return time ? { late_at: time } : {};
 }
+
+const halfOf = (previous: StoredMark | null) => (previous?.half_leave ? { half_leave: previous.half_leave } : {});
 
 /** A child cannot have arrived at a time that has not come yet. */
 const isFutureLate = (date: string, lateAt: string | null | undefined) =>
@@ -116,7 +137,7 @@ export async function getTodayStatusForStudent(
   kv: KVNamespace,
   student: StudentRecord,
   date = new Date().toISOString().slice(0, 10),
-): Promise<{ status: AttendanceStatus; late_at: string | null }> {
+): Promise<{ status: AttendanceStatus; late_at: string | null; half_leave: DayHalf | null }> {
   const mark = await getMark(kv, placementOn(student, date).division_id, date, student.id);
   return resolveStudentStatus(student, date, mark);
 }
@@ -206,6 +227,7 @@ export async function getTeacherAttendanceSheet(
       display_name: student.name,
       status: resolved.status,
       late_at: resolved.late_at,
+      half_leave: resolved.half_leave,
       editable: resolved.editable,
       admission_date: admissionDate(student),
     });
@@ -259,10 +281,7 @@ export async function submitTeacherAttendanceDay(
     if (isBeforeAdmission(student, input.date)) {
       return { ok: false as const, code: 'INVALID_STUDENT' as const };
     }
-    const previous =
-      mark.late_at === undefined
-        ? await getMark(kv, ctx.classTeacher.division_id, input.date, mark.student_id)
-        : null;
+    const previous = await getMark(kv, ctx.classTeacher.division_id, input.date, mark.student_id);
     const late = lateFor(mark.status, mark.late_at, previous);
     const stored: StoredMark = {
       student_id: mark.student_id,
@@ -270,6 +289,7 @@ export async function submitTeacherAttendanceDay(
       date: input.date,
       status: mark.status,
       ...late,
+      ...halfOf(previous),
       updated_at: now,
       updated_by_user_id: userId,
       changed_by: ctx.role,
@@ -332,6 +352,7 @@ export async function patchTeacherAttendanceMark(
     date: input.date,
     status: input.status,
     ...late,
+    ...halfOf(previous),
     updated_at: now,
     updated_by_user_id: userId,
     changed_by: auth.role,
@@ -384,6 +405,7 @@ export async function getAdminAttendanceDay(kv: KVNamespace, divisionId: string,
       display_name: student.name,
       status: resolved.status,
       late_at: resolved.late_at,
+      half_leave: resolved.half_leave,
       last_changed_by: mark?.changed_by ?? null,
       editable: resolved.editable,
     });
@@ -413,6 +435,7 @@ export async function getAdminAttendanceSchoolDay(kv: KVNamespace, date: string)
       display_name: string;
       status: AttendanceStatus;
       late_at: string | null;
+      half_leave: DayHalf | null;
       last_changed_by: StoredMark['changed_by'] | null;
       editable: boolean;
     }>;
@@ -473,6 +496,7 @@ export async function adminOverrideAttendance(
     date: input.date,
     status: input.status,
     ...late,
+    ...halfOf(previous),
     updated_at: now,
     updated_by_user_id: adminUserId,
     changed_by: 'admin',
@@ -532,6 +556,7 @@ export async function listLinkedContactAttendance(
       date,
       status: resolved.status,
       late_at: resolved.late_at,
+      half_leave: resolved.half_leave,
       label: resolved.status.charAt(0).toUpperCase() + resolved.status.slice(1),
     });
   }
@@ -570,6 +595,7 @@ export async function listLinkedContactAttendanceMonth(
       date,
       status: resolved.status,
       late_at: resolved.late_at,
+      half_leave: resolved.half_leave,
       label: resolved.status.charAt(0).toUpperCase() + resolved.status.slice(1),
     });
   }
@@ -595,6 +621,7 @@ export async function getAdminStudentAttendanceHistory(
     date: string;
     status: AttendanceStatus;
     late_at: string | null;
+    half_leave: DayHalf | null;
     last_changed_by: StoredMark['changed_by'] | null;
     editable: boolean;
   }> = [];
@@ -612,6 +639,7 @@ export async function getAdminStudentAttendanceHistory(
       date,
       status: resolved.status,
       late_at: resolved.late_at,
+      half_leave: resolved.half_leave,
       last_changed_by: mark?.changed_by ?? null,
       editable: resolved.editable,
     });
@@ -673,6 +701,7 @@ export async function getAdminDivisionAttendanceRange(
     student_id: string;
     status: AttendanceStatus;
     late_at: string | null;
+    half_leave: DayHalf | null;
     last_changed_by: StoredMark['changed_by'] | null;
     editable: boolean;
   }> = [];
@@ -685,12 +714,13 @@ export async function getAdminDivisionAttendanceRange(
       if (mark) marked.add(student.id);
       const resolved = here
         ? resolveStudentStatus(student, date, mark)
-        : { status: 'unmarked' as const, late_at: null, editable: false };
+        : { status: 'unmarked' as const, late_at: null, half_leave: null, editable: false };
       cells.push({
         date,
         student_id: student.id,
         status: resolved.status,
         late_at: resolved.late_at,
+        half_leave: resolved.half_leave,
       last_changed_by: mark?.changed_by ?? null,
         editable: resolved.editable,
       });
@@ -736,6 +766,7 @@ export async function getAdminSchoolAttendanceRange(
       student_id: string;
       status: AttendanceStatus;
       late_at: string | null;
+      half_leave: DayHalf | null;
       last_changed_by: StoredMark['changed_by'] | null;
       editable: boolean;
     }>;
@@ -858,6 +889,48 @@ export async function syncLeaveApprovalToAttendance(
   }
 
   return { ok: true as const, corrections };
+}
+
+/**
+ * F49 — half a day of leave is noted on the day and leaves its status alone: the child is expected
+ * for the other half. Leave for both halves of a day is a whole day.
+ */
+export async function syncHalfLeaveToAttendance(
+  kv: KVNamespace,
+  input: {
+    student_id: string;
+    date: string;
+    half: DayHalf;
+    actor_user_id: string;
+    changed_by: 'class_teacher' | 'admin';
+    audit_action: string;
+  },
+): Promise<AttendanceCorrectionRow[]> {
+  const { student_id, date, half, actor_user_id, changed_by, audit_action } = input;
+  const student = await getStudent(kv, student_id);
+  if (!student || isBeforeAdmission(student, date)) return [];
+  const { division_id } = placementOn(student, date);
+  const previous = await getMark(kv, division_id, date, student_id);
+  if (previous?.status === 'leave') return [];
+  if (previous?.half_leave && previous.half_leave !== half) {
+    const whole = await syncLeaveApprovalToAttendance(kv, {
+      student_id, start_date: date, end_date: date, actor_user_id, changed_by, audit_action,
+    });
+    return whole.ok ? whole.corrections : [];
+  }
+  await putMark(kv, {
+    ...(previous ?? { student_id, division_id, date, status: 'unmarked' }),
+    half_leave: half,
+    updated_at: new Date().toISOString(),
+    updated_by_user_id: actor_user_id,
+    changed_by,
+  });
+  await appendAuditEvent(kv, {
+    actorUserId: actor_user_id,
+    action: audit_action,
+    meta: { student_id, date, previous_status: previous?.status ?? 'unmarked', half_leave: half },
+  });
+  return [];
 }
 
 /** F41 — approved leave is marked ahead; those days go with the child to the new class. */

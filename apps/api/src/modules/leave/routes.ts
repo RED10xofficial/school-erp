@@ -12,16 +12,24 @@ import {
 } from '../roster/roster-store';
 import {
   createLeaveApplication,
+  DAY_PARTS,
   decideLeaveApplication,
   deletePendingLeaveApplication,
   listAdminLeaveApplications,
   listLeaveApplicationsForStudent,
+  listRecentLeaveOfClass,
   listTeacherLeaveApplications,
+  setLeaveCertificates,
   updatePendingLeaveApplication,
+  type DayPart,
   type LeaveApplicationStatus,
 } from './leave-store';
 
 const FEATURE = 'leave';
+const BAD_FILES = { error: { code: 'BAD_FILES', message: 'A file cannot be used' } };
+
+const isDayPart = (value: unknown): value is DayPart | undefined =>
+  value === undefined || DAY_PARTS.includes(value as DayPart);
 
 function err(code: string, message: string) {
   return { error: { code, message } };
@@ -70,19 +78,22 @@ export async function postLinkedContactLeaveApplicationRoute(
     return c.json(err('NOT_FOUND', 'Active child not set'), 404);
   }
 
-  let body: { start_date?: string; end_date?: string; reason?: string };
+  let body: { start_date?: string; end_date?: string; reason?: string; day_part?: unknown; files?: unknown };
   try {
     body = await c.req.json();
   } catch {
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
 
+  if (!isDayPart(body.day_part)) return c.json(err('VALIDATION_ERROR', 'Invalid part of the day'), 422);
   const result = await createLeaveApplication(c.env.KV, {
     userId: c.get('userId'),
     studentId: activeStudentId,
     start_date: body.start_date?.trim() ?? '',
     end_date: body.end_date?.trim() ?? '',
     reason: body.reason ?? '',
+    day_part: body.day_part,
+    files: body.files,
   });
 
   if (!result.ok) {
@@ -98,6 +109,7 @@ export async function postLinkedContactLeaveApplicationRoute(
       return c.json(err('CONFLICT', 'Overlapping open leave application'), 409);
     }
     logFeatureError(c, FEATURE, 'create', result.code);
+    if (result.code === 'BAD_FILES') return c.json(BAD_FILES, 422);
     return c.json(err('VALIDATION_ERROR', 'Invalid leave application'), 422);
   }
 
@@ -116,13 +128,14 @@ export async function patchLinkedContactLeaveApplicationRoute(
     return c.json(err('NOT_FOUND', 'Active child not set'), 404);
   }
 
-  let body: { start_date?: string; end_date?: string; reason?: string };
+  let body: { start_date?: string; end_date?: string; reason?: string; day_part?: unknown; files?: unknown };
   try {
     body = await c.req.json();
   } catch {
     return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   }
 
+  if (!isDayPart(body.day_part)) return c.json(err('VALIDATION_ERROR', 'Invalid part of the day'), 422);
   const applicationId = pathId(c, 'applicationId');
   const result = await updatePendingLeaveApplication(c.env.KV, {
     userId: c.get('userId'),
@@ -131,6 +144,7 @@ export async function patchLinkedContactLeaveApplicationRoute(
     start_date: body.start_date?.trim() ?? '',
     end_date: body.end_date?.trim() ?? '',
     reason: body.reason ?? '',
+    day_part: body.day_part,
   });
 
   if (!result.ok) {
@@ -149,6 +163,31 @@ export async function patchLinkedContactLeaveApplicationRoute(
   }
 
   logFeatureSuccess(c, FEATURE, 'update', { application_id: applicationId });
+  return c.json(result.application);
+}
+
+/** F49 — adds or removes medical certificates, also after the leave was approved. */
+export async function putLeaveCertificatesRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const activeStudentId = c.get('session').activeStudentId ?? null;
+  if (!activeStudentId) return c.json(err('NOT_FOUND', 'Active child not set'), 404);
+  const body = (await c.req.json().catch(() => null)) as { files?: unknown } | null;
+  if (!Array.isArray(body?.files)) return c.json(err('VALIDATION_ERROR', 'files is required'), 400);
+
+  const applicationId = pathId(c, 'applicationId');
+  const result = await setLeaveCertificates(c.env.KV, {
+    userId: c.get('userId'),
+    studentId: activeStudentId,
+    applicationId,
+    files: body.files,
+  });
+  if (!result.ok) {
+    logFeatureError(c, FEATURE, 'certificates', result.code, { application_id: applicationId });
+    if (result.code === 'BAD_FILES') return c.json(BAD_FILES, 422);
+    if (result.code === 'CLOSED') return c.json(err('CONFLICT', 'Certificates can no longer be changed'), 409);
+    if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Application not found'), 404);
+    return c.json(err('FORBIDDEN', 'Not linked to this student'), 403);
+  }
+  logFeatureSuccess(c, FEATURE, 'certificates', { application_id: applicationId, files: body.files.length });
   return c.json(result.application);
 }
 
@@ -186,8 +225,11 @@ export async function deleteLinkedContactLeaveApplicationRoute(
 export async function getTeacherLeaveApplicationsRoute(
   c: Context<{ Bindings: Env; Variables: AuthVars }>,
 ) {
-  const status = parseStatus(c.req.query('status')?.trim());
-  const result = await listTeacherLeaveApplications(c.env.KV, c.get('userId'), status);
+  const status = c.req.query('status')?.trim();
+  const result =
+    status === 'recent'
+      ? await listRecentLeaveOfClass(c.env.KV, c.get('userId'))
+      : await listTeacherLeaveApplications(c.env.KV, c.get('userId'), parseStatus(status));
   if (!result.ok) {
     logFeatureError(c, FEATURE, 'list_teacher', result.code);
     return c.json(err('FORBIDDEN', 'ClassTeacher not assigned for this class'), 403);
@@ -317,6 +359,11 @@ export function registerLeaveRoutes(
     '/v1/linked-contact/leave-applications/:applicationId',
     ...linkedContact,
     patchLinkedContactLeaveApplicationRoute,
+  );
+  app.put(
+    '/v1/linked-contact/leave-applications/:applicationId/certificates',
+    ...linkedContact,
+    putLeaveCertificatesRoute,
   );
   app.delete(
     '/v1/linked-contact/leave-applications/:applicationId',

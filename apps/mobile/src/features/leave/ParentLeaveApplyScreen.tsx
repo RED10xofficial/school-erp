@@ -1,24 +1,31 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
   createLinkedContactLeaveApplicationMobile,
   updateLinkedContactLeaveApplicationMobile,
+  type DayPart,
   type LeaveApplication,
 } from '../../api/leave';
 import { isoToLocalDate, todayIsoLocal } from '../../lib/dates';
 import { getSessionToken } from '../../lib/session';
 import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
-import { spacing } from '../../theme/tokens';
+import { spacing, type as typeScale } from '../../theme/tokens';
+import { fonts } from '../../theme/typography';
+import { AttachmentsField } from '../../ui/files/AttachmentsField';
+import { useAttachments } from '../../ui/files/useAttachments';
 import { TextField } from '../../ui/form/TextField';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
+import { SegmentedControl } from '../../ui/layout/SegmentedControl';
 import { MobileDatePickerField } from '../../ui/MobileDatePickerField';
+
+const DAY_PARTS: DayPart[] = ['full', 'morning', 'afternoon'];
 
 type ParentLeaveApplyScreenProps = {
   onBack: () => void;
@@ -42,6 +49,9 @@ export function ParentLeaveApplyScreen({
   const isEdit = editApplication != null;
   const [startDate, setStartDate] = useState(editApplication?.start_date ?? initialStartDate ?? todayIsoLocal());
   const [endDate, setEndDate] = useState(editApplication?.end_date ?? initialEndDate ?? todayIsoLocal());
+  const [dayPart, setDayPart] = useState<DayPart>(editApplication?.day_part ?? 'full');
+  const certificates = useAttachments();
+  const oneDay = startDate === endDate;
   const [reason, setReason] = useState(editApplication?.reason ?? '');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -64,10 +74,18 @@ export function ParentLeaveApplyScreen({
       setSubmitting(false);
       return;
     }
-    const payload = { start_date: startDate, end_date: endDate, reason: reason.trim() };
+    const payload = {
+      start_date: startDate,
+      end_date: endDate,
+      day_part: oneDay ? dayPart : 'full',
+      reason: reason.trim(),
+    } as const;
     const result = isEdit
       ? await updateLinkedContactLeaveApplicationMobile(token, editApplication.id, payload)
-      : await createLinkedContactLeaveApplicationMobile(token, payload);
+      : await createLinkedContactLeaveApplicationMobile(token, {
+          ...payload,
+          files: certificates.files.map((file) => file.id),
+        });
     setSubmitting(false);
 
     if (result.status === 409) {
@@ -121,6 +139,19 @@ export function ParentLeaveApplyScreen({
             />
           </View>
         </View>
+        {oneDay ? (
+          <View style={styles.part}>
+            <Text style={styles.label}>{t('leave.dayPart.label')}</Text>
+            <SegmentedControl
+              options={DAY_PARTS.map((value) => ({ value, label: t(`leave.dayPart.${value}`) }))}
+              value={dayPart}
+              onChange={(value) => {
+                setDayPart(value);
+                clearError();
+              }}
+            />
+          </View>
+        ) : null}
         <TextField
           label={t('parent.leave.reason')}
           value={reason}
@@ -132,16 +163,25 @@ export function ParentLeaveApplyScreen({
           multiline
           minHeight={132}
         />
+        {isEdit ? null : (
+          <View style={styles.part}>
+            <AttachmentsField attachments={certificates} label={t('leave.certificate.optional')} photoNote={false} />
+            <Text style={styles.hint}>{t('leave.certificate.hint')}</Text>
+          </View>
+        )}
       </GlassCard>
-      <GlassButton onPress={() => void handleSubmit()} loading={submitting} accessibilityLabel={submitLabel}>
+      <GlassButton onPress={() => void handleSubmit()} loading={submitting} disabled={certificates.adding} accessibilityLabel={submitLabel}>
         {submitLabel}
       </GlassButton>
     </Screen>
   );
 }
 
-const useStyles = createThemedStyles(() => ({
+const useStyles = createThemedStyles(({ colors }) => ({
   form: { gap: spacing.lg },
   dates: { flexDirection: 'row', gap: spacing.md },
   date: { flex: 1 },
+  part: { gap: spacing.sm },
+  label: { fontSize: typeScale.link, fontFamily: fonts.semibold, color: colors.textMuted },
+  hint: { fontSize: typeScale.link, lineHeight: 20, fontFamily: fonts.regular, color: colors.textMuted },
 }));

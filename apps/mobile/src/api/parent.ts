@@ -47,6 +47,8 @@ export type DashboardBriefing = {
   today_attendance: 'present' | 'absent' | 'leave' | 'unmarked';
   /** HH:MM when the child came late today. */
   today_late_at: string | null;
+  /** Leave for half of today (F49). */
+  today_half_leave: 'morning' | 'afternoon' | null;
   latest_exam: { label: string; total: number } | null;
 };
 

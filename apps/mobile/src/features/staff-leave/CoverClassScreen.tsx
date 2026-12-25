@@ -52,7 +52,14 @@ export function CoverClassScreen({ divisionId, onBack, onTakeAttendance }: Props
                 <ListRow
                   key={s.student_id}
                   title={s.name}
-                  meta={s.late_at ? t('attendance.lateAt', { time: s.late_at }) : undefined}
+                  meta={
+                    [
+                      s.late_at && t('attendance.lateAt', { time: s.late_at }),
+                      s.half_leave && t(`attendance.halfLeave.${s.half_leave}`),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || undefined
+                  }
                   trailing={<StatusPill tone={TONE[s.status]} label={t(`teacher.attendance.status.${s.status}`)} />}
                 />
               ))}

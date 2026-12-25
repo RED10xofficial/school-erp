@@ -64,6 +64,7 @@ export function ParentAttendanceScreen({
 
   const frozen = result?.frozen ?? false;
   const data = result && !result.frozen ? result.data : null;
+  const halfDays = data?.items.filter((day) => day.half_leave) ?? [];
   const lateDays = data?.items.filter((day) => day.late_at) ?? [];
 
   return (
@@ -129,6 +130,19 @@ export function ParentAttendanceScreen({
                 onMonthChange={setMonth}
                 onFutureDayPress={(date) => onApplyLeave?.(date, date)} // F19 AC-3 date prefilled
               />
+              {halfDays.length > 0 ? (
+                <Section title={t('parent.attendance.halfDays')}>
+                  <ListGroup inset={false}>
+                    {[...halfDays].reverse().map((day) => (
+                      <ListRow
+                        key={day.date}
+                        title={formatDateLabel(day.date, i18n.language)}
+                        trailing={<StatusPill tone="warning" label={t(`leave.dayPart.${day.half_leave!}`)} />}
+                      />
+                    ))}
+                  </ListGroup>
+                </Section>
+              ) : null}
               {lateDays.length > 0 ? (
                 <Section title={t('parent.attendance.lateDays')}>
                   <ListGroup inset={false}>

@@ -59,6 +59,7 @@ type AttendanceTableRow = {
   status: AttendanceStatus;
   /** HH:MM, when the child came late (F36). */
   lateAt: string | null;
+  halfLeave: 'morning' | 'afternoon' | null;
   lastChangedBy: 'class_teacher' | 'substitute' | 'admin' | 'system' | null;
   editable: boolean;
 };
@@ -130,6 +131,7 @@ function dayStudentsToRows(
     display_name: string;
     status: AttendanceStatus;
     late_at: string | null;
+    half_leave: 'morning' | 'afternoon' | null;
     last_changed_by: 'class_teacher' | 'substitute' | 'admin' | 'system' | null;
     editable: boolean;
   }>,
@@ -148,6 +150,7 @@ function dayStudentsToRows(
       date,
       status: row.status,
       lateAt: row.late_at,
+      halfLeave: row.half_leave,
       lastChangedBy: row.last_changed_by,
       editable: row.editable,
     };
@@ -384,6 +387,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
             date: row.date,
             status: row.status,
             lateAt: row.late_at,
+            halfLeave: row.half_leave,
             lastChangedBy: row.last_changed_by,
             editable: row.editable,
           })),
@@ -445,6 +449,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
                 date: cell.date,
                 status: cell.status,
                 lateAt: cell.late_at,
+                halfLeave: cell.half_leave,
                 lastChangedBy: cell.last_changed_by,
                 editable: cell.editable,
               };
@@ -502,6 +507,7 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
             date: cell.date,
             status: cell.status,
                 lateAt: cell.late_at,
+                halfLeave: cell.half_leave,
             lastChangedBy: cell.last_changed_by,
             editable: cell.editable,
           };
@@ -836,6 +842,11 @@ export function AttendancePage({ user, onLogout }: AttendancePageProps) {
                             <Badge tone={row.lateAt ? 'warning' : statusTone(row.status)}>
                               {statusText(row.status, row.lateAt)}
                             </Badge>
+                            {row.halfLeave ? (
+                              <p className="mt-1 text-sm text-muted-foreground">
+                                {t(`attendance.halfLeave.${row.halfLeave}`)}
+                              </p>
+                            ) : null}
                           </td>
                           <td className="px-4 py-3 text-muted-foreground">
                             {row.lastChangedBy

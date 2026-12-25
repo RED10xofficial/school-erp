@@ -5,6 +5,7 @@ import type { Env } from '../../env';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
+import { appendAuditEvent } from '../auth/audit-store';
 import { classPhotoConsent } from './photo-consent';
 import { mayOpenFile } from './file-access';
 import { getFileRecord, MAX_BYTES, readFile, saveFile } from './file-store';
@@ -86,6 +87,14 @@ async function getFile(c: Ctx) {
   const object = allowed ? await readFile(c.env, row.id) : null;
   // The same answer for a file that is not theirs, so that nobody learns that it exists.
   if (!row || !object) return fail(c, 'open', 'NOT_FOUND');
+  if (row.owner?.kind === 'leave' && c.get('activeMode') !== 'LinkedContact') {
+    // A medical certificate: the school can show who opened it (F49).
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get('userId'),
+      action: 'leave.certificate_open',
+      meta: { application_id: row.owner.id, file_id: row.id },
+    });
+  }
   logFeatureSuccess(c, FEATURE, 'open', { file_id: row.id });
   return new Response(object.body as ReadableStream, {
     headers: {

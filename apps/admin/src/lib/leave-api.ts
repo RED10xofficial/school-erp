@@ -1,4 +1,5 @@
 import type { ApiError } from './auth-api';
+import type { FileRef } from './files-api';
 
 type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
 
@@ -24,7 +25,11 @@ export type LeaveApplication = {
   division_name: string;
   start_date: string;
   end_date: string;
+  day_part: 'full' | 'morning' | 'afternoon';
   reason: string;
+  /** Medical certificates; gone after `certificates_until`. */
+  certificates: FileRef[];
+  certificates_until: string | null;
   status: LeaveApplicationStatus;
   submitted_at: string;
   admin_override: boolean;

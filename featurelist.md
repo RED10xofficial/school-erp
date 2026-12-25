@@ -57,7 +57,7 @@ Teachers work mainly on the **mobile app**.
 - **Fix a mistake** later — the change is logged and families can be notified again
 - **Send a class announcement** to your class only
 - **Read announcements from the school office** (staff messages)
-- **Approve or reject leave** requests from parents
+- **Approve or reject leave** requests from parents, and open their medical certificates
 - **See an overview of marks** for your class
 
 ### Subject teacher
@@ -88,7 +88,7 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **One inbox** for everything from the school: news, marks, homework, attendance, bus, fees, events and messages, with search and filters
 - **See marks and reports** only after the teacher publishes them; compare across exams and subjects
 - **Message the subject teacher** about your child
-- **Apply for leave** (including several days or planned future leave)
+- **Apply for leave** for several days, a day, or only a morning or afternoon, with a private medical certificate that is deleted by itself
 - **See the official school calendar**
 - **Opt into optional school services** (and join a waitlist if full)
 - **See fees and pay online** (Razorpay); the office can also record cash paid at school

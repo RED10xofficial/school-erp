@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
-import type { AttendanceStatus } from '../../api/attendance';
+import type { AttendanceStatus, DayHalf } from '../../api/attendance';
 
 import { isoToLocalDate, localDateToIso } from '../../lib/dates';
 import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
-type DayItem = { date: string; status: AttendanceStatus; late_at: string | null };
+type DayItem = { date: string; status: AttendanceStatus; late_at: string | null; half_leave: DayHalf | null };
 
 type AttendanceMonthCalendarProps = {
   month: string;
@@ -52,6 +52,7 @@ export function AttendanceMonthCalendar({
 }: AttendanceMonthCalendarProps) {
   const { t, i18n } = useTranslation();
   const statusMap = statusByDate(items);
+  const halfByDate = new Map(items.map((i) => [i.date, i.half_leave]));
   const lateByDate = new Map(items.map((i) => [i.date, i.late_at]));
   const [year, mon] = month.split('-').map(Number);
   const monthLabel = isoToLocalDate(`${month}-01`).toLocaleDateString(i18n.language, {
@@ -105,6 +106,8 @@ export function AttendanceMonthCalendar({
           const date = localDateToIso(new Date(year, mon - 1, day));
           const isFuture = date > todayIso;
           const status = statusMap.get(date) ?? 'unmarked';
+          const half = halfByDate.get(date);
+          const label = `${lateByDate.get(date) ? t('attendance.lateAt', { time: lateByDate.get(date) }) : t(`teacher.attendance.status.${status}`)}${half ? `, ${t(`attendance.halfLeave.${half}`)}` : ''}`;
           const isToday = date === todayIso;
           const border = isFuture ? colors.border : borderColor(status);
 
@@ -118,6 +121,7 @@ export function AttendanceMonthCalendar({
               ]}
             >
               <Text style={[styles.dayNum, isToday ? styles.dayNumToday : null]}>{day}</Text>
+              {half ? <View style={styles.halfDot} /> : null}
             </View>
           );
 
@@ -141,7 +145,7 @@ export function AttendanceMonthCalendar({
               key={date}
               style={styles.cell}
               accessible
-              accessibilityLabel={`${date}, ${lateByDate.get(date) ? t('attendance.lateAt', { time: lateByDate.get(date) }) : t(`teacher.attendance.status.${status}`)}`}
+              accessibilityLabel={`${date}, ${label}`}
             >
               {cell}
             </View>
@@ -204,6 +208,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  halfDot: { position: 'absolute', bottom: 4, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.warning },
   futureDay: {
     borderStyle: 'dashed',
     opacity: 0.85,

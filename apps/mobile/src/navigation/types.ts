@@ -51,6 +51,7 @@ export type ParentStackParamList = {
   CertificateNew: undefined;
   Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
+  LeaveCertificates: { application: LeaveApplication };
   Pickup: undefined;
   ReportCard: { card: ReportCard };
   EventReply: { eventId: string };

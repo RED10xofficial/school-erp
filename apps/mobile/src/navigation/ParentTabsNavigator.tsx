@@ -166,6 +166,7 @@ function LeaveRoute({ navigation }: ParentTabScreenProps<'Leave'>) {
       studentId={child.student_id}
       onApply={() => navigation.navigate('LeaveApply')}
       onEdit={(application) => navigation.navigate('LeaveApply', { application })}
+      onCertificates={(application) => navigation.navigate('LeaveCertificates', { application })}
     />
   );
 }

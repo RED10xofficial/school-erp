@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { FileList } from '../components/FileList';
 import { FieldSelect, FieldSelectItem } from '../components/FieldSelect';
 import { TableSearch } from '../components/TableSearch';
 import {
@@ -137,10 +138,28 @@ export function LeaveApplicationsTable({
                         {row.application.class_name} · {row.application.division_name}
                       </td>
                     ) : null}
-                    <td className="px-4 py-3 align-top whitespace-nowrap">
-                      {row.application.start_date} → {row.application.end_date}
+                    <td className="px-4 py-3 align-top">
+                      <span className="whitespace-nowrap">{row.application.start_date}</span>
+                      {row.application.start_date === row.application.end_date ? null : (
+                        <span className="whitespace-nowrap"> → {row.application.end_date}</span>
+                      )}
+                      {row.application.day_part === 'full' ? null : (
+                        <div className="text-sm text-muted-foreground">
+                          {t(`leave.dayPart.${row.application.day_part}`)}
+                        </div>
+                      )}
                     </td>
-                    <td className="px-4 py-3 align-top max-w-xs">{row.application.reason}</td>
+                    <td className="px-4 py-3 align-top min-w-56 max-w-xs">
+                      {row.application.reason}
+                      {row.application.certificates.length > 0 ? (
+                        <div className="mt-1">
+                          <FileList files={row.application.certificates} />
+                          <p className="text-xs text-muted-foreground">
+                            {t('leave.certificate.until', { date: row.application.certificates_until })}
+                          </p>
+                        </div>
+                      ) : null}
+                    </td>
                     <td className="px-4 py-3 align-top">
                       <Badge tone={leaveStatusTone(row.application.status)}>
                         {t(`admin.leave.status.${row.application.status}`)}

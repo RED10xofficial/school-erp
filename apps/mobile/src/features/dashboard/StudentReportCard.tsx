@@ -44,9 +44,12 @@ export function StudentReportCard({
   const classLine = `${child.class_name} ${child.division_name}`.trim();
   const marksLabel = t('parent.dashboard.stat.marks');
   const attendanceLabel = t('parent.dashboard.stat.attendance');
-  const todayLabel = briefing.today_late_at
+  const statusLabel = briefing.today_late_at
     ? t('attendance.lateAt', { time: briefing.today_late_at })
     : t(`parent.dashboard.status.${briefing.today_attendance}`);
+  const half = briefing.today_half_leave && t(`attendance.halfLeave.${briefing.today_half_leave}`);
+  // Before the register is kept, the leave alone says more than "not marked yet".
+  const todayLabel = !half ? statusLabel : briefing.today_attendance === 'unmarked' ? half : `${statusLabel} · ${half}`;
   const noMarks = t('parent.dashboard.subjectPerformanceEmpty');
   const noAttendance = t('parent.dashboard.chartEmpty');
 
@@ -149,7 +152,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={styles.factLabel}>{label}</Text>
-      <Text style={styles.factValue} numberOfLines={1}>
+      <Text style={styles.factValue} numberOfLines={2}>
         {value}
       </Text>
     </View>

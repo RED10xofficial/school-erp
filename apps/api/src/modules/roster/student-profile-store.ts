@@ -192,7 +192,7 @@ export async function getAdminStudentProfile(
   for (const app of leavePage.data) {
     if (app.status === 'approved') {
       approvedCount += 1;
-      approvedDays += leaveDayCount(app.start_date, app.end_date);
+      approvedDays += app.day_part === 'full' ? leaveDayCount(app.start_date, app.end_date) : 0.5;
     } else if (app.status === 'pending') {
       pendingCount += 1;
     } else if (app.status === 'rejected') {

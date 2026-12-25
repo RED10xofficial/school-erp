@@ -243,7 +243,7 @@ const getCoverClass = forTeacher('cover_class', async (c, teacherId) => {
     today,
     ...access,
     students: data
-      .map(({ student_id, name, status, late_at }) => ({ student_id, name, status, late_at }))
+      .map(({ student_id, name, status, late_at, half_leave }) => ({ student_id, name, status, late_at, half_leave }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   });
 });

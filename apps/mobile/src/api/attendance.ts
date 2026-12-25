@@ -12,20 +12,24 @@ export type TeacherAttendanceSheet = {
     status: AttendanceStatus;
     /** HH:MM the child arrived, when late (F36). */
     late_at: string | null;
+    /** Leave for half of the day (F49). */
+    half_leave: DayHalf | null;
     editable: boolean;
   }>;
 };
 
+export type DayHalf = 'morning' | 'afternoon';
+
 export type LinkedContactAttendancePage = {
   student: LinkedChildSummary;
-  items: Array<{ date: string; status: AttendanceStatus; late_at: string | null; label: string }>;
+  items: Array<{ date: string; status: AttendanceStatus; late_at: string | null; half_leave: DayHalf | null; label: string }>;
   next_cursor: string | null;
 };
 
 export type LinkedContactAttendanceMonthPage = {
   student: LinkedChildSummary;
   month: string;
-  items: Array<{ date: string; status: AttendanceStatus; late_at: string | null; label: string }>;
+  items: Array<{ date: string; status: AttendanceStatus; late_at: string | null; half_leave: DayHalf | null; label: string }>;
 };
 
 export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';

@@ -2,7 +2,9 @@ import { listParentInbox } from '../announcements/parent-inbox';
 import {
   getTodayStatusForStudent,
   listLinkedContactAttendance,
+  presentShare,
   type AttendanceStatus,
+  type DayHalf,
 } from '../attendance/attendance-store';
 import { listLinkedContactMarks } from '../marks/marks-store';
 import type { MarksEntryRecord } from '../marks/marks-store';
@@ -49,6 +51,8 @@ export type DashboardBriefing = {
   today_attendance: AttendanceStatus;
   /** HH:MM when the child came late today (F36). */
   today_late_at: string | null;
+  /** F49 — leave for half of today. */
+  today_half_leave: DayHalf | null;
   latest_exam: { label: string; total: number } | null;
 };
 
@@ -102,10 +106,10 @@ function formatStudyHours(hours: number): string {
   return `${hours.toFixed(1)}h`;
 }
 
-function computeAttendancePct(items: Array<{ status: string }>): number | null {
+function computeAttendancePct(items: Array<{ status: AttendanceStatus; half_leave: DayHalf | null }>): number | null {
   const marked = items.filter((i) => i.status !== 'unmarked');
   if (marked.length === 0) return null;
-  const present = marked.filter((i) => i.status === 'present').length;
+  const present = marked.reduce((sum, i) => sum + presentShare(i.status, i.half_leave), 0);
   return Math.round((present / marked.length) * 100);
 }
 
@@ -212,7 +216,7 @@ export async function buildLinkedContactDashboard(
         getTodayStatusForStudent(kv, student),
         latestPublishedExamTotal(kv, student, activeStudentId),
       ])
-    : [[] as DashboardChartPoint[], { status: 'unmarked' as AttendanceStatus, late_at: null }, null];
+    : [[] as DashboardChartPoint[], { status: 'unmarked' as AttendanceStatus, late_at: null, half_leave: null }, null];
 
   // F21 AC4 — latest 3 from the same list the inbox shows (teacher + school notices).
   const announcementItems: DashboardAnnouncementItem[] = announcements.ok
@@ -230,6 +234,7 @@ export async function buildLinkedContactDashboard(
     briefing: {
       today_attendance: todayAttendance.status,
       today_late_at: todayAttendance.late_at,
+      today_half_leave: todayAttendance.half_leave,
       latest_exam: latestExam,
     },
     stats: [

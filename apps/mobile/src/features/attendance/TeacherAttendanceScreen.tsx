@@ -278,6 +278,9 @@ export function TeacherAttendanceScreen({ cover }: Props) {
           <GlassCard key={row.student_id} style={styles.studentRow}>
             <View style={styles.studentInfo}>
               <Text style={styles.studentName}>{row.display_name}</Text>
+              {row.half_leave ? (
+                <Text style={styles.low}>{t(`attendance.halfLeave.${row.half_leave}`)}</Text>
+              ) : null}
               {withAlert.has(row.student_id) ? (
                 <Text style={styles.alert}>{t('teacher.attendance.alert')}</Text>
               ) : null}

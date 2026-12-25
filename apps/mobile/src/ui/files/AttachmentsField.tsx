@@ -16,16 +16,19 @@ type AttachmentsFieldProps = {
   attachments: Attachments;
   /** The class and subject it is for; without it, the class this teacher is class teacher of. */
   assignmentId?: string;
+  label?: string;
+  /** The reminder about photos of children; not for papers of the family itself. */
+  photoNote?: boolean;
 };
 
 /** F47 — files of homework or a class announcement, with a reminder about photos of children. */
-export function AttachmentsField({ attachments, assignmentId }: AttachmentsFieldProps) {
+export function AttachmentsField({ attachments, assignmentId, label, photoNote = true }: AttachmentsFieldProps) {
   const { t } = useTranslation();
   const styles = useStyles();
   const { files, adding, error, full, choose, remove } = attachments;
   return (
     <View style={styles.stack}>
-      <Text style={styles.label}>{t('files.label')}</Text>
+      <Text style={styles.label}>{label ?? t('files.label')}</Text>
       <FileList files={files} onRemove={remove} />
       {full ? null : (
         <GlassButton variant="secondary" size="sm" onPress={choose} loading={adding}>
@@ -33,7 +36,7 @@ export function AttachmentsField({ attachments, assignmentId }: AttachmentsField
         </GlassButton>
       )}
       {error ? <Notice message={t(error)} /> : null}
-      {files.some((file) => file.type !== 'application/pdf') ? <PhotoConsentNote assignmentId={assignmentId} /> : null}
+      {photoNote && files.some((file) => file.type !== 'application/pdf') ? <PhotoConsentNote assignmentId={assignmentId} /> : null}
     </View>
   );
 }

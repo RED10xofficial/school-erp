@@ -13,7 +13,7 @@ export type FileRef = { id: string; name: string; type: FileType; size: number }
 
 export type FileOwner =
   | { kind: 'chat'; thread_id: string; message_id: string }
-  | { kind: 'class_announcement' | 'office_announcement' | 'homework' | 'case'; id: string };
+  | { kind: 'class_announcement' | 'office_announcement' | 'homework' | 'case' | 'leave'; id: string };
 
 export type FileRecord = FileRef & { uploaded_by: string; uploaded_at: string; owner: FileOwner | null };
 
@@ -127,9 +127,25 @@ export async function claimFiles(
  * The message is gone, so nobody can open its files any more; the nightly job deletes them. One
  * write, whatever the number of files, so that deleting messages stays cheap.
  */
-export async function dropFiles(kv: KVNamespace, files: FileRef[] | undefined): Promise<void> {
+export async function dropFiles(kv: KVNamespace, files: Pick<FileRef, 'id'>[] | undefined): Promise<void> {
   if (!files?.length) return;
   await kv.put(dropKey(new Date().toISOString(), files[0]!.id), JSON.stringify(files.map((file) => file.id)));
+}
+
+/**
+ * F49 — a file with a last day, whatever happens to its message: the nightly job deletes it after
+ * `until` (a date in India). `before` is the day planned earlier, if any.
+ */
+export async function planFileDeletion(
+  kv: KVNamespace,
+  id: string,
+  until: string | null,
+  before: string | null = null,
+): Promise<void> {
+  if (until === before) return;
+  const key = (date: string) => dropKey(new Date(`${date}T23:59:59+05:30`).toISOString(), id);
+  if (until) await kv.put(key(until), JSON.stringify([id]));
+  if (before) await kv.delete(key(before));
 }
 
 /** Copies for a report (F46): the chat may be deleted before the school has answered. */

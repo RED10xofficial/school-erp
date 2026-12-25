@@ -1,4 +1,4 @@
-import { listLinkedContactAttendance } from '../attendance/attendance-store';
+import { listLinkedContactAttendance, presentShare } from '../attendance/attendance-store';
 import { listDefinedExams } from '../marks/defined-exam-store';
 import { getMarksEntryForScope, type MarksEntryRecord } from '../marks/marks-entry-keys';
 import {
@@ -124,7 +124,7 @@ export async function buildPayload(
       attendance: marked.length
         ? {
             days_marked: marked.length,
-            present: presentBand(count('present'), marked.length),
+            present: presentBand(marked.reduce((sum, i) => sum + presentShare(i.status, i.half_leave), 0), marked.length),
             absent_days: count('absent'),
             leave_days: count('leave'),
           }
