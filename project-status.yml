@@ -643,14 +643,14 @@ features:
   - id: F51
     name: Bus safety
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — the driver's page lists the children of each stop. The driver ticks who got on, or off in the afternoon, and sends the whole list; it can be corrected afterwards and only changes are told."
       - "Parents get an alert when the child gets on, gets off or reaches school, and always when the child did not get on, even with bus alerts turned off. The bus page, the home page and the inbox show it too."
@@ -660,6 +660,7 @@ features:
       - "Privacy: names and classes are on the driver's page only during a trip. Who got on and off is kept for 30 days, then deleted, and is part of erasing a child's records. Privacy notice version 11, so guardians are asked again."
       - "API tests (9) and additions to two mobile test files. Tried in the browser as driver (both languages) and office, and in the iOS simulator as parent. Not tried: a phone in a bus, real alerts, Android, Cloudflare. No spec file."
       - "Limits: the driver's page needs the internet to send a list; the office may see an SOS up to about two minutes late, so the page also offers to call. If the driver forgets a list nobody is alarmed, but the office sees which stop is missing. Anyone with the driver's link sees the names during a trip; the office can replace the link."
+      - "demo approved 2026-12-25; feature commit 9f3bd33"
 
   - id: F50
     name: Help in Malayalam and joining by QR code
