@@ -643,14 +643,14 @@ features:
   - id: F42
     name: Certificates and document requests
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — parents ask in the app for a bonafide, conduct, fee or transfer certificate, follow the request, cancel it, and save the issued certificate as a PDF. The office corrects the details taken from the record, issues with a running number or refuses with a reason, prints in English or Malayalam, and keeps a register. It can also issue without a request."
       - "New F-id covering catalogue 22.1, 22.2 and 16.14; there was no spec file."
@@ -661,6 +661,7 @@ features:
       - "API tests and one mobile test file. Checked in the browser (office, English and Malayalam), the iOS simulator (parent, English) and as printed PDFs with sample data."
       - "Limits: signed and sealed by hand, no digital signature. The layout is general, not an official Kerala transfer certificate form. The child's record has no date of birth, so the office types it once. Families of children who left get no phone alert. Numbers follow each other within one server process only; two issues at the same second on different servers could take the same number."
       - "Not tried on Android, a real phone or Cloudflare. The start page of a family whose only child has left was checked by a code test only."
+      - "demo approved 2026-12-25; feature commit a726cce"
 
   - id: F41
     name: Moving to a new school year

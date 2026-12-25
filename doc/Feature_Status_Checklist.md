@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 57 |
-| 🟡 Partial | 42 |
-| 🔄 In progress | 7 |
+| ✅ Done | 59 |
+| 🟡 Partial | 43 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 116 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 46% of catalogue items are fully or partly built (57 done + 42 partial + 7 in progress + 5 on hold).
+About 46% of catalogue items are fully or partly built (59 done + 43 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are built and waiting for demo approval. Documents, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Documents, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -81,7 +81,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F39 | Child health and emergency details | ✅ Done | Built 2026-12-24: emergency contacts, allergies and medical alerts, medicine at school and sick-room visits. Demo approved 2026-12-24. |
 | F40 | Staff leave and substitute teachers | ✅ Done | Built 2026-12-24: teachers apply for leave, the office answers and picks a free teacher for each lesson. Demo approved 2026-12-25. |
 | F41 | Moving to a new school year | ✅ Done | Built 2026-12-25: the office moves all children to the next class, with a preview and undo; old records stay readable. Demo approved 2026-12-25. |
-| F42 | Certificates and document requests | 🔄 In progress | Built 2026-12-25: parents ask in the app; the office corrects, numbers, prints and keeps a register. Waiting for demo approval. |
+| F42 | Certificates and document requests | ✅ Done | Built 2026-12-25: parents ask in the app; the office corrects, numbers, prints and keeps a register. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -338,7 +338,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 16.11 | — | Refunds and adjustments | ⬜ Not started |  |
 | 16.12 | F25 | Defaulter reports (office only) | 🟡 Partial | Overdue students can be counted and reminded by class, division and days overdue; no defaulter report or export. |
 | 16.13 | — | Tally export, daily collection report | ⬜ Not started |  |
-| 16.14 | F42 | Fee certificates for income tax | 🔄 In progress | Built 2026-12-25: payments of one financial year. Waiting for demo approval. |
+| 16.14 | F42 | Fee certificates for income tax | ✅ Done | Built 2026-12-25: payments of one financial year. Demo approved 2026-12-25. |
 | 16.15 | — | Other payments (exam, trip, books, uniform) | ⬜ Not started |  |
 | 17.1 | F13 | School/approved providers list activities | 🟡 Partial | School-run optional services only; no outside providers. |
 | 17.2 | F13 | Activities tab, browse by type/age | 🟡 Partial | Parent services list; no type/age filters. |
@@ -370,8 +370,8 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 21.3 | — | Book and uniform orders | ⬜ Not started |  |
 | 21.4 | — | Library | ⬜ Not started |  |
 | 21.5 | — | Lost and found | ⬜ Not started |  |
-| 22.1 | F42 | Request bonafide / TC / conduct / fee certificate | 🔄 In progress | Built 2026-12-25; also for children who have left. Waiting for demo approval. |
-| 22.2 | F42 | Track request, download signed PDF | 🔄 In progress | Built 2026-12-25: status and PDF in the app. The PDF is not signed; the signed copy is on paper. Waiting for demo approval. |
+| 22.1 | F42 | Request bonafide / TC / conduct / fee certificate | ✅ Done | Built 2026-12-25; also for children who have left. Demo approved 2026-12-25. |
+| 22.2 | F42 | Track request, download signed PDF | 🟡 Partial | Built 2026-12-25: status and PDF in the app. The PDF is not signed; the signed copy is on paper. Demo approved 2026-12-25. |
 | 22.3 | — | Document vault per child | ⬜ Not started |  |
 | 22.4 | — | School handbook, rules, policies | ⬜ Not started |  |
 | 22.5 | — | Upload documents requested by school | ⬜ Not started |  |
