@@ -50,6 +50,7 @@
 - [x] **F40** Staff leave and substitute teachers (catalogue 6.3, 10.8, 10.9, 25.6) — demo approved 2026-12-25
 - [x] **F41** Moving to a new school year (catalogue 1.9) — demo approved 2026-12-25
 - [x] **F42** Certificates and document requests (catalogue 22.1, 16.14, part of 22.2) — demo approved 2026-12-25; signed by hand, no official TC form yet
+- [x] **F43** Event replies and permission slips (catalogue 5.7, part of 5.8 and 5.10) — demo approved 2026-12-25; no payment in the slip, no alerts on real phones yet
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -57,10 +58,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F43** Event replies and permission slips (catalogue 5.7, 5.10, part of 5.8) — built 2026-12-25; waiting for demo approval, not committed.
 
 ## Out of scope
 

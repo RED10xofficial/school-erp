@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 59 |
-| 🟡 Partial | 43 |
-| 🔄 In progress | 7 |
+| ✅ Done | 60 |
+| 🟡 Partial | 45 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 113 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 47% of catalogue items are fully or partly built (59 done + 43 partial + 7 in progress + 5 on hold).
+About 47% of catalogue items are fully or partly built (60 done + 45 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are built and waiting for demo approval. Documents, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Documents, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -82,7 +82,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F40 | Staff leave and substitute teachers | ✅ Done | Built 2026-12-24: teachers apply for leave, the office answers and picks a free teacher for each lesson. Demo approved 2026-12-25. |
 | F41 | Moving to a new school year | ✅ Done | Built 2026-12-25: the office moves all children to the next class, with a preview and undo; old records stay readable. Demo approved 2026-12-25. |
 | F42 | Certificates and document requests | ✅ Done | Built 2026-12-25: parents ask in the app; the office corrects, numbers, prints and keeps a register. Demo approved 2026-12-25. |
-| F43 | Event replies and permission slips | 🔄 In progress | Built 2026-12-25: the office asks families about an event, parents answer in the app, and the list can be printed. Waiting for demo approval. |
+| F43 | Event replies and permission slips | ✅ Done | Built 2026-12-25: the office asks families about an event, parents answer in the app, and the list can be printed. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -224,10 +224,10 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 5.4 | — | Sync to phone calendar | ⬜ Not started |  |
 | 5.5 | — | Event reminders | ⬜ Not started |  |
 | 5.6 | F12 | Event pages (dress code, what to bring, venue) | 🟡 Partial | Event title, time and details; no structured dress code / bring list. |
-| 5.7 | F43 | RSVP | 🔄 In progress | Built 2026-12-25. Waiting for demo approval. |
-| 5.8 | F43 | Permission slips with consent and payment | 🔄 In progress | Built 2026-12-25: permission only, no payment in the slip. Waiting for demo approval. |
+| 5.7 | F43 | RSVP | ✅ Done | Built 2026-12-25. Demo approved 2026-12-25. |
+| 5.8 | F43 | Permission slips with consent and payment | 🟡 Partial | Built 2026-12-25: permission only, no payment in the slip. Demo approved 2026-12-25. |
 | 5.9 | — | Volunteer sign-up | ⬜ Not started |  |
-| 5.10 | F43 | Change/cancellation alerts | 🔄 In progress | Built 2026-12-25: shown in the app; phone alerts need the push service. Waiting for demo approval. |
+| 5.10 | F43 | Change/cancellation alerts | 🟡 Partial | Built 2026-12-25: shown in the app; phone alerts need the push service. Demo approved 2026-12-25. |
 | 6.1 | F34 | Class timetable | ✅ Done | Built 2026-12-23: office page and parent screen; the home shortcut opens it. Holidays not taken into account. Demo approved 2026-12-23. |
 | 6.2 | F34 | Teacher's personal timetable | ✅ Done | Built 2026-12-23: own week in the app and today's classes on the home screen. Demo approved 2026-12-23. |
 | 6.3 | F40 | Substitution alerts | ✅ Done | Built 2026-12-24: the substitute and the families see the change in the app. No phone alert. Demo approved 2026-12-25. |
