@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 74 |
+| ✅ Done | 76 |
 | 🟡 Partial | 51 |
-| 🔄 In progress | 6 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 97 |
@@ -33,7 +33,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 57% of catalogue items are fully or partly built (74 done + 51 partial + 6 in progress + 5 on hold).
+About 57% of catalogue items are fully or partly built (76 done + 51 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. Documents, driver app and most P2/P3 items are not started.
 
@@ -88,7 +88,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F46 | Chat safety and complaints | ✅ Done | Built 2026-12-25: reporting a chat message, concerns with status and reply-by date, serious ones only to the principal, and opening a chat only with a written reason that the family sees. Demo approved 2026-12-25. |
 | F47 | Photos and files in messages | ✅ Done | Built 2026-12-25: PDFs and photos in announcements, homework and chat; opened only by people who can read the message, deleted with it, and place details removed from photos. Demo approved 2026-12-25. |
 | F48 | One inbox and a fuller Today card | ✅ Done | Built 2026-12-25: the parent home shows bus, homework, events, meetings and fees; one inbox holds all school alerts and notices with search and filters. Demo approved 2026-12-25. |
-| F49 | Half-day leave and private medical certificates | 🔄 In progress | Built 2026-12-25: leave for a morning or afternoon that attendance follows; certificates only guardians, class teacher and office can open, deleted after 30 days. Waiting for demo approval. |
+| F49 | Half-day leave and private medical certificates | ✅ Done | Built 2026-12-25: leave for a morning or afternoon that attendance follows; certificates only guardians, class teacher and office can open, deleted after 30 days. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -266,7 +266,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 9.6 | F36 | Low-attendance warning | ✅ Done | Built 2026-12-24: the office sets the percentage; children below it are shown to the office, the class teacher and their parents. No phone alert. Demo approved 2026-12-24. |
 | 9.7 | F36 | Early pickup / gate pass | ✅ Done | Built 2026-12-24: guardians allowed to collect ask in the app; the office approves and records when the child leaves; the class teacher sees it. No printed pass or code. Demo approved 2026-12-24. |
 | 9.8 | — | Staff attendance | ⬜ Not started |  |
-| 10.1 | F11, F49 | Parent applies (dates, half/full day, reason, medical cert) | 🔄 In progress | Built 2026-12-25: full days, a morning or an afternoon, with reason and certificates. Waiting for demo approval. |
+| 10.1 | F11, F49 | Parent applies (dates, half/full day, reason, medical cert) | ✅ Done | Built 2026-12-25: full days, a morning or an afternoon, with reason and certificates. Demo approved 2026-12-25. |
 | 10.2 | F11 | Class teacher approves/rejects/asks for details | ✅ Done | Approve/reject; no "ask for details" state. |
 | 10.3 | F11 | Long leave routed to principal | 🟡 Partial | Admin can override any leave; no threshold-based routing. |
 | 10.4 | F11, F19 | Approved leave marks attendance as "leave" | ✅ Done | Shown as leave in the attendance calendar. |
@@ -276,7 +276,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 10.8 | F40 | Staff leave with balances | ✅ Done | Built 2026-12-24: teachers apply and see days taken; the office answers and sets the days allowed. No half days. Demo approved 2026-12-25. |
 | 10.9 | F40 | Substitute teacher with temporary access | ✅ Done | Built 2026-12-24: the substitute can open the class only on the day itself. Demo approved 2026-12-25. |
 | 10.10 | — | Relief driver assignment | ⬜ Not started |  |
-| 10.11 | F49 | Medical certificate privacy + auto-delete | 🔄 In progress | Built 2026-12-25: opened only by guardians, class teacher and office; deleted 30 days after the leave. Waiting for demo approval. |
+| 10.11 | F49 | Medical certificate privacy + auto-delete | ✅ Done | Built 2026-12-25: opened only by guardians, class teacher and office; deleted 30 days after the leave. Demo approved 2026-12-25. |
 | 11.1 | F33 | Daily homework per subject | ✅ Done | Built 2026-12-23: title, details and due date per class and subject. Files can be added since F47. Demo approved 2026-12-23. |
 | 11.2 | — | Digital diary (classwork summary) | ⬜ Not started |  |
 | 11.3 | F33 | Parent marks homework seen/done | ✅ Done | Built 2026-12-23; teachers see counts, not names. Demo approved 2026-12-23. |
