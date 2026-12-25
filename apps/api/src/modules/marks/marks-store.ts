@@ -1,5 +1,6 @@
 import { createMarksAdHocAnnouncement } from '../announcements/announce-store';
 import {
+  findClassTeacherForTeacher,
   findTeacherByUserId,
   getStudent,
   getSubject,
@@ -9,7 +10,7 @@ import {
   type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
-import { getDefinedExam, isExamClosed } from './defined-exam-store';
+import { getDefinedExam, isExamClosed, listDefinedExams } from './defined-exam-store';
 import {
   getMarksEntryForScope,
   marksEntryKey,
@@ -353,4 +354,114 @@ export async function listTeacherMarksAssignments(kv: KVNamespace, userId: strin
     });
   }
   return { ok: true as const, data };
+}
+
+const byName = (a: StudentRecord, b: StudentRecord) => a.name.localeCompare(b.name);
+
+/**
+ * The children of one assignment with their marks, drafts included. The scope is as for saving:
+ * undefined = marks without an exam choice, null = ad-hoc, string = that exam.
+ * A child without a mark is an empty draft that was never saved (`updated_at` null).
+ */
+export async function listTeacherMarksEntries(
+  kv: KVNamespace,
+  userId: string,
+  assignmentId: string,
+  definedExamId?: string | null,
+) {
+  const gate = await assignmentForTeacher(kv, userId, assignmentId);
+  if (!gate.ok) return gate;
+  const { assignment } = gate;
+
+  if (typeof definedExamId === 'string') {
+    const exam = await getDefinedExam(kv, definedExamId);
+    if (!exam || (await isExamClosed(kv, exam))) return { ok: false as const, code: 'NOT_FOUND' as const };
+  }
+
+  const students = (await listStudentsInDivision(kv, assignment.division_id))
+    .filter((s) => studentInAssignment(s, assignment))
+    .sort(byName);
+  const entries = await Promise.all(
+    students.map(async (s) => {
+      const entry = await getMarksEntryForScope(kv, assignment.id, s.id, definedExamId);
+      return {
+        student_id: s.id,
+        student_display_name: s.name,
+        assignment_id: assignment.id,
+        score: entry?.score ?? null,
+        feedback: entry?.feedback ?? null,
+        status: entry?.status ?? ('draft' as const),
+        published_at: entry?.published_at ?? null,
+        updated_at: entry?.updated_at ?? null,
+      };
+    }),
+  );
+  const subject = await getSubject(kv, assignment.subject_id);
+  return {
+    ok: true as const,
+    page: {
+      assignment_id: assignment.id,
+      class_id: assignment.class_id,
+      division_id: assignment.division_id,
+      subject_name: subject?.name ?? 'Subject',
+      entries,
+    },
+  };
+}
+
+/**
+ * All subjects of the class teacher's own class, read-only, drafts included. Each cell is the mark
+ * saved last in that subject, whichever exam it is for; a subject without a mark has no cell.
+ */
+export async function getTeacherMarksClassOverview(kv: KVNamespace, userId: string) {
+  const teacher = await findTeacherByUserId(kv, userId);
+  if (!teacher) return { ok: false as const, code: 'NOT_TEACHER' as const };
+  const own = await findClassTeacherForTeacher(kv, teacher.id);
+  if (!own) return { ok: false as const, code: 'NO_CLASS_TEACHER' as const };
+
+  const assignments = (await listTeachingAssignments(kv)).filter(
+    (a) => isActiveAssignment(a) && a.class_id === own.class_id && a.division_id === own.division_id,
+  );
+  const subjects = await Promise.all(
+    [...new Set(assignments.map((a) => a.subject_id))].map(async (subject_id) => ({
+      subject_id,
+      subject_name: (await getSubject(kv, subject_id))?.name ?? 'Subject',
+    })),
+  );
+
+  const scopes: Array<string | null | undefined> = [undefined, null];
+  for (const exam of await listDefinedExams(kv)) {
+    if (!(await isExamClosed(kv, exam))) scopes.push(exam.id);
+  }
+
+  const inClass = (await listStudentsInDivision(kv, own.division_id))
+    .filter((s) => s.class_id === own.class_id)
+    .sort(byName);
+  const students = await Promise.all(
+    inClass.map(async (s) => {
+      const latest = new Map<string, MarksEntryRecord>();
+      await Promise.all(
+        assignments.flatMap((a) =>
+          scopes.map(async (scope) => {
+            const entry = await getMarksEntryForScope(kv, a.id, s.id, scope);
+            const known = latest.get(a.subject_id);
+            if (entry && (!known || entry.updated_at > known.updated_at)) latest.set(a.subject_id, entry);
+          }),
+        ),
+      );
+      return {
+        student_id: s.id,
+        display_name: s.name,
+        cells: subjects.flatMap(({ subject_id }) => {
+          const entry = latest.get(subject_id);
+          return entry ? [{ subject_id, status: entry.status, score: entry.score }] : [];
+        }),
+      };
+    }),
+  );
+
+  return {
+    ok: true as const,
+    overview: { class_id: own.class_id, division_id: own.division_id, subjects, students },
+  };
 }

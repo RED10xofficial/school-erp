@@ -12,8 +12,10 @@ import {
 import { markDefinedExamPublished } from './defined-exam-store';
 import {
   getLinkedContactMarkDetail,
+  getTeacherMarksClassOverview,
   listLinkedContactMarks,
   listTeacherMarksAssignments,
+  listTeacherMarksEntries,
   publishMarksAssignment,
   upsertMarksEntry,
 } from './marks-store';
@@ -58,6 +60,46 @@ export async function getTeacherMarksAssignmentsRoute(c: Context<{ Bindings: Env
 
 function param(c: Context<{ Bindings: Env; Variables: AuthVars }>, name: string) {
   return c.req.param(name) ?? '';
+}
+
+/** `?defined_exam_id=` takes an exam id, or `adhoc` for marks outside an exam. */
+export async function getTeacherMarksEntriesRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
+  const start = Date.now();
+  const assignmentId = param(c, 'assignmentId');
+  const scope = c.req.query('defined_exam_id') || undefined;
+  const result = await listTeacherMarksEntries(
+    c.env.KV,
+    c.get('userId'),
+    assignmentId,
+    scope === 'adhoc' ? null : scope,
+  );
+  if (!result.ok) {
+    if (result.code === 'NOT_FOUND') return c.json(err('NOT_FOUND', 'Not found'), 404);
+    logAuthFailure(c, result.code, 'marks list_entries');
+    return c.json(err('FORBIDDEN', 'Not assigned to this class'), 403);
+  }
+  logFeatureSuccess(c, FEATURE, 'list_entries', {
+    assignment_id: assignmentId,
+    count: result.page.entries.length,
+    duration_ms: Date.now() - start,
+  });
+  return c.json(result.page);
+}
+
+export async function getTeacherMarksClassOverviewRoute(
+  c: Context<{ Bindings: Env; Variables: AuthVars }>,
+) {
+  const start = Date.now();
+  const result = await getTeacherMarksClassOverview(c.env.KV, c.get('userId'));
+  if (!result.ok) {
+    logAuthFailure(c, result.code, 'marks class_overview');
+    return c.json(err('FORBIDDEN', 'Not a class teacher'), 403);
+  }
+  logFeatureSuccess(c, FEATURE, 'class_overview', {
+    count: result.overview.students.length,
+    duration_ms: Date.now() - start,
+  });
+  return c.json(result.overview);
 }
 
 export async function putTeacherMarksEntryRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

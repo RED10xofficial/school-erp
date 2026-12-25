@@ -59,7 +59,11 @@ export function TeacherMarksRosterScreen({
       setError(t('teacher.marks.error.load'));
       return false;
     }
-    const result = await listTeacherMarksEntriesMobile(token, assignment.assignment_id);
+    const result = await listTeacherMarksEntriesMobile(
+      token,
+      assignment.assignment_id,
+      definedExamId,
+    );
     if (result.status === 403) {
       setForbidden(true);
       setEntries([]);
@@ -82,13 +86,13 @@ export function TeacherMarksRosterScreen({
     }
     setDrafts(next);
     return true;
-  }, [assignment.assignment_id, assignment.subject_name, t]);
+  }, [assignment.assignment_id, assignment.subject_name, definedExamId, t]);
 
   useEffect(() => {
     void load().finally(() => setLoading(false));
   }, [load]);
 
-  const hasDrafts = useMemo(() => entries.some((e) => e.status === 'draft'), [entries]);
+  const hasDrafts = useMemo(() => entries.some((e) => e.status === 'draft' && e.updated_at !== null), [entries]);
 
   async function saveRow(studentId: string) {
     const draft = drafts[studentId];

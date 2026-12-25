@@ -24,7 +24,8 @@ export type MarksEntry = {
   feedback: string | null;
   status: MarksStatus;
   published_at: string | null;
-  updated_at: string;
+  /** Null when nothing was saved for this child yet. */
+  updated_at: string | null;
   student_display_name?: string;
 };
 
@@ -79,9 +80,14 @@ export async function listTeacherMarksAssignmentsMobile(token: string) {
   return apiFetch('/v1/teacher/marks/assignments', { method: 'GET' }, token);
 }
 
-export async function listTeacherMarksEntriesMobile(token: string, assignmentId: string) {
+/** `definedExamId` null = ad-hoc marks, as when saving. */
+export async function listTeacherMarksEntriesMobile(
+  token: string,
+  assignmentId: string,
+  definedExamId: string | null,
+) {
   return apiFetch(
-    `/v1/teacher/marks/assignments/${encodeURIComponent(assignmentId)}/entries`,
+    `/v1/teacher/marks/assignments/${encodeURIComponent(assignmentId)}/entries?defined_exam_id=${encodeURIComponent(definedExamId ?? 'adhoc')}`,
     { method: 'GET' },
     token,
   );

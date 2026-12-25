@@ -104,6 +104,8 @@ import {
   getLinkedContactMarkDetailRoute,
   getLinkedContactMarksRoute,
   getTeacherMarksAssignmentsRoute,
+  getTeacherMarksClassOverviewRoute,
+  getTeacherMarksEntriesRoute,
   postPublishMarksAssignmentRoute,
   putTeacherMarksEntryRoute,
 } from './modules/marks/routes';
@@ -402,6 +404,16 @@ app.get(
 
 app.get('/v1/teacher/defined-exams', ...teacherAttendance, getTeacherDefinedExamsRoute);
 app.get('/v1/teacher/marks/assignments', ...teacherAttendance, getTeacherMarksAssignmentsRoute);
+app.get(
+  '/v1/teacher/marks/class-overview',
+  ...teacherAttendance,
+  getTeacherMarksClassOverviewRoute,
+);
+app.get(
+  '/v1/teacher/marks/assignments/:assignmentId/entries',
+  ...teacherAttendance,
+  getTeacherMarksEntriesRoute,
+);
 app.put(
   '/v1/teacher/marks/assignments/:assignmentId/entries/:studentId',
   ...teacherAttendance,
