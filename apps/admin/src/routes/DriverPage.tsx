@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Bus, Check, Clock, MapPin, Route } from 'lucide-react';
+import { AlertTriangle, Bus, Check, ChevronDown, Clock, MapPin, Route } from 'lucide-react';
 
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { useShareLocation } from '../hooks/useShareLocation';
 import { setLocale } from '../i18n';
 import type { ApiResult } from '../lib/request';
-import { driverApi, type DriverBus, type DriverReport, type TripDirection } from '../lib/bus-trip-api';
+import {
+  driverApi,
+  SCHOOL,
+  type DriverBus,
+  type DriverReport,
+  type DriverStop,
+  type TripDirection,
+} from '../lib/bus-trip-api';
+import { DriverChildList } from './DriverChildList';
+import { DriverSos } from './DriverSos';
 
 const LATE_MINUTES = [10, 20, 30, 45];
 const BIG = 'h-auto min-h-14 w-full gap-2 whitespace-normal py-3 text-lg';
@@ -16,8 +25,8 @@ const BIG = 'h-auto min-h-14 w-full gap-2 whitespace-normal py-3 text-lg';
 const keyFromLink = () => window.location.hash.slice(1);
 
 /**
- * F44 — the driver's page, opened from the route's private link. No account and no children's
- * names: a phone left on the dashboard can be read by anyone.
+ * F44 — the driver's page, opened from the route's private link, without an account. Children's
+ * names and classes are only here during a trip (F51); the office can replace the link at any time.
  */
 export function DriverPage() {
   const { t, i18n } = useTranslation();
@@ -84,6 +93,14 @@ export function DriverPage() {
       ) : (
         <>
           {error ? <ErrorState message={t('driver.error')} onRetry={() => void load()} /> : null}
+          {bus ? (
+            <DriverSos
+              bus={bus}
+              place={share.place}
+              onSos={async (position) => take(await api.sos(position))}
+              onCancel={() => run(api.cancelSos())}
+            />
+          ) : null}
           {!bus ? (
             error ? null : <p className="text-text-muted">{t('driver.loading')}</p>
           ) : trip ? (
@@ -93,9 +110,8 @@ export function DriverPage() {
               share={share}
               onReached={(id) => void run(api.reached(id))}
               onReport={(report) => run(api.report(report))}
-              onEnd={() => {
-                if (window.confirm(t('driver.endConfirm'))) void run(api.end());
-              }}
+              onList={(place, ticked) => run(api.list(place, ticked))}
+              onEnd={(allOff) => void run(api.end(allOff))}
             />
           ) : (
             <BeforeTrip bus={bus} busy={busy} onStart={(direction) => void run(api.start(direction))} />
@@ -143,6 +159,7 @@ function OnTheRoad({
   share,
   onReached,
   onReport,
+  onList,
   onEnd,
 }: {
   bus: DriverBus;
@@ -150,7 +167,8 @@ function OnTheRoad({
   share: ReturnType<typeof useShareLocation>;
   onReached: (stopId: string) => void;
   onReport: (report: DriverReport) => Promise<boolean>;
-  onEnd: () => void;
+  onList: (place: string, ticked: string[]) => Promise<boolean>;
+  onEnd: (allOff: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<'late' | 'route' | null>(null);
@@ -159,6 +177,42 @@ function OnTheRoad({
   const coming = trip.stops.filter((s) => s.state !== 'reached');
   const [left, setLeft] = useState<string[]>([]);
   const status = bus.route.service_status;
+  const morning = trip.direction === 'morning';
+  const everyone = trip.stops.flatMap((s) => s.children);
+  const atSchool = !morning && everyone.length > 0;
+  /** The bus has been there, but the driver has not said who got on or off. */
+  const unsent = trip.stops.filter(
+    (s) => s.state === 'reached' && !s.listed && s.children.some((c) => (morning ? c.expected : c.state === 'on')),
+  );
+  const list = (stop: DriverStop) => (
+    <DriverChildList
+      key={stop.id}
+      title={t(morning ? 'driver.list.on' : 'driver.list.off', { stop: stop.name })}
+      drop={!morning}
+      reached={stop.state === 'reached'}
+      children={stop.children}
+      busy={busy}
+      onSend={(ticked) => onList(stop.id, ticked)}
+    />
+  );
+  const schoolList = (
+    <DriverChildList
+      key={SCHOOL}
+      title={t('driver.list.school')}
+      drop={false}
+      reached
+      children={everyone}
+      busy={busy}
+      onSend={(ticked) => onList(SCHOOL, ticked)}
+    />
+  );
+
+  function end() {
+    const missing = unsent.length > 0 ? `${t('driver.end.unsent', { names: unsent.map((s) => s.name).join(', ') })} ` : '';
+    const arrive = morning && trip.on_bus > 0;
+    const question = arrive ? t('driver.end.arriveConfirm', { count: trip.on_bus }) : t('driver.endConfirm');
+    if (window.confirm(missing + question)) onEnd(arrive);
+  }
 
   const report = async (body: DriverReport) => {
     if (await onReport(body)) setOpen(null);
@@ -177,6 +231,9 @@ function OnTheRoad({
         <span className="mt-1 block text-sm">{t('driver.share.keepOpen')}</span>
       </p>
 
+      {atSchool && !trip.school_listed ? schoolList : null}
+      {unsent.map(list)}
+
       <section className="space-y-3 rounded-lg border border-border bg-surface-elevated p-4">
         {next ? (
           <>
@@ -184,7 +241,7 @@ function OnTheRoad({
             <h2 className="text-2xl font-semibold text-text">{next.name}</h2>
             <p className="text-text">
               {next.time ? `${next.time} · ` : ''}
-              {t('driver.children', { count: next.children })}
+              {t('driver.children', { count: next.children.filter((c) => (morning ? c.expected : c.state === 'on' || (!trip.school_listed && c.expected))).length })}
             </p>
             <Button className={BIG} disabled={busy} onClick={() => onReached(next.id)}>
               <MapPin className="size-5" aria-hidden />
@@ -272,24 +329,75 @@ function OnTheRoad({
 
       <section>
         <h2 className="mb-2 text-lg font-semibold text-text">{t('driver.stops')}</h2>
+        <p className="mb-2 text-text-muted">{t('driver.list.change')}</p>
         <ol className="divide-y divide-border rounded-lg border border-border">
+          {atSchool && trip.school_listed ? (
+            <li>
+              <StopRow name={t('driver.list.atSchool')} state={null} strong={false}>
+                {schoolList}
+              </StopRow>
+            </li>
+          ) : null}
           {trip.stops.map((stop) => (
-            <li key={stop.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <span className={stop.state === 'next' ? 'font-semibold text-text' : 'text-text-muted'}>
-                {stop.time ? `${stop.time} ` : ''}
-                {stop.name}
-              </span>
-              {stop.state === 'ahead' ? null : (
-                <span className="text-sm text-text-muted">{t(`bus.stopState.${stop.state}`)}</span>
-              )}
+            <li key={stop.id}>
+              <StopRow
+                name={`${stop.time ? `${stop.time} ` : ''}${stop.name}`}
+                state={stop.state === 'ahead' ? null : t(`bus.stopState.${stop.state}`)}
+                strong={stop.state === 'next'}
+              >
+                {unsent.includes(stop) ? null : list(stop)}
+              </StopRow>
             </li>
           ))}
         </ol>
       </section>
 
-      <Button className={BIG} variant="ghost" disabled={busy} onClick={onEnd}>
-        {t('driver.end')}
-      </Button>
+      <section className="space-y-2">
+        {everyone.length > 0 ? <p className="text-lg text-text">{t('driver.onBus', { count: trip.on_bus })}</p> : null}
+        {!morning && trip.on_bus > 0 ? (
+          <p className="rounded-md bg-warning-muted px-4 py-3 text-warning">
+            {t('driver.end.stillOn', {
+              names: everyone.filter((c) => c.state === 'on').map((c) => c.name).join(', '),
+            })}
+          </p>
+        ) : (
+          <Button className={BIG} variant="ghost" disabled={busy} onClick={end}>
+            {t(morning && trip.on_bus > 0 ? 'driver.end.arrive' : 'driver.end')}
+          </Button>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** A stop that opens to show its children. The list is only built while open, so it starts from the latest marks. */
+function StopRow({
+  name,
+  state,
+  strong,
+  children,
+}: {
+  name: string;
+  state: string | null;
+  strong: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className={strong ? 'font-semibold text-text' : 'text-text-muted'}>{name}</span>
+        <span className="flex items-center gap-2 text-sm text-text-muted">
+          {state}
+          <ChevronDown className={`size-5 ${open ? 'rotate-180' : ''}`} aria-hidden />
+        </span>
+      </button>
+      {open ? <div className="px-4 pb-4">{children}</div> : null}
     </>
   );
 }

@@ -18,6 +18,9 @@ function createMemoryKv() {
     async delete(key: string) {
       store.delete(key);
     },
+    async list({ prefix }: { prefix: string }) {
+      return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true };
+    },
   };
 }
 
@@ -210,11 +213,10 @@ describe('F44 live bus tracking', () => {
     expect((await call(env, fx.driver, 'POST', '/v1/driver/bus/position', place(2))).body.error.code).toBe('NO_TRIP');
   });
 
-  it('is only for families on that bus, and the driver sees no names', async () => {
+  it('is only for families on that bus, and the driver sees names only during the trip', async () => {
     const fx = await setup(env, ['Church', 'Temple']);
     const start = await fx.drive('start', { direction: 'morning' });
-    expect(start.trip.stops.map((s: { children: number }) => s.children)).toEqual([1, 0, 0, 1, 0]);
-    expect(JSON.stringify(start)).not.toMatch(/Child|stu_/);
+    expect(start.trip.stops.map((s: { children: unknown[] }) => s.children.length)).toEqual([1, 0, 0, 1, 0]);
     await fx.ok('POST', `/v1/admin/bus/students/${fx.child.Church}/end`, {});
     expect((await call(env, fx.parent.Church!, 'GET', '/v1/linked-contact/bus/live')).status).toBe(404);
     expect((await call(env, fx.parent.Temple!, 'GET', '/v1/admin/bus/live')).status).toBe(403);

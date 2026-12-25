@@ -15,10 +15,11 @@ export type ShareState = 'waiting' | 'sharing' | 'blocked' | 'no_signal' | 'offl
 export function useShareLocation(
   active: boolean,
   send: (position: StopLocation & { accuracy: number }) => Promise<boolean>,
-): { state: ShareState; sentAt: Date | null } {
+): { state: ShareState; sentAt: Date | null; place: () => StopLocation | null } {
   const [state, setState] = useState<ShareState>('waiting');
   const [sentAt, setSentAt] = useState<Date | null>(null);
   const sendRef = useRef(send);
+  const placeRef = useRef<StopLocation | null>(null);
   useEffect(() => {
     sendRef.current = send;
   });
@@ -47,6 +48,7 @@ export function useShareLocation(
     const watch = navigator.geolocation?.watchPosition(
       (position) => {
         latest = position;
+        placeRef.current = { lat: position.coords.latitude, lng: position.coords.longitude };
         void push();
       },
       (error) => {
@@ -67,6 +69,7 @@ export function useShareLocation(
 
     return () => {
       stopped = true;
+      placeRef.current = null;
       if (watch !== undefined) navigator.geolocation.clearWatch(watch);
       clearInterval(timer);
       document.removeEventListener('visibilitychange', keepAwake);
@@ -74,5 +77,5 @@ export function useShareLocation(
     };
   }, [active]);
 
-  return { state, sentAt };
+  return { state, sentAt, place: () => placeRef.current };
 }

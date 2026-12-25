@@ -101,6 +101,28 @@ const TEXTS = {
     en: ['School bus', "Your child's stop is the next one for the bus."],
     ml: ['സ്കൂൾ ബസ്', 'ബസ് അടുത്തതായി എത്തുന്നത് നിങ്ങളുടെ കുട്ടിയുടെ സ്റ്റോപ്പിലാണ്.'],
   },
+  bus_on: {
+    kind: 'bus',
+    en: ['School bus', 'Your child is on the school bus.'],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടി സ്കൂൾ ബസിൽ കയറി.'],
+  },
+  bus_off: {
+    kind: 'bus',
+    en: ['School bus', 'Your child got off the school bus.'],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടി സ്കൂൾ ബസിൽ നിന്ന് ഇറങ്ങി.'],
+  },
+  bus_at_school: {
+    kind: 'bus',
+    en: ['School bus', 'Your child has reached school by bus.'],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടി ബസിൽ സ്കൂളിൽ എത്തി.'],
+  },
+  // Also with bus alerts turned off: somebody has to know where the child is.
+  bus_not_boarded: {
+    kind: 'bus',
+    always: true,
+    en: ['School bus', 'Your child did not get on the school bus. Open the app for details.'],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടി സ്കൂൾ ബസിൽ കയറിയില്ല. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
   request_updated: {
     kind: 'requests',
     waits: true,
@@ -148,6 +170,8 @@ const TEXTS = {
     screen?: AlertScreen;
     /** F45 — held back in quiet hours. The others are about today, so they never wait. */
     waits?: true;
+    /** F51 — sent whatever the person chose. */
+    always?: true;
   } & Record<PushLanguage, [title: string, body: string]>
 >;
 
@@ -206,7 +230,7 @@ async function messagesFor(
 ): Promise<PushMessage[]> {
   const text = TEXTS[alert];
   const { preferences, bus_stops } = await getPushUser(kv, userId);
-  if (!preferences[text.kind] || (busStops && busStops !== bus_stops)) return [];
+  if ((!preferences[text.kind] && !('always' in text)) || (busStops && busStops !== bus_stops)) return [];
   const data = { screen: screenOf(alert), ...(studentId ? { student_id: studentId } : {}) };
   return (await livePhones(kv, userId)).map((d) => {
     const [title, body] = text[d.language];
@@ -320,13 +344,16 @@ export async function notifyBusStatus(env: Env, before: BusRoute, after: BusRout
   );
 }
 
+const RIDE_ALERTS: Alert[] = ['bus_on', 'bus_off', 'bus_at_school', 'bus_not_boarded'];
+
 /** F44 — while the bus is on the road. */
 export async function notifyTrip(env: Env, alerts: TripAlert[]): Promise<void> {
   for (const a of alerts) {
     if (a.alert === 'near') {
       await sendAlert(env, `bus_near_${a.away as 1 | 2 | 3}`, a.students, { oncePerUser: true, busStops: a.choice });
     } else {
-      await sendAlert(env, a.alert, a.students, { oncePerUser: true });
+      // Two children of one family can be told apart only by an alert for each (F51).
+      await sendAlert(env, a.alert, a.students, { oncePerUser: !RIDE_ALERTS.includes(a.alert) });
     }
   }
 }

@@ -6,7 +6,7 @@ import en from '../../../../../packages/i18n/src/locales/en/common.json';
 import ml from '../../../../../packages/i18n/src/locales/ml/common.json';
 import type { LiveTrip } from '../../api/bus';
 import { fit, moveCenter, tilesFor, toScreen, toWorld } from '../../lib/map-tiles';
-import { busHeadline, minutesSince } from './live-bus';
+import { busHeadline, minutesSince, rideLine } from './live-bus';
 
 const kochi = { lat: 9.9312, lng: 76.2673 };
 const size = { width: 340, height: 300 };
@@ -64,5 +64,16 @@ describe('F44 — what the parent reads', () => {
       expect((en as Record<string, string>)[key], `en ${key}`).toBeTruthy();
       expect((ml as Record<string, string>)[key], `ml ${key}`).toBeTruthy();
     }
+  });
+
+  it('F51 — a child who is not on the bus does not wait for a stop', () => {
+    const ride = { state: 'on' as const, on_at: '2026-12-28T10:00:00.000Z', off_at: null, missed_at: null };
+    const trip = {
+      direction: 'afternoon', running: true, started_at: '', ended_at: null, position: null, delay_minutes: 0, stops: [],
+      child: { stop_id: 's', stops_away: 2, expected: null },
+    } as LiveTrip;
+    expect(busHeadline(trip, ride)).toEqual({ key: 'parent.bus.live.away', count: 2 });
+    expect(busHeadline(trip, { ...ride, state: 'missed' }).key).toBe('parent.bus.live.onRoad');
+    expect(rideLine('afternoon', ride)).toEqual({ key: 'parent.bus.ride.afternoon.on', time: '15:30' });
   });
 });

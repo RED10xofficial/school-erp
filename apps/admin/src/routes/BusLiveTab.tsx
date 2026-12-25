@@ -8,6 +8,7 @@ import { ErrorState } from '../components/ErrorState';
 import { PageEmpty, PageSurface } from '../components/PageLayout';
 import { serviceStatusTone } from '../lib/bus-api';
 import { busLiveApi, type LiveBus, type MapConfig } from '../lib/bus-trip-api';
+import { OfficePhoneForm } from './BusBoardingTab';
 
 const REFRESH_MS = 15_000;
 const QUIET_MINUTES = 3;
@@ -19,6 +20,7 @@ export function BusLiveTab() {
   const { t } = useTranslation();
   const [map, setMap] = useState<MapConfig | null>(null);
   const [buses, setBuses] = useState<LiveBus[] | null>(null);
+  const [phone, setPhone] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
   const load = useCallback(async () => {
@@ -26,6 +28,7 @@ export function BusLiveTab() {
     setError(!res.ok);
     if (!res.ok) return;
     setBuses(res.body.data);
+    setPhone(res.body.office_phone);
     // The same object when unchanged, so the map is not built again.
     setMap((old) => (old?.tiles === res.body.map.tiles ? old : res.body.map));
   }, []);
@@ -65,7 +68,9 @@ export function BusLiveTab() {
   );
 
   async function end(bus: LiveBus) {
-    if (!window.confirm(t('admin.bus.live.endConfirm', { name: bus.name }))) return;
+    const on = bus.trip?.boarding?.on ?? 0;
+    const warning = on > 0 ? `${t('admin.bus.live.endOnBus', { count: on })} ` : '';
+    if (!window.confirm(warning + t('admin.bus.live.endConfirm', { name: bus.name }))) return;
     await busLiveApi.endTrip(bus.id);
     await load();
   }
@@ -91,6 +96,7 @@ export function BusLiveTab() {
           </PageSurface>
         ))}
       </div>
+      {buses ? <OfficePhoneForm value={phone} onSaved={() => void load()} /> : null}
     </>
   );
 }
@@ -116,6 +122,17 @@ function BusLine({ bus }: { bus: LiveBus }) {
         {next ? t('admin.bus.live.next', { name: next.name }) : t('admin.bus.live.allReached')}
         {trip.delay_minutes > 0 ? ` · ${t('admin.bus.live.late', { count: trip.delay_minutes })}` : ''}
       </p>
+      {trip.boarding && trip.boarding.children > 0 ? (
+        <p className="text-text">
+          {t('admin.bus.live.boarding', { on: trip.boarding.on, off: trip.boarding.off, all: trip.boarding.children })}
+          {trip.boarding.missed > 0 ? (
+            <span className="text-error"> · {t('admin.bus.live.missed', { count: trip.boarding.missed })}</span>
+          ) : null}
+        </p>
+      ) : null}
+      {trip.boarding && trip.boarding.not_listed.length > 0 ? (
+        <p className="text-warning">{t('admin.bus.live.notListed', { names: trip.boarding.not_listed.join(', ') })}</p>
+      ) : null}
       {bus.status_note ? <p>{bus.status_note}</p> : null}
       {left.length > 0 ? <p>{t('admin.bus.live.leftOut', { names: left.join(', ') })}</p> : null}
       <p className={quiet >= QUIET_MINUTES ? 'text-warning' : undefined}>

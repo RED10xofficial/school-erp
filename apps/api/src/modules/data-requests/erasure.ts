@@ -17,6 +17,7 @@ import { eraseStudentFromGroups } from '../announcements/custom-group-store';
 import { eraseStudentNotifications } from '../attendance/attendance-store';
 import { appendAuditEvent } from '../auth/audit-store';
 import { eraseStudentReplies } from '../calendar/event-replies';
+import { eraseStudentRides } from '../bus/boarding-store';
 import { countStudentBusRecords, eraseStudentBus } from '../bus/bus-store';
 import { eraseStudentCertificates } from '../certificates/certificate-store';
 import { eraseStudentHealth } from '../child-health/views';
@@ -151,6 +152,7 @@ type Step = [name: string, run: (kv: KVNamespace, studentId: string, budget: OpB
 const STEPS: Step[] = [
   ['leave', eraseStudentLeave],
   ['bus', eraseStudentBus],
+  ['bus_rides', eraseStudentRides],
   ['services', eraseStudentServices],
   ['announcements', eraseStudentAnnouncements],
   ['groups', eraseStudentFromGroups],

@@ -351,7 +351,7 @@ describe('F48 inbox and today', () => {
   it('today: the bus with its times, its state on the road, and nothing on a day off', async () => {
     const route = await addBus();
     expect((await today()).bus).toEqual({
-      route_name: 'Route 1', service_status: 'normal', stop_name: 'Church', pickup_time: '08:05', drop_time: '16:10', trip: null,
+      route_name: 'Route 1', service_status: 'normal', stop_name: 'Church', pickup_time: '08:05', drop_time: '16:10', ride: null, trip: null,
     });
     const { key } = await ok('POST', `/v1/admin/bus/routes/${route}/driver-link`);
     await ok('POST', '/v1/driver/bus/start', { direction: 'morning' }, { 'X-Driver-Key': key });

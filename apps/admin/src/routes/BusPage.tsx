@@ -43,6 +43,7 @@ import {
 import type { MapConfig } from '../lib/bus-trip-api';
 import { apiErrorMessage, rosterApi, type ClassWithDivisions, type StudentAdmin } from '../lib/roster-api';
 import { matchesTableSearch } from '../lib/table-search';
+import { BusBoardingTab } from './BusBoardingTab';
 import { BusDriverLinkPanel } from './BusDriverLinkPanel';
 
 // The map library is only loaded where a map is shown.
@@ -50,7 +51,7 @@ const BusLiveTab = lazy(() => import('./BusLiveTab').then((m) => ({ default: m.B
 const BusMap = lazy(() => import('../components/BusMap').then((m) => ({ default: m.BusMap })));
 
 type BusPageProps = { user: MeUser; onLogout: () => void };
-type Tab = 'live' | 'requests' | 'roster' | 'routes';
+type Tab = 'live' | 'boarding' | 'requests' | 'roster' | 'routes';
 type Panel =
   | { kind: 'decide'; request: AdminBusRequest; decision: 'approve' | 'reject' }
   | { kind: 'assign'; student: BusStudent | null; routeId?: string; stopId?: string }
@@ -126,8 +127,8 @@ export function BusPage({ user, onLogout }: BusPageProps) {
         {error ? <ErrorState message={error} onRetry={load} /> : null}
 
         <PageSurface className="p-1">
-          <div role="tablist" aria-label={t('admin.bus.tab.label')} className="flex gap-1">
-            {(['live', 'requests', 'roster', 'routes'] as const).map((value) => {
+          <div role="tablist" aria-label={t('admin.bus.tab.label')} className="flex flex-wrap gap-1">
+            {(['live', 'boarding', 'requests', 'roster', 'routes'] as const).map((value) => {
               const selected = tab === value;
               return (
                 <button
@@ -158,6 +159,8 @@ export function BusPage({ user, onLogout }: BusPageProps) {
             <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
               <BusLiveTab />
             </Suspense>
+          ) : tab === 'boarding' ? (
+            <BusBoardingTab routes={routes} />
           ) : tab === 'requests' ? (
             <RequestsTab
               loading={loading}

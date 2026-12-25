@@ -93,9 +93,18 @@ export type LiveTrip = {
   child: { stop_id: string; stops_away: number | null; expected: string | null };
 };
 
+/** F51 — what the driver marked for the child on one trip. */
+export type BusRide = {
+  state: 'on' | 'off' | 'missed';
+  on_at: string | null;
+  off_at: string | null;
+  missed_at: string | null;
+};
+
 export type LiveBusView = {
   map: MapConfig;
   near_stops: NearStops;
+  rides: { morning: BusRide | null; afternoon: BusRide | null };
   route: NonNullable<ParentBusEnrolment['route']>;
   trip: LiveTrip | null;
 };

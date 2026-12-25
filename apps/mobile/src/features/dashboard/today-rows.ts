@@ -1,6 +1,7 @@
 import type { ChildToday } from '../../api/inbox';
 import { isoToLocalDate, localDateToIso } from '../../lib/dates';
 import { formatInr } from '../../lib/money';
+import { rideLine } from '../bus/live-bus';
 
 export type TodayTarget = 'Inbox' | 'Homework' | 'Bus' | 'Calendar' | 'Meetings' | 'Fees';
 export type TodayRow = { target: TodayTarget; title: string; lines: string[]; urgent?: boolean };
@@ -21,11 +22,21 @@ function nextDay(iso: string): string {
 }
 
 function busRow(bus: NonNullable<ChildToday['bus']>, t: Translate): TodayRow {
-  const { trip, service_status, pickup_time, drop_time, stop_name } = bus;
+  const { trip, ride, service_status, pickup_time, drop_time, stop_name } = bus;
   const problem = service_status !== 'normal';
   const lines: string[] = [];
   let title = t('parent.today.bus');
-  if (trip) {
+  // F51 — what happened to the child matters more than where the bus is.
+  const line = ride && rideLine(ride.direction, ride);
+  if (line) lines.push(t(line.key, { time: line.time }));
+  const settled =
+    ride && (ride.state !== 'on' || ride.direction === 'morning') && (!trip || trip.direction === ride.direction);
+  if (settled) {
+    if (trip) title = t('parent.bus.live.onRoad');
+    if (ride.direction === 'morning' && drop_time) {
+      lines.push(t('parent.today.busAfternoon', { time: drop_time, stop: stop_name }));
+    }
+  } else if (trip) {
     title = t('parent.bus.live.onRoad');
     if (trip.skipped) lines.push(t('parent.bus.live.skipped'));
     else if (trip.stops_away === null) lines.push(t('parent.bus.live.passed'));
@@ -42,7 +53,7 @@ function busRow(bus: NonNullable<ChildToday['bus']>, t: Translate): TodayRow {
     if (drop_time) lines.push(t('parent.today.busAfternoon', { time: drop_time, stop: stop_name }));
   }
   if (problem) title = t('parent.today.busProblem', { status: t(`parent.bus.service.${service_status}`) });
-  return { target: 'Bus', title, lines, urgent: problem || !!trip?.skipped };
+  return { target: 'Bus', title, lines, urgent: problem || !!trip?.skipped || ride?.state === 'missed' };
 }
 
 /** Only the parts with something to say, with what needs the family first. */

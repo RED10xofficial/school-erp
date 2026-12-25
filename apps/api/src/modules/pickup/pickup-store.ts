@@ -260,6 +260,13 @@ export async function decidePickup(
   });
 }
 
+/** F51 — children a guardian has already taken home today, so the bus does not wait for them. */
+export async function collectedToday(kv: KVNamespace): Promise<Set<string>> {
+  const today = todayIst();
+  const rows = await datedPickups(kv, today, today);
+  return new Set(rows.filter((p) => p.status === 'collected').map((p) => p.student_id));
+}
+
 // --- Class teacher ---
 
 /** Children of the class who leave early today. Null when the user is not a class teacher. */

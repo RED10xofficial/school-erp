@@ -38,6 +38,7 @@ import type { MeUser } from '../lib/auth-api';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AppHeader } from './AppHeader';
+import { BusAlertBar } from './BusAlertBar';
 import { RouteTransition } from './RouteTransition';
 import { setLocale } from '../i18n';
 
@@ -324,6 +325,7 @@ export function AppShell({ children, user, onLogout }: AppShellProps) {
           onSettings={() => navigate('/admin/settings')}
           onOpenNav={() => setMobileNavOpen(true)}
         />
+        <BusAlertBar />
         <main
           id="main-content"
           className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 pb-safe-main sm:p-6"

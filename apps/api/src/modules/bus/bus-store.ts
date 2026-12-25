@@ -10,6 +10,7 @@
 import { z } from 'zod';
 
 import { deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
+import { countStudentRides } from './boarding-store';
 import {
   findLinkedContactByUserId,
   getClass,
@@ -797,7 +798,7 @@ async function routeMap(kv: KVNamespace): Promise<Map<string, BusRoute>> {
   return new Map((await listRoutes(kv)).map((r) => [r.id, r]));
 }
 
-async function studentLabel(kv: KVNamespace, studentId: string) {
+export async function studentLabel(kv: KVNamespace, studentId: string) {
   const student = await getStudent(kv, studentId);
   if (!student) return { id: studentId, name: '', admission_no: '', class_name: '', division_name: '' };
   const [klass, division] = await Promise.all([getClass(kv, student.class_id), getDivision(kv, student.division_id)]);
@@ -906,6 +907,11 @@ export async function parentRouteOptions(
 }
 
 export async function countStudentBusRecords(kv: KVNamespace, studentId: string): Promise<number> {
+  const [places, rides] = await Promise.all([countPlaces(kv, studentId), countStudentRides(kv, studentId)]);
+  return places + rides;
+}
+
+async function countPlaces(kv: KVNamespace, studentId: string): Promise<number> {
   const [enrolment, past, requests] = await Promise.all([
     getEnrolment(kv, studentId),
     getJson<BusEnrolment[]>(kv, P.pastEnrolments(studentId)),
@@ -918,7 +924,7 @@ export async function countStudentBusRecords(kv: KVNamespace, studentId: string)
 export async function eraseStudentBus(kv: KVNamespace, studentId: string, budget: OpBudget): Promise<ErasedPart> {
   return withStudentLock(studentId, async () => {
     if (!budget.take(12)) return { deleted: 0, complete: false };
-    const places = await countStudentBusRecords(kv, studentId);
+    const places = await countPlaces(kv, studentId);
     const ids = (await getJson<string[]>(kv, P.studentRequestIds(studentId))) ?? [];
     const { done, complete } = await deleteRecords(kv, ids, P.request, budget);
     if (done.length > 0) await dropFromIndex(kv, P.allRequestIds, done);

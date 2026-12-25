@@ -1,5 +1,5 @@
 import type { AnnouncementSummary } from './announcements';
-import type { BusServiceStatus } from './bus';
+import type { BusRide, BusServiceStatus } from './bus';
 import { apiFetch } from './http';
 import { parentInboxPath, type InboxKind, type ParentInboxParams } from './inbox-query';
 
@@ -25,6 +25,8 @@ export type ChildToday = {
     stop_name: string;
     pickup_time: string | null;
     drop_time: string | null;
+    /** F51 — the last thing the driver marked today. */
+    ride: (BusRide & { direction: 'morning' | 'afternoon' }) | null;
     trip: { direction: 'morning' | 'afternoon'; skipped: boolean; stops_away: number | null; expected: string | null } | null;
   } | null;
   events: { id: string; title: string; date: string }[];

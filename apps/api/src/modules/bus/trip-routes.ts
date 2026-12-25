@@ -5,21 +5,36 @@ import type { Env } from '../../env';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
+import { addDays } from '../../lib/dated-keys';
 import { appendAuditEvent } from '../auth/audit-store';
+import { todayIst } from '../fees/fees-store';
 import { saveBusStops } from '../push/device-store';
 import { afterResponse, notifyTrip } from '../push/notify';
-import { locationBody, type BusRoute } from './bus-store';
+import {
+  cancelSos,
+  DIRECTIONS,
+  handleMissed,
+  handleSos,
+  raiseSos,
+  RIDE_DAYS,
+  saveOfficePhone,
+} from './boarding-store';
+import { getRoute, locationBody, type BusRoute } from './bus-store';
 import {
   adminLiveView,
+  boardingOfDay,
   createDriverLink,
   driverView,
   endTrip,
+  lastPosition,
   markReached,
+  officeAlertsView,
   parentLiveView,
   recordPosition,
   removeDriverLink,
   reportTrip,
   routeForDriver,
+  sendList,
   startTrip,
   type BusTrip,
   type TripAlert,
@@ -39,6 +54,21 @@ const reportBody = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('route_changed'), skipped: z.array(z.string().max(60)).max(100) }),
   z.object({ kind: z.literal('normal') }),
 ]);
+const listBody = z.object({ place: z.string().max(60), ticked: z.array(z.string().max(60)).max(300) });
+const endBody = z.object({ all_off: z.boolean().default(false) });
+const sosBody = z.object({ position: locationBody.nullable().default(null) });
+const phoneBody = z.object({ phone: z.string().trim().regex(/^(\+?[0-9][0-9 -]{4,18}[0-9])?$/) });
+const dayBody = z.object({ route_id: z.string().max(60), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+const handledBody = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('sos'), route_id: z.string().max(60), at: z.string().max(40) }),
+  z.object({
+    kind: z.literal('missed'),
+    route_id: z.string().max(60),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    direction: z.enum(DIRECTIONS),
+    student_id: z.string().max(60),
+  }),
+]);
 const nearBody = z.object({ stops: z.union([z.literal(2), z.literal(3)]) });
 
 const ERRORS = {
@@ -49,6 +79,7 @@ const ERRORS = {
   NOT_LINKED: [403, 'FORBIDDEN', 'Not linked to this student'],
   NO_TRIP: [409, 'NO_TRIP', 'No trip is running'],
   NO_STOPS: [409, 'NO_STOPS', 'This route has no stops'],
+  CHILDREN_ON_BUS: [409, 'CHILDREN_ON_BUS', 'Children are still marked as on the bus'],
   LINK: [401, 'LINK', 'This link does not work any more'],
   VALIDATION: [422, 'VALIDATION_ERROR', 'Invalid request'],
 } as const;
@@ -80,7 +111,7 @@ async function getDriver(c: Ctx) {
 async function answer(
   c: Ctx,
   action: string,
-  result: { trip: BusTrip; alerts: TripAlert[] } | { error: 'NO_TRIP' | 'NOT_FOUND' | 'NO_STOPS' },
+  result: { trip: BusTrip; alerts: TripAlert[] } | { error: 'NO_TRIP' | 'NOT_FOUND' | 'NO_STOPS' | 'CHILDREN_ON_BUS' },
 ) {
   if ('error' in result) return fail(c, action, result.error);
   const route = c.get('busRoute');
@@ -114,7 +145,35 @@ async function postReport(c: Ctx) {
 }
 
 async function postEnd(c: Ctx) {
-  return answer(c, 'end', await endTrip(c.env.KV, c.get('busRoute').id));
+  const body = await read(c, endBody);
+  return answer(c, 'end', await endTrip(c.env.KV, c.get('busRoute').id, body?.all_off ? 'all_off' : null));
+}
+
+async function postList(c: Ctx) {
+  const body = await read(c, listBody);
+  if (!body) return fail(c, 'list', 'VALIDATION');
+  return answer(c, 'list', await sendList(c.env.KV, c.get('busRoute').id, body.place, body.ticked));
+}
+
+/** Also without a trip: help may be needed before the start or after the end. */
+async function postSos(c: Ctx) {
+  // A place that makes no sense is no reason to refuse a call for help.
+  const position = (await read(c, sosBody))?.position ?? null;
+  const kv = c.env.KV;
+  const route = c.get('busRoute');
+  const { isNew } = await raiseSos(kv, route.id, position ?? (await lastPosition(kv, route.id)));
+  logFeatureSuccess(c, FEATURE, 'sos', { route_id: route.id });
+  if (isNew) await appendAuditEvent(kv, { actorUserId: 'driver', action: 'bus.sos', meta: { route_id: route.id } });
+  return c.json(await driverView(kv, route));
+}
+
+async function postSosCancel(c: Ctx) {
+  const kv = c.env.KV;
+  const route = c.get('busRoute');
+  if (await cancelSos(kv, route.id)) {
+    await appendAuditEvent(kv, { actorUserId: 'driver', action: 'bus.sos_cancel', meta: { route_id: route.id } });
+  }
+  return c.json(await driverView(kv, route));
 }
 
 // --- Office ---
@@ -144,10 +203,43 @@ async function deleteDriverLink(c: Ctx) {
 
 async function postAdminEnd(c: Ctx) {
   const routeId = c.req.param('routeId') ?? '';
-  const result = await endTrip(c.env.KV, routeId);
+  const result = await endTrip(c.env.KV, routeId, 'force');
   if ('error' in result) return fail(c, 'admin_end', result.error);
   await audit(c, 'trip_end', routeId);
   return c.json({ ok: true });
+}
+
+async function getOfficeAlerts(c: Ctx) {
+  return c.json(await officeAlertsView(c.env.KV));
+}
+
+async function postHandled(c: Ctx) {
+  const body = await read(c, handledBody);
+  if (!body) return fail(c, 'handled', 'VALIDATION');
+  const { kind, ...ref } = body;
+  if (body.kind === 'missed') await handleMissed(c.env.KV, body);
+  else if (!(await handleSos(c.env.KV, body.route_id, body.at))) return fail(c, 'handled', 'NOT_FOUND');
+  await appendAuditEvent(c.env.KV, { actorUserId: c.get('userId'), action: `bus.${kind}_handled`, meta: ref });
+  return c.json({ ok: true });
+}
+
+async function getBoarding(c: Ctx) {
+  const query = dayBody.safeParse(c.req.query());
+  const today = todayIst();
+  if (!query.success || query.data.date > today || query.data.date < addDays(today, -RIDE_DAYS)) {
+    return fail(c, 'boarding', 'VALIDATION');
+  }
+  const route = await getRoute(c.env.KV, query.data.route_id);
+  if (!route) return fail(c, 'boarding', 'NOT_FOUND');
+  return c.json({ data: await boardingOfDay(c.env.KV, route, query.data.date) });
+}
+
+async function putOfficePhone(c: Ctx) {
+  const body = await read(c, phoneBody);
+  if (!body) return fail(c, 'office_phone', 'VALIDATION');
+  await saveOfficePhone(c.env.KV, body.phone);
+  await appendAuditEvent(c.env.KV, { actorUserId: c.get('userId'), action: 'bus.office_phone', meta: {} });
+  return c.json({ office_phone: body.phone || null });
 }
 
 // --- Parent ---
@@ -175,8 +267,15 @@ export function registerBusTripRoutes(base: Hono<{ Bindings: Env; Variables: Aut
   app.post('/v1/driver/bus/reached', driverAuth, postReached);
   app.post('/v1/driver/bus/report', driverAuth, postReport);
   app.post('/v1/driver/bus/end', driverAuth, postEnd);
+  app.post('/v1/driver/bus/list', driverAuth, postList);
+  app.post('/v1/driver/bus/sos', driverAuth, postSos);
+  app.post('/v1/driver/bus/sos/cancel', driverAuth, postSosCancel);
 
   app.get('/v1/admin/bus/live', ...admin, getLive);
+  app.get('/v1/admin/bus/alerts', ...admin, getOfficeAlerts);
+  app.post('/v1/admin/bus/alerts/handled', ...admin, postHandled);
+  app.get('/v1/admin/bus/boarding', ...admin, getBoarding);
+  app.put('/v1/admin/bus/office-phone', ...admin, putOfficePhone);
   app.post('/v1/admin/bus/routes/:routeId/driver-link', ...admin, postDriverLink);
   app.delete('/v1/admin/bus/routes/:routeId/driver-link', ...admin, deleteDriverLink);
   app.post('/v1/admin/bus/routes/:routeId/end-trip', ...admin, postAdminEnd);

@@ -31,10 +31,48 @@ type RouteStatus = {
   status_minutes: number | null;
 };
 
-export type LiveBus = RouteStatus & { driver_link_at: string | null; trip: BusTrip | null };
+type Boarding = { children: number; on: number; off: number; missed: number; not_listed: string[] };
+export type LiveBus = RouteStatus & {
+  driver_link_at: string | null;
+  trip: (BusTrip & { boarding: Boarding | null }) | null;
+};
 
-export type DriverStop = TripStop & { children: number };
-export type DriverBus = { route: RouteStatus; stop_count: number; trip: BusTrip<DriverStop> | null };
+/** F51 */
+type BusStudentLabel = { id: string; name: string; class_name: string; division_name: string };
+type Ride = { state: 'on' | 'off' | 'missed'; on_at: string | null; off_at: string | null; missed_at: string | null };
+export type BoardingRow = {
+  direction: TripDirection;
+  student: BusStudentLabel;
+  stop_name: string | null;
+  expected: boolean;
+  ride: Ride | null;
+};
+
+type MissedRef = { route_id: string; date: string; direction: TripDirection; student_id: string };
+export type OfficeAlerts = {
+  sos: { route_id: string; route_name: string; at: string; cancelled_at: string | null; position: StopLocation | null }[];
+  missed: (MissedRef & { stop_name: string; at: string; route_name: string; student: BusStudentLabel })[];
+};
+export type HandledAlert = { kind: 'sos'; route_id: string; at: string } | ({ kind: 'missed' } & MissedRef);
+
+export type DriverChild = {
+  id: string;
+  name: string;
+  class_label: string;
+  expected: boolean;
+  state: Ride['state'] | null;
+};
+export type DriverStop = TripStop & { listed: boolean; children: DriverChild[] };
+export type DriverBus = {
+  route: RouteStatus;
+  stop_count: number;
+  office_phone: string | null;
+  sos: { at: string; cancelled_at: string | null; handled_at: string | null } | null;
+  trip: (BusTrip<DriverStop> & { on_bus: number; school_listed: boolean }) | null;
+};
+
+/** In place of a stop: the children get on at school in the afternoon. */
+export const SCHOOL = 'school';
 
 export type DriverReport =
   | { kind: 'late'; minutes: number }
@@ -46,7 +84,13 @@ const route = (id: string) => `/v1/admin/bus/routes/${encodeURIComponent(id)}`;
 
 /** F44 — the office's view of the buses on the road. */
 export const busLiveApi = {
-  live: () => request<{ map: MapConfig; data: LiveBus[] }>('/v1/admin/bus/live'),
+  live: () => request<{ map: MapConfig; data: LiveBus[]; office_phone: string | null }>('/v1/admin/bus/live'),
+  alerts: () => request<OfficeAlerts>('/v1/admin/bus/alerts'),
+  handled: (alert: HandledAlert) => request<{ ok: true }>('/v1/admin/bus/alerts/handled', 'POST', alert),
+  boarding: (routeId: string, date: string) =>
+    request<{ data: BoardingRow[] }>(`/v1/admin/bus/boarding?${new URLSearchParams({ route_id: routeId, date }).toString()}`),
+  saveOfficePhone: (phone: string) =>
+    request<{ office_phone: string | null }>('/v1/admin/bus/office-phone', 'PUT', { phone }),
   createLink: (routeId: string) => request<{ key: string }>(`${route(routeId)}/driver-link`, 'POST'),
   removeLink: (routeId: string) => request<{ ok: true }>(`${route(routeId)}/driver-link`, 'DELETE'),
   endTrip: (routeId: string) => request<{ ok: true }>(`${route(routeId)}/end-trip`, 'POST'),
@@ -76,6 +120,9 @@ export function driverApi(key: string) {
     position: (p: StopLocation & { accuracy: number }) => call('/position', p),
     reached: (stopId: string) => call('/reached', { stop_id: stopId }),
     report: (report: DriverReport) => call('/report', report),
-    end: () => call('/end', {}),
+    end: (allOff: boolean) => call('/end', { all_off: allOff }),
+    list: (place: string, ticked: string[]) => call('/list', { place, ticked }),
+    sos: (position: StopLocation | null) => call('/sos', { position }),
+    cancelSos: () => call('/sos/cancel', {}),
   };
 }

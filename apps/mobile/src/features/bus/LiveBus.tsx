@@ -14,7 +14,7 @@ import { GlassCard } from '../../ui/glass/GlassCard';
 import { Notice } from '../../ui/layout/Notice';
 import { SegmentedControl } from '../../ui/layout/SegmentedControl';
 import { BusMap, type MapStop } from './BusMap';
-import { busHeadline, minutesSince } from './live-bus';
+import { busHeadline, isOffBus, minutesSince, rideLine } from './live-bus';
 
 const REFRESH_MS = 15_000;
 
@@ -41,7 +41,8 @@ export function LiveBus({ studentId, data, isError }: Props) {
   const { trip } = data;
   const running = trip?.running ? trip : null;
   const seen = running?.position ? minutesSince(running.position.at) : null;
-  const headline = running ? busHeadline(running) : null;
+  const ride = running && data.rides[running.direction];
+  const headline = running ? busHeadline(running, ride) : null;
   const stops: MapStop[] = running
     ? running.stops.flatMap((s) =>
         s.location ? [{ id: s.id, place: s.location, mine: s.id === running.child.stop_id }] : [],
@@ -54,12 +55,25 @@ export function LiveBus({ studentId, data, isError }: Props) {
         {t('parent.bus.live.title')}
       </Text>
       {isError ? <Notice tone="danger" message={t('parent.bus.live.error')} /> : null}
+      {(['morning', 'afternoon'] as const).map((direction) => {
+        const ride = data.rides[direction];
+        if (!ride) return null;
+        const line = rideLine(direction, ride);
+        const text = t(line.key, { time: line.time });
+        return ride.state === 'missed' ? (
+          <Notice key={direction} tone="danger" title={text} message={t('parent.bus.ride.missedHint')} />
+        ) : (
+          <Text key={direction} style={styles.ride} accessibilityLiveRegion="polite">
+            {text}
+          </Text>
+        );
+      })}
       {running && headline ? (
         <>
           <Text style={styles.headline} accessibilityLiveRegion="polite">
             {t(headline.key, { count: headline.count })}
           </Text>
-          {running.child.expected ? (
+          {running.child.expected && !isOffBus(ride) ? (
             <Text style={styles.body}>{t('parent.bus.live.expected', { time: running.child.expected })}</Text>
           ) : null}
           {running.delay_minutes > 0 ? (
@@ -138,6 +152,7 @@ const useStyles = createThemedStyles(({ colors }) => ({
   title: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.textMuted },
   headline: { fontSize: typeScale.title, fontFamily: fonts.semibold, color: colors.text },
   body: { fontSize: typeScale.body, fontFamily: fonts.regular, color: colors.text },
+  ride: { fontSize: typeScale.body, fontFamily: fonts.semibold, color: colors.successText },
   late: { fontSize: typeScale.body, fontFamily: fonts.semibold, color: colors.warningText },
   meta: { fontSize: typeScale.caption, fontFamily: fonts.regular, color: colors.textMuted },
   stops: { gap: spacing.sm },

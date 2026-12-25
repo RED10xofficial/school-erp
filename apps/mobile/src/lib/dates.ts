@@ -40,3 +40,7 @@ export function timeToLocalDate(time: string): Date {
   date.setHours(h, m, 0, 0);
   return date;
 }
+
+/** HH:MM in India, where the school is. */
+export const schoolTime = (iso: string): string =>
+  new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(11, 16);

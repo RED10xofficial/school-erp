@@ -39,6 +39,7 @@ const bus = {
   stop_name: 'Church',
   pickup_time: '08:05',
   drop_time: '16:10',
+  ride: null,
   trip: null,
 };
 
@@ -85,6 +86,32 @@ describe('F48 — inbox and today', () => {
     expect(row({ trip: { ...trip, skipped: true } })).toMatchObject({ urgent: true });
     expect(row({ service_status: 'delayed' })).toMatchObject({ title: 'School bus: Delayed', urgent: true });
     expect(row({}).lines).toHaveLength(2);
+  });
+
+  it('F51 — says first what the driver marked for the child', () => {
+    const row = (more: object) => todayRows({ ...nothing, bus: { ...bus, ...more } }, translate('en'), 'en')[0]!;
+    // 02:01 UTC is 07:31 at school, wherever the parent is.
+    const at = '2026-07-01T02:01:00.000Z';
+    const none = { on_at: null, off_at: null, missed_at: null };
+    const trip = { direction: 'morning' as const, skipped: false, stops_away: null, expected: null };
+    const on = { ...none, direction: 'morning' as const, state: 'on' as const, on_at: at };
+    expect(row({ trip, ride: on }).lines).toEqual([
+      'Your child got on the bus this morning at 07:31',
+      'Back at 16:10 at Church',
+    ]);
+    expect(row({ trip, ride: { ...none, direction: 'morning', state: 'missed', missed_at: at } })).toMatchObject({ urgent: true });
+    // Going home, the place of the bus still counts until the child is off it.
+    const home = { ...trip, direction: 'afternoon' as const, stops_away: 2 };
+    expect(row({ trip: home, ride: { ...on, direction: 'afternoon' } }).lines).toEqual([
+      'Your child got on the bus home at 07:31',
+      '2 stops before yours',
+    ]);
+    expect(row({ trip: home, ride: { ...on, state: 'off', off_at: at } }).lines).toContain('2 stops before yours');
+    for (const lang of ['en', 'ml']) {
+      for (const direction of ['morning', 'afternoon']) {
+        for (const state of ['on', 'off', 'missed']) translate(lang)(`parent.bus.ride.${direction}.${state}`, { time: '07:31' });
+      }
+    }
   });
 
   it('puts the inbox next to Home, so it is in the dock on a narrow phone too', () => {
