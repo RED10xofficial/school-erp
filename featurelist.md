@@ -45,6 +45,7 @@ Office staff work mainly on the **website**.
 - **See who is on each bus** — who got on, got off or did not get on; a driver’s SOS shows on every page
 - **Hand a child over safely** — see the photos of the people the family has approved, record who collected the child, and note anyone who must not
 - **Name the year’s exams** so teachers publish marks against a shared list
+- **Choose what is graded beyond exams** — art, sports, work habits, behaviour and so on, with A to E or A to C, for the report card
 
 The office does **not** chat with parents pretending to be a teacher.
 
@@ -73,6 +74,8 @@ Teachers work mainly on the **mobile app**.
 - **Chat with a parent** about one child in your subject (a thread per child per subject)
 - **Enter marks and reports as draft**, then **publish** when ready — parents see them only after publish
 - **Publish marks for a named school exam**, or a one-off set of marks that also shows up as a “Marks” announcement
+- **Fill in marks in Excel** — take the class list as a file, fill it in and choose it in the app; every row is checked before anything is saved
+- **Grade art, sports, behaviour and more** as class teacher — parents see the grades on the approved report card
 - **Keep private notes** for yourself — parents never see those
 
 Teachers cannot send whole-school announcements or invent the official exam names — that is office work.

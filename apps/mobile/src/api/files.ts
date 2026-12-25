@@ -12,8 +12,8 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 /** Longer than other calls: a photo on a slow connection. */
 const TIMEOUT_MS = 90_000;
 
-/** The other calls send and read text; these two move the file itself. */
-async function send(path: string, init: { method: string; headers?: Record<string, string>; body?: Uint8Array<ArrayBuffer> }) {
+/** The other calls send and read text; this one moves the file itself. */
+export async function sendBytes(path: string, init: { method: string; headers?: Record<string, string>; body?: Uint8Array<ArrayBuffer> }) {
   const token = await getSessionToken();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -35,7 +35,7 @@ type Uploaded = { ok: true; file: FileRef } | { ok: false; error: string };
 export async function uploadFileMobile(name: string, bytes: Uint8Array<ArrayBuffer>): Promise<Uploaded> {
   if (bytes.length > MAX_FILE_BYTES) return { ok: false, error: 'files.error.size' };
   try {
-    const res = await send('/v1/files', {
+    const res = await sendBytes('/v1/files', {
       method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(name) },
       body: bytes,
@@ -51,7 +51,7 @@ export async function uploadFileMobile(name: string, bytes: Uint8Array<ArrayBuff
 }
 
 export async function downloadFileMobile(id: string): Promise<Uint8Array> {
-  const res = await send(`/v1/files/${encodeURIComponent(id)}`, { method: 'GET' });
+  const res = await sendBytes(`/v1/files/${encodeURIComponent(id)}`, { method: 'GET' });
   if (res.status !== 200) throw new Error(`file ${res.status}`);
   return res.bytes;
 }

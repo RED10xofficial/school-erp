@@ -7,14 +7,16 @@ const PAGE = { width: 595, height: 842 };
 const MARGIN = 45;
 
 /** Letters of any script, digits and spaces; the rest can break a file name. */
-export function pdfName(parts: string[]): string {
+export function fileName(parts: string[], type: string): string {
   const name = parts
     .join(' ')
     .replace(/[^\p{L}\p{M}\p{N} -]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return `${name.slice(0, 80) || 'report'}.pdf`;
+  return `${name.slice(0, 80) || 'report'}.${type}`;
 }
+
+export const pdfName = (parts: string[]) => fileName(parts, 'pdf');
 
 /** Turns the page into a PDF and lets the parent open, save or send it. */
 export async function sharePdf(html: string, nameParts: string[]): Promise<void> {

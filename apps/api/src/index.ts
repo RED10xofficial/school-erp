@@ -103,10 +103,13 @@ import {
 import {
   getLinkedContactMarkDetailRoute,
   getLinkedContactMarksRoute,
+  getMarksSheetRoute,
   getTeacherMarksAssignmentsRoute,
   getTeacherMarksClassOverviewRoute,
   getTeacherMarksEntriesRoute,
+  postMarksSheetCheckRoute,
   postPublishMarksAssignmentRoute,
+  putMarksSheetRoute,
   putTeacherMarksEntryRoute,
 } from './modules/marks/routes';
 import { registerLeaveRoutes } from './modules/leave/routes';
@@ -420,6 +423,9 @@ app.put(
   ...teacherAttendance,
   putTeacherMarksEntryRoute,
 );
+app.get('/v1/teacher/marks/assignments/:assignmentId/sheet', ...teacherAttendance, getMarksSheetRoute);
+app.post('/v1/teacher/marks/assignments/:assignmentId/sheet/check', ...teacherAttendance, postMarksSheetCheckRoute);
+app.put('/v1/teacher/marks/assignments/:assignmentId/sheet', ...teacherAttendance, putMarksSheetRoute);
 app.post(
   '/v1/teacher/marks/assignments/:assignmentId/publish',
   ...teacherAttendance,

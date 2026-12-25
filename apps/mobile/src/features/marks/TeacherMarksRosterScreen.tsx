@@ -28,6 +28,7 @@ type TeacherMarksRosterScreenProps = {
   definedExamId: string | null;
   definedExamLabel: string;
   onBack: () => void;
+  onOpenSheet: () => void;
 };
 
 type DraftMap = Record<string, { score: string; feedback: string }>;
@@ -37,6 +38,7 @@ export function TeacherMarksRosterScreen({
   definedExamId,
   definedExamLabel,
   onBack,
+  onOpenSheet,
 }: TeacherMarksRosterScreenProps) {
   const styles = useStyles();
   const { colors } = useAppTheme();
@@ -190,7 +192,13 @@ export function TeacherMarksRosterScreen({
       >
         <View style={styles.stack}>
           <Text style={styles.title}>{subjectName}</Text>
-          <Text style={styles.scopeLabel}>{definedExamLabel}</Text>
+          <Text style={styles.scopeLabel}>{`${assignment.class_label}, ${definedExamLabel}`}</Text>
+
+          {!forbidden && entries.length > 0 ? (
+            <GlassButton variant="secondary" onPress={onOpenSheet}>
+              {t('teacher.marksSheet.open')}
+            </GlassButton>
+          ) : null}
 
           {hasDrafts ? (
             <GlassCard style={styles.banner} accessibilityRole="text">

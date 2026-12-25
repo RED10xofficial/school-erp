@@ -100,7 +100,16 @@ export type TeacherStackParamList = {
     assignment: TeacherMarksAssignmentSummary;
     definedExamId: string | null;
     definedExamLabel: string;
+    /** Changes when a spreadsheet was saved, so the list is read again. */
+    savedAt?: number;
   };
+  MarksSheet: {
+    assignment: TeacherMarksAssignmentSummary;
+    definedExamId: string | null;
+    definedExamLabel: string;
+  };
+  OtherGradesExamPick: undefined;
+  OtherGrades: { examId: string };
   MarksOverview: undefined;
   CoverClass: { divisionId: string };
   CoverAttendance: { divisionId: string; date: string };

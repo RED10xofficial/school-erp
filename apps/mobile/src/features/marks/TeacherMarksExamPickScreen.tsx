@@ -6,9 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { listTeacherDefinedExamsMobile } from '../../api/marks';
-import type { DefinedExam, TeacherMarksAssignmentSummary } from '../../api/marks';
-
-
+import type { DefinedExam } from '../../api/marks';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
 import { createThemedStyles } from '../../theme/createThemedStyles';
@@ -17,15 +15,20 @@ import { spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type TeacherMarksExamPickScreenProps = {
-  assignment: TeacherMarksAssignmentSummary;
+  title: string;
+  subtitle: string;
   onBack: () => void;
-  onPick: (definedExamId: string | null, label: string) => void;
+  onPick: (definedExamId: string, label: string) => void;
+  /** Marks outside an exam. Left out where an exam is needed. */
+  onPickAdhoc?: (label: string) => void;
 };
 
 export function TeacherMarksExamPickScreen({
-  assignment,
+  title,
+  subtitle,
   onBack,
   onPick,
+  onPickAdhoc,
 }: TeacherMarksExamPickScreenProps) {
   const styles = useStyles();
   const { colors } = useAppTheme();
@@ -72,8 +75,8 @@ export function TeacherMarksExamPickScreen({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.stack}>
-          <Text style={styles.title}>{assignment.subject_name}</Text>
-          <Text style={styles.subtitle}>{t('teacher.marks.examPick.title')}</Text>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
 
           {error ? (
             <GlassCard style={styles.banner}>
@@ -99,18 +102,24 @@ export function TeacherMarksExamPickScreen({
                   </GlassPressable>
                 </GlassCard>
               ))}
-              <GlassCard style={styles.row}>
-                <GlassPressable
-                  haptic="light"
-                  onPress={() => onPick(null, t('teacher.marks.examPick.adhoc'))}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('teacher.marks.examPick.adhoc')}
-                  style={styles.rowPress}
-                >
-                  <Text style={styles.rowLabel}>{t('teacher.marks.examPick.adhoc')}</Text>
-                  <Text style={styles.chevron}>›</Text>
-                </GlassPressable>
-              </GlassCard>
+              {onPickAdhoc ? (
+                <GlassCard style={styles.row}>
+                  <GlassPressable
+                    haptic="light"
+                    onPress={() => onPickAdhoc(t('teacher.marks.examPick.adhoc'))}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('teacher.marks.examPick.adhoc')}
+                    style={styles.rowPress}
+                  >
+                    <Text style={styles.rowLabel}>{t('teacher.marks.examPick.adhoc')}</Text>
+                    <Text style={styles.chevron}>›</Text>
+                  </GlassPressable>
+                </GlassCard>
+              ) : catalog.length === 0 && !error ? (
+                <GlassCard style={styles.banner}>
+                  <Text style={styles.subtitle}>{t('teacher.otherGrades.noExams')}</Text>
+                </GlassCard>
+              ) : null}
             </>
           )}
         </View>

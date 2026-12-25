@@ -2,6 +2,7 @@
 import { type Context, type Hono } from 'hono';
 
 import type { Env } from '../../env';
+import { readLimited } from '../../lib/read-limited';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
@@ -27,31 +28,6 @@ function fail(c: Ctx, action: string, code: keyof typeof FAILURES) {
   return c.json({ error: { code, message } }, status);
 }
 
-/** Stops reading at the limit, whatever length the client announced. */
-async function readLimited(body: ReadableStream<Uint8Array> | null): Promise<Uint8Array | null> {
-  if (!body) return new Uint8Array();
-  const reader = body.getReader();
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > MAX_BYTES) {
-      await reader.cancel();
-      return null;
-    }
-    parts.push(value);
-  }
-  const out = new Uint8Array(size);
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-}
-
 /** The name is in a header, as an address would end up in logs. */
 function fileName(c: Ctx): string {
   try {
@@ -62,7 +38,7 @@ function fileName(c: Ctx): string {
 }
 
 async function postFile(c: Ctx) {
-  const bytes = await readLimited(c.req.raw.body as ReadableStream<Uint8Array> | null);
+  const bytes = await readLimited(c.req.raw, MAX_BYTES);
   if (!bytes) return fail(c, 'add', 'FILE_TOO_LARGE');
   const result = await saveFile(c.env, c.get('userId'), { name: fileName(c), bytes });
   if (!result.ok) return fail(c, 'add', result.code);

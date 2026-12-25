@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { queryClient } from '../api/query-client';
@@ -18,6 +19,8 @@ import { TeacherHomeworkMissedScreen } from '../features/homework/TeacherHomewor
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
 import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPickScreen';
 import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
+import { TeacherMarksSheetScreen } from '../features/marks/TeacherMarksSheetScreen';
+import { TeacherOtherGradesScreen } from '../features/marks/TeacherOtherGradesScreen';
 import { TeacherMeetingOutcomeScreen } from '../features/meetings/TeacherMeetingOutcomeScreen';
 import { TeacherMeetingScreen } from '../features/meetings/TeacherMeetingScreen';
 import { TeacherNotificationsScreen } from '../features/notifications/TeacherNotificationsScreen';
@@ -43,6 +46,9 @@ export function TeacherNavigator() {
       <Stack.Screen name="MeetingOutcome" component={MeetingOutcomeRoute} />
       <Stack.Screen name="MarksExamPick" component={MarksExamPickRoute} />
       <Stack.Screen name="MarksRoster" component={MarksRosterRoute} />
+      <Stack.Screen name="MarksSheet" component={MarksSheetRoute} />
+      <Stack.Screen name="OtherGradesExamPick" component={OtherGradesExamPickRoute} />
+      <Stack.Screen name="OtherGrades" component={OtherGradesRoute} />
       <Stack.Screen name="MarksOverview" component={MarksOverviewRoute} />
       <Stack.Screen name="CoverClass" component={CoverClassRoute} />
       <Stack.Screen name="CoverAttendance" component={CoverAttendanceRoute} />
@@ -155,20 +161,57 @@ function MeetingOutcomeRoute({ navigation, route }: TeacherStackScreenProps<'Mee
 }
 
 function MarksExamPickRoute({ navigation, route }: TeacherStackScreenProps<'MarksExamPick'>) {
+  const { t } = useTranslation();
   const { assignment } = route.params;
+  const open = (definedExamId: string | null, definedExamLabel: string) =>
+    navigation.navigate('MarksRoster', { assignment, definedExamId, definedExamLabel });
   return (
     <TeacherMarksExamPickScreen
-      assignment={assignment}
+      title={`${assignment.subject_name}, ${assignment.class_label}`}
+      subtitle={t('teacher.marks.examPick.title')}
       onBack={navigation.goBack}
-      onPick={(definedExamId, definedExamLabel) =>
-        navigation.navigate('MarksRoster', { assignment, definedExamId, definedExamLabel })
-      }
+      onPick={open}
+      onPickAdhoc={(label) => open(null, label)}
     />
   );
 }
 
 function MarksRosterRoute({ navigation, route }: TeacherStackScreenProps<'MarksRoster'>) {
-  return <TeacherMarksRosterScreen {...route.params} onBack={navigation.goBack} />;
+  const { savedAt, ...params } = route.params;
+  return (
+    <TeacherMarksRosterScreen
+      key={savedAt}
+      {...params}
+      onBack={navigation.goBack}
+      onOpenSheet={() => navigation.navigate('MarksSheet', params)}
+    />
+  );
+}
+
+function MarksSheetRoute({ navigation, route }: TeacherStackScreenProps<'MarksSheet'>) {
+  return (
+    <TeacherMarksSheetScreen
+      {...route.params}
+      onBack={navigation.goBack}
+      onSaved={() => navigation.popTo('MarksRoster', { ...route.params, savedAt: Date.now() })}
+    />
+  );
+}
+
+function OtherGradesExamPickRoute({ navigation }: TeacherStackScreenProps<'OtherGradesExamPick'>) {
+  const { t } = useTranslation();
+  return (
+    <TeacherMarksExamPickScreen
+      title={t('teacher.otherGrades.title')}
+      subtitle={t('teacher.otherGrades.pick')}
+      onBack={navigation.goBack}
+      onPick={(examId) => navigation.navigate('OtherGrades', { examId })}
+    />
+  );
+}
+
+function OtherGradesRoute({ navigation, route }: TeacherStackScreenProps<'OtherGrades'>) {
+  return <TeacherOtherGradesScreen {...route.params} onBack={navigation.goBack} />;
 }
 
 function MarksOverviewRoute({ navigation }: TeacherStackScreenProps<'MarksOverview'>) {

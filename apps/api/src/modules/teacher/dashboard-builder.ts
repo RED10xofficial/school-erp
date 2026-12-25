@@ -1,7 +1,14 @@
 import { resolveStudentStatus, type AttendanceStatus } from '../attendance/attendance-store';
 import { divisionLowIds } from '../attendance/low-attendance';
 import type { ChatMessageRecord, ChatThreadRecord } from '../chat/chat-store';
-import type { MarksEntryRecord } from '../marks/marks-store';
+import { listOpenExamIds } from '../marks/defined-exam-store';
+import {
+  listAssignmentMarks,
+  newestByStudent,
+  publishedMarks,
+  type AssignmentMark,
+  type PublishedMark,
+} from '../marks/marks-entry-keys';
 import { findUserById } from '../auth/user-store';
 import {
   findTeacherByUserId,
@@ -77,7 +84,6 @@ export type TeacherDashboardPayload = {
 
 const P = {
   mark: 'attendance:mark:',
-  entry: 'marks:entry:',
   thread: 'chat:thread:',
   threadMsgs: 'chat:thread_msgs:',
   msg: 'chat:msg:',
@@ -182,98 +188,68 @@ async function countPendingParentMessages(
   return pending;
 }
 
-async function subjectPerformanceForDivision(
-  kv: KVNamespace,
-  classId: string,
-  divisionId: string,
-): Promise<TeacherChartPoint[]> {
-  const assignments = (await listTeachingAssignments(kv)).filter(
-    (a) => isActiveAssignment(a) && a.class_id === classId && a.division_id === divisionId,
+type SubjectMarks = { subject_id: string; subject_name: string; marks: AssignmentMark[] };
+
+/** The marks of the class, one item for each subject and teacher. */
+async function divisionMarks(kv: KVNamespace, classId: string, divisionId: string): Promise<SubjectMarks[]> {
+  const [all, students, openExamIds] = await Promise.all([
+    listTeachingAssignments(kv),
+    listStudentsInDivision(kv, divisionId),
+    listOpenExamIds(kv),
+  ]);
+  const studentIds = students.map((s) => s.id);
+  return Promise.all(
+    all
+      .filter((a) => isActiveAssignment(a) && a.class_id === classId && a.division_id === divisionId)
+      .map(async (a) => ({
+        subject_id: a.subject_id,
+        subject_name: (await getSubject(kv, a.subject_id))?.name ?? 'Subject',
+        marks: await listAssignmentMarks(kv, a.id, studentIds, openExamIds),
+      })),
   );
-  const students = await listStudentsInDivision(kv, divisionId);
-  const bySubject = new Map<string, number[]>();
-
-  for (const assignment of assignments) {
-    const scores: number[] = [];
-    for (const student of students) {
-      const entry = await getJson<MarksEntryRecord>(
-        kv,
-        `${P.entry}${assignment.id}:${student.id}`,
-      );
-      if (entry?.status === 'published' && entry.score != null) scores.push(entry.score);
-    }
-    if (scores.length === 0) continue;
-    const avg = Math.round(scores.reduce((s, v) => s + v, 0) / scores.length);
-    const existing = bySubject.get(assignment.subject_id) ?? [];
-    existing.push(avg);
-    bySubject.set(assignment.subject_id, existing);
-  }
-
-  const out: TeacherChartPoint[] = [];
-  for (const [subjectId, avgs] of bySubject) {
-    const subject = await getSubject(kv, subjectId);
-    const label = subject?.name.split(' ')[0] ?? subject?.name ?? 'Subject';
-    out.push({
-      label,
-      value: Math.round(avgs.reduce((s, v) => s + v, 0) / avgs.length),
-    });
-  }
-  return out.slice(0, 5);
 }
 
-async function recentAssessmentsForDivision(
-  kv: KVNamespace,
-  classId: string,
-  divisionId: string,
-): Promise<TeacherChartPoint[]> {
-  const assignments = (await listTeachingAssignments(kv)).filter(
-    (a) => isActiveAssignment(a) && a.class_id === classId && a.division_id === divisionId,
-  );
-  const students = await listStudentsInDivision(kv, divisionId);
-  const rows: Array<{ label: string; value: number; published_at: string }> = [];
+const average = (values: number[]) => Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
 
-  for (const assignment of assignments) {
-    const scores: number[] = [];
-    let latestPublished: string | null = null;
-    for (const student of students) {
-      const entry = await getJson<MarksEntryRecord>(
-        kv,
-        `${P.entry}${assignment.id}:${student.id}`,
-      );
-      if (entry?.status === 'published' && entry.score != null) {
-        scores.push(entry.score);
-        if (entry.published_at && (!latestPublished || entry.published_at > latestPublished)) {
-          latestPublished = entry.published_at;
-        }
-      }
-    }
-    if (scores.length === 0 || !latestPublished) continue;
-    const subject = await getSubject(kv, assignment.subject_id);
-    rows.push({
-      label: subject?.name ?? 'Test',
-      value: Math.round(scores.reduce((s, v) => s + v, 0) / scores.length),
-      published_at: latestPublished,
-    });
+const scoresOf = (marks: Iterable<PublishedMark>) =>
+  [...marks].flatMap((mark) => (mark.score === null ? [] : [mark.score]));
+
+/** The average of each child's newest mark. */
+function subjectPerformance(subjects: SubjectMarks[]): TeacherChartPoint[] {
+  const bySubject = new Map<string, { label: string; averages: number[] }>();
+  for (const { subject_id, subject_name, marks } of subjects) {
+    const scores = scoresOf(newestByStudent(marks).values());
+    if (scores.length === 0) continue;
+    const point = bySubject.get(subject_id) ?? { label: subject_name.split(' ')[0]!, averages: [] };
+    point.averages.push(average(scores));
+    bySubject.set(subject_id, point);
   }
+  return [...bySubject.values()].slice(0, 5).map((p) => ({ label: p.label, value: average(p.averages) }));
+}
 
+/** One assessment is one subject in one exam. */
+function recentAssessments(subjects: SubjectMarks[]): TeacherChartPoint[] {
+  const rows = subjects.flatMap(({ marks }) => {
+    const published = publishedMarks(marks);
+    return [...new Set(published.map((mark) => mark.exam_id))].flatMap((examId) => {
+      const ofExam = published.filter((mark) => mark.exam_id === examId);
+      const scores = scoresOf(ofExam);
+      return scores.length > 0 ? [{ value: average(scores), published_at: ofExam[0]!.published_at }] : [];
+    });
+  });
   rows.sort((a, b) => b.published_at.localeCompare(a.published_at));
-  return rows.slice(0, 3).map((row, i) => ({
-    label: `Test ${i + 1}`,
-    value: row.value,
-  }));
+  return rows.slice(0, 3).map((row, i) => ({ label: `Test ${i + 1}`, value: row.value }));
 }
 
 async function studentsNeedingAttention(
   kv: KVNamespace,
-  classId: string,
+  subjects: SubjectMarks[],
   divisionId: string,
   today: string,
   lowIds: Set<string>,
 ): Promise<TeacherAttentionStudent[]> {
   const students = await listStudentsInDivision(kv, divisionId);
-  const assignments = (await listTeachingAssignments(kv)).filter(
-    (a) => isActiveAssignment(a) && a.class_id === classId && a.division_id === divisionId,
-  );
+  const newest = subjects.map(({ marks }) => newestByStudent(marks));
   const out: TeacherAttentionStudent[] = [];
 
   for (const student of students) {
@@ -291,32 +267,17 @@ async function studentsNeedingAttention(
       continue;
     }
 
-    for (const assignment of assignments) {
-      const entry = await getJson<MarksEntryRecord>(
-        kv,
-        `${P.entry}${assignment.id}:${student.id}`,
-      );
-      const subject = await getSubject(kv, assignment.subject_id);
-      const subjectName = subject?.name ?? 'Subject';
-
-      if (entry?.status === 'draft' && entry.score == null) {
-        out.push({
-          student_id: student.id,
-          display_name: student.name,
-          subject_name: subjectName,
-          issue: 'incomplete_work',
-        });
-        break;
-      }
-      if (entry?.status === 'published' && entry.score != null && entry.score < 70) {
-        out.push({
-          student_id: student.id,
-          display_name: student.name,
-          subject_name: subjectName,
-          issue: 'low_performance',
-        });
-        break;
-      }
+    for (const [index, { subject_name, marks }] of subjects.entries()) {
+      const unfinished = marks.some((m) => m.student_id === student.id && m.status === 'draft' && m.score === null);
+      const score = newest[index]!.get(student.id)?.score ?? null;
+      if (!unfinished && (score === null || score >= 70)) continue;
+      out.push({
+        student_id: student.id,
+        display_name: student.name,
+        subject_name,
+        issue: unfinished ? 'incomplete_work' : 'low_performance',
+      });
+      break;
     }
   }
   return out.slice(0, 3);
@@ -410,6 +371,7 @@ export async function buildTeacherDashboard(
 
   const marked = present + absent + late;
   const presentPct = marked > 0 ? Math.round((present / marked) * 100) : 0;
+  const subjects = await divisionMarks(kv, active.class_id, active.division_id);
   const pendingMessages = await countPendingParentMessages(kv, active.division_id, userId);
 
   const roleLabel =
@@ -438,11 +400,11 @@ export async function buildTeacherDashboard(
         absent,
         late,
       },
-      subject_performance: await subjectPerformanceForDivision(kv, active.class_id, active.division_id),
-      recent_assessments: await recentAssessmentsForDivision(kv, active.class_id, active.division_id),
+      subject_performance: subjectPerformance(subjects),
+      recent_assessments: recentAssessments(subjects),
       students_attention: await studentsNeedingAttention(
         kv,
-        active.class_id,
+        subjects,
         active.division_id,
         today,
         // Low attendance is shown only to the class teacher.

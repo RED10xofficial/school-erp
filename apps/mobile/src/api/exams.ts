@@ -27,6 +27,8 @@ export type ReportCard = {
   out_of: number;
   percent: number | null;
   attendance: { present: number; marked: number; percent: number } | null;
+  /** F54 — grades beyond exams; missing when the class has none. */
+  grades?: { area_id: string; name: string; grade: string | null }[];
   approved_by_name: string;
 };
 

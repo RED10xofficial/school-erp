@@ -83,6 +83,19 @@ export function ReportCardScreen({ card, onBack }: { card: ReportCard; onBack: (
           </ListGroup>
         </Section>
       ) : null}
+      {card.grades?.length ? (
+        <Section title={t('parent.reportCards.other')} footnote={t('parent.reportCards.otherNote')}>
+          <ListGroup inset={false}>
+            {card.grades.map((g) => (
+              <ListRow
+                key={g.area_id}
+                title={g.name}
+                trailing={value(g.grade ?? t('parent.reportCards.noGrade'))}
+              />
+            ))}
+          </ListGroup>
+        </Section>
+      ) : null}
       <Notice tone="success" message={t('parent.reportCards.approvedBy', { name: card.approved_by_name })} />
       <GlassButton onPress={() => void openPdf()} loading={busy}>
         {t('parent.reportCards.pdf')}

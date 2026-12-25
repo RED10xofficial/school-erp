@@ -24,12 +24,14 @@ type TeacherMarksAssignmentsScreenProps = {
   onBack?: () => void;
   onOpenRoster: (assignment: TeacherMarksAssignmentSummary) => void;
   onOpenOverview: () => void;
+  onOpenOtherGrades: () => void;
 };
 
 export function TeacherMarksAssignmentsScreen({
   onBack,
   onOpenRoster,
   onOpenOverview,
+  onOpenOtherGrades,
 }: TeacherMarksAssignmentsScreenProps) {
   const styles = useStyles();
   const { colors } = useAppTheme();
@@ -110,20 +112,27 @@ export function TeacherMarksAssignmentsScreen({
             </GlassCard>
           ) : null}
 
-          {showOverview ? (
-            <GlassCard style={styles.row}>
-              <GlassPressable
-                haptic="light"
-                onPress={onOpenOverview}
-                accessibilityRole="button"
-                accessibilityLabel={t('teacher.marks.overviewTitle')}
-                style={styles.rowHit}
-              >
-                <Text style={styles.rowLabel}>{t('teacher.marks.overviewTitle')}</Text>
-                <Text style={styles.chevron}>›</Text>
-              </GlassPressable>
-            </GlassCard>
-          ) : null}
+          {showOverview
+            ? (
+                [
+                  ['teacher.marks.overviewTitle', onOpenOverview],
+                  ['teacher.otherGrades.title', onOpenOtherGrades],
+                ] as const
+              ).map(([label, open]) => (
+                <GlassCard key={label} style={styles.row}>
+                  <GlassPressable
+                    haptic="light"
+                    onPress={open}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(label)}
+                    style={styles.rowHit}
+                  >
+                    <Text style={styles.rowLabel}>{t(label)}</Text>
+                    <Text style={styles.chevron}>›</Text>
+                  </GlassPressable>
+                </GlassCard>
+              ))
+            : null}
 
           {loading ? (
             <ActivityIndicator
@@ -141,18 +150,18 @@ export function TeacherMarksAssignmentsScreen({
               const badge =
                 row.draft_count > 0
                   ? t('teacher.marks.draftBadge', { count: row.draft_count })
-                  : t('teacher.marks.published');
+                  : t(row.published_count > 0 ? 'teacher.marks.published' : 'teacher.marks.noneYet');
               return (
                 <GlassCard key={row.assignment_id} style={styles.row}>
                   <GlassPressable
                     haptic="light"
                     onPress={() => onOpenRoster(row)}
                     accessibilityRole="button"
-                    accessibilityLabel={row.subject_name}
+                    accessibilityLabel={`${row.subject_name}, ${row.class_label}`}
                     style={styles.rowHit}
                   >
                     <View style={styles.rowText}>
-                      <Text style={styles.rowLabel}>{row.subject_name}</Text>
+                      <Text style={styles.rowLabel}>{`${row.subject_name}, ${row.class_label}`}</Text>
                       <Text style={[styles.meta, mixed ? styles.metaMixed : undefined]}>
                         {badge}
                         {mixed

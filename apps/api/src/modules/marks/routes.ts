@@ -1,6 +1,8 @@
 import type { Context } from 'hono';
+import { z } from 'zod';
 
 import type { Env } from '../../env';
+import { readLimited } from '../../lib/read-limited';
 import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
@@ -10,6 +12,7 @@ import {
   selectableStudentIdsForContact,
 } from '../roster/roster-store';
 import { markDefinedExamPublished } from './defined-exam-store';
+import { checkMarksSheet, marksSheet, MAX_SHEET_BYTES, MAX_SHEET_ROWS } from './marks-sheet';
 import {
   getLinkedContactMarkDetail,
   getTeacherMarksClassOverview,
@@ -17,7 +20,9 @@ import {
   listTeacherMarksAssignments,
   listTeacherMarksEntries,
   publishMarksAssignment,
+  saveMarksEntries,
   upsertMarksEntry,
+  type MarksScope,
 } from './marks-store';
 
 const FEATURE = 'marks';
@@ -198,6 +203,95 @@ export async function postPublishMarksAssignmentRoute(c: Context<{ Bindings: Env
     ...(result.defined_exam_id !== undefined ? { defined_exam_id: result.defined_exam_id } : {}),
     ...(result.announce_id !== undefined ? { announce_id: result.announce_id } : {}),
   });
+}
+
+// --- Marks by spreadsheet (F54) ---
+
+const SHEET_FAILURES = {
+  VALIDATION_ERROR: [422, 'Invalid request'],
+  BAD_FILE: [422, 'Only Excel files (.xlsx) can be read'],
+  NO_COLUMNS: [422, 'The columns for admission number and marks are missing'],
+  EMPTY: [422, 'There are no children in the file'],
+  TOO_MANY_ROWS: [422, 'There are too many rows in the file'],
+  FILE_TOO_LARGE: [413, 'The file is too large'],
+  NOT_IN_CLASS: [409, 'A child is no longer in this class'],
+  NOT_FOUND: [404, 'Not found'],
+  NOT_TEACHER: [403, 'Not a teacher'],
+  NOT_ASSIGNED: [403, 'Not assigned to this class'],
+} as const;
+
+type SheetCtx = Context<{ Bindings: Env; Variables: AuthVars }>;
+
+function sheetFail(c: SheetCtx, action: string, code: keyof typeof SHEET_FAILURES) {
+  logFeatureError(c, FEATURE, action, code);
+  const [status, message] = SHEET_FAILURES[code];
+  return c.json(err(code, message), status);
+}
+
+/** The exam is always named, as for the list: an exam id, or `adhoc`. */
+function sheetScope(c: SheetCtx): MarksScope | null {
+  const exam = c.req.query('defined_exam_id');
+  if (!exam) return null;
+  return { userId: c.get('userId'), assignmentId: param(c, 'assignmentId'), definedExamId: exam === 'adhoc' ? null : exam };
+}
+
+export async function getMarksSheetRoute(c: SheetCtx) {
+  const scope = sheetScope(c);
+  if (!scope) return sheetFail(c, 'sheet_get', 'VALIDATION_ERROR');
+  const result = await marksSheet(c.env.KV, scope, c.req.query('lang') === 'ml' ? 'ml' : 'en');
+  if (!result.ok) return sheetFail(c, 'sheet_get', result.code);
+  logFeatureSuccess(c, FEATURE, 'sheet_get', { assignment_id: scope.assignmentId });
+  return new Response(result.bytes as Uint8Array<ArrayBuffer>, {
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Cache-Control': 'private, no-store',
+    },
+  });
+}
+
+export async function postMarksSheetCheckRoute(c: SheetCtx) {
+  const scope = sheetScope(c);
+  if (!scope) return sheetFail(c, 'sheet_check', 'VALIDATION_ERROR');
+  const bytes = await readLimited(c.req.raw, MAX_SHEET_BYTES);
+  if (!bytes) return sheetFail(c, 'sheet_check', 'FILE_TOO_LARGE');
+  const result = await checkMarksSheet(c.env.KV, scope, bytes);
+  if (!result.ok) return sheetFail(c, 'sheet_check', result.code);
+  logFeatureSuccess(c, FEATURE, 'sheet_check', {
+    assignment_id: scope.assignmentId,
+    changes: result.check.changes.length,
+    problems: result.check.problems.length,
+  });
+  return c.json(result.check);
+}
+
+const sheetRowsBody = z.object({
+  rows: z
+    .array(
+      z.object({
+        student_id: z.string(),
+        score: z.number().min(0).max(100).nullable(),
+        // The check limits new remarks; one typed in the app earlier may be longer.
+        feedback: z.string().max(20_000).nullable(),
+      }),
+    )
+    .min(1)
+    .max(MAX_SHEET_ROWS)
+    .refine((rows) => new Set(rows.map((r) => r.student_id)).size === rows.length),
+});
+
+export async function putMarksSheetRoute(c: SheetCtx) {
+  const scope = sheetScope(c);
+  const body = sheetRowsBody.safeParse(await c.req.json().catch(() => null));
+  if (!scope || !body.success) return sheetFail(c, 'sheet_save', 'VALIDATION_ERROR');
+  const result = await saveMarksEntries(c.env.KV, scope, body.data.rows);
+  if (!result.ok) return sheetFail(c, 'sheet_save', result.code);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: scope.userId,
+    action: 'marks.sheet',
+    meta: { assignment_id: scope.assignmentId, exam_id: scope.definedExamId ?? 'adhoc', saved: String(result.saved) },
+  });
+  logFeatureSuccess(c, FEATURE, 'sheet_save', { assignment_id: scope.assignmentId, saved: result.saved });
+  return c.json({ saved: result.saved });
 }
 
 export async function getLinkedContactMarksRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

@@ -26,7 +26,7 @@ function discard(uri: string) {
   }
 }
 
-async function readAndDiscard(uri: string): Promise<Uint8Array<ArrayBuffer>> {
+export async function readAndDiscard(uri: string): Promise<Uint8Array<ArrayBuffer>> {
   try {
     return (await new File(uri).bytes()) as Uint8Array<ArrayBuffer>;
   } finally {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft, Palette, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
@@ -18,6 +18,7 @@ import {
 import type { MeUser } from '../lib/auth-api';
 import { reportCardsApi, type ReportClass, type ReportSettings, type ReportStatus } from '../lib/exam-plans-api';
 import { examsApi } from '../lib/exams-api';
+import { OtherGradesPanel } from './OtherGradesPanel';
 import { ReportSettingsPanel } from './ReportSettingsPanel';
 
 const COLUMNS = 4;
@@ -37,6 +38,7 @@ export function ReportCardsPage({ user, onLogout }: { user: MeUser; onLogout: ()
   const [settings, setSettings] = useState<ReportSettings | null>(null);
   const [error, setError] = useState<'load' | 'NOT_FOUND' | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [gradesOpen, setGradesOpen] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -75,10 +77,16 @@ export function ReportCardsPage({ user, onLogout }: { user: MeUser; onLogout: ()
           subtitle={t('admin.reportCards.subtitle')}
           action={
             settings ? (
-              <Button variant="secondary" onClick={() => setPanelOpen(true)}>
-                <Settings className="mr-2 size-4" aria-hidden />
-                {t('admin.reportCards.settings')}
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button variant="secondary" onClick={() => setGradesOpen(true)}>
+                  <Palette className="mr-2 size-4" aria-hidden />
+                  {t('admin.otherGrades.title')}
+                </Button>
+                <Button variant="secondary" onClick={() => setPanelOpen(true)}>
+                  <Settings className="mr-2 size-4" aria-hidden />
+                  {t('admin.reportCards.settings')}
+                </Button>
+              </div>
             ) : null
           }
         />
@@ -131,6 +139,7 @@ export function ReportCardsPage({ user, onLogout }: { user: MeUser; onLogout: ()
           </tbody>
         </DataTable>
       </PageLayout>
+      {gradesOpen ? <OtherGradesPanel onClose={() => setGradesOpen(false)} /> : null}
       {panelOpen && settings ? (
         <ReportSettingsPanel
           settings={settings}

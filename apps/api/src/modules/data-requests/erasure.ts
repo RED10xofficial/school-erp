@@ -3,7 +3,7 @@
  * which the office can stop it and the parent can cancel, then runs with the nightly job.
  *
  * Kept, because the school has to be able to show them: the register entry (name, admission number,
- * class, admission date), attendance, marks, report cards, issued certificates, fees, consent history, the data requests themselves,
+ * class, admission date), attendance, marks, grades beyond exams, report cards, issued certificates, fees, consent history, the data requests themselves,
  * serious safety cases and the record of chats opened by the principal (F46, until their own period ends),
  * and the names of the guardians.
  */

@@ -7,7 +7,8 @@ import {
   type DayHalf,
 } from '../attendance/attendance-store';
 import { listLinkedContactMarks } from '../marks/marks-store';
-import type { MarksEntryRecord } from '../marks/marks-store';
+import { listOpenExamIds } from '../marks/defined-exam-store';
+import { listAssignmentMarks, publishedMarks, type PublishedMark } from '../marks/marks-entry-keys';
 import {
   getStudent,
   linkedContactStudentView,
@@ -67,13 +68,6 @@ export type DashboardPayload = {
   announcements: DashboardAnnouncementItem[];
 };
 
-const P = { entry: 'marks:entry:' };
-
-async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
-  const raw = await kv.get(key);
-  return raw ? (JSON.parse(raw) as T) : null;
-}
-
 function isActiveAssignment(row: TeachingAssignmentRecord, onDate = new Date().toISOString().slice(0, 10)) {
   if (row.ends_on != null && row.ends_on < onDate) return false;
   return true;
@@ -117,62 +111,35 @@ function studentInAssignment(student: StudentRecord, assignment: TeachingAssignm
   return student.class_id === assignment.class_id && student.division_id === assignment.division_id;
 }
 
-async function latestPublishedExamTotal(
-  kv: KVNamespace,
-  student: StudentRecord,
-  studentId: string,
-): Promise<{ label: string; total: number } | null> {
-  const assignments = (await listTeachingAssignments(kv)).filter(
-    (a) => isActiveAssignment(a) && studentInAssignment(student, a),
-  );
-
-  const entries = await Promise.all(
-    assignments.map((a) => getJson<MarksEntryRecord>(kv, `${P.entry}${a.id}:${studentId}`)),
-  );
-  const rows: Array<{ score: number; published_at: string }> = [];
-  for (const entry of entries) {
-    if (entry?.status === 'published' && entry.score != null && entry.published_at) {
-      rows.push({ score: entry.score, published_at: entry.published_at });
-    }
-  }
-  if (rows.length === 0) return null;
-
-  rows.sort((a, b) => b.published_at.localeCompare(a.published_at));
-  const latestAt = rows[0]!.published_at;
-  const batch = rows.filter((r) => r.published_at === latestAt);
-  const total = batch.reduce((sum, r) => sum + r.score, 0);
-  return { label: 'Latest exam', total };
+/** Every published mark of the child in the present class, the newest first. */
+async function childPublishedMarks(kv: KVNamespace, student: StudentRecord): Promise<PublishedMark[]> {
+  const [all, openExamIds] = await Promise.all([listTeachingAssignments(kv), listOpenExamIds(kv)]);
+  const assignments = all.filter((a) => isActiveAssignment(a) && studentInAssignment(student, a));
+  const marks = await Promise.all(assignments.map((a) => listAssignmentMarks(kv, a.id, [student.id], openExamIds)));
+  return publishedMarks(marks.flat());
 }
 
-async function recentPublishedTests(
-  kv: KVNamespace,
-  student: StudentRecord,
-  studentId: string,
-): Promise<DashboardChartPoint[]> {
-  type Entry = {
-    score: number | null;
-    status: string;
-    published_at: string | null;
-  };
+const isScored = (mark: PublishedMark): mark is PublishedMark & { score: number } => mark.score !== null;
 
-  const assignments = (await listTeachingAssignments(kv)).filter(
-    (a) => isActiveAssignment(a) && studentInAssignment(student, a),
+/**
+ * Teachers publish their subjects at different times, so the marks of an exam are put together by
+ * exam. Marks outside an exam belong together only when they were published together.
+ */
+function latestExamTotal(marks: PublishedMark[]): { label: string; total: number } | null {
+  const scored = marks.filter(isScored);
+  const latest = scored[0];
+  if (!latest) return null;
+  const batch = scored.filter(
+    (m) => m.exam_id === latest.exam_id && (latest.exam_id || m.published_at === latest.published_at),
   );
+  return { label: 'Latest exam', total: batch.reduce((sum, m) => sum + m.score, 0) };
+}
 
-  const entries = await Promise.all(
-    assignments.map((a) => getJson<Entry>(kv, `${P.entry}${a.id}:${studentId}`)),
-  );
-  const rows: Array<{ value: number; published_at: string }> = [];
-  entries.forEach((entry) => {
-    if (entry?.status !== 'published' || entry.score == null || !entry.published_at) return;
-    rows.push({ value: entry.score, published_at: entry.published_at });
-  });
-
-  rows.sort((a, b) => b.published_at.localeCompare(a.published_at));
-  return rows.slice(0, 3).map((row, i) => ({
-    label: `Test ${i + 1}`,
-    value: row.value,
-  }));
+function recentTestPoints(marks: PublishedMark[]): DashboardChartPoint[] {
+  return marks
+    .filter(isScored)
+    .slice(0, 3)
+    .map((mark, i) => ({ label: `Test ${i + 1}`, value: mark.score }));
 }
 
 export async function buildLinkedContactDashboard(
@@ -210,13 +177,12 @@ export async function buildLinkedContactDashboard(
           .map((s) => ({ label: s.subject_name.split(' ')[0] ?? s.subject_name, value: s.score! }))
       : [];
 
-  const [recentTests, todayAttendance, latestExam] = student
+  const [published, todayAttendance] = student
     ? await Promise.all([
-        recentPublishedTests(kv, student, activeStudentId),
+        childPublishedMarks(kv, student),
         getTodayStatusForStudent(kv, student),
-        latestPublishedExamTotal(kv, student, activeStudentId),
       ])
-    : [[] as DashboardChartPoint[], { status: 'unmarked' as AttendanceStatus, late_at: null, half_leave: null }, null];
+    : [[] as PublishedMark[], { status: 'unmarked' as AttendanceStatus, late_at: null, half_leave: null }];
 
   // F21 AC4 — latest 3 from the same list the inbox shows (teacher + school notices).
   const announcementItems: DashboardAnnouncementItem[] = announcements.ok
@@ -235,7 +201,7 @@ export async function buildLinkedContactDashboard(
       today_attendance: todayAttendance.status,
       today_late_at: todayAttendance.late_at,
       today_half_leave: todayAttendance.half_leave,
-      latest_exam: latestExam,
+      latest_exam: latestExamTotal(published),
     },
     stats: [
       {
@@ -255,7 +221,7 @@ export async function buildLinkedContactDashboard(
       },
     ],
     subject_performance: subjectPerformance,
-    recent_tests: recentTests,
+    recent_tests: recentTestPoints(published),
     rank,
     activities: insights.activities,
     announcements: announcementItems,

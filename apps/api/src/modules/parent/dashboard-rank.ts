@@ -5,21 +5,11 @@ import {
   type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
+import { listOpenExamIds } from '../marks/defined-exam-store';
+import { listAssignmentMarks, newestByStudent, type PublishedMark } from '../marks/marks-entry-keys';
 import type { DashboardRank } from './dashboard-builder';
 
 export type { DashboardRank };
-
-const P = { entry: 'marks:entry:' };
-
-type MarksEntry = {
-  score: number | null;
-  status: string;
-};
-
-async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
-  const raw = await kv.get(key);
-  return raw ? (JSON.parse(raw) as T) : null;
-}
 
 function isActiveAssignment(row: TeachingAssignmentRecord, onDate = new Date().toISOString().slice(0, 10)) {
   if (row.ends_on != null && row.ends_on < onDate) return false;
@@ -30,11 +20,11 @@ function studentInAssignment(student: StudentRecord, assignment: TeachingAssignm
   return student.class_id === assignment.class_id && student.division_id === assignment.division_id;
 }
 
-function averagePublished(entries: Array<MarksEntry | null>): number | null {
+function averageScore(entries: Array<PublishedMark | undefined>): number | null {
   let total = 0;
   let count = 0;
   for (const entry of entries) {
-    if (entry?.status === 'published' && entry.score != null) {
+    if (entry && entry.score !== null) {
       total += entry.score;
       count += 1;
     }
@@ -77,14 +67,12 @@ export async function computeClassRank(
     (a) => isActiveAssignment(a) && studentInAssignment(student, a),
   );
 
-  const averages = await Promise.all(
-    classmates.map(async (peer) => {
-      const entries = await Promise.all(
-        assignments.map((a) => getJson<MarksEntry>(kv, `${P.entry}${a.id}:${peer.id}`)),
-      );
-      return { id: peer.id, avg: averagePublished(entries) };
-    }),
+  const openExamIds = await listOpenExamIds(kv);
+  const peerIds = classmates.map((peer) => peer.id);
+  const newest = await Promise.all(
+    assignments.map(async (a) => newestByStudent(await listAssignmentMarks(kv, a.id, peerIds, openExamIds))),
   );
+  const averages = peerIds.map((id) => ({ id, avg: averageScore(newest.map((marks) => marks.get(id))) }));
   const scored = averages.filter((row): row is { id: string; avg: number } => row.avg != null);
   if (scored.length === 0) return NO_BAND;
 

@@ -65,6 +65,7 @@ export function ReportCardsClassPage({ user, onLogout }: { user: MeUser; onLogou
     else setError('print');
   }
 
+  const hasGrades = view?.cards.some((card) => card.grades?.length);
   const time = (iso: string) =>
     new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
 
@@ -137,6 +138,7 @@ export function ReportCardsClassPage({ user, onLogout }: { user: MeUser; onLogou
                     <TableHeadCell>{t('admin.pickups.col.child')}</TableHeadCell>
                     <TableHeadCell>{t('admin.reportCards.marks')}</TableHeadCell>
                     <TableHeadCell>{t('admin.reportCards.total')}</TableHeadCell>
+                    {hasGrades ? <TableHeadCell>{t('admin.otherGrades.title')}</TableHeadCell> : null}
                     <TableHeadCell>{t('roster.nav.attendance')}</TableHeadCell>
                     <TableHeadCell>{t('admin.reportCards.print')}</TableHeadCell>
                   </tr>
@@ -172,6 +174,22 @@ export function ReportCardsClassPage({ user, onLogout }: { user: MeUser; onLogou
                           </>
                         )}
                       </td>
+                      {hasGrades ? (
+                        <td className="px-4 py-3 text-text">
+                          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                            {(card.grades ?? []).map((g) => (
+                              <li key={g.area_id}>
+                                {g.name}{' '}
+                                {g.grade ? (
+                                  <span className="font-medium">{g.grade}</span>
+                                ) : (
+                                  <span className="text-warning">{t('admin.otherGrades.none')}</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </td>
+                      ) : null}
                       <td className="whitespace-nowrap px-4 py-3 text-text tabular-nums">
                         {card.attendance ? (
                           <>

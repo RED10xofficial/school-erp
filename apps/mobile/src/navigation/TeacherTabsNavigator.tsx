@@ -95,6 +95,7 @@ function MarksRoute({ navigation }: TeacherTabScreenProps<'Marks'>) {
   return (
     <TeacherMarksAssignmentsScreen
       onOpenOverview={() => navigation.navigate('MarksOverview')}
+      onOpenOtherGrades={() => navigation.navigate('OtherGradesExamPick')}
       onOpenRoster={(assignment) => navigation.navigate('MarksExamPick', { assignment })}
     />
   );

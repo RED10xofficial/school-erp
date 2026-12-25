@@ -9,6 +9,7 @@ export type TeacherMarksAssignmentSummary = {
   division_id: string;
   subject_id: string;
   subject_name: string;
+  class_label: string;
   draft_count: number;
   published_count: number;
 };

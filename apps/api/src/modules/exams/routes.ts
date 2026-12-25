@@ -7,6 +7,15 @@ import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
 import { adminExamTimetable, childExams, saveExamTimetable, teacherExams } from './exam-timetable-store';
+import {
+  gradeSettings,
+  MAX_AREAS,
+  saveGradeSettings,
+  saveTeacherGrades,
+  SCALES,
+  teacherGrades,
+  type GradeScale,
+} from './other-grades-store';
 import { reportCardsHtml, type PrintLanguage } from './report-card-html';
 import {
   adminReportCards,
@@ -51,6 +60,19 @@ const settingsBody = z.object({
 
 const decisionBody = z.object({ prepared_at: z.string() });
 
+const gradeSettingsBody = z.object({
+  areas: z.array(z.object({ id: z.string().nullable(), name: z.string().trim().min(1).max(40) })).max(MAX_AREAS),
+  scale: z.enum(Object.keys(SCALES) as [GradeScale, ...GradeScale[]]),
+});
+
+const gradesBody = z.object({
+  students: z
+    .array(z.object({ student_id: z.string(), grades: z.record(z.string().max(40), z.string().max(2).nullable()) }))
+    .min(1)
+    .max(200)
+    .refine((rows) => new Set(rows.map((r) => r.student_id)).size === rows.length),
+});
+
 const FAILURES = {
   VALIDATION_ERROR: [422, 'Invalid request'],
   BAD_SUBJECT: [422, 'The class does not learn a chosen subject'],
@@ -58,7 +80,9 @@ const FAILURES = {
   OVERLAP: [422, 'Two exams are at the same time'],
   NO_MARKS: [409, 'No marks are published for this exam'],
   APPROVED: [409, 'These report cards are approved'],
-  CHANGED: [409, 'The report cards have changed'],
+  CHANGED: [409, 'Something changed in the meantime'],
+  DUPLICATE_AREA: [422, 'Two areas have the same name'],
+  NOT_CLASS_TEACHER: [403, 'Only for class teachers'],
   NOT_PRINCIPAL: [403, 'Only the principal can do this'],
   NOT_FOUND: [404, 'Not found'],
   NOT_SET: [422, 'Choose a child first'],
@@ -178,10 +202,42 @@ async function getChildPrint(c: Ctx) {
   return c.json({ html: reportCardsHtml([card], found.settings, language(c)) });
 }
 
+// --- Grades beyond exams (F54) ---
+
+async function putGradeSettings(c: Ctx) {
+  const body = await parseBody(c, gradeSettingsBody);
+  if (!body) return fail(c, 'grade_settings', 'VALIDATION_ERROR');
+  const result = await saveGradeSettings(c.env.KV, body);
+  if (!result.ok) return fail(c, 'grade_settings', result.code);
+  await audit(c, 'other_grades.settings', { areas: String(body.areas.length), scale: body.scale });
+  return c.json(result.settings);
+}
+
+async function getTeacherGrades(c: Ctx) {
+  const result = await teacherGrades(c.env.KV, c.get('userId'), param(c, 'examId'));
+  return result.ok ? c.json(result.view) : fail(c, 'grades_view', result.code);
+}
+
+async function putTeacherGrades(c: Ctx) {
+  const body = await parseBody(c, gradesBody);
+  if (!body) return fail(c, 'grades_save', 'VALIDATION_ERROR');
+  const examId = param(c, 'examId');
+  const result = await saveTeacherGrades(c.env.KV, c.get('userId'), examId, body.students);
+  if (!result.ok) return fail(c, 'grades_save', result.code);
+  await audit(c, 'other_grades.save', {
+    exam_id: examId,
+    division_id: result.division_id,
+    students: String(body.students.length),
+  });
+  return getTeacherGrades(c);
+}
+
 export function registerExamRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
   const admin = [sessionAuth, requireCapability('Admin')] as const;
   app.get('/v1/admin/exam-timetables/:examId', ...admin, getTimetable);
   app.put('/v1/admin/exam-timetables/:examId/classes/:classId', ...admin, putTimetable);
+  app.get('/v1/admin/other-grades/settings', ...admin, async (c) => c.json(await gradeSettings(c.env.KV)));
+  app.put('/v1/admin/other-grades/settings', ...admin, putGradeSettings);
   app.get('/v1/admin/report-cards/settings', ...admin, getSettings);
   app.put('/v1/admin/report-cards/settings', ...admin, putSettings);
   app.get('/v1/admin/report-cards/:examId', ...admin, getClasses);
@@ -193,6 +249,9 @@ export function registerExamRoutes(app: Hono<{ Bindings: Env; Variables: AuthVar
 
   const teacher = [sessionAuth, requireCapability('Teacher'), requireMode('Teacher')] as const;
   app.get('/v1/teacher/exams', ...teacher, async (c) => c.json(await teacherExams(c.env.KV, c.get('userId'))));
+
+  app.get('/v1/teacher/other-grades/:examId', ...teacher, getTeacherGrades);
+  app.put('/v1/teacher/other-grades/:examId', ...teacher, putTeacherGrades);
 
   const parent = [sessionAuth, requireCapability('LinkedContact'), requireMode('LinkedContact')] as const;
   app.get('/v1/linked-contact/exams', ...parent, getChildExams);

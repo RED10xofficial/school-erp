@@ -2,6 +2,8 @@ import { createMarksAdHocAnnouncement } from '../announcements/announce-store';
 import {
   findClassTeacherForTeacher,
   findTeacherByUserId,
+  getClass,
+  getDivision,
   getStudent,
   getSubject,
   linkedContactStudentView,
@@ -10,25 +12,18 @@ import {
   type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
-import { getDefinedExam, isExamClosed, listDefinedExams } from './defined-exam-store';
+import { getDefinedExam, isExamClosed, listDefinedExams, listOpenExamIds } from './defined-exam-store';
 import {
   getMarksEntryForScope,
+  listAssignmentMarks,
   marksEntryKey,
+  newestByStudent,
   putMarksEntryJson,
   type MarksEntryRecord,
 } from './marks-entry-keys';
 
 export type MarksStatus = 'draft' | 'published';
 export type { MarksEntryRecord };
-
-async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
-  const raw = await kv.get(key);
-  return raw ? (JSON.parse(raw) as T) : null;
-}
-
-function entryKey(assignmentId: string, studentId: string) {
-  return marksEntryKey(assignmentId, studentId, undefined);
-}
 
 function isActiveAssignment(row: TeachingAssignmentRecord, onDate = new Date().toISOString().slice(0, 10)) {
   if (row.ends_on != null && row.ends_on < onDate) return false;
@@ -99,26 +94,67 @@ export async function upsertMarksEntry(
     if (!exam || (await isExamClosed(kv, exam))) return { ok: false, code: 'NOT_FOUND' };
   }
 
-  const key = marksEntryKey(input.assignmentId, input.studentId, input.definedExamId);
-  const now = new Date().toISOString();
-  const existing = await getMarksEntryForScope(
-    kv,
-    input.assignmentId,
-    input.studentId,
-    input.definedExamId,
-  );
+  return { ok: true, entry: await writeEntry(kv, input) };
+}
+
+/** A mark that parents can see already stays published. */
+async function writeEntry(
+  kv: KVNamespace,
+  input: {
+    assignmentId: string;
+    studentId: string;
+    score: number | null;
+    feedback: string | null;
+    definedExamId?: string | null;
+  },
+): Promise<MarksEntryRecord> {
+  const { assignmentId, studentId, definedExamId } = input;
+  const existing = await getMarksEntryForScope(kv, assignmentId, studentId, definedExamId);
   const row: MarksEntryRecord = {
-    student_id: input.studentId,
-    assignment_id: input.assignmentId,
+    student_id: studentId,
+    assignment_id: assignmentId,
     score: input.score,
     feedback: input.feedback?.trim() || null,
     status: existing?.status === 'published' ? 'published' : 'draft',
     published_at: existing?.published_at ?? null,
-    updated_at: now,
-    ...(input.definedExamId !== undefined ? { defined_exam_id: input.definedExamId } : {}),
+    updated_at: new Date().toISOString(),
+    ...(definedExamId !== undefined ? { defined_exam_id: definedExamId } : {}),
   };
-  await putMarksEntryJson(kv, key, row);
-  return { ok: true, entry: row };
+  await putMarksEntryJson(kv, marksEntryKey(assignmentId, studentId, definedExamId), row);
+  return row;
+}
+
+/** `definedExamId` null: marks outside an exam. */
+export type MarksScope = { userId: string; assignmentId: string; definedExamId: string | null };
+
+/** F54 — many marks of one class at once. Checked as a whole first, so it saves all of them or none. */
+export async function saveMarksEntries(
+  kv: KVNamespace,
+  scope: MarksScope,
+  rows: { student_id: string; score: number | null; feedback: string | null }[],
+): Promise<{ ok: true; saved: number } | { ok: false; code: 'NOT_TEACHER' | 'NOT_ASSIGNED' | 'NOT_FOUND' | 'NOT_IN_CLASS' }> {
+  const gate = await assignmentForTeacher(kv, scope.userId, scope.assignmentId);
+  if (!gate.ok) return gate;
+  if (scope.definedExamId !== null) {
+    const exam = await getDefinedExam(kv, scope.definedExamId);
+    if (!exam || (await isExamClosed(kv, exam))) return { ok: false, code: 'NOT_FOUND' };
+  }
+  const inClass = new Set(
+    (await listStudentsInDivision(kv, gate.assignment.division_id))
+      .filter((s) => studentInAssignment(s, gate.assignment))
+      .map((s) => s.id),
+  );
+  if (rows.some((r) => !inClass.has(r.student_id))) return { ok: false, code: 'NOT_IN_CLASS' };
+  const { assignmentId, definedExamId } = scope;
+  // A few at a time, to stay within the requests a Worker may have open.
+  for (let i = 0; i < rows.length; i += 5) {
+    await Promise.all(
+      rows
+        .slice(i, i + 5)
+        .map((r) => writeEntry(kv, { assignmentId, definedExamId, studentId: r.student_id, score: r.score, feedback: r.feedback })),
+    );
+  }
+  return { ok: true, saved: rows.length };
 }
 
 export async function publishMarksAssignment(
@@ -230,11 +266,15 @@ export async function listLinkedContactMarks(
   if (!student) return { ok: false, code: 'NOT_FOUND' };
 
   const assignments = subjectsForStudentClass(await listTeachingAssignments(kv), student);
+  const openExamIds = await listOpenExamIds(kv);
   const subjects = [];
   for (const a of assignments) {
-    const subject = await getSubject(kv, a.subject_id);
-    const entry = await getJson<MarksEntryRecord>(kv, entryKey(a.id, studentId));
-    if (entry?.status === 'published') {
+    const [subject, marks] = await Promise.all([
+      getSubject(kv, a.subject_id),
+      listAssignmentMarks(kv, a.id, [studentId], openExamIds),
+    ]);
+    const entry = newestByStudent(marks).get(studentId);
+    if (entry) {
       subjects.push({
         subject_id: a.subject_id,
         subject_name: subject?.name ?? 'Subject',
@@ -298,7 +338,9 @@ export async function getLinkedContactMarkDetail(
   if (assignments.length === 0) return { ok: false, code: 'NOT_FOUND' };
 
   const assignment = assignments[0]!;
-  const entry = await getJson<MarksEntryRecord>(kv, entryKey(assignment.id, studentId));
+  const marks = await listAssignmentMarks(kv, assignment.id, [studentId], await listOpenExamIds(kv));
+  const newest = newestByStudent(marks).get(studentId);
+  const entry = newest ? await getMarksEntryForScope(kv, assignment.id, studentId, newest.exam_id) : null;
   if (!entry || entry.status !== 'published' || !entry.published_at) {
     return { ok: false, code: 'FORBIDDEN' };
   }
@@ -330,27 +372,25 @@ export async function listTeacherMarksAssignments(kv: KVNamespace, userId: strin
   const rows = (await listTeachingAssignments(kv)).filter(
     (a) => a.teacher_id === teacher.id && isActiveAssignment(a),
   );
+  const openExamIds = await listOpenExamIds(kv);
   const data = [];
   for (const a of rows) {
-    const subject = await getSubject(kv, a.subject_id);
-    let draft_count = 0;
-    let published_count = 0;
-    const students = await listStudentsInDivision(kv, a.division_id);
-    for (const s of students) {
-      if (!studentInAssignment(s, a)) continue;
-      const entry = await getJson<MarksEntryRecord>(kv, entryKey(a.id, s.id));
-      if (!entry) continue;
-      if (entry.status === 'published') published_count += 1;
-      else draft_count += 1;
-    }
+    const [subject, klass, division] = await Promise.all([
+      getSubject(kv, a.subject_id),
+      getClass(kv, a.class_id),
+      getDivision(kv, a.division_id),
+    ]);
+    const students = (await listStudentsInDivision(kv, a.division_id)).filter((s) => studentInAssignment(s, a));
+    const marks = await listAssignmentMarks(kv, a.id, students.map((s) => s.id), openExamIds);
     data.push({
       assignment_id: a.id,
       class_id: a.class_id,
       division_id: a.division_id,
       subject_id: a.subject_id,
       subject_name: subject?.name ?? 'Subject',
-      draft_count,
-      published_count,
+      class_label: `${klass?.name ?? ''} ${division?.name ?? ''}`.trim(),
+      draft_count: marks.filter((m) => m.status === 'draft').length,
+      published_count: marks.filter((m) => m.status === 'published').length,
     });
   }
   return { ok: true as const, data };

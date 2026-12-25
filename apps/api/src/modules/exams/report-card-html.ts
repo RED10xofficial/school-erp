@@ -24,6 +24,10 @@ const LABELS = {
     attendance: 'Attendance',
     days: (present: number, marked: number) => `${present} of ${marked} days`,
     noMark: 'A dash means no mark was given. That subject is left out of the total.',
+    other: 'Beyond exams',
+    area: 'Area',
+    grade: 'Grade',
+    gradeNote: 'A is the highest grade. A dash means no grade was given.',
     approved: 'Approved by the principal',
     parent: "Parent's signature",
   },
@@ -44,6 +48,10 @@ const LABELS = {
     attendance: 'ഹാജർ',
     days: (present: number, marked: number) => `${marked} ദിവസത്തിൽ ${present} ദിവസം`,
     noMark: 'വര (–) ഉള്ള വിഷയത്തിന് മാർക്ക് നൽകിയിട്ടില്ല. അത് ആകെ മാർക്കിൽ ചേർത്തിട്ടില്ല.',
+    other: 'പരീക്ഷയ്ക്ക് പുറമേ',
+    area: 'മേഖല',
+    grade: 'ഗ്രേഡ്',
+    gradeNote: 'A ആണ് ഏറ്റവും ഉയർന്ന ഗ്രേഡ്. വര (–) എന്നാൽ ഗ്രേഡ് നൽകിയിട്ടില്ല.',
     approved: 'പ്രിൻസിപ്പൽ അംഗീകരിച്ചത്',
     parent: 'രക്ഷിതാവിന്റെ ഒപ്പ്',
   },
@@ -70,6 +78,7 @@ article:last-child { break-after: auto; }
 header { text-align: center; border-bottom: 2px solid #0d6b5c; padding-bottom: 10pt; margin-bottom: 14pt; }
 h1 { font-size: 18pt; margin: 0; }
 h2 { font-size: 14pt; margin: 8pt 0 0; color: #0d6b5c; }
+h3 { font-size: 12pt; margin: 16pt 0 6pt; color: #0d6b5c; break-after: avoid; }
 header p { margin: 2pt 0 0; }
 .draft { display: inline-block; margin-top: 8pt; padding: 2pt 10pt; border: 1.5px solid #b42318; color: #b42318; font-weight: 600; }
 dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 16pt; margin: 0 0 14pt; }
@@ -87,6 +96,20 @@ footer { display: flex; justify-content: space-between; gap: 24pt; margin-top: 4
 footer div { flex: 1; border-top: 1px solid #111; padding-top: 4pt; font-size: 10.5pt; }
 footer strong { display: block; }
 `;
+
+function gradesHtml({ grades }: PrintableCard, language: PrintLanguage): string {
+  if (!grades?.length) return '';
+  const t = LABELS[language];
+  const rows = grades.map((g) => `<tr><td>${esc(g.name)}</td><td>${g.grade ?? '–'}</td></tr>`);
+  return `<h3>${t.other}</h3>
+<table>
+<thead><tr><th>${t.area}</th><th>${t.grade}</th></tr></thead>
+<tbody>
+${rows.join('\n')}
+</tbody>
+</table>
+<p class="note">${t.gradeNote}</p>`;
+}
 
 function cardHtml(card: PrintableCard, settings: ReportSettings, language: PrintLanguage): string {
   const t = LABELS[language];
@@ -122,6 +145,7 @@ ${card.percent === null ? '' : `<tr class="sum"><td>${t.total}</td><td class="n"
 </tbody>
 </table>
 ${card.subjects.some((s) => s.score === null) ? `<p class="note">${t.noMark}</p>` : ''}
+${gradesHtml(card, language)}
 <footer>
 <div>${card.approved_at ? `<strong>${esc(card.approved_by_name)}</strong>${t.approved}, ${dateLabel(card.approved_at, language)}` : '&nbsp;'}</div>
 <div>${t.parent}</div>

@@ -18,10 +18,13 @@ export function clearOpenedFiles(): void {
 }
 
 export async function fetchToOpen(file: FileRef): Promise<string> {
-  const bytes = await downloadFileMobile(file.id);
+  return saveToOpen(file.name, await downloadFileMobile(file.id));
+}
+
+export function saveToOpen(name: string, bytes: Uint8Array): string {
   clearOpenedFiles();
   folder().create({ intermediates: true, idempotent: true });
-  const local = new File(folder(), file.name);
+  const local = new File(folder(), name);
   local.create();
   local.write(bytes);
   return local.uri;

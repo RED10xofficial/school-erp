@@ -46,6 +46,8 @@ export type ReportCard = {
   out_of: number;
   percent: number | null;
   attendance: { present: number; marked: number; percent: number } | null;
+  /** F54 — grades beyond exams; missing when the class has none. */
+  grades?: { area_id: string; name: string; grade: string | null }[];
 };
 
 export type ReportCards = {
@@ -56,6 +58,21 @@ export type ReportCards = {
   approved_at: string | null;
   approved_by_name: string;
   cards: ReportCard[];
+};
+
+// --- Grades beyond exams (F54) ---
+
+export const GRADE_SCALES = ['A-E', 'A-C'] as const;
+export type GradeScale = (typeof GRADE_SCALES)[number];
+export type GradeSettings = { areas: { id: string; name: string }[]; scale: GradeScale };
+
+const OTHER_GRADES = '/v1/admin/other-grades/settings';
+
+export const otherGradesApi = {
+  settings: () => request<GradeSettings>(OTHER_GRADES),
+  /** An area without an id is new; one with an id keeps its grades when it is renamed. */
+  save: (input: { areas: { id: string | null; name: string }[]; scale: GradeScale }) =>
+    request<GradeSettings>(OTHER_GRADES, 'PUT', input),
 };
 
 export type ReportSettingsInput = { school_name: string; address: string; principal_user_id: string | null };

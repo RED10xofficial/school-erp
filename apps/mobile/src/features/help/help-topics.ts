@@ -41,6 +41,7 @@ export const TEACHER_HELP: readonly TeacherTopic[] = [
   { id: 'tLeave', tab: 'Leave' },
   { id: 'tHomework', tab: 'Homework' },
   { id: 'tMarks', tab: 'Marks' },
+  { id: 'tMarksSheet', tab: 'Marks' },
   { id: 'tHours', page: 'Notifications' },
   { id: 'tNews', tab: 'Announcements' },
   { id: 'tCover', tab: 'Covers' },

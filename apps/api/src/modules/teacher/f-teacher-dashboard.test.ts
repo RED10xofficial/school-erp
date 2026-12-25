@@ -16,6 +16,9 @@ function createMemoryKv() {
     async delete(key: string) {
       store.delete(key);
     },
+    async list({ prefix }: { prefix: string }) {
+      return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true };
+    },
   };
 }
 

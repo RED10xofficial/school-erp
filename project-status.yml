@@ -640,6 +640,26 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F54
+    name: Marks from Excel and grades beyond exams
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — a teacher gets the class list as an Excel file, fills in marks and remarks, and chooses the file in the app. Every row is checked first; one wrong row and nothing can be saved. New marks are drafts until the teacher publishes them."
+      - "The office names up to 12 areas such as art, sports or behaviour and the grades (A to E or A to C). The class teacher grades each child for an exam. Parents see the grades only on the approved report card and its PDF."
+      - "Also corrected: the teacher's list of classes now shows the class, counts exam marks, and no longer says Published where there are no marks."
+      - "Privacy notice version 14 names the new grades, so guardians are asked again."
+      - "API tests (16) and mobile tests (4). Tried in the iOS simulator as teacher and parent (English and Malayalam) and in the browser as office and principal. Not tried: Android, a real phone, the real Excel or Google Sheets apps, Cloudflare. No spec file."
+      - "Limits: only .xlsx files; a change to a published mark is visible to parents as soon as it is saved, and the teacher is warned; grades given after the report cards were prepared need Prepare again."
+      - "Older gap closed: the parent home page and marks list and the teacher dashboard now show marks that belong to an exam; before, they left them out."
+
   - id: F53
     name: Approved pickup people
     type: product

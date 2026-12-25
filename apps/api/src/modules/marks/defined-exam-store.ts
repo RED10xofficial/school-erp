@@ -1,5 +1,6 @@
 import { activeSchoolYear, calendarSchoolYear, movedSchoolYear } from '../../lib/school-year';
 import { deleteExamTimetables } from '../exams/exam-timetable-store';
+import { deleteExamGrades } from '../exams/other-grades-store';
 
 export type DefinedExamRecord = {
   id: string;
@@ -50,6 +51,13 @@ export async function listDefinedExams(kv: KVNamespace): Promise<DefinedExamReco
     if (row) out.push(row);
   }
   return out.sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
+}
+
+/** Exams whose marks belong to the children now in the classes. */
+export async function listOpenExamIds(kv: KVNamespace): Promise<string[]> {
+  const exams = await listDefinedExams(kv);
+  const closed = await Promise.all(exams.map((exam) => isExamClosed(kv, exam)));
+  return exams.filter((_, i) => !closed[i]).map((exam) => exam.id);
 }
 
 export async function getDefinedExam(
@@ -153,6 +161,7 @@ export async function deleteDefinedExam(
   if (await kv.get(`${P.used}${examId}`)) return { ok: false, code: 'IN_USE' };
 
   await deleteExamTimetables(kv, examId);
+  await deleteExamGrades(kv, examId);
   await kv.delete(`${P.item}${examId}`);
   const ids = (await listIds(kv)).filter((id) => id !== examId);
   await persistList(kv, ids);

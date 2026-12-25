@@ -22,6 +22,7 @@ import {
   type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
+import { childGrades, gradeSettings } from './other-grades-store';
 
 export const MAX_MARK = 100;
 /** Children read together, to stay within the requests a Worker may have open. */
@@ -43,6 +44,8 @@ export type ReportCard = {
   percent: number | null;
   /** Null for an exam of an earlier school year, whose days are no longer counted. */
   attendance: AttendanceCount | null;
+  /** F54 — grades beyond exams; null: not graded. Missing on cards made before, or without any grade. */
+  grades?: { area_id: string; name: string; grade: string | null }[];
 };
 
 type CardSet = {
@@ -148,6 +151,9 @@ export async function adminReportClasses(kv: KVNamespace, examId: string) {
   });
 }
 
+export const reportCardStatus = async (kv: KVNamespace, examId: string, divisionId: string) =>
+  (await getJson<CardSet>(kv, setKey(examId, divisionId)))?.status ?? ('none' as const);
+
 async function readCards(kv: KVNamespace, set: CardSet): Promise<ReportCard[]> {
   const cards = await inChunks(set.student_ids, (id) =>
     getJson<ReportCard>(kv, cardKey(id, set.exam_id, set.division_id)),
@@ -222,6 +228,9 @@ export async function prepareReportCards(
     const marks = await inChunks(students, async (student: StudentRecord) =>
       Promise.all(allSubjects.map((subject) => publishedMark(kv, subject, student.id, examId))),
     );
+    const settings = await gradeSettings(kv);
+    const grades = await inChunks(students, (student) => childGrades(kv, settings, examId, student.id));
+    const areas = settings.areas.filter((area) => grades.some((g) => g[area.id]));
     // A subject nobody has a mark in was not part of this exam.
     const used = allSubjects.map((_, i) => marks.some((row) => row[i]));
     if (!used.some(Boolean)) return { ok: false as const, code: 'NO_MARKS' as const };
@@ -249,6 +258,9 @@ export async function prepareReportCards(
           out_of: scores.length * MAX_MARK,
           percent: scores.length ? round1((total * 100) / (scores.length * MAX_MARK)) : null,
           attendance: count ? { ...count, percent: Math.round((count.present * 100) / count.marked) } : null,
+          ...(areas.length
+            ? { grades: areas.map(({ id, name }) => ({ area_id: id, name, grade: grades[n]![id] ?? null })) }
+            : {}),
         };
       })
       .sort((a, b) => a.student_name.localeCompare(b.student_name));
