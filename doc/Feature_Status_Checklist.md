@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 87 |
+| ✅ Done | 89 |
 | 🟡 Partial | 51 |
-| 🔄 In progress | 6 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 84 |
@@ -33,7 +33,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 62% of catalogue items are fully or partly built (87 done + 51 partial + 6 in progress + 5 on hold).
+About 62% of catalogue items are fully or partly built (89 done + 51 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. Documents, driver app and most P2/P3 items are not started.
 
@@ -93,7 +93,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F51 | Bus safety | ✅ Done | Built 2026-12-25: boarding list for the driver, alerts to parents when a child gets on, off or does not get on, and an SOS button to the office. Demo approved 2026-12-25. |
 | F52 | Homework follow-up | ✅ Done | Built 2026-12-25: teachers mark who has not done homework, guardians are told and can write a note, class teachers see who often misses it. Demo approved 2026-12-25. |
 | F53 | Approved pickup people | ✅ Done | Built 2026-12-25: guardians list who may collect the child, with photo and phone; the office checks the photo and records who came; guardians are told. Demo approved 2026-12-25. |
-| F54 | Marks from Excel and grades beyond exams | 🔄 In progress | Built 2026-12-25: teachers fill in a class list in Excel, and every row is checked before saving; class teachers grade art, sports, behaviour and so on for the report card. Waiting for demo approval. |
+| F54 | Marks from Excel and grades beyond exams | ✅ Done | Built 2026-12-25: teachers fill in a class list in Excel, and every row is checked before saving; class teachers grade art, sports, behaviour and so on for the report card. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -292,14 +292,14 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 11.8 | — | Study material library | ⬜ Not started |  |
 | 12.1 | F9 | Marks per test/assignment/exam per subject | ✅ Done |  |
 | 12.2 | F9 | Mobile marks entry grid | ✅ Done | Roster grid per assignment. |
-| 12.3 | F54 | Bulk marks upload from Excel | 🔄 In progress | Built 2026-12-25: by the subject teacher in the app, .xlsx only. Waiting for demo approval. |
+| 12.3 | F54 | Bulk marks upload from Excel | ✅ Done | Built 2026-12-25: by the subject teacher in the app, .xlsx only. Demo approved 2026-12-25. |
 | 12.4 | F9 | Marks release control | 🟡 Partial | Teacher draft → publish. No admin/class-teacher approval step. |
 | 12.5 | F20 | Subject trend graph | 🟡 Partial | Side-by-side table comparing up to 3 exams per subject (F20, done). No graph yet. |
 | 12.6 | — | Topic/competency view | ⬜ Not started |  |
 | 12.7 | F18 | Class comparison in bands only (no ranks) | 🔄 In progress | Exact rank replaced by a broad band (Top 20% / Top 40%) on 2026-12-21; tested, not yet committed. |
 | 12.8 | F9 | Teacher remarks per subject | 🟡 Partial | Reports published with marks; no structured per-subject remark. |
 | 12.9 | F37 | Report cards (PDF, principal-approved) | ✅ Done | Built 2026-12-24: prepared by the office from published marks and attendance, approved by the principal, then shown to parents with a PDF. Simple layout. Demo approved 2026-12-24. |
-| 12.10 | F54 | Co-scholastic grades | 🔄 In progress | Built 2026-12-25: areas and scale set by the office, grades by the class teacher, on the report card. Waiting for demo approval. |
+| 12.10 | F54 | Co-scholastic grades | ✅ Done | Built 2026-12-25: areas and scale set by the office, grades by the class teacher, on the report card. Demo approved 2026-12-25. |
 | 12.11 | F20, F37 | Exam timetable, syllabus, hall tickets | 🟡 Partial | Admin exam catalog (names and order) done. Exam timetable built 2026-12-24 (F37), demo approved 2026-12-24. No syllabus or hall tickets. |
 | 12.12 | — | Re-evaluation request | ⬜ Not started |  |
 | 12.13 | — | Board exam registration info | ⬜ Not started |  |
