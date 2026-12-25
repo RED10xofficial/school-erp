@@ -30,11 +30,7 @@ export async function listParentInbox(
 
   const student = await getStudent(kv, activeStudentId);
   const adminRows = student
-    ? await listVisibleAdminAnnouncements(kv, {
-        id: student.id,
-        class_id: student.class_id,
-        division_id: student.division_id,
-      })
+    ? await listVisibleAdminAnnouncements(kv, student)
     : [];
 
   const teacherItems: ParentInboxItem[] = result.data.map((row) => ({

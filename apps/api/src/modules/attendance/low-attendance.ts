@@ -40,8 +40,7 @@ function monthsBetween(from: string, to: string): string[] {
   }
 }
 
-/** Also used for the report card (F37). */
-export async function countDivision(kv: KVNamespace, divisionId: string): Promise<Map<string, Count>> {
+async function countMarks(kv: KVNamespace, divisionId: string): Promise<Map<string, Count>> {
   const today = todayIst();
   const counts = new Map<string, Count>();
   const base = `${MARK_PREFIX}${divisionId}:`;
@@ -72,6 +71,27 @@ export async function countDivision(kv: KVNamespace, divisionId: string): Promis
       } while (cursor);
     }),
   );
+  return counts;
+}
+
+/**
+ * Days per child since 1 June. A child who changed class after that day (F41) keeps the days from
+ * the class before. Also used for the report card (F37).
+ */
+export async function countDivision(kv: KVNamespace, divisionId: string): Promise<Map<string, Count>> {
+  const [counts, students] = await Promise.all([countMarks(kv, divisionId), listStudentsInDivision(kv, divisionId)]);
+  const since = schoolYearStart();
+  const moved = students.flatMap((s) => {
+    const before = s.past_classes?.at(-1);
+    return before && before.until >= since && before.division_id !== divisionId ? [{ id: s.id, from: before.division_id }] : [];
+  });
+  for (const from of new Set(moved.map((m) => m.from))) {
+    const earlier = await countMarks(kv, from);
+    for (const { id } of moved.filter((m) => m.from === from)) {
+      const [a, b] = [earlier.get(id), counts.get(id)];
+      if (a) counts.set(id, { present: a.present + (b?.present ?? 0), marked: a.marked + (b?.marked ?? 0) });
+    }
+  }
   return counts;
 }
 

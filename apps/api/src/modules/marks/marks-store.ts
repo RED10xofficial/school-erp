@@ -9,7 +9,7 @@ import {
   type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
-import { getDefinedExam } from './defined-exam-store';
+import { getDefinedExam, isExamClosed } from './defined-exam-store';
 import {
   getMarksEntryForScope,
   marksEntryKey,
@@ -95,7 +95,7 @@ export async function upsertMarksEntry(
 
   if (typeof input.definedExamId === 'string') {
     const exam = await getDefinedExam(kv, input.definedExamId);
-    if (!exam) return { ok: false, code: 'NOT_FOUND' };
+    if (!exam || (await isExamClosed(kv, exam))) return { ok: false, code: 'NOT_FOUND' };
   }
 
   const key = marksEntryKey(input.assignmentId, input.studentId, input.definedExamId);
@@ -145,7 +145,7 @@ export async function publishMarksAssignment(
   const examScope = options?.f20Publish ? options.definedExamId : undefined;
   if (typeof examScope === 'string') {
     const exam = await getDefinedExam(kv, examScope);
-    if (!exam) return { ok: false, code: 'NOT_FOUND' };
+    if (!exam || (await isExamClosed(kv, exam))) return { ok: false, code: 'NOT_FOUND' };
   }
 
   const students = await listStudentsInDivision(kv, gate.assignment.division_id);

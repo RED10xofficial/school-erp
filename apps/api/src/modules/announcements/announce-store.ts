@@ -1,4 +1,5 @@
 import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
+import { istDate, placementPeriods } from '../roster/placements';
 import {
   findClassTeacherForTeacher,
   findTeacherByUserId,
@@ -254,10 +255,15 @@ export async function listLinkedContactAnnouncements(
   const student = await getStudent(kv, activeStudentId);
   if (!student) return { ok: false, code: 'NOT_FOUND' };
 
-  const ids =
-    (await getJson<string[]>(kv, classListKey(student.class_id, student.division_id))) ?? [];
-  const rows = await Promise.all(ids.map((id) => getJson<AnnouncementRecord>(kv, `${P.item}${id}`)));
-  const data = rows.filter((row): row is AnnouncementRecord => row != null);
+  // F41: from every class only what was sent while the child was in it.
+  const lists = await Promise.all(
+    placementPeriods(student).map(async ({ class_id, division_id, covers }) => {
+      const ids = (await getJson<string[]>(kv, classListKey(class_id, division_id))) ?? [];
+      const rows = await Promise.all(ids.map((id) => getJson<AnnouncementRecord>(kv, `${P.item}${id}`)));
+      return rows.filter((row): row is AnnouncementRecord => row != null && covers(istDate(row.published_at)));
+    }),
+  );
+  const data = lists.reverse().flat();
 
   return {
     ok: true,

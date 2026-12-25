@@ -640,6 +640,28 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F41
+    name: Moving to a new school year
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — the office chooses where each class goes, which children stay back or leave, and next year's class and subject teachers; it checks a full preview and starts the move; an interrupted move can be continued; undo for 7 days, until attendance is taken in the new classes."
+      - "New F-id covering catalogue 1.9; there was no spec file."
+      - "Each child now keeps a history of classes. Attendance, exam marks, report cards, notices, homework and calendar entries are looked up by the class of that day or year. Exams of the earlier year are closed for teachers."
+      - "Families of children who leave no longer see the child in the app, but can still ask for data correction or erasure."
+      - "The move runs in parts of 40 children, because Cloudflare limits storage operations per request. The page has to stay open; it can be continued later."
+      - "Next classes are suggested only when the grade, the class name and the division name fit; otherwise the office has to choose."
+      - "API tests and one mobile test file. Checked in the browser (office, English and Malayalam) and the iOS simulator (parent and teacher home, English) with sample data: move, undo and continuing."
+      - "Limits: marks saved without an exam name are not shown to parents after a move. The timetable is not changed. Bus places, fees and services of leaving children are not ended; the preview lists unpaid fees and bus places only. Moving too early is not blocked. An exam added after the move keeps the new year when the move is undone."
+      - "Not tried on Android, a real phone or Cloudflare. The browser check had 35 children; more than one part was checked by tests only."
+
   - id: F40
     name: Staff leave and substitute teachers
     type: product

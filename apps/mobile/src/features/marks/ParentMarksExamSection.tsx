@@ -38,6 +38,10 @@ export function ParentMarksExamSection({
 
   if (catalog.length === 0) return null;
 
+  // Exams have the same name every year, so older ones show their school year (F41).
+  const label = (exam: DefinedExam) =>
+    exam.school_year === catalog[0]!.school_year ? exam.name : `${exam.name} (${exam.school_year})`;
+
   return (
     <View style={styles.stack}>
       <View style={styles.headerRow}>
@@ -65,10 +69,10 @@ export function ParentMarksExamSection({
                 compareMode ? onToggleCompareExam(exam.id) : onSelectExam(exam.id)
               }
               accessibilityRole="button"
-              accessibilityLabel={exam.name}
+              accessibilityLabel={label(exam)}
               style={styles.rowPress}
             >
-              <Text style={selected ? styles.rowLabelActive : styles.rowLabel}>{exam.name}</Text>
+              <Text style={selected ? styles.rowLabelActive : styles.rowLabel}>{label(exam)}</Text>
               {compareMode && selected ? (
                 <Text style={styles.check}>✓</Text>
               ) : !compareMode && selected ? (

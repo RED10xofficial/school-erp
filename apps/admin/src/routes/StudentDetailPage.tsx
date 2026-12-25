@@ -128,6 +128,12 @@ export function StudentDetailPage({ user, onLogout }: StudentDetailPageProps) {
               <DetailSection title={t('admin.studentDetail.section.student')}>
                 <DetailRow label={t('roster.students.admission')} value={profile.student.admission_no} />
                 <DetailRow label={t('roster.students.class')} value={profile.student.class_label} />
+                {profile.student.past_classes.length > 0 ? (
+                  <DetailRow
+                    label={t('admin.studentDetail.field.pastClasses')}
+                    value={profile.student.past_classes.map((p) => `${p.class_label} (${p.school_year})`).join(', ')}
+                  />
+                ) : null}
                 <DetailRow
                   label={t('admin.studentDetail.field.classTeacher')}
                   value={

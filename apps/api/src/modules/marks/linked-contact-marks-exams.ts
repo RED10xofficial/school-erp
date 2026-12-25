@@ -3,9 +3,11 @@ import {
   getStudent,
   linkedContactStudentView,
   listTeachingAssignments,
+  type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
-import { getDefinedExam, listDefinedExams, type DefinedExamRecord } from './defined-exam-store';
+import { placementInYear } from '../roster/placements';
+import { getDefinedExam, isExamClosed, listDefinedExams, type DefinedExamRecord } from './defined-exam-store';
 import { getMarksEntryForScope } from './marks-entry-keys';
 
 function isActiveAssignment(row: TeachingAssignmentRecord, onDate = new Date().toISOString().slice(0, 10)) {
@@ -13,31 +15,40 @@ function isActiveAssignment(row: TeachingAssignmentRecord, onDate = new Date().t
   return true;
 }
 
-function assignmentsForStudentSubject(
-  assignments: TeachingAssignmentRecord[],
-  student: { class_id: string; division_id: string },
-  subjectId: string,
-) {
-  return assignments.filter(
-    (a) =>
-      isActiveAssignment(a) &&
-      a.subject_id === subjectId &&
-      a.class_id === student.class_id &&
-      a.division_id === student.division_id,
-  );
-}
+type Cell = { status: 'published' | 'not_published'; score?: number };
 
-async function publishedCell(
+/**
+ * The child's marks in one exam, by subject. The class is the one of the exam's school year (F41),
+ * and marks by a teacher who no longer has the subject still count.
+ */
+async function examCells(
   kv: KVNamespace,
-  assignmentId: string,
-  studentId: string,
-  examId: string,
-): Promise<{ status: 'published' | 'not_published'; score?: number }> {
-  const entry = await getMarksEntryForScope(kv, assignmentId, studentId, examId);
-  if (entry?.status === 'published' && entry.published_at) {
-    return { status: 'published', score: entry.score ?? undefined };
-  }
-  return { status: 'not_published' };
+  student: StudentRecord,
+  assignments: TeachingAssignmentRecord[],
+  exam: DefinedExamRecord,
+): Promise<Map<string, Cell>> {
+  const [placement, closed] = [placementInYear(student, exam.school_year), await isExamClosed(kv, exam)];
+  const rows = assignments.filter(
+    (a) => a.class_id === placement?.class_id && a.division_id === placement.division_id,
+  );
+  const entries = await Promise.all(rows.map((a) => getMarksEntryForScope(kv, a.id, student.id, exam.id)));
+  const cells = new Map<string, Cell & { at: string }>();
+  rows.forEach((a, i) => {
+    const entry = entries[i];
+    const known = cells.get(a.subject_id);
+    if (entry?.status === 'published' && entry.published_at) {
+      if (!known || entry.published_at > known.at) {
+        cells.set(a.subject_id, {
+          status: 'published',
+          ...(entry.score === null ? {} : { score: entry.score }),
+          at: entry.published_at,
+        });
+      }
+    } else if (!known && !closed && isActiveAssignment(a)) {
+      cells.set(a.subject_id, { status: 'not_published', at: '' });
+    }
+  });
+  return new Map([...cells].map(([id, { status, score }]) => [id, { status, ...(score === undefined ? {} : { score }) }]));
 }
 
 export async function getLinkedContactMarksExams(
@@ -81,14 +92,9 @@ export async function getLinkedContactMarksExams(
   const student = await getStudent(kv, studentId);
   if (!student) return { ok: false, code: 'NOT_FOUND' };
 
-  const catalog = await listDefinedExams(kv);
+  // The present school year first.
+  const catalog = (await listDefinedExams(kv)).sort((a, b) => b.school_year.localeCompare(a.school_year));
   const assignments = await listTeachingAssignments(kv);
-  const subjectIds = new Set<string>();
-  for (const a of assignments) {
-    if (!isActiveAssignment(a)) continue;
-    if (a.class_id !== student.class_id || a.division_id !== student.division_id) continue;
-    subjectIds.add(a.subject_id);
-  }
 
   const studentView = {
     student_id: view.view.id,
@@ -112,25 +118,14 @@ export async function getLinkedContactMarksExams(
   if (options.detailExamId) {
     const exam = await getDefinedExam(kv, options.detailExamId);
     if (!exam) return { ok: false, code: 'NOT_FOUND' };
-    const subjects = [];
-    for (const subjectId of subjectIds) {
-      const subject = await getSubject(kv, subjectId);
-      const assigns = assignmentsForStudentSubject(assignments, student, subjectId);
-      const assignment = assigns[0];
-      let status: 'published' | 'not_published' = 'not_published';
-      let score: number | undefined;
-      if (assignment) {
-        const cell = await publishedCell(kv, assignment.id, studentId, exam.id);
-        status = cell.status;
-        score = cell.score;
-      }
-      subjects.push({
-        subject_id: subjectId,
-        subject_name: subject?.name ?? 'Subject',
-        status,
-        ...(score !== undefined ? { score } : {}),
-      });
-    }
+    const cells = await examCells(kv, student, assignments, exam);
+    const subjects = await Promise.all(
+      [...cells].map(async ([subject_id, cell]) => ({
+        subject_id,
+        subject_name: (await getSubject(kv, subject_id))?.name ?? 'Subject',
+        ...cell,
+      })),
+    );
     detail = { defined_exam_id: exam.id, name: exam.name, subjects };
   }
 
@@ -151,33 +146,24 @@ export async function getLinkedContactMarksExams(
   const compareIds = options.compareExamIds ?? [];
   if (compareIds.length > 0) {
     if (compareIds.length > 3) return { ok: false, code: 'VALIDATION' };
+    const exams: DefinedExamRecord[] = [];
     for (const id of compareIds) {
-      if (!(await getDefinedExam(kv, id))) return { ok: false, code: 'NOT_FOUND' };
+      const exam = await getDefinedExam(kv, id);
+      if (!exam) return { ok: false, code: 'NOT_FOUND' };
+      exams.push(exam);
     }
-    const rows = [];
-    for (const subjectId of subjectIds) {
-      const subject = await getSubject(kv, subjectId);
-      const assigns = assignmentsForStudentSubject(assignments, student, subjectId);
-      const assignment = assigns[0];
-      const cells = [];
-      for (const examId of compareIds) {
-        if (!assignment) {
-          cells.push({ defined_exam_id: examId, status: 'not_published' as const });
-          continue;
-        }
-        const cell = await publishedCell(kv, assignment.id, studentId, examId);
-        cells.push({
-          defined_exam_id: examId,
-          status: cell.status,
-          ...(cell.score !== undefined ? { score: cell.score } : {}),
-        });
-      }
-      rows.push({
-        subject_id: subjectId,
-        subject_name: subject?.name ?? 'Subject',
-        cells,
-      });
-    }
+    const columns = await Promise.all(exams.map((exam) => examCells(kv, student, assignments, exam)));
+    const subjectIds = [...new Set(columns.flatMap((cells) => [...cells.keys()]))];
+    const rows = await Promise.all(
+      subjectIds.map(async (subject_id) => ({
+        subject_id,
+        subject_name: (await getSubject(kv, subject_id))?.name ?? 'Subject',
+        cells: exams.map((exam, i) => ({
+          defined_exam_id: exam.id,
+          ...(columns[i]!.get(subject_id) ?? { status: 'not_published' as const }),
+        })),
+      })),
+    );
     compare = { exam_ids: compareIds, rows };
   }
 

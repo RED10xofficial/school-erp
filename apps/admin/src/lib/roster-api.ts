@@ -87,6 +87,8 @@ export type AdminStudentProfile = {
     class_name: string;
     division_name: string;
     class_label: string;
+    /** The latest first. */
+    past_classes: { school_year: string; class_label: string }[];
   };
   primary_guardian: {
     link_id: string;

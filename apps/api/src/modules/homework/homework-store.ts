@@ -1,6 +1,7 @@
 /** F33 — daily homework per class and subject, and what each family marked as seen or done (KV). */
 import { todayIst } from '../fees/fees-store';
 import type { ErasedPart, OpBudget } from '../retention/expire';
+import { istDate, presentSince } from '../roster/placements';
 import {
   findTeacherByUserId,
   getClass,
@@ -188,7 +189,11 @@ export async function childHomework(kv: KVNamespace, userId: string, studentId: 
   if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
   const from = addDays(todayIst(), -PARENT_DAYS_BACK);
   const [entries, marks] = await Promise.all([classList(kv, student.division_id), marksOf(kv, studentId)]);
-  const items = await readItems(kv, entries.filter((e) => e.due_on >= from));
+  // F41: not what was given to last year's children of this class.
+  const since = presentSince(student);
+  const items = (await readItems(kv, entries.filter((e) => e.due_on >= from))).filter(
+    (item) => istDate(item.created_at) > since,
+  );
   const subjects = await subjectNames(kv, items.map((i) => i.subject_id));
   return {
     ok: true as const,

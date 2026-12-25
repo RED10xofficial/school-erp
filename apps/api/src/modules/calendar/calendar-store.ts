@@ -5,6 +5,7 @@ import {
   getStudent,
   linkedContactStudentView,
 } from '../roster/roster-store';
+import { placementPeriods } from '../roster/placements';
 import { resolveTeacherContext } from '../attendance/attendance-store';
 
 export type CalendarEventScope = 'school' | 'class' | 'division';
@@ -325,10 +326,19 @@ export async function listLinkedContactCalendarEvents(
   if (!student) return { ok: false, code: 'NOT_FOUND' };
 
   const schoolIds = (await getJson<string[]>(kv, P.schoolEvents)) ?? [];
-  const classIds = (await getJson<string[]>(kv, P.classEvents(student.class_id))) ?? [];
-  const divisionIds =
-    (await getJson<string[]>(kv, P.divisionEvents(student.class_id, student.division_id))) ?? [];
-  const merged = await loadEventsByIds(kv, [...schoolIds, ...classIds, ...divisionIds]);
+  const school = await loadEventsByIds(kv, schoolIds);
+  // F41: from every class only the days on which the child was in it.
+  const ofClasses = await Promise.all(
+    placementPeriods(student).map(async ({ class_id, division_id, covers }) => {
+      const ids = [P.classEvents(class_id), P.divisionEvents(class_id, division_id)];
+      const lists = await Promise.all(ids.map((key) => getJson<string[]>(kv, key)));
+      return (await loadEventsByIds(kv, lists.flatMap((list) => list ?? []))).filter((e) => covers(e.start_date));
+    }),
+  );
+  const seen = new Set<string>();
+  const merged = [...school, ...ofClasses.flat()]
+    .filter((e) => !seen.has(e.id) && seen.add(e.id))
+    .sort((a, b) => b.start_date.localeCompare(a.start_date));
   return { ok: true, data: merged.map(eventSummary) };
 }
 

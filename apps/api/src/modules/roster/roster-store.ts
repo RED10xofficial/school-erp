@@ -7,6 +7,7 @@ import {
   removeUserRole,
   updateAuthUserProfile,
 } from '../auth/user-store';
+import { placementInYear, placementOn, type PastPlacement } from './placements';
 
 export type AccountStatus = 'active' | 'inactive';
 export type LinkStatus = 'active' | 'revoked' | 'frozen';
@@ -46,6 +47,8 @@ export type StudentRecord = {
   status: StudentStatus;
   frozen: boolean;
   admitted_on: string;
+  /** F41 — earlier classes, oldest first. Use placements.ts to look up older records. */
+  past_classes?: PastPlacement[];
 };
 
 export type StudentLinkRecord = {
@@ -253,14 +256,29 @@ export async function findClassTeacherForDivision(
   );
 }
 
-/** Children in a class now. `includeLeft` adds those who have left, for looking at old registers. */
+/**
+ * Children in a class now, or on the day `on` (F41). `includeLeft` adds those who have left, for
+ * looking at old registers.
+ */
 export async function listStudentsInDivision(
   kv: KVNamespace,
   divisionId: string,
-  { includeLeft = false } = {},
+  { includeLeft = false, on }: { includeLeft?: boolean; on?: string } = {},
 ): Promise<StudentRecord[]> {
-  const students = await listByIds<StudentRecord>(kv, P.listStudents, P.student);
-  return students.filter((s) => s.division_id === divisionId && (includeLeft || s.status === 'active'));
+  const students = await listAllStudents(kv);
+  return students.filter(
+    (s) =>
+      (on ? placementOn(s, on) : s).division_id === divisionId && (includeLeft || s.status === 'active'),
+  );
+}
+
+/** Children of a class in a school year, with those who left at the end of it (F41). */
+export async function listStudentsInDivisionForYear(
+  kv: KVNamespace,
+  divisionId: string,
+  year: string,
+): Promise<StudentRecord[]> {
+  return (await listAllStudents(kv)).filter((s) => placementInYear(s, year)?.division_id === divisionId);
 }
 
 /** Every student record, including frozen and inactive ones. */
@@ -953,6 +971,26 @@ export async function linkedContactStudentView(
   };
 }
 
+// --- Move to a new school year (F41) ---
+
+export const putStudent = (kv: KVNamespace, student: StudentRecord) => putJson(kv, `${P.student}${student.id}`, student);
+export const putStudentLink = (kv: KVNamespace, link: StudentLinkRecord) => putJson(kv, `${P.link}${link.id}`, link);
+
+/** Saves rows and removes others, writing each list once. */
+async function writeRows(kv: KVNamespace, listKey: string, prefix: string, rows: { id: string }[], drop: string[] = []) {
+  await Promise.all(rows.map((row) => putJson(kv, `${prefix}${row.id}`, row)));
+  const ids = (await getJson<string[]>(kv, listKey)) ?? [];
+  const next = [...new Set([...ids, ...rows.map((r) => r.id)])].filter((rowId) => !drop.includes(rowId));
+  if (JSON.stringify(next) !== JSON.stringify(ids)) await putJson(kv, listKey, next);
+  await Promise.all(drop.map((rowId) => kv.delete(`${prefix}${rowId}`)));
+}
+
+export const writeClassTeachers = (kv: KVNamespace, rows: ClassTeacherRecord[], drop: string[]) =>
+  writeRows(kv, P.listClassTeachers, P.classTeacher, rows, drop);
+
+export const writeTeachingAssignments = (kv: KVNamespace, rows: TeachingAssignmentRecord[]) =>
+  writeRows(kv, P.listTeaching, P.teaching, rows);
+
 // --- A child leaves and is erased (F31) ---
 
 /** Takes the child off class lists and ends every guardian's access. The register entry stays. */
@@ -1009,13 +1047,13 @@ export async function eraseGuardian(kv: KVNamespace, { contact, outcome }: Guard
 // for that class/division/subject reads and replies to them. Handing over a teacher's
 // assignments therefore hands over their parent chats, with full history.
 
-function isoDay(offsetDays = 0, from = new Date()): string {
+export function isoDay(offsetDays = 0, from = new Date()): string {
   const d = new Date(from);
   d.setUTCDate(d.getUTCDate() + offsetDays);
   return d.toISOString().slice(0, 10);
 }
 
-function assignmentActiveOn(row: TeachingAssignmentRecord, day: string): boolean {
+export function assignmentActiveOn(row: TeachingAssignmentRecord, day: string): boolean {
   return row.ends_on == null || row.ends_on >= day;
 }
 

@@ -66,6 +66,9 @@ const TimetablePage = lazy(() =>
 const LowAttendancePage = lazy(() =>
   import('./routes/LowAttendancePage').then((module) => ({ default: module.LowAttendancePage })),
 );
+const SchoolYearPage = lazy(() =>
+  import('./routes/SchoolYearPage').then((module) => ({ default: module.SchoolYearPage })),
+);
 const StaffLeavePage = lazy(() =>
   import('./routes/StaffLeavePage').then((module) => ({ default: module.StaffLeavePage })),
 );
@@ -250,6 +253,10 @@ export function App() {
             element={
               user ? <LowAttendancePage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
+          />
+          <Route
+            path="/admin/school-year"
+            element={user ? <SchoolYearPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />}
           />
           <Route
             path="/admin/staff-leave"

@@ -1,6 +1,7 @@
 import { appendAuditEvent } from '../auth/audit-store';
 import { nowIst, todayIst } from '../fees/fees-store';
 import { deleteRecords, type ErasedPart, type OpBudget } from '../retention/expire';
+import { placementOn } from '../roster/placements';
 import type { StudentRecord } from '../roster/roster-store';
 import {
   findClassTeacherForTeacher,
@@ -8,6 +9,7 @@ import {
   getClass,
   getDivision,
   getStudent,
+  listAllStudents,
   listClassesWithDivisions,
   listStudentsInDivision,
 } from '../roster/roster-store';
@@ -115,7 +117,7 @@ export async function getTodayStatusForStudent(
   student: StudentRecord,
   date = new Date().toISOString().slice(0, 10),
 ): Promise<{ status: AttendanceStatus; late_at: string | null }> {
-  const mark = await getMark(kv, student.division_id, date, student.id);
+  const mark = await getMark(kv, placementOn(student, date).division_id, date, student.id);
   return resolveStudentStatus(student, date, mark);
 }
 
@@ -193,7 +195,7 @@ export async function getTeacherAttendanceSheet(
     return { ok: false as const, code: ctx.code };
   }
 
-  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
+  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id, { on: date });
   const dayMeta = await getDayMeta(kv, ctx.classTeacher.division_id, date);
   const rows = [];
   for (const student of students) {
@@ -241,7 +243,7 @@ export async function submitTeacherAttendanceDay(
     return { ok: false as const, code: ctx.code };
   }
 
-  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
+  const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id, { on: input.date });
   const studentIds = new Set(students.map((s) => s.id));
   const now = new Date().toISOString();
   if (input.marks.some((m) => isFutureLate(input.date, m.late_at))) {
@@ -304,7 +306,8 @@ export async function patchTeacherAttendanceMark(
   const student = await getStudent(kv, studentId);
   if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
 
-  const auth = await resolveRegister(kv, userId, input.date, student.division_id);
+  const { division_id } = placementOn(student, input.date);
+  const auth = await resolveRegister(kv, userId, input.date, division_id);
   if (!auth.ok) {
     if ('code' in auth && auth.code === 'FORBIDDEN') {
       return { ok: false as const, code: 'FORBIDDEN' as const };
@@ -318,14 +321,14 @@ export async function patchTeacherAttendanceMark(
 
   if (isFutureLate(input.date, input.late_at)) return { ok: false as const, code: 'LATE_FUTURE' as const };
 
-  const previous = await getMark(kv, student.division_id, input.date, studentId);
+  const previous = await getMark(kv, division_id, input.date, studentId);
   const late = lateFor(input.status, input.late_at, previous);
   const previousStatus: AttendanceStatus = previous?.status ?? 'unmarked';
   const now = new Date().toISOString();
 
   const stored: StoredMark = {
     student_id: studentId,
-    division_id: student.division_id,
+    division_id,
     date: input.date,
     status: input.status,
     ...late,
@@ -370,7 +373,7 @@ export async function getAdminAttendanceDay(kv: KVNamespace, divisionId: string,
   const division = await getDivision(kv, divisionId);
   if (!division) return { ok: false as const, code: 'NOT_FOUND' as const };
   const klass = await getClass(kv, division.class_id);
-  const students = await listStudentsInDivision(kv, divisionId, { includeLeft: true });
+  const students = await listStudentsInDivision(kv, divisionId, { includeLeft: true, on: date });
   const rows = [];
   for (const student of students) {
     const mark = await getMark(kv, divisionId, date, student.id);
@@ -450,7 +453,7 @@ export async function adminOverrideAttendance(
   },
 ) {
   const student = await getStudent(kv, input.student_id);
-  if (!student || student.division_id !== input.division_id) {
+  if (!student || placementOn(student, input.date).division_id !== input.division_id) {
     return { ok: false as const, code: 'NOT_FOUND' as const };
   }
   if (isBeforeAdmission(student, input.date)) {
@@ -523,7 +526,7 @@ export async function listLinkedContactAttendance(
     const d = new Date(`${today}T12:00:00.000Z`);
     d.setUTCDate(d.getUTCDate() - i);
     const date = d.toISOString().slice(0, 10);
-    const mark = await getMark(kv, student.division_id, date, studentId);
+    const mark = await getMark(kv, placementOn(student, date).division_id, date, studentId);
     const resolved = resolveStudentStatus(student, date, mark);
     items.push({
       date,
@@ -561,7 +564,7 @@ export async function listLinkedContactAttendanceMonth(
 
   for (let day = 1; day <= daysInMonth; day++) {
     const date = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
-    const mark = await getMark(kv, student.division_id, date, studentId);
+    const mark = await getMark(kv, placementOn(student, date).division_id, date, studentId);
     const resolved = resolveStudentStatus(student, date, mark);
     items.push({
       date,
@@ -603,7 +606,7 @@ export async function getAdminStudentAttendanceHistory(
     const date = cursor.toISOString().slice(0, 10);
     if (fromBound && cursor < fromBound) break;
 
-    const mark = await getMark(kv, student.division_id, date, studentId);
+    const mark = await getMark(kv, placementOn(student, date).division_id, date, studentId);
     const resolved = resolveStudentStatus(student, date, mark);
     items.push({
       date,
@@ -644,7 +647,6 @@ export async function getAdminDivisionAttendanceRange(
   if (!division) return { ok: false as const, code: 'NOT_FOUND' as const };
 
   const klass = await getClass(kv, division.class_id);
-  const roster = await listStudentsInDivision(kv, divisionId, { includeLeft: true });
   const to = opts?.to ?? new Date().toISOString().slice(0, 10);
   const limit = Math.min(Math.max(opts?.limit ?? 7, 1), 31);
   const from = opts?.from;
@@ -661,6 +663,11 @@ export async function getAdminDivisionAttendanceRange(
     if (!fromBound && dates.length >= limit) break;
   }
 
+  // Over the end of a school year both the old and the new children of the class are listed (F41).
+  const roster = (await listAllStudents(kv)).filter((s) =>
+    dates.some((date) => placementOn(s, date).division_id === divisionId),
+  );
+
   const cells: Array<{
     date: string;
     student_id: string;
@@ -673,9 +680,12 @@ export async function getAdminDivisionAttendanceRange(
   const marked = new Set<string>();
   for (const date of dates) {
     for (const student of roster) {
-      const mark = await getMark(kv, divisionId, date, student.id);
+      const here = placementOn(student, date).division_id === divisionId;
+      const mark = here ? await getMark(kv, divisionId, date, student.id) : null;
       if (mark) marked.add(student.id);
-      const resolved = resolveStudentStatus(student, date, mark);
+      const resolved = here
+        ? resolveStudentStatus(student, date, mark)
+        : { status: 'unmarked' as const, late_at: null, editable: false };
       cells.push({
         date,
         student_id: student.id,
@@ -779,7 +789,7 @@ export type AttendanceCorrectionRow = {
   status: 'leave';
 };
 
-function eachInclusiveIsoDate(start: string, end: string): string[] {
+export function eachInclusiveIsoDate(start: string, end: string): string[] {
   const dates: string[] = [];
   const cursor = new Date(`${start}T12:00:00.000Z`);
   const last = new Date(`${end}T12:00:00.000Z`);
@@ -810,12 +820,13 @@ export async function syncLeaveApprovalToAttendance(
   for (const date of eachInclusiveIsoDate(input.start_date, input.end_date)) {
     if (isBeforeAdmission(student, date)) continue;
 
-    const previous = await getMark(kv, student.division_id, date, student.id);
+    const { division_id } = placementOn(student, date);
+    const previous = await getMark(kv, division_id, date, student.id);
     const previousStatus: AttendanceStatus = previous?.status ?? 'unmarked';
 
     const stored: StoredMark = {
       student_id: student.id,
-      division_id: student.division_id,
+      division_id,
       date,
       status: 'leave',
       updated_at: now,
@@ -847,6 +858,31 @@ export async function syncLeaveApprovalToAttendance(
   }
 
   return { ok: true as const, corrections };
+}
+
+/** F41 — approved leave is marked ahead; those days go with the child to the new class. */
+export async function moveMarks(
+  kv: KVNamespace,
+  studentId: string,
+  fromDivision: string,
+  toDivision: string,
+  dates: string[],
+): Promise<void> {
+  if (fromDivision === toDivision) return;
+  for (const date of dates) {
+    const mark = await getMark(kv, fromDivision, date, studentId);
+    if (!mark) continue;
+    await putMark(kv, { ...mark, division_id: toDivision });
+    await kv.delete(markKey(fromDivision, date, studentId));
+  }
+}
+
+/** Whether a class teacher saved the attendance of any of these classes on any of these days. */
+export async function anyRegister(kv: KVNamespace, divisionIds: string[], dates: string[]): Promise<boolean> {
+  const found = await Promise.all(
+    divisionIds.flatMap((divisionId) => dates.map((date) => getDayMeta(kv, divisionId, date))),
+  );
+  return found.some(Boolean);
 }
 
 /** F31 — deletes a child's queued absence notices. The register itself is kept. */

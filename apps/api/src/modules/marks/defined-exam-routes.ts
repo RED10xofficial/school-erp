@@ -8,6 +8,7 @@ import { appendAuditEvent } from '../auth/audit-store';
 import {
   createDefinedExam,
   deleteDefinedExam,
+  isExamClosed,
   listDefinedExams,
   updateDefinedExam,
 } from './defined-exam-store';
@@ -167,7 +168,9 @@ export async function getLinkedContactMarksExamsRoute(
 export async function getTeacherDefinedExamsRoute(
   c: Context<{ Bindings: Env; Variables: AuthVars & LogVars }>,
 ) {
-  const data = await listDefinedExams(c.env.KV);
+  const exams = await listDefinedExams(c.env.KV);
+  const closed = await Promise.all(exams.map((exam) => isExamClosed(c.env.KV, exam)));
+  const data = exams.filter((_, i) => !closed[i]);
   logFeatureSuccess(c, FEATURE, 'defined_exam_list_teacher', { count: data.length });
   return c.json({ data });
 }

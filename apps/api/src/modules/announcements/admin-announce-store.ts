@@ -5,11 +5,13 @@ import {
   getStudent,
   getTeacher,
   listStudents,
+  listAllStudents,
   listStudentsInDivision,
   listTeachers,
   type StudentRecord,
   type TeacherRecord,
 } from '../roster/roster-store';
+import { istDate, placementOn, placementPeriods } from '../roster/placements';
 import { withKeyLock } from '../../lib/key-lock';
 import { hasAnyDues, listOverdueStudentIds, schoolNow, todayIst } from '../fees/fees-store';
 import { collectExpired, deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
@@ -578,7 +580,7 @@ export async function pinAnnouncement(kv: KVNamespace, id: string, pinnedUntil: 
   return { ok: true, announcement };
 }
 
-/** F38 — who can read this announcement today. */
+/** F38 — who can read this announcement. */
 export async function recipientsOf(
   kv: KVNamespace,
   row: AdminAnnouncementRecord,
@@ -596,6 +598,14 @@ export async function recipientsOf(
   }
   let students: StudentRecord[] = [];
   if (row.segment_student_ids) students = await studentsByIds(kv, row.segment_student_ids);
+  else if (row.audience === 'class' || row.audience === 'division') {
+    // F41: whoever was in the class when it was sent.
+    const sentOn = istDate(row.published_at);
+    students = (await listAllStudents(kv)).filter((student) => {
+      const then = placementOn(student, sentOn);
+      return row.audience === 'class' ? then.class_id === row.class_id : then.division_id === row.division_id;
+    });
+  }
   else {
     const resolved = await studentsForAudience(kv, target);
     if (resolved.ok) students = resolved.students;
@@ -605,12 +615,18 @@ export async function recipientsOf(
 
 export async function listVisibleAdminAnnouncements(
   kv: KVNamespace,
-  student: { id: string; class_id: string; division_id: string },
+  student: Pick<StudentRecord, 'id' | 'class_id' | 'division_id' | 'past_classes'>,
 ): Promise<AdminAnnouncementRecord[]> {
-  const [school, klass, division, targeted, segment] = await Promise.all([
+  // F41: from every class only what was sent while the child was in it.
+  const ofClasses = Promise.all(
+    placementPeriods(student).map(async ({ class_id, division_id, covers }) => {
+      const rows = await Promise.all([loadIds(kv, `${P.class}${class_id}`), loadIds(kv, `${P.division}${division_id}`)]);
+      return rows.flat().filter((row) => covers(istDate(row.published_at)));
+    }),
+  );
+  const [school, classes, targeted, segment] = await Promise.all([
     loadIds(kv, P.school),
-    loadIds(kv, `${P.class}${student.class_id}`),
-    loadIds(kv, `${P.division}${student.division_id}`),
+    ofClasses,
     loadIds(kv, `${P.student}${student.id}`),
     loadIds(kv, P.segment),
   ]);
@@ -618,7 +634,7 @@ export async function listVisibleAdminAnnouncements(
   const snapshots = segment.filter((row) => row.segment_student_ids?.includes(student.id));
   const seen = new Set<string>();
   const merged: AdminAnnouncementRecord[] = [];
-  for (const row of [...school, ...klass, ...division, ...targeted, ...snapshots]) {
+  for (const row of [...school, ...classes.flat(), ...targeted, ...snapshots]) {
     if (seen.has(row.id)) continue;
     seen.add(row.id);
     merged.push(row);

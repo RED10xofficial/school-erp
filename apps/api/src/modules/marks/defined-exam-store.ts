@@ -1,3 +1,4 @@
+import { activeSchoolYear, calendarSchoolYear, movedSchoolYear } from '../../lib/school-year';
 import { deleteExamTimetables } from '../exams/exam-timetable-store';
 
 export type DefinedExamRecord = {
@@ -22,13 +23,15 @@ async function putJson(kv: KVNamespace, key: string, value: unknown): Promise<vo
   await kv.put(key, JSON.stringify(value));
 }
 
-/** ponytail: single school-year string; upgrade path = env/config override */
-export function currentSchoolYear(now = new Date()): string {
-  const y = now.getUTCFullYear();
-  const m = now.getUTCMonth();
-  const start = m >= 5 ? y : y - 1;
-  const end = (start + 1) % 100;
-  return `${start}-${String(end).padStart(2, '0')}`;
+export const currentSchoolYear = () => calendarSchoolYear();
+
+/**
+ * F41 — after the move to a new year, marks for an exam of the year before would go to the wrong
+ * children, so teachers can no longer choose it.
+ */
+export async function isExamClosed(kv: KVNamespace, exam: DefinedExamRecord): Promise<boolean> {
+  const moved = await movedSchoolYear(kv);
+  return moved !== null && exam.school_year < moved;
 }
 
 async function listIds(kv: KVNamespace): Promise<string[]> {
@@ -87,7 +90,7 @@ export async function createDefinedExam(
   }
 
   const existing = await listDefinedExams(kv);
-  const school_year = currentSchoolYear();
+  const school_year = await activeSchoolYear(kv);
   if (nameTaken(existing, name, school_year)) return { ok: false, code: 'DUPLICATE' };
   let sort_order = input.sort_order;
   if (sort_order == null) {

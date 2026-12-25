@@ -6,6 +6,7 @@ import {
   Bus,
   CalendarCheck,
   CalendarDays,
+  CalendarSync,
   ClipboardList,
   DoorOpen,
   TriangleAlert,
@@ -62,6 +63,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     groupKey: 'roster.nav.group.academics',
     items: [
       { to: '/admin/classes', key: 'roster.nav.classes', icon: School },
+      { to: '/admin/school-year', key: 'roster.nav.schoolYear', icon: CalendarSync },
       { to: '/admin/subjects', key: 'roster.nav.subjects', icon: BookOpen },
       { to: '/admin/timetable', key: 'roster.nav.timetable', icon: Table2 },
       { to: '/admin/meetings', key: 'roster.nav.meetings', icon: Handshake },

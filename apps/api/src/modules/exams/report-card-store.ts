@@ -17,7 +17,7 @@ import {
   linkedContactStudentView,
   listAdmins,
   listClassesWithDivisions,
-  listStudentsInDivision,
+  listStudentsInDivisionForYear,
   listTeachingAssignments,
   type StudentRecord,
   type TeachingAssignmentRecord,
@@ -208,7 +208,7 @@ export async function prepareReportCards(
     const thisYear = exam.school_year === currentSchoolYear();
     const [klass, students, allSubjects, days] = await Promise.all([
       getClass(kv, division.class_id),
-      listStudentsInDivision(kv, divisionId),
+      listStudentsInDivisionForYear(kv, divisionId, exam.school_year),
       subjectsOf(kv, divisionId),
       thisYear ? countDivision(kv, divisionId) : null,
     ]);

@@ -34,6 +34,8 @@ export type AdminStudentProfile = {
     class_name: string;
     division_name: string;
     class_label: string;
+    /** F41 — earlier classes, the latest first. */
+    past_classes: { school_year: string; class_label: string }[];
   };
   primary_guardian: {
     link_id: string;
@@ -211,6 +213,9 @@ export async function getAdminStudentProfile(
       class_name: className,
       division_name: divisionName,
       class_label: `${className} · ${divisionName}`,
+      past_classes: (student.past_classes ?? [])
+        .map(({ school_year, class_label }) => ({ school_year, class_label }))
+        .reverse(),
     },
     primary_guardian: {
       link_id: primaryLink.id,
