@@ -55,6 +55,7 @@
 - [x] **F45** Emergency broadcast and quiet hours (catalogue 3.5, 4.7, 7.3, 7.12, part of 3.4 and 20.7) — demo approved 2026-12-25; no SMS, no alerts on real phones yet
 - [x] **F46** Chat safety and complaints (catalogue 7.8, 20.8, 24.4, part of 7.9) — demo approved 2026-12-25; no blocking of a person in chat
 - [x] **F47** Photos and files in messages (part of catalogue 4.2 and 7.5) — demo approved 2026-12-25; no voice notes, video links or virus scan
+- [x] **F48** One inbox and a fuller Today card (catalogue 3.1 and 3.3) — demo approved 2026-12-25
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -62,10 +63,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F48** One inbox and a fuller Today card (catalogue 3.1 and 3.3) — built 2026-12-25; waiting for demo approval, not committed.
 
 ## Out of scope
 

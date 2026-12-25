@@ -643,14 +643,14 @@ features:
   - id: F48
     name: One inbox and a fuller Today card
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — a Today card on the parent home (new in the inbox, bus, homework to do, events of the next 7 days, booked meetings, fees) and one inbox with everything from the school, with search and filters. Tapping a line opens its page."
       - "Notices stay as long as the school keeps them; everything else is shown for 30 days. Several chat alerts become one line, without the message text. 'The bus is near' alerts are not kept."
@@ -659,6 +659,7 @@ features:
       - "The Announcements page became the Inbox and now sits next to Home in the bottom bar; Services moved into 'More'."
       - "Also fixed: the dark look could never be saved or switched on in the phone app (F17), and the bottom bar's words are now in Malayalam."
       - "API tests (10) and one mobile test file. Tried in the iOS simulator as a parent, in English, Malayalam and dark. Not tried: Android, a real phone, Cloudflare. No spec file."
+      - "demo approved 2026-12-25; feature commit 8cb1e98"
 
   - id: F47
     name: Photos and files in messages

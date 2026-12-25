@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 72 |
+| ✅ Done | 74 |
 | 🟡 Partial | 52 |
-| 🔄 In progress | 6 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 98 |
@@ -33,7 +33,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 56% of catalogue items are fully or partly built (72 done + 52 partial + 6 in progress + 5 on hold).
+About 56% of catalogue items are fully or partly built (74 done + 52 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. Documents, driver app and most P2/P3 items are not started.
 
@@ -87,7 +87,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F45 | Emergency broadcast and quiet hours | ✅ Done | Built 2026-12-25: urgent messages with a banner to confirm, a list of who has not, quiet hours, chat alerts and teacher office hours. Demo approved 2026-12-25. |
 | F46 | Chat safety and complaints | ✅ Done | Built 2026-12-25: reporting a chat message, concerns with status and reply-by date, serious ones only to the principal, and opening a chat only with a written reason that the family sees. Demo approved 2026-12-25. |
 | F47 | Photos and files in messages | ✅ Done | Built 2026-12-25: PDFs and photos in announcements, homework and chat; opened only by people who can read the message, deleted with it, and place details removed from photos. Demo approved 2026-12-25. |
-| F48 | One inbox and a fuller Today card | 🔄 In progress | Built 2026-12-25: the parent home shows bus, homework, events, meetings and fees; one inbox holds all school alerts and notices with search and filters. Waiting for demo approval. |
+| F48 | One inbox and a fuller Today card | ✅ Done | Built 2026-12-25: the parent home shows bus, homework, events, meetings and fees; one inbox holds all school alerts and notices with search and filters. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -206,9 +206,9 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 2.12 | F4, F6, F7, F9 | Audit log of who viewed/changed which record | 🟡 Partial | Audit records for roster, attendance, marks and chat changes; since 2026-12-21 also account deactivations and password resets. No admin screen to view them; record *views* not logged, except opening a concern, a report or a chat (F46); records expire after 90 days. |
 | 2.13 | F29 | Retention settings per data type | ✅ Done | Chat, announcements, leave applications (with early pickup requests), activity log, and concerns with reports and opened chats (F46); set on the admin Privacy page, deleted at night. Student records, attendance, marks and fees are not covered. |
 | 2.14 | — | Breach response runbook | ⬜ Not started |  |
-| 3.1 | F18, F48 | Parent "Today" card per child | 🔄 In progress | Built 2026-12-25: attendance, marks, bus, homework, events, meetings and fees due. Waiting for demo approval. |
+| 3.1 | F18, F48 | Parent "Today" card per child | ✅ Done | Built 2026-12-25: attendance, marks, bus, homework, events, meetings and fees due. Demo approved 2026-12-25. |
 | 3.2 | F26 | Teacher home (timetable, pending marks, leave, messages) | 🟡 Partial | Class snapshot: attendance, performance, students needing attention, schedule, announcements, quick actions. The schedule shows the teacher's real classes since F34 (2026-12-23). |
-| 3.3 | F21, F48 | Unified notification inbox with filters | 🔄 In progress | Built 2026-12-25: notices and all school alerts in one list, with search and eight filters. For parents only. Waiting for demo approval. |
+| 3.3 | F21, F48 | Unified notification inbox with filters | ✅ Done | Built 2026-12-25: notices and all school alerts in one list, with search and eight filters. For parents only. Demo approved 2026-12-25. |
 | 3.4 | F45 | Priority levels (emergency with sound/SMS) | 🟡 Partial | Built 2026-12-25: emergencies ignore quiet hours and switched-off alerts. No SMS and no special sound. Demo approved 2026-12-25. |
 | 3.5 | F45 | Quiet hours | ✅ Done | Built 2026-12-25: set by the school; several waiting alerts become one. Demo approved 2026-12-25. |
 | 3.6 | F32 | Notification preferences per category | ✅ Done | Parents turn absence, bus and data request alerts on or off in Settings. Demo approved 2026-12-23. |
