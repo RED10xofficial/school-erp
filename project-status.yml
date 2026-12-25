@@ -643,14 +643,14 @@ features:
   - id: F47
     name: Photos and files in messages
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — PDF, JPEG and PNG files in office announcements, class teachers' announcements, homework and chat; up to 5 per message, 10 MB each, 100 a day per person. The app takes or picks a photo and makes it smaller; files load only when tapped."
       - "A file opens only for people who can read its message at that moment; anyone else gets 'not found'. The office cannot open files in a chat; the principal can while they have that chat open (F46). A reported message gets its own copy, kept with the report."
@@ -661,6 +661,7 @@ features:
       - "API tests (15) and one mobile test file. Tried in the browser (office) and the iOS simulator (parent and class teacher). No spec file."
       - "Limits: no virus scan. Online use needs Cloudflare R2 switched on, and the phone app needs a new build. Opening a file in a new browser tab, the camera and choosing a PDF on the phone were not tried; nor were Android, a real phone or Cloudflare."
       - "Not built: voice notes, video links, small previews in the chat, files from parents with homework."
+      - "demo approved 2026-12-25; feature commit d99a319"
 
   - id: F46
     name: Chat safety and complaints
