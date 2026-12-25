@@ -643,14 +643,14 @@ features:
   - id: F41
     name: Moving to a new school year
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — the office chooses where each class goes, which children stay back or leave, and next year's class and subject teachers; it checks a full preview and starts the move; an interrupted move can be continued; undo for 7 days, until attendance is taken in the new classes."
       - "New F-id covering catalogue 1.9; there was no spec file."
@@ -661,6 +661,7 @@ features:
       - "API tests and one mobile test file. Checked in the browser (office, English and Malayalam) and the iOS simulator (parent and teacher home, English) with sample data: move, undo and continuing."
       - "Limits: marks saved without an exam name are not shown to parents after a move. The timetable is not changed. Bus places, fees and services of leaving children are not ended; the preview lists unpaid fees and bus places only. Moving too early is not blocked. An exam added after the move keeps the new year when the move is undone."
       - "Not tried on Android, a real phone or Cloudflare. The browser check had 35 children; more than one part was checked by tests only."
+      - "demo approved 2026-12-25; feature commit cc5e3d4"
 
   - id: F40
     name: Staff leave and substitute teachers

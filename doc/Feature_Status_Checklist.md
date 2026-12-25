@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 56 |
+| ✅ Done | 57 |
 | 🟡 Partial | 42 |
-| 🔄 In progress | 5 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 119 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 45% of catalogue items are fully or partly built (56 done + 42 partial + 5 in progress + 5 on hold).
+About 45% of catalogue items are fully or partly built (57 done + 42 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is built and waiting for demo approval. Documents, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Documents, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -80,7 +80,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F38 | Announcement readers, confirmation, sending later and pinning | ✅ Done | Built 2026-12-24: the office sees who opened a notice, can ask readers to confirm, set when it goes out and keep it on top until a day. Demo approved 2026-12-24. |
 | F39 | Child health and emergency details | ✅ Done | Built 2026-12-24: emergency contacts, allergies and medical alerts, medicine at school and sick-room visits. Demo approved 2026-12-24. |
 | F40 | Staff leave and substitute teachers | ✅ Done | Built 2026-12-24: teachers apply for leave, the office answers and picks a free teacher for each lesson. Demo approved 2026-12-25. |
-| F41 | Moving to a new school year | 🔄 In progress | Built 2026-12-25: the office moves all children to the next class, with a preview and undo; old records stay readable. Waiting for demo approval. |
+| F41 | Moving to a new school year | ✅ Done | Built 2026-12-25: the office moves all children to the next class, with a preview and undo; old records stay readable. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -180,7 +180,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 1.6 | F4 | Guardian flags: consenting, fee payer, pickup, restricted | 🔄 In progress | All four flags built and tested 2026-12-21 (admin student page → Guardians). Restricted guardians lose all app access to the child. Awaiting demo approval and commit. |
 | 1.7 | — | Gulf/NRI support (time zones, international numbers) | ⬜ Not started |  |
 | 1.8 | F4 | Class/subject teacher assignments per year and section | ✅ Done | Class teachers + teaching assignments (with end dates). |
-| 1.9 | F41 | Academic year rollover | 🔄 In progress | Built 2026-12-25: move up, keep back or leave, new teachers, preview and undo. The timetable is not changed. Waiting for demo approval. |
+| 1.9 | F41 | Academic year rollover | ✅ Done | Built 2026-12-25: move up, keep back or leave, new teachers, preview and undo. The timetable is not changed. Demo approved 2026-12-25. |
 | 1.10 | F4, F7 | Staff onboarding/offboarding (revoke access, hand over threads) | 🔄 In progress | Deactivation removes access and ends all sessions; since 2026-12-21 a teacher with classes must be handed over to a replacement first (classes, class-teacher role and parent chats move). Built and tested; awaiting demo approval and commit. |
 | 1.11 | F27 | Bulk import from Excel / existing ERP | 🟡 Partial | Built 2026-12-22: students with guardians, and teachers, from a CSV saved out of Excel. No direct .xlsx or ERP connection; no other staff types. Demo approved 2026-12-23. |
 | 1.12 | F1 | Language choice: English / Malayalam | ✅ Done | `packages/i18n` en + ml, mobile and admin. |
