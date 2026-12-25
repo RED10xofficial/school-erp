@@ -18,6 +18,8 @@ export type InboxPage = { as_of: string; data: InboxItem[]; total: number; next_
 export type ChildToday = {
   /** The day in India. */
   today: string;
+  /** F55 — soonest first. */
+  bring?: { date: string; subject_name: string | null; text: string }[];
   homework: { count: number; items: { id: string; title: string; subject_name: string; due_on: string }[] };
   bus: {
     route_name: string;

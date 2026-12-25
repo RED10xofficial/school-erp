@@ -205,6 +205,22 @@ export function HomeworkTabIcon({ color, size = 24 }: TabIconProps) {
   );
 }
 
+/** Notebook with rings: the class diary. */
+export function DiaryTabIcon({ color, size = 24 }: TabIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path
+        d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7zM4.5 8H8M4.5 12H8M4.5 16H8M11 9h4.5M11 13h4.5"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 /** Clock: the weekly timetable. */
 export function TimetableTabIcon({ color, size = 24 }: TabIconProps) {
   return (

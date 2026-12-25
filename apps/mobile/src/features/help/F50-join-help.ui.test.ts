@@ -36,6 +36,8 @@ describe('F50 help and joining (phone)', () => {
       ['help.meeting.a', 'parent.meetings.book'],
       ['help.tRegister.a', 'teacher.attendance.submit'],
       ['help.tCorrect.a', 'teacher.attendance.saveCorrections'],
+      ['help.tDiary.a', 'diary.save'],
+      ['help.tDiary.a', 'diary.remove'],
       ['help.tHomework.a', 'teacher.homework.add'],
       ['help.tMarks.a', 'teacher.marks.publish'],
       ['help.tMarks.a', 'teacher.marks.saveDraft'],

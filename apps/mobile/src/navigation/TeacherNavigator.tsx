@@ -14,6 +14,7 @@ import { TEACHER_HELP } from '../features/help/help-topics';
 import { HelpScreen } from '../features/help/HelpScreen';
 import { TeacherHomeworkCheckScreen } from '../features/homework/TeacherHomeworkCheckScreen';
 import { TeacherHomeworkFormScreen } from '../features/homework/TeacherHomeworkFormScreen';
+import { TeacherDiaryScreen } from '../features/diary/TeacherDiaryScreen';
 import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
 import { TeacherHomeworkMissedScreen } from '../features/homework/TeacherHomeworkMissedScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
@@ -38,6 +39,7 @@ export function TeacherNavigator() {
     <Stack.Navigator screenOptions={stackScreenOptions} screenLayout={glassScreenLayout}>
       <Stack.Screen name="Tabs" component={TabsRoute} />
       <Stack.Screen name="AnnounceCompose" component={AnnounceComposeRoute} />
+      <Stack.Screen name="DiaryClass" component={DiaryClassRoute} />
       <Stack.Screen name="HomeworkList" component={HomeworkListRoute} />
       <Stack.Screen name="HomeworkForm" component={HomeworkFormRoute} />
       <Stack.Screen name="HomeworkCheck" component={HomeworkCheckRoute} />
@@ -103,6 +105,10 @@ function ReportMessageRoute({ navigation, route }: TeacherStackScreenProps<'Repo
 
 function AnnounceComposeRoute({ navigation }: TeacherStackScreenProps<'AnnounceCompose'>) {
   return <TeacherAnnounceComposeScreen onBack={navigation.goBack} onSent={navigation.goBack} />;
+}
+
+function DiaryClassRoute({ navigation, route }: TeacherStackScreenProps<'DiaryClass'>) {
+  return <TeacherDiaryScreen place={route.params.place} onBack={navigation.goBack} />;
 }
 
 function HomeworkListRoute({ navigation, route }: TeacherStackScreenProps<'HomeworkList'>) {

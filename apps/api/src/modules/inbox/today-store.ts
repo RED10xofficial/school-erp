@@ -2,6 +2,7 @@
 import { addDays } from '../../lib/dated-keys';
 import { busToday } from '../bus/trip-store';
 import { listLinkedContactCalendarEvents, occursOn, schoolHolidays } from '../calendar/calendar-store';
+import { thingsToBring } from '../diary/diary-store';
 import { daysOverdue, listStudentDues, nowIst, remainingPaise, todayIst } from '../fees/fees-store';
 import { childHomework } from '../homework/homework-store';
 import { childMeetings } from '../meetings/meetings-store';
@@ -78,7 +79,8 @@ export async function childToday(kv: KVNamespace, userId: string, studentId: str
   const access = await linkedContactStudentView(kv, userId, studentId);
   if (!access.ok) return access;
   const today = todayIst();
-  const [homework, bus, events, meetings, fees, inbox] = await Promise.all([
+  const [bring, homework, bus, events, meetings, fees, inbox] = await Promise.all([
+    thingsToBring(kv, studentId, DAYS_AHEAD),
     homeworkToDo(kv, userId, studentId, today),
     busRow(kv, studentId, today),
     comingEvents(kv, userId, studentId, today),
@@ -88,6 +90,6 @@ export async function childToday(kv: KVNamespace, userId: string, studentId: str
   ]);
   return {
     ok: true as const,
-    data: { today, homework, bus, events, meetings, fees, new_count: inbox.ok ? inbox.items.filter((i) => i.is_new).length : 0 },
+    data: { today, bring: bring.slice(0, MAX_ROWS), homework, bus, events, meetings, fees, new_count: inbox.ok ? inbox.items.filter((i) => i.is_new).length : 0 },
   };
 }

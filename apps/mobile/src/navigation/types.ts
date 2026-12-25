@@ -4,6 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { ChatMessage, ChatThread } from '../api/chat';
 import type { HealthProfile } from '../api/child-health';
+import type { DiaryPlace } from '../api/diary';
 import type { ReportCard } from '../api/exams';
 import type { HomeworkClass, SavedHomework } from '../api/homework';
 import type { LeaveApplication } from '../api/leave';
@@ -30,6 +31,7 @@ export type ParentTabParamList = {
   Attendance: undefined;
   Timetable: undefined;
   Homework: undefined;
+  Diary: undefined;
   Meetings: undefined;
   Marks: undefined;
   Leave: undefined;
@@ -76,6 +78,7 @@ export type TeacherTabParamList = {
   Announcements: undefined;
   Timetable: undefined;
   Homework: undefined;
+  Diary: undefined;
   Meetings: undefined;
   Marks: undefined;
   Leave: undefined;
@@ -92,6 +95,7 @@ export type TeacherStackParamList = {
   HomeworkForm: { klass: HomeworkClass; homework?: SavedHomework };
   HomeworkCheck: { klass: HomeworkClass; homeworkId: string };
   HomeworkMissed: undefined;
+  DiaryClass: { place: DiaryPlace };
   MeetingSlots: { meeting: MeetingSummary };
   MeetingOutcome: { meeting: MeetingSummary; booking: TeacherBooking };
   MarksExamPick: { assignment: TeacherMarksAssignmentSummary };

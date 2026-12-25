@@ -16,6 +16,7 @@ import {
   BusTabIcon,
   CalendarTabIcon,
   ChevronRightIcon,
+  DiaryTabIcon,
   FeesTabIcon,
   HomeworkTabIcon,
   MeetingsTabIcon,
@@ -27,6 +28,7 @@ import { shortDay, todayRows, type TodayTarget } from './today-rows';
 
 const ICONS: Record<TodayTarget, ComponentType<{ color: string; size?: number }>> = {
   Inbox: AnnouncementsTabIcon,
+  Diary: DiaryTabIcon,
   Homework: HomeworkTabIcon,
   Bus: BusTabIcon,
   Calendar: CalendarTabIcon,
@@ -36,7 +38,7 @@ const ICONS: Record<TodayTarget, ComponentType<{ color: string; size?: number }>
 
 type Props = { studentId: string; onOpen: (target: TodayTarget) => void };
 
-/** F48 — homework, bus, events, meetings and fees for today and the coming days. */
+/** F48 — what to bring, homework, bus, events, meetings and fees for today and the coming days. */
 export function TodayCard({ studentId, onOpen }: Props) {
   const { t, i18n } = useTranslation();
   const styles = useStyles();

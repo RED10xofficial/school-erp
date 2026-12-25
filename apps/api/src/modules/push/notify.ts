@@ -9,6 +9,7 @@ import { logJson } from '../../middleware/logger';
 import { getSession } from '../auth/session-store';
 import { listActiveEnrolments, type BusRoute } from '../bus/bus-store';
 import type { TripAlert } from '../bus/trip-store';
+import { nextClassToRemind } from '../diary/diary-store';
 import { nowIst, todayIst } from '../fees/fees-store';
 import { logAlert } from '../inbox/alert-log';
 import { getLinkedContact, getStudent, getTeacher, linksForStudent } from '../roster/roster-store';
@@ -142,6 +143,14 @@ const TEXTS = {
     waits: true,
     en: ['Homework', 'The teacher has marked homework as not done. Open the app for details.'],
     ml: ['ഗൃഹപാഠം', 'ഒരു ഗൃഹപാഠം ചെയ്തിട്ടില്ലെന്ന് ടീച്ചർ രേഖപ്പെടുത്തി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  // May arrive only the next morning, so not "tomorrow".
+  bring: {
+    kind: 'homework',
+    waits: true,
+    screen: 'diary',
+    en: ['Class diary', 'There is something to bring to school. Open the app to see what and when.'],
+    ml: ['ക്ലാസ് ഡയറി', 'സ്കൂളിൽ കൊണ്ടുവരേണ്ട സാധനങ്ങളുണ്ട്. എന്ത്, എപ്പോൾ എന്നറിയാൻ ആപ്പ് തുറക്കുക.'],
   },
   request_updated: {
     kind: 'requests',
@@ -393,6 +402,14 @@ export const notifyBusPlace = (env: Env, studentIds: string[]) =>
 /** F52 — once for each homework; taking the mark back is only shown in the app. */
 export const notifyHomeworkMissed = (env: Env, studentIds: string[]) =>
   sendAlert(env, 'homework_missed', studentIds);
+
+/** F55 — in the evening, one class in a run. False when no class is left. */
+export async function remindToBring(env: Env): Promise<boolean> {
+  const studentIds = await nextClassToRemind(env.KV);
+  if (!studentIds) return false;
+  await sendAlert(env, 'bring', studentIds);
+  return true;
+}
 
 /** Only the guardian who sent the request. */
 export async function notifyDataRequest(

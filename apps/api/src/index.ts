@@ -130,10 +130,11 @@ import { registerSchoolYearRoutes } from './modules/school-year/routes';
 import { registerPickupRoutes } from './modules/pickup/routes';
 import { sweepFiles } from './modules/files/file-store';
 import { registerFileRoutes } from './modules/files/routes';
+import { registerDiaryRoutes } from './modules/diary/routes';
 import { registerHomeworkRoutes } from './modules/homework/routes';
 import { registerInboxRoutes } from './modules/inbox/routes';
 import { registerPushRoutes } from './modules/push/routes';
-import { sendWaitingAlerts } from './modules/push/notify';
+import { remindToBring, sendWaitingAlerts } from './modules/push/notify';
 import { registerSafetyRoutes } from './modules/safety/routes';
 import { registerEmergencyRoutes } from './modules/emergency/routes';
 import { continueEmergencies } from './modules/emergency/emergency-send';
@@ -462,6 +463,7 @@ registerInboxRoutes(app);
 registerEmergencyRoutes(app);
 registerSafetyRoutes(app);
 registerHomeworkRoutes(app);
+registerDiaryRoutes(app);
 registerFileRoutes(app);
 registerTimetableRoutes(app);
 registerMeetingRoutes(app);
@@ -480,13 +482,13 @@ const EVERY_MINUTE = '* * * * *';
 const FILE_OPS = 150;
 
 /**
- * Cron triggers (wrangler.jsonc). Every minute: alerts still to be sent (F45). At night: F31 planned
+ * Cron triggers (wrangler.jsonc). Every minute: alerts still to be sent (F45, F55). At night: F31 planned
  * erasures, then the F29 clean-up with what is left.
  */
 async function scheduled(event: ScheduledController, env: Env): Promise<void> {
   if (event.cron === EVERY_MINUTE) {
-    // One of the two in a run, as they share the KV limit.
-    if (!(await continueEmergencies(env))) await sendWaitingAlerts(env);
+    // One of them in a run, as they share the KV limit.
+    if (!(await continueEmergencies(env)) && !(await remindToBring(env))) await sendWaitingAlerts(env);
     return;
   }
   const now = new Date();

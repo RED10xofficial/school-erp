@@ -7,6 +7,7 @@ import { ParentCalendarScreen } from '../features/calendar/ParentCalendarScreen'
 import { ParentBusScreen } from '../features/bus/ParentBusScreen';
 import { ParentChatListScreen } from '../features/chat/ParentChatListScreen';
 import { ParentFeesScreen } from '../features/fees/ParentFeesScreen';
+import { ParentDiaryScreen } from '../features/diary/ParentDiaryScreen';
 import { ParentHomeworkScreen } from '../features/homework/ParentHomeworkScreen';
 import { ParentHomeScreen } from '../features/dashboard/ParentHomeScreen';
 import { ParentInboxScreen } from '../features/inbox/ParentInboxScreen';
@@ -36,6 +37,7 @@ export function ParentTabsNavigator() {
       <Tab.Screen name="Services" component={ServicesRoute} />
       <Tab.Screen name="Attendance" component={AttendanceRoute} />
       <Tab.Screen name="Timetable" component={TimetableRoute} />
+      <Tab.Screen name="Diary" component={DiaryRoute} />
       <Tab.Screen name="Homework" component={HomeworkRoute} />
       <Tab.Screen name="Meetings" component={MeetingsRoute} />
       <Tab.Screen name="Marks" component={MarksRoute} />
@@ -137,6 +139,11 @@ function InboxRoute({ navigation }: ParentTabScreenProps<'Inbox'>) {
 function TimetableRoute() {
   const child = useSelectedChild();
   return <ParentTimetableScreen key={child.student_id} studentId={child.student_id} />;
+}
+
+function DiaryRoute() {
+  const child = useSelectedChild();
+  return <ParentDiaryScreen studentId={child.student_id} />;
 }
 
 function HomeworkRoute() {

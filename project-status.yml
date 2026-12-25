@@ -640,6 +640,25 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F55
+    name: Class diary and what to bring
+    type: product
+    status: in_progress
+    risk: low
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — a teacher writes what the class did (up to 14 days back) and what to bring (up to 14 days ahead) for each class and subject. The class teacher can also write to the whole class. No approval by the office."
+      - "Parents have a Class diary page: what to bring on top, then each of the last 14 days with the lessons and the homework given, and a mark on days the child was away. What to bring is also on the home page until 10:00 of the day."
+      - "Alert from 18:00 the evening before, once for each class; quiet hours and rest days still apply, so for a Monday it comes on Monday morning. The alert does not say what to bring. It belongs to the homework alerts, which a parent can turn off."
+      - "Records expire by themselves: lessons after 400 days, what to bring after 45 days. The retention period for homework does not apply to them. No child data is stored, and the app asks teachers not to name a child."
+      - "API tests (9) and mobile tests (3). Tried in the iOS simulator as teacher (Malayalam) and parent (English). The evening alert was tested with a set clock only. Not tried: Android, a real phone, Cloudflare. No spec file."
+      - "Limits: text only, no files; a substitute teacher cannot write for the lesson they take over; the office has no page to read the diary."
+
   - id: F54
     name: Marks from Excel and grades beyond exams
     type: product

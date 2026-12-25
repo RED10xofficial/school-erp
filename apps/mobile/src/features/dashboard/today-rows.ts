@@ -3,7 +3,7 @@ import { isoToLocalDate, localDateToIso } from '../../lib/dates';
 import { formatInr } from '../../lib/money';
 import { rideLine } from '../bus/live-bus';
 
-export type TodayTarget = 'Inbox' | 'Homework' | 'Bus' | 'Calendar' | 'Meetings' | 'Fees';
+export type TodayTarget = 'Inbox' | 'Diary' | 'Homework' | 'Bus' | 'Calendar' | 'Meetings' | 'Fees';
 export type TodayRow = { target: TodayTarget; title: string; lines: string[]; urgent?: boolean };
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
@@ -58,7 +58,7 @@ function busRow(bus: NonNullable<ChildToday['bus']>, t: Translate): TodayRow {
 
 /** Only the parts with something to say, with what needs the family first. */
 export function todayRows(data: ChildToday, t: Translate, locale: string): TodayRow[] {
-  const { today, homework, bus, events, meetings, fees } = data;
+  const { today, bring = [], homework, bus, events, meetings, fees } = data;
   const day = (iso: string) => {
     if (iso === today) return t('parent.today.today');
     if (iso === nextDay(today)) return t('parent.today.tomorrow');
@@ -69,6 +69,15 @@ export function todayRows(data: ChildToday, t: Translate, locale: string): Today
     rows.push({ target: 'Inbox', title: t('parent.today.inbox', { count: data.new_count }), lines: [] });
   }
   if (bus) rows.push(busRow(bus, t));
+  if (bring.length > 0) {
+    rows.push({
+      target: 'Diary',
+      title: t('parent.today.bring'),
+      lines: bring.map((b) =>
+        t('parent.today.line', { text: b.subject_name ? `${b.subject_name}: ${b.text}` : b.text, date: day(b.date) }),
+      ),
+    });
+  }
   if (homework.count > 0) {
     const lines = homework.items.map((h) =>
       t('parent.today.line', { text: h.subject_name ? `${h.subject_name}: ${h.title}` : h.title, date: day(h.due_on) }),
