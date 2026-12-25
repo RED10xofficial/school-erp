@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 52 |
+| ✅ Done | 56 |
 | 🟡 Partial | 42 |
-| 🔄 In progress | 8 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 120 |
@@ -33,9 +33,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 45% of catalogue items are fully or partly built (52 done + 42 partial + 8 in progress + 5 on hold).
+About 45% of catalogue items are fully or partly built (56 done + 42 partial + 4 in progress + 5 on hold).
 
-Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are built and waiting for demo approval. Documents, driver app and most P2/P3 items are not started.
+Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Documents, driver app and most P2/P3 items are not started.
 
 ### Project feature (F-id) status
 
@@ -79,7 +79,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F37 | Exam timetable and report cards | ✅ Done | Built 2026-12-24: exam dates per class for parents and teachers; report cards from published marks and attendance, approved by the principal, with a PDF. Demo approved 2026-12-24. |
 | F38 | Announcement readers, confirmation, sending later and pinning | ✅ Done | Built 2026-12-24: the office sees who opened a notice, can ask readers to confirm, set when it goes out and keep it on top until a day. Demo approved 2026-12-24. |
 | F39 | Child health and emergency details | ✅ Done | Built 2026-12-24: emergency contacts, allergies and medical alerts, medicine at school and sick-room visits. Demo approved 2026-12-24. |
-| F40 | Staff leave and substitute teachers | 🔄 In progress | Built 2026-12-24: teachers apply for leave, the office answers and picks a free teacher for each lesson. Waiting for demo approval. |
+| F40 | Staff leave and substitute teachers | ✅ Done | Built 2026-12-24: teachers apply for leave, the office answers and picks a free teacher for each lesson. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -227,7 +227,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 5.10 | — | Change/cancellation alerts | ⬜ Not started |  |
 | 6.1 | F34 | Class timetable | ✅ Done | Built 2026-12-23: office page and parent screen; the home shortcut opens it. Holidays not taken into account. Demo approved 2026-12-23. |
 | 6.2 | F34 | Teacher's personal timetable | ✅ Done | Built 2026-12-23: own week in the app and today's classes on the home screen. Demo approved 2026-12-23. |
-| 6.3 | F40 | Substitution alerts | 🔄 In progress | Built 2026-12-24: the substitute and the families see the change in the app. No phone alert. Waiting for demo approval. |
+| 6.3 | F40 | Substitution alerts | ✅ Done | Built 2026-12-24: the substitute and the families see the change in the app. No phone alert. Demo approved 2026-12-25. |
 | 6.4 | F37 | Exam timetable and seating plan | 🟡 Partial | Built 2026-12-24: the office sets the dates and times; parents and teachers see them in the app. No seating plan. Demo approved 2026-12-24. |
 | 6.5 | — | Special schedule days | ⬜ Not started |  |
 | 6.6 | — | "What to bring tomorrow" | ⬜ Not started |  |
@@ -264,8 +264,8 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 10.5 | — | Bus attendant list updated | ⬜ Not started |  |
 | 10.6 | — | Subject teachers notified | ⬜ Not started |  |
 | 10.7 | F11 | Leave history | ✅ Done | Parent leave list. |
-| 10.8 | F40 | Staff leave with balances | 🔄 In progress | Built 2026-12-24: teachers apply and see days taken; the office answers and sets the days allowed. No half days. Waiting for demo approval. |
-| 10.9 | F40 | Substitute teacher with temporary access | 🔄 In progress | Built 2026-12-24: the substitute can open the class only on the day itself. Waiting for demo approval. |
+| 10.8 | F40 | Staff leave with balances | ✅ Done | Built 2026-12-24: teachers apply and see days taken; the office answers and sets the days allowed. No half days. Demo approved 2026-12-25. |
+| 10.9 | F40 | Substitute teacher with temporary access | ✅ Done | Built 2026-12-24: the substitute can open the class only on the day itself. Demo approved 2026-12-25. |
 | 10.10 | — | Relief driver assignment | ⬜ Not started |  |
 | 10.11 | — | Medical certificate privacy + auto-delete | ⬜ Not started |  |
 | 11.1 | F33 | Daily homework per subject | ✅ Done | Built 2026-12-23: title, details and due date per class and subject. No attachments. Demo approved 2026-12-23. |
@@ -386,7 +386,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 25.3 | — | Lesson plans / syllabus coverage | ⬜ Not started |  |
 | 25.4 | F6, F9, F26 | Class strength and student list | 🟡 Partial | Student lists in attendance/marks; class snapshot on dashboard. No standalone list screen. |
 | 25.5 | F3 | Teacher-as-parent with logged edits | ✅ Done | Explicit mode switch; changes audited. |
-| 25.6 | F40 | Staff leave and substitution | 🔄 In progress | Built 2026-12-24: the office sees every lesson to cover and which teachers are free. Waiting for demo approval. |
+| 25.6 | F40 | Staff leave and substitution | ✅ Done | Built 2026-12-24: the office sees every lesson to cover and which teachers are free. Demo approved 2026-12-25. |
 | 26.1 | F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13 | Web admin portal | ✅ Done | Students, classes, subjects, contacts, attendance, announcements, leave, calendar, services, exams. |
 | 26.2 | — | Multi-school dashboard | 🚫 Out of scope | Single-school locked decision. |
 | 26.3 | F6, F10 | Reports (attendance, fees, reach, adoption, PTM) | 🟡 Partial | Attendance views and announcement overview; no fees/adoption/PTM reports. |

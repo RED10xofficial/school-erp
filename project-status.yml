@@ -643,14 +643,14 @@ features:
   - id: F40
     name: Staff leave and substitute teachers
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-24: built — teachers apply for leave in the app and see the days taken; the office answers, records or ends leave and sets the days allowed; for each lesson of a teacher on leave the office picks a free teacher; the substitute and the families see it in the app."
       - "New F-id covering catalogue 6.3, 10.8, 10.9 and 25.6; there was no spec file. It uses the F34 timetable: without a timetable only the class teacher's attendance shows up to be covered."
@@ -662,6 +662,7 @@ features:
       - "Pulling down on the parent and teacher home pages now also refreshes the notices there."
       - "API tests and mobile UI tests. Checked in the browser (office, mostly English) and the iOS simulator (parent in Malayalam, teacher in English)."
       - "Limits: withdrawing leave and recording leave by the office were checked by tests only; not tried on Android, a real phone or Cloudflare."
+      - "demo approved 2026-12-25; feature commit 8d55f56"
 
   - id: F39
     name: Child health and emergency details
