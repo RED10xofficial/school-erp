@@ -643,14 +643,14 @@ features:
   - id: F53
     name: Approved pickup people
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — guardians who may collect the child list up to 5 other people with photo, name, relation and phone number, and remove them at any time. An early pickup request can name who will come."
       - "The office opens a child, compares the face with the photo and records who took the child, also without a request. A guardian without the pickup right, or a person noted as not allowed, cannot be chosen."
@@ -659,6 +659,7 @@ features:
       - "Photos are private and are deleted when the person is removed, the guardian loses the link, the child leaves the school or the records are erased. Privacy notice version 13, so guardians are asked again."
       - "API tests (13) and additions to a mobile test file. Tried in the iOS simulator as guardian (English and Malayalam) and in the browser as the office. Not tried: Android, a real phone, real alerts, Cloudflare. No spec file."
       - "Limits: a recorded hand-over cannot be undone; undoing a move to a new school year does not bring the people back; no printed pass or code."
+      - "demo approved 2026-12-25; feature commit b3ce2d2"
 
   - id: F52
     name: Homework follow-up
