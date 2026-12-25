@@ -84,7 +84,7 @@ function EventChip({
   return (
     <button
       type="button"
-      className="block w-full truncate rounded px-1 py-0.5 text-left text-[11px] font-medium text-white hover:opacity-90"
+      className={`block w-full truncate rounded px-1 py-0.5 text-left text-[11px] font-medium text-white hover:opacity-90 ${row.cancelled ? 'line-through opacity-60' : ''}`}
       style={{ backgroundColor: eventColor(row.kind, row.holiday_type) }}
       onClick={(e) => {
         e.stopPropagation();

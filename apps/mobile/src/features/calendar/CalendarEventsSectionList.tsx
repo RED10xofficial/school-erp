@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { SectionList, Text, View, type SectionListProps } from 'react-native';
 
 import { CalendarEventCard } from './CalendarEventCard';
@@ -9,15 +9,14 @@ import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 
-function GroupedEvents({
-  events,
-  locale,
-  emptyMessage,
-}: {
+type GroupedProps = {
   events: CalendarEvent[];
   locale: string;
   emptyMessage: string;
-}) {
+  renderExtra?: (event: CalendarEvent) => ReactNode;
+};
+
+function GroupedEvents({ events, locale, emptyMessage, renderExtra }: GroupedProps) {
   const styles = useStyles();
   const sections = useMemo(() => groupEventsByMonth(events, locale), [events, locale]);
 
@@ -31,7 +30,9 @@ function GroupedEvents({
         <View key={section.key} style={styles.group}>
           <Text style={styles.sectionTitle}>{section.label}</Text>
           {section.data.map((item) => (
-            <CalendarEventCard key={item.id} event={item} locale={locale} />
+            <CalendarEventCard key={item.id} event={item} locale={locale}>
+              {renderExtra?.(item)}
+            </CalendarEventCard>
           ))}
         </View>
       ))}
@@ -47,11 +48,7 @@ type CalendarEventsSectionListProps = {
   refreshControl?: SectionListProps<CalendarEvent>['refreshControl'];
 }
 
-export function CalendarEventsGroupedList(props: {
-  events: CalendarEvent[];
-  locale: string;
-  emptyMessage: string;
-}) {
+export function CalendarEventsGroupedList(props: GroupedProps) {
   return <GroupedEvents {...props} />;
 }
 

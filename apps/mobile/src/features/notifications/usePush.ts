@@ -70,7 +70,7 @@ export function usePushRegistration() {
 }
 
 type AlertScreen = AlertKind | 'certificates';
-const SCREENS: AlertScreen[] = ['attendance', 'bus', 'requests', 'health', 'certificates'];
+const SCREENS: AlertScreen[] = ['attendance', 'bus', 'requests', 'health', 'events', 'certificates'];
 /** These pages show every child of the parent, also one who cannot be selected. */
 const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates'];
 

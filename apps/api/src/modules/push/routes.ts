@@ -19,7 +19,7 @@ const deviceBody = z.object({
 });
 
 const preferencesBody = z
-  .object({ attendance: z.boolean(), bus: z.boolean(), requests: z.boolean(), health: z.boolean() })
+  .object({ attendance: z.boolean(), bus: z.boolean(), requests: z.boolean(), health: z.boolean(), events: z.boolean() })
   .partial()
   .strict();
 

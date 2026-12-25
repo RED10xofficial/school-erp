@@ -10,6 +10,8 @@ import { AsyncState } from '../../ui/layout/AsyncState';
 import { Screen } from '../../ui/layout/Screen';
 import { ParentHomeSkeleton } from '../../ui/ParentScreenSkeletons';
 import { LowAttendanceNotice } from '../attendance/LowAttendanceNotice';
+import type { CalendarEvent } from '../../api/calendar';
+import { EventNews } from '../calendar/EventNews';
 import { SickRoomNotice } from '../health/SickRoomNotice';
 import { ClassChangesNotice } from '../staff-leave/ClassChangesNotice';
 import { AiRobotLauncher, ROBOT_SCROLL_ROOM } from '../ai/AiRobotLauncher';
@@ -31,6 +33,7 @@ type ParentHomeScreenProps = {
   onOpenTimetable?: () => void;
   onOpenFees?: () => void;
   onOpenAi: () => void;
+  onAnswerEvent: (event: CalendarEvent) => void;
   onSwitchChild?: () => void;
 };
 
@@ -45,6 +48,7 @@ export function ParentHomeScreen({
   onOpenTimetable,
   onOpenFees,
   onOpenAi,
+  onAnswerEvent,
   onSwitchChild,
 }: ParentHomeScreenProps) {
   const { t } = useTranslation();
@@ -90,6 +94,7 @@ export function ParentHomeScreen({
               <SickRoomNotice studentId={studentId} />
               <LowAttendanceNotice studentId={studentId} />
               <ClassChangesNotice studentId={studentId} todayOnly />
+              <EventNews studentId={studentId} onAnswer={onAnswerEvent} />
               <DashboardQuickNav
                 onTimetable={onOpenTimetable}
                 onHomework={onOpenHomework}

@@ -52,6 +52,7 @@ export const teacherKeys = {
   covers: () => [...teacherKeys.all, 'covers'] as const,
   coverClass: (divisionId: string) => [...teacherKeys.covers(), divisionId] as const,
   meetings: () => [...teacherKeys.all, 'meetings'] as const,
+  eventReplies: (eventId: string) => [...teacherKeys.all, 'event-replies', eventId] as const,
   meeting: (meetingId: string) => [...teacherKeys.meetings(), meetingId] as const,
   timetable: () => [...teacherKeys.all, 'timetable'] as const,
   exams: () => [...teacherKeys.all, 'exams'] as const,

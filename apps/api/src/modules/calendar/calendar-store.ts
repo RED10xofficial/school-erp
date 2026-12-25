@@ -13,6 +13,15 @@ export type CalendarEventKind = 'event' | 'holiday';
 export type CalendarHolidayType = 'government' | 'school' | 'special';
 export type CalendarRecurrence = 'none' | 'weekly' | 'monthly' | 'yearly';
 
+/** F43 — asked of the families the event is for, or only of some classes. */
+export type EventQuestion = {
+  kind: 'rsvp' | 'permission';
+  /** The last day to answer. */
+  answer_by: string;
+  /** Null = every class the event is for. */
+  class_ids: string[] | null;
+};
+
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -30,6 +39,10 @@ export type CalendarEvent = {
   published_at: string | null;
   author_user_id: string;
   created_at: string;
+  /** F43. Missing on older records = null. */
+  question: EventQuestion | null;
+  moved_from: { start_date: string; end_date: string } | null;
+  cancelled: { at: string; note: string } | null;
 };
 
 export type TeacherCalendarNote = {
@@ -91,7 +104,7 @@ function newNoteId(): string {
   return `caln_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
 }
 
-function parseIsoDate(raw: unknown): string | null {
+export function parseIsoDate(raw: unknown): string | null {
   if (typeof raw !== 'string' || !ISO_DATE.test(raw)) return null;
   const [y, m, d] = raw.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
@@ -117,6 +130,9 @@ function normalizeEvent(raw: Partial<CalendarEvent> & Pick<CalendarEvent, 'id' |
     published_at: raw.published_at ?? null,
     author_user_id: raw.author_user_id ?? '',
     created_at: raw.created_at ?? new Date().toISOString(),
+    question: raw.question ?? null,
+    moved_from: raw.moved_from ?? null,
+    cancelled: raw.cancelled ?? null,
   };
 }
 
@@ -138,8 +154,19 @@ function eventSummary(row: CalendarEvent) {
     published_at: row.published_at,
     author_user_id: row.author_user_id,
     created_at: row.created_at,
+    question: row.question,
+    moved_from: row.moved_from,
+    cancelled: row.cancelled && { note: row.cancelled.note },
   };
 }
+
+export async function getCalendarEvent(kv: KVNamespace, id: string): Promise<CalendarEvent | null> {
+  const row = await getJson<CalendarEvent>(kv, `${P.event}${id}`);
+  return row ? normalizeEvent(row) : null;
+}
+
+/** For an event that exists already: who it is for never changes, so neither do the lists. */
+export const putCalendarEvent = (kv: KVNamespace, row: CalendarEvent) => putJson(kv, `${P.event}${row.id}`, row);
 
 async function indexEvent(kv: KVNamespace, row: CalendarEvent): Promise<void> {
   await prependId(kv, P.allEvents, row.id);
@@ -194,7 +221,7 @@ function occursOn(event: CalendarEvent, date: string): boolean {
 /** Tells for any day whether it is a holiday for the whole school. */
 export async function schoolHolidays(kv: KVNamespace): Promise<(date: string) => boolean> {
   const ids = (await getJson<string[]>(kv, P.schoolEvents)) ?? [];
-  const holidays = (await loadEventsByIds(kv, ids)).filter((e) => e.kind === 'holiday');
+  const holidays = (await loadEventsByIds(kv, ids)).filter((e) => e.kind === 'holiday' && !e.cancelled);
   return (date) => holidays.some((e) => occursOn(e, date));
 }
 
@@ -224,6 +251,8 @@ export async function createCalendarEvent(
     holiday_type?: CalendarHolidayType | null;
     recurrence?: CalendarRecurrence;
     recurrence_until?: string | null;
+    /** Already checked with `questionProblem`. */
+    question?: EventQuestion | null;
   },
 ): Promise<
   | { ok: true; event: CalendarEvent }
@@ -301,6 +330,9 @@ export async function createCalendarEvent(
     published_at: published ? now : null,
     author_user_id: input.author_user_id,
     created_at: now,
+    question: input.question ?? null,
+    moved_from: null,
+    cancelled: null,
   };
   await putJson(kv, `${P.event}${row.id}`, row);
   await indexEvent(kv, row);
@@ -312,7 +344,7 @@ export async function listLinkedContactCalendarEvents(
   userId: string,
   activeStudentId: string | null | undefined,
 ): Promise<
-  | { ok: true; data: ReturnType<typeof eventSummary>[] }
+  | { ok: true; data: CalendarEvent[] }
   | { ok: false; code: 'NOT_SET' | 'FROZEN' | 'NOT_LINKED' | 'NOT_FOUND' }
 > {
   if (!activeStudentId) return { ok: false, code: 'NOT_SET' };
@@ -339,7 +371,7 @@ export async function listLinkedContactCalendarEvents(
   const merged = [...school, ...ofClasses.flat()]
     .filter((e) => !seen.has(e.id) && seen.add(e.id))
     .sort((a, b) => b.start_date.localeCompare(a.start_date));
-  return { ok: true, data: merged.map(eventSummary) };
+  return { ok: true, data: merged };
 }
 
 export async function listTeacherOfficialCalendarEvents(

@@ -51,6 +51,7 @@ export type ParentStackParamList = {
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   Pickup: undefined;
   ReportCard: { card: ReportCard };
+  EventReply: { eventId: string };
   HealthDetails: { profile: HealthProfile };
   MedicineForm: { today: string; lastStart: string; maxDays: number };
   PickupRequest: { today: string; lastDate: string };
@@ -91,6 +92,7 @@ export type TeacherStackParamList = {
   MarksOverview: undefined;
   CoverClass: { divisionId: string };
   CoverAttendance: { divisionId: string; date: string };
+  EventReplies: { eventId: string; title: string };
   OwnLeaveForm: { today: string; maxDays: number };
   ChatThread: { thread: ChatThread };
 };

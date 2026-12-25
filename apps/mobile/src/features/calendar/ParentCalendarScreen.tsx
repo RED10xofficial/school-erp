@@ -1,34 +1,32 @@
 import { RefreshControl } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { listLinkedContactCalendarEventsMobile, type CalendarEvent } from '../../api/calendar';
-import { callAuthed } from '../../api/http';
-import { parentKeys } from '../../api/query-keys';
-import { useRefreshableQuery } from '../../api/useRefreshableQuery';
+import type { CalendarEvent } from '../../api/calendar';
 import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { AsyncState } from '../../ui/layout/AsyncState';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { ParentCalendarSkeleton } from '../../ui/ParentScreenSkeletons';
+import { EventNews } from './EventNews';
+import { EventQuestionBox } from './EventQuestionBox';
 import { MobileMonthCalendar } from './MobileMonthCalendar';
+import { useChildCalendar } from './useChildCalendar';
 
 type ParentCalendarScreenProps = {
   studentId: string;
   onBack?: () => void;
+  onAnswer: (event: CalendarEvent) => void;
 };
 
 /** School calendar (holidays, events) visible to the active child's family. */
-export function ParentCalendarScreen({ studentId, onBack }: ParentCalendarScreenProps) {
+export function ParentCalendarScreen({ studentId, onBack, onAnswer }: ParentCalendarScreenProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useAppTheme();
   const child = useSelectedChild();
   const locale = i18n.language === 'ml' ? 'ml-IN' : 'en-GB';
 
-  const { data: items, loading, refreshing, error, refresh } = useRefreshableQuery({
-    queryKey: parentKeys.calendar(studentId),
-    queryFn: async () => (await callAuthed<{ data?: CalendarEvent[] }>(listLinkedContactCalendarEventsMobile)).data ?? [],
-  });
+  const { data: items, loading, refreshing, error, refresh } = useChildCalendar(studentId);
 
   const header = (
     <ScreenHeader
@@ -58,7 +56,13 @@ export function ParentCalendarScreen({ studentId, onBack }: ParentCalendarScreen
 
   return (
     <MobileMonthCalendar
-      header={header}
+      header={
+        <>
+          {header}
+          <EventNews studentId={studentId} onAnswer={onAnswer} />
+        </>
+      }
+      renderExtra={(event) => <EventQuestionBox event={event} onAnswer={onAnswer} />}
       events={items ?? []}
       locale={locale}
       dayEmptyMessage={t('parent.calendar.dayEmpty')}

@@ -18,6 +18,9 @@ export type CalendarEventKind = 'event' | 'holiday';
 export type CalendarHolidayType = 'government' | 'school' | 'special';
 export type CalendarRecurrence = 'none' | 'weekly' | 'monthly' | 'yearly';
 
+/** F43 — asked of the families the event is for, or only of some classes. */
+export type EventQuestion = { kind: 'rsvp' | 'permission'; answer_by: string; class_ids: string[] | null };
+
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -35,7 +38,25 @@ export type CalendarEvent = {
   published_at: string | null;
   author_user_id: string;
   created_at: string;
+  question: EventQuestion | null;
+  /** The dates before it was last moved. */
+  moved_from: { start_date: string; end_date: string } | null;
+  cancelled: { note: string } | null;
 };
+
+export type ReplyRow = {
+  student_id: string;
+  name: string;
+  admission_no: string;
+  class_label: string;
+  answer: 'yes' | 'no' | null;
+  answered_by: string | null;
+  answered_at: string | null;
+  outdated: boolean;
+  paused: boolean;
+};
+export type EventReplies = { event: CalendarEvent; expired: boolean; rows: ReplyRow[] };
+export type ChangeEventInput = { start_date: string; end_date: string; question: EventQuestion | null };
 
 export type CalendarEventPage = { data: CalendarEvent[] };
 
@@ -51,8 +72,11 @@ export type CreateCalendarEventInput = {
   holiday_type?: CalendarHolidayType | null;
   recurrence?: CalendarRecurrence;
   recurrence_until?: string | null;
+  question?: EventQuestion | null;
   publish: true;
 };
+
+const path = (eventId: string) => `/v1/admin/calendar/events/${encodeURIComponent(eventId)}`;
 
 export const calendarApi = {
   list() {
@@ -65,10 +89,43 @@ export const calendarApi = {
       body: JSON.stringify(input),
     });
   },
-  remove(eventId: string) {
-    return fetch(`/v1/admin/calendar/events/${eventId}`, {
-      method: 'DELETE',
-      credentials: 'include',
+  async remove(eventId: string): Promise<{ ok: true } | { ok: false; code?: string }> {
+    const res = await fetch(path(eventId), { method: 'DELETE', credentials: 'include' });
+    if (res.ok) return { ok: true };
+    const body = (await res.json().catch(() => null)) as ApiError | null;
+    return { ok: false, code: body?.error?.code };
+  },
+  change(eventId: string, input: ChangeEventInput) {
+    return request<{ event: CalendarEvent }>(path(eventId), {
+      method: 'PUT',
+      headers: jsonHeaders(),
+      body: JSON.stringify(input),
     });
   },
+  cancel(eventId: string, note: string) {
+    return request<{ event: CalendarEvent }>(`${path(eventId)}/cancel`, {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ note }),
+    });
+  },
+  replies(eventId: string) {
+    return request<EventReplies>(`${path(eventId)}/replies`);
+  },
+  repliesPage(eventId: string, language: 'en' | 'ml') {
+    return request<{ html: string }>(`${path(eventId)}/replies/print?lang=${language}`);
+  },
 };
+
+const KNOWN_ERRORS = [
+  'BAD_ANSWER_BY',
+  'BAD_CLASSES',
+  'BAD_DATES',
+  'HAS_REPLIES',
+  'CANCELLED',
+  'OVER',
+];
+
+/** Key of the message for a refused save. */
+export const eventError = (code: string | undefined, fallback: 'create' | 'delete' | 'save') =>
+  `admin.calendar.error.${code && KNOWN_ERRORS.includes(code) ? code : fallback}`;

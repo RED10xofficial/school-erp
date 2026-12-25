@@ -63,6 +63,7 @@ function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
       onOpenTimetable={() => navigation.navigate('Timetable')}
       onOpenFees={() => navigation.navigate('Fees')}
       onOpenAi={() => navigation.navigate('Ai')}
+      onAnswerEvent={(event) => navigation.navigate('EventReply', { eventId: event.id })}
       onSwitchChild={() => setPickerOpen(true)}
     />
   );
@@ -78,9 +79,14 @@ function ChatRoute({ navigation }: ParentTabScreenProps<'Chat'>) {
   );
 }
 
-function CalendarRoute() {
+function CalendarRoute({ navigation }: ParentTabScreenProps<'Calendar'>) {
   const child = useSelectedChild();
-  return <ParentCalendarScreen studentId={child.student_id} />;
+  return (
+    <ParentCalendarScreen
+      studentId={child.student_id}
+      onAnswer={(event) => navigation.navigate('EventReply', { eventId: event.id })}
+    />
+  );
 }
 
 function FeesRoute() {

@@ -36,10 +36,12 @@ type MobileMonthCalendarProps = {
   /** Screen header rendered at the top of the scroll content. */
   header?: ReactNode;
   refreshControl?: ReactElement<RefreshControlProps>;
+  /** Extra content in an event's card (F43). */
+  renderExtra?: (event: CalendarEvent) => ReactNode;
 };
 
 /** Month / week / day calendar with the selected day's events listed underneath. */
-export function MobileMonthCalendar({ events, locale, dayEmptyMessage, header, refreshControl }: MobileMonthCalendarProps) {
+export function MobileMonthCalendar({ events, locale, dayEmptyMessage, header, refreshControl, renderExtra }: MobileMonthCalendarProps) {
   const { t } = useTranslation();
   const styles = useStyles();
   const { colors } = useAppTheme();
@@ -163,7 +165,9 @@ export function MobileMonthCalendar({ events, locale, dayEmptyMessage, header, r
               key={row.instance_id}
               event={{ ...row, start_date: row.instance_start, end_date: row.instance_end }}
               locale={locale}
-            />
+            >
+              {renderExtra?.(row)}
+            </CalendarEventCard>
           ))
         )}
       </Section>

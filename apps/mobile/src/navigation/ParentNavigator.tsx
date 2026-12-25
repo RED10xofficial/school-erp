@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { invalidateParentData } from '../api/query-client';
 import { ActiveChildProvider, useActiveChild, useSelectedChild } from '../providers/ActiveChildProvider';
 import { useCurrentUser, useSession } from '../providers/SessionProvider';
+import { EventReplyScreen } from '../features/calendar/EventReplyScreen';
 import { CertificateFormScreen } from '../features/certificates/CertificateFormScreen';
 import { CertificatesScreen } from '../features/certificates/CertificatesScreen';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
@@ -67,6 +68,7 @@ function ParentStack() {
           <Stack.Screen name="PickupRequest" component={PickupRequestRoute} />
           <Stack.Screen name="HealthDetails" component={HealthDetailsRoute} />
           <Stack.Screen name="MedicineForm" component={MedicineFormRoute} />
+          <Stack.Screen name="EventReply" component={EventReplyRoute} />
           <Stack.Screen name="ReportCard" component={ReportCardRoute} />
           <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
@@ -109,7 +111,7 @@ function ChildSelectRoute({ navigation }: ParentStackScreenProps<'ChildSelect'>)
   );
 }
 
-const TAB_OF_ALERT = { attendance: 'Attendance', bus: 'Bus', health: 'Health' } as const;
+const TAB_OF_ALERT = { attendance: 'Attendance', bus: 'Bus', health: 'Health', events: 'Calendar' } as const;
 
 /** Alerts start here, once a child is chosen and the privacy notice is settled. */
 function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
@@ -246,6 +248,10 @@ function MedicineFormRoute({ navigation, route }: ParentStackScreenProps<'Medici
       }}
     />
   );
+}
+
+function EventReplyRoute({ navigation, route }: ParentStackScreenProps<'EventReply'>) {
+  return <EventReplyScreen eventId={route.params.eventId} onBack={navigation.goBack} onSent={navigation.goBack} />;
 }
 
 function ReportCardRoute({ navigation, route }: ParentStackScreenProps<'ReportCard'>) {

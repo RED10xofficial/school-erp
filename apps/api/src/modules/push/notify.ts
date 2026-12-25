@@ -66,6 +66,16 @@ const TEXTS = {
     en: ['School office', 'The school has news about a certificate. Open the app to read it.'],
     ml: ['സ്കൂൾ ഓഫീസ്', 'ഒരു സർട്ടിഫിക്കറ്റിനെക്കുറിച്ച് സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
+  event_question: {
+    kind: 'events',
+    en: ['School calendar', 'The school has a question about an event. Open the app to answer.'],
+    ml: ['സ്കൂൾ കലണ്ടർ', 'ഒരു പരിപാടിയെക്കുറിച്ച് സ്കൂളിന് ഒരു ചോദ്യമുണ്ട്. മറുപടി നൽകാൻ ആപ്പ് തുറക്കുക.'],
+  },
+  event_changed: {
+    kind: 'events',
+    en: ['School calendar', 'An event was moved or cancelled. Open the app for details.'],
+    ml: ['സ്കൂൾ കലണ്ടർ', 'ഒരു പരിപാടി മാറ്റി അല്ലെങ്കിൽ റദ്ദാക്കി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
 } satisfies Record<string, { kind: AlertKind; /** The page to open, when it is not named like the kind. */ screen?: AlertScreen } & Record<PushLanguage, [title: string, body: string]>>;
 
 type Alert = keyof typeof TEXTS;
@@ -211,6 +221,10 @@ export async function notifyCertificate(
 ): Promise<void> {
   if (row.contact_id) await sendAlert(env, 'certificate', [row.student_id], { onlyContactId: row.contact_id });
 }
+
+/** F43. A family with several children gets one alert. */
+export const notifyEvent = (env: Env, alert: 'event_question' | 'event_changed', studentIds: string[]) =>
+  sendAlert(env, alert, studentIds, { oncePerUser: true });
 
 /** Sends after the reply has gone out. A failed alert never fails the office's or teacher's action. */
 export async function afterResponse(c: Context, work: Promise<void>): Promise<void> {

@@ -58,6 +58,7 @@ import { fonts } from '../../theme/typography';
 
 type TeacherCalendarScreenProps = {
   onBack?: () => void;
+  onOpenReplies: (event: CalendarEvent) => void;
 };
 
 
@@ -68,11 +69,15 @@ function OfficialEventsBlock({
 
   locale,
 
+  onOpenReplies,
+
 }: {
 
   events: CalendarEvent[];
 
   locale: string;
+
+  onOpenReplies: (event: CalendarEvent) => void;
 
 }) {
 
@@ -94,6 +99,14 @@ function OfficialEventsBlock({
 
         emptyMessage={t('teacher.calendar.empty.official')}
 
+        renderExtra={(event) =>
+          event.class_asked ? (
+            <GlassButton variant="secondary" onPress={() => onOpenReplies(event)}>
+              {t('admin.calendar.replies.open')}
+            </GlassButton>
+          ) : null
+        }
+
       />
 
     </View>
@@ -104,7 +117,7 @@ function OfficialEventsBlock({
 
 
 
-export function TeacherCalendarScreen({ onBack }: TeacherCalendarScreenProps) {
+export function TeacherCalendarScreen({ onBack, onOpenReplies }: TeacherCalendarScreenProps) {
 
   const { t, i18n } = useTranslation();
 
@@ -323,7 +336,7 @@ export function TeacherCalendarScreen({ onBack }: TeacherCalendarScreenProps) {
 
 
 
-              <OfficialEventsBlock events={events} locale={locale} />
+              <OfficialEventsBlock events={events} locale={locale} onOpenReplies={onOpenReplies} />
 
 
 

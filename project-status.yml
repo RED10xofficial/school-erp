@@ -640,6 +640,27 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F43
+    name: Event replies and permission slips
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — the office adds a question to a calendar event (will you come, or may your child take part) with a last day to answer and the classes that are asked. Parents answer in the app and can change it until that day. The office and class teachers see yes, no and not answered, and print the list. A moved or cancelled event is shown to the families, with an alert."
+      - "New F-id covering catalogue 5.7, 5.10 and the consent part of 5.8; there was no spec file."
+      - "A permission is saved with the parent's name and time. Either guardian may answer and the latest answer counts. An answer counts only for the question and dates the parent saw: after a move the family is asked again."
+      - "Holidays and repeating events cannot carry a question. A repeating event can only be cancelled as a whole. An event with answers cannot be deleted, only cancelled, and a cancellation cannot be undone."
+      - "Answers are deleted one year after the event, and when the child's data is erased."
+      - "API tests and one mobile test file. Checked in the browser (office, English), the iOS simulator (parent in English, class teacher in Malayalam) and as printed lists in both languages with sample data."
+      - "Limits: no payment inside the slip; the office can add the cost as a normal fee. Alerts reach real phones only once a push service is connected (F32), and one change reaches about the first 140 children, so a whole large school is not fully covered yet; every family sees the change in the app."
+      - "Not tried on Android, a real phone or Cloudflare."
+
   - id: F42
     name: Certificates and document requests
     type: product

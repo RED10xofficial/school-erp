@@ -30,7 +30,7 @@ export function TeacherTabsNavigator() {
       <Tab.Screen name="Dashboard" component={DashboardRoute} />
       <Tab.Screen name="Attendance" component={TeacherAttendanceScreen} />
       <Tab.Screen name="Chat" component={ChatRoute} />
-      <Tab.Screen name="Calendar" component={TeacherCalendarScreen} />
+      <Tab.Screen name="Calendar" component={CalendarRoute} />
       <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
       <Tab.Screen name="Timetable" component={TeacherTimetableScreen} />
       <Tab.Screen name="Homework" component={HomeworkRoute} />
@@ -62,6 +62,14 @@ function ChatRoute({ navigation }: TeacherTabScreenProps<'Chat'>) {
     <ChatListScreen
       titleKey="teacher.chat.title"
       onOpenThread={(thread) => navigation.navigate('ChatThread', { thread })}
+    />
+  );
+}
+
+function CalendarRoute({ navigation }: TeacherTabScreenProps<'Calendar'>) {
+  return (
+    <TeacherCalendarScreen
+      onOpenReplies={({ id, title }) => navigation.navigate('EventReplies', { eventId: id, title })}
     />
   );
 }

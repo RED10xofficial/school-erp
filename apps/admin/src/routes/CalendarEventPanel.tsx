@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '../components/Button';
 import { FieldSelect } from '../components/FieldSelect';
+import { ErrorState } from '../components/ErrorState';
 import { Input } from '../components/Input';
 import { SidePanel, SidePanelFooter } from '../components/SidePanel';
 import { cn } from '@/lib/utils';
 import {
   dayLabel,
+  defaultAnswerBy,
   eventColor,
   eventsForDate,
   expandCalendarEvents,
@@ -21,6 +23,11 @@ import type {
   CreateCalendarEventInput,
 } from '../lib/calendar-api';
 import type { ClassWithDivisions } from '../lib/roster-api';
+import { CalendarEventCancelPanel } from './CalendarEventCancelPanel';
+import { CalendarEventChangePanel } from './CalendarEventChangePanel';
+import { CalendarEventStatus } from './CalendarEventStatus';
+import { CalendarQuestionFields } from './CalendarQuestionFields';
+import { CalendarRepliesPanel } from './CalendarRepliesPanel';
 
 export type CalendarEventDraft = CreateCalendarEventInput & {
   kind: CalendarEventKind;
@@ -35,9 +42,11 @@ type CalendarEventPanelProps = {
   events: CalendarEvent[];
   classes: ClassWithDivisions[];
   busy: boolean;
+  error: string | null;
   onClose: () => void;
   onSelectEvent: (event: CalendarEvent | null) => void;
   onPublish: (draft: CalendarEventDraft) => Promise<void>;
+  onChanged: (event: CalendarEvent) => void;
   onDelete?: (event: CalendarEvent) => Promise<void>;
 };
 
@@ -52,6 +61,7 @@ const EMPTY_DRAFT = (date: string): CalendarEventDraft => ({
   holiday_type: null,
   recurrence: 'none',
   recurrence_until: null,
+  question: null,
 });
 
 function DayEventSummary({
@@ -107,6 +117,7 @@ function DayEventSummary({
                 className={cn(
                   'rounded-md px-2 py-1 text-xs font-medium hover:brightness-95',
                   selectedId === row.id && 'ring-2 ring-primary ring-offset-1',
+                  row.cancelled && 'line-through opacity-60',
                 )}
                 style={{ backgroundColor: `${eventColor(row.kind, row.holiday_type)}40` }}
                 onClick={() => onSelectEvent(row)}
@@ -127,13 +138,16 @@ export function CalendarEventPanel({
   events,
   classes,
   busy,
+  error,
   onClose,
   onSelectEvent,
   onPublish,
+  onChanged,
   onDelete,
 }: CalendarEventPanelProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'ml' ? 'ml-IN' : 'en-GB';
+  const [view, setView] = useState<'event' | 'change' | 'cancel' | 'replies'>('event');
   const [draft, setDraft] = useState<CalendarEventDraft>(() => EMPTY_DRAFT(seedDate));
 
   useEffect(() => {
@@ -175,32 +189,51 @@ export function CalendarEventPanel({
   const isHoliday = draft.kind === 'holiday';
   const readOnly = Boolean(existing);
   const formId = 'calendar-event-form';
+  const mayAsk = !isHoliday && draft.recurrence === 'none';
+
+  if (existing && view !== 'event') {
+    const props = {
+      event: existing,
+      onClose,
+      onBack: () => setView('event'),
+      onSaved: (event: CalendarEvent) => {
+        onChanged(event);
+        setView('event');
+      },
+    };
+    if (view === 'replies') return <CalendarRepliesPanel {...props} />;
+    if (view === 'cancel') return <CalendarEventCancelPanel {...props} />;
+    return <CalendarEventChangePanel {...props} classes={classes} />;
+  }
 
   return (
     <SidePanel
       title={existing ? t('admin.calendar.dialog.view') : t('admin.calendar.dialog.create')}
       onClose={onClose}
       footer={
-        <SidePanelFooter>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t('roster.cancel')}
-          </Button>
-          {existing && onDelete ? (
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={busy}
-              onClick={() => void onDelete(existing)}
-            >
-              {t('admin.calendar.action.delete')}
+        <div className="flex flex-col gap-3">
+          {error ? <ErrorState message={error} /> : null}
+          <SidePanelFooter>
+            <Button type="button" variant="secondary" onClick={onClose}>
+              {t(existing ? 'common.close' : 'roster.cancel')}
             </Button>
-          ) : null}
-          {!readOnly ? (
-            <Button type="submit" form={formId} disabled={busy}>
-              {t('admin.calendar.action.publish')}
-            </Button>
-          ) : null}
-        </SidePanelFooter>
+            {existing && onDelete && !(existing.cancelled && existing.question) ? (
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={busy}
+                onClick={() => void onDelete(existing)}
+              >
+                {t('admin.calendar.action.delete')}
+              </Button>
+            ) : null}
+            {!readOnly ? (
+              <Button type="submit" form={formId} disabled={busy}>
+                {t('admin.calendar.action.publish')}
+              </Button>
+            ) : null}
+          </SidePanelFooter>
+        </div>
       }
     >
       <div className="flex flex-col gap-4">
@@ -213,13 +246,15 @@ export function CalendarEventPanel({
           onAddNew={() => onSelectEvent(null)}
         />
 
+        {existing ? <CalendarEventStatus event={existing} classes={classes} onOpen={setView} /> : null}
+
         <form
           id={formId}
           className="grid gap-3"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            if (!readOnly) void onPublish(draft);
+            if (!readOnly) void onPublish({ ...draft, question: mayAsk ? draft.question : null });
           }}
         >
           <FieldSelect
@@ -287,6 +322,11 @@ export function CalendarEventPanel({
                   ...prev,
                   start_date: e.target.value,
                   end_date: prev.end_date < e.target.value ? e.target.value : prev.end_date,
+                  // The suggested last day follows the event until the office picks its own.
+                  question:
+                    prev.question?.answer_by === defaultAnswerBy(prev.start_date)
+                      ? { ...prev.question, answer_by: defaultAnswerBy(e.target.value) }
+                      : prev.question,
                 }))
               }
               required={!readOnly}
@@ -343,6 +383,7 @@ export function CalendarEventPanel({
               setDraft((prev) => ({
                 ...prev,
                 scope: scope as CalendarEventScope,
+                question: prev.question ? { ...prev.question, class_ids: null } : null,
                 class_id: undefined,
                 division_id: undefined,
               }))
@@ -381,6 +422,16 @@ export function CalendarEventPanel({
                 setDraft((prev) => ({ ...prev, division_id: division_id || undefined }))
               }
               options={divisionOptions}
+            />
+          ) : null}
+
+          {!readOnly && mayAsk ? (
+            <CalendarQuestionFields
+              value={draft.question ?? null}
+              startDate={draft.start_date}
+              wholeSchool={draft.scope === 'school'}
+              classes={classes}
+              onChange={(question) => setDraft((prev) => ({ ...prev, question }))}
             />
           ) : null}
         </form>

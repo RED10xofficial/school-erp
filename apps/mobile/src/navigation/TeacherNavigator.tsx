@@ -6,6 +6,7 @@ import { useCurrentUser } from '../providers/SessionProvider';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { TeacherAnnounceComposeScreen } from '../features/announcements/TeacherAnnounceComposeScreen';
 import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanceScreen';
+import { EventRepliesScreen } from '../features/calendar/EventRepliesScreen';
 import { TeacherHomeworkFormScreen } from '../features/homework/TeacherHomeworkFormScreen';
 import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
@@ -35,6 +36,7 @@ export function TeacherNavigator() {
       <Stack.Screen name="MarksOverview" component={MarksOverviewRoute} />
       <Stack.Screen name="CoverClass" component={CoverClassRoute} />
       <Stack.Screen name="CoverAttendance" component={CoverAttendanceRoute} />
+      <Stack.Screen name="EventReplies" component={EventRepliesRoute} />
       <Stack.Screen name="OwnLeaveForm" component={OwnLeaveFormRoute} />
       <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
     </Stack.Navigator>
@@ -110,6 +112,10 @@ function CoverClassRoute({ navigation, route }: TeacherStackScreenProps<'CoverCl
 
 function CoverAttendanceRoute({ navigation, route }: TeacherStackScreenProps<'CoverAttendance'>) {
   return <TeacherAttendanceScreen cover={{ ...route.params, onBack: navigation.goBack }} />;
+}
+
+function EventRepliesRoute({ navigation, route }: TeacherStackScreenProps<'EventReplies'>) {
+  return <EventRepliesScreen {...route.params} onBack={navigation.goBack} />;
 }
 
 function OwnLeaveFormRoute({ navigation, route }: TeacherStackScreenProps<'OwnLeaveForm'>) {

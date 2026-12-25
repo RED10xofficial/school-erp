@@ -138,7 +138,7 @@ function CalendarTimeGridView({
               <button
                 key={bar.row.instance_id}
                 type="button"
-                className="absolute mx-0.5 truncate rounded-sm px-1.5 py-0.5 text-left text-[11px] font-medium text-[#202124] hover:brightness-95"
+                className={`absolute mx-0.5 truncate rounded-sm px-1.5 py-0.5 text-left text-[11px] font-medium text-[#202124] hover:brightness-95 ${bar.row.cancelled ? 'line-through opacity-60' : ''}`}
                 style={{
                   top: bar.lane * 26 + 4,
                   left: `calc(${(bar.startCol / columnCount) * 100}% + 2px)`,

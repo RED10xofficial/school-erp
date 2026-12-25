@@ -15,6 +15,7 @@ import {
 import { eraseStudentFromGroups } from '../announcements/custom-group-store';
 import { eraseStudentNotifications } from '../attendance/attendance-store';
 import { appendAuditEvent } from '../auth/audit-store';
+import { eraseStudentReplies } from '../calendar/event-replies';
 import { countStudentBusRecords, eraseStudentBus } from '../bus/bus-store';
 import { eraseStudentCertificates } from '../certificates/certificate-store';
 import { eraseStudentHealth } from '../child-health/views';
@@ -152,6 +153,7 @@ const STEPS: Step[] = [
   ['homework', eraseStudentHomework],
   ['meetings', eraseStudentMeetings],
   ['pickups', eraseStudentPickups],
+  ['event_replies', eraseStudentReplies],
   ['health', eraseStudentHealth],
   ['certificates', eraseStudentCertificates],
   ['messages', eraseStudentChats],

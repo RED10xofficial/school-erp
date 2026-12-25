@@ -246,3 +246,13 @@ export function layoutAllDayBars(instances: CalendarInstance[], days: string[]):
 export function dayLabel(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'short' }).format(parseIso(iso));
 }
+
+export const schoolToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+
+/** The day before the event, or today when that has passed. */
+export function defaultAnswerBy(startDate: string): string {
+  const today = schoolToday();
+  const start = Date.parse(startDate);
+  const before = Number.isNaN(start) ? today : new Date(start - 86_400_000).toISOString().slice(0, 10);
+  return before < today ? today : before;
+}
