@@ -5,7 +5,9 @@ import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassSurface } from '../../ui/glass/GlassSurface';
 import type { MarksEntry } from '../../api/marks';
-import { colors, glass, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type DraftFields = { score: string; feedback: string };
@@ -25,6 +27,8 @@ export function TeacherMarksRosterRow({
   onChange,
   onSave,
 }: TeacherMarksRosterRowProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const published = entry.status === 'published';
 
@@ -87,7 +91,7 @@ export function TeacherMarksRosterRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, glass }) => ({
   card: { padding: spacing.lg, gap: spacing.md },
   cardHeader: {
     flexDirection: 'row',
@@ -114,7 +118,7 @@ const styles = StyleSheet.create({
   fieldGroup: { gap: spacing.sm },
   label: {
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
     fontSize: typeScale.link,
   },
   input: {
@@ -147,4 +151,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.text,
   },
-});
+}));

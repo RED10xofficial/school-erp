@@ -34,7 +34,7 @@ export function AppearanceToggle() {
               key={option}
               style={({ pressed }) => [
                 styles.btn,
-                selected ? { backgroundColor: colors.primaryAccent } : null,
+                selected ? { backgroundColor: colors.accentFill } : null,
                 pressed && !selected ? styles.btnPressed : null,
               ]}
               onPress={() => void setAppearance(option)}

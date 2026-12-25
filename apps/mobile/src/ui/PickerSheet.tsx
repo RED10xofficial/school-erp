@@ -115,7 +115,7 @@ const useStyles = createThemedStyles(({ colors }) => ({
   done: {
     fontSize: typeScale.link,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
     textAlign: 'right',
   },
 }));

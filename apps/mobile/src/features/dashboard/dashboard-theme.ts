@@ -24,7 +24,7 @@ export function dashboardTones({ appearance, colors, glass }: AppThemePalette) {
       inkSoft: colors.textMuted,
       accent: colors.primaryAccent,
       cardFill: glass.panelFill,
-      cardShadow: '0px 6px 16px rgba(0, 0, 0, 0.3)',
+      cardShadow: `inset 0px 0px 0px 1px ${glass.edgeBorder}, 0px 6px 16px rgba(0, 0, 0, 0.3)`,
       controlFill: glass.panelFill,
       track: 'rgba(255, 255, 255, 0.1)',
       iconFill: 'rgba(255, 255, 255, 0.08)',

@@ -31,7 +31,9 @@ import { useClassHealth } from '../health/useClassHealth';
 import { LeavingEarlyCard } from './LeavingEarlyCard';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, glass, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 function todayIso() {
@@ -64,6 +66,8 @@ type Props = {
 };
 
 export function TeacherAttendanceScreen({ cover }: Props) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [date, setDate] = useState(() => cover?.date ?? todayIso());
@@ -188,7 +192,7 @@ export function TeacherAttendanceScreen({ cover }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primaryBrand} />
+        <ActivityIndicator color={colors.brandText} />
         <Text style={styles.muted}>{t('teacher.attendance.loading')}</Text>
       </View>
     );
@@ -358,6 +362,7 @@ function StatusPicker({
   value: AttendanceMarkStatus | null;
   onChange: (status: AttendanceMarkStatus) => void;
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const options: AttendanceMarkStatus[] = ['present', 'absent', 'leave'];
   const labels: Record<AttendanceMarkStatus, string> = {
@@ -390,7 +395,7 @@ function StatusPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, glass }) => ({
   scroll: { flex: 1 },
   stack: { gap: spacing.md },
   title: {
@@ -437,7 +442,7 @@ const styles = StyleSheet.create({
   },
   dateBtnText: {
     fontSize: typeScale.input,
-    color: colors.primaryBrand,
+    color: colors.brandText,
     fontFamily: fonts.semibold,
   },
   dateCenter: { flex: 1, alignItems: 'center', gap: spacing.sm },
@@ -462,7 +467,7 @@ const styles = StyleSheet.create({
   low: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.warningText },
   alert: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.error },
   lateLink: { alignSelf: 'flex-start', paddingVertical: 4 },
-  lateText: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.primaryBrand },
+  lateText: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.brandText },
   studentName: {
     fontSize: typeScale.input,
     fontFamily: fonts.regular,
@@ -501,4 +506,4 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textAlign: 'center',
   },
-});
+}));

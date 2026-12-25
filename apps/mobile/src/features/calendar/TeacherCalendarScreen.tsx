@@ -10,7 +10,6 @@ import {
 
   RefreshControl,
 
-  StyleSheet,
 
   Text,
 
@@ -50,7 +49,9 @@ import { getSessionToken } from '../../lib/session';
 
 import { glassScrollInsets } from '../../theme/glassInsets';
 
-import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 
 import { fonts } from '../../theme/typography';
 
@@ -80,6 +81,7 @@ function OfficialEventsBlock({
   onOpenReplies: (event: CalendarEvent) => void;
 
 }) {
+  const styles = useStyles();
 
   const { t } = useTranslation();
 
@@ -118,6 +120,8 @@ function OfficialEventsBlock({
 
 
 export function TeacherCalendarScreen({ onBack, onOpenReplies }: TeacherCalendarScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
 
   const { t, i18n } = useTranslation();
 
@@ -297,7 +301,7 @@ export function TeacherCalendarScreen({ onBack, onOpenReplies }: TeacherCalendar
 
       {loading ? (
 
-        <ActivityIndicator color={colors.primaryBrand} style={styles.loader} />
+        <ActivityIndicator color={colors.brandText} style={styles.loader} />
 
       ) : (
 
@@ -468,7 +472,7 @@ export function TeacherCalendarScreen({ onBack, onOpenReplies }: TeacherCalendar
 
 
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
 
   root: { flex: 1 },
 
@@ -490,7 +494,7 @@ const styles = StyleSheet.create({
 
     fontFamily: fonts.semibold,
 
-    color: colors.primaryBrand,
+    color: colors.brandText,
 
   },
 
@@ -556,7 +560,7 @@ const styles = StyleSheet.create({
 
     fontFamily: fonts.semibold,
 
-    color: colors.primaryBrand,
+    color: colors.brandText,
 
     fontSize: typeScale.link,
 
@@ -590,5 +594,5 @@ const styles = StyleSheet.create({
 
   delete: { color: colors.error, fontFamily: fonts.semibold, fontSize: typeScale.caption },
 
-});
+}));
 

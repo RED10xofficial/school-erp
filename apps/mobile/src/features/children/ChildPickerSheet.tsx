@@ -1,11 +1,12 @@
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassSurface } from '../../ui/glass/GlassSurface';
 import type { LinkedChildSummary } from '../../api/parent';
-import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 import { ParentSwitchScreen } from './ParentSwitchScreen';
 
@@ -22,6 +23,7 @@ export function ChildPickerSheet({
   onClose,
   onSelected,
 }: ChildPickerSheetProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
@@ -57,7 +59,7 @@ export function ChildPickerSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -94,4 +96,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.primaryAccent,
   },
-});
+}));

@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { postModeMobile } from '../../api/auth';
 import type { ActiveMode } from '../../api/auth';
 
 import { getSessionToken } from '../../lib/session';
-import { spacing, type as typeScale, colors } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type ModeSelectScreenProps = {
@@ -15,6 +16,7 @@ type ModeSelectScreenProps = {
 };
 
 export function ModeSelectScreen({ availableModes, onSuccess }: ModeSelectScreenProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [loading, setLoading] = useState<'Teacher' | 'LinkedContact' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +76,7 @@ export function ModeSelectScreen({ availableModes, onSuccess }: ModeSelectScreen
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   body: { flex: 1, gap: spacing.md, justifyContent: 'center' },
   title: {
     fontSize: typeScale.title,
@@ -95,4 +97,4 @@ const styles = StyleSheet.create({
     color: colors.errorOnDark,
     textAlign: 'center',
   },
-});
+}));

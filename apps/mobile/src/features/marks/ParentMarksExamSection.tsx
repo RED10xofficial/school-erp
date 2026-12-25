@@ -1,11 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import type { DefinedExam, LinkedContactMarksExamSubject } from '../../api/marks';
 
-import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type ParentMarksExamSectionProps = {
@@ -34,6 +35,7 @@ export function ParentMarksExamSection({
   onToggleCompare,
   onToggleCompareExam,
 }: ParentMarksExamSectionProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
 
   if (catalog.length === 0) return null;
@@ -126,7 +128,7 @@ export function ParentMarksExamSection({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   stack: { gap: spacing.md },
   headerRow: {
     flexDirection: 'row',
@@ -141,7 +143,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   compareBtn: { paddingVertical: spacing.sm, paddingHorizontal: spacing.sm, minHeight: touch.min },
-  compareActive: { fontFamily: fonts.semibold, color: colors.primaryBrand, fontSize: typeScale.caption },
+  compareActive: { fontFamily: fonts.semibold, color: colors.brandText, fontSize: typeScale.caption },
   compareIdle: { fontFamily: fonts.regular, color: colors.textMuted, fontSize: typeScale.caption },
   row: { minHeight: touch.comfort },
   rowPress: {
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
     minHeight: touch.comfort,
   },
   rowLabel: { fontSize: typeScale.input, fontFamily: fonts.regular, color: colors.text, flex: 1 },
-  rowLabelActive: { fontSize: typeScale.input, fontFamily: fonts.semibold, color: colors.primaryBrand, flex: 1 },
+  rowLabelActive: { fontSize: typeScale.input, fontFamily: fonts.semibold, color: colors.brandText, flex: 1 },
   chevron: { fontSize: typeScale.title, color: colors.textMuted },
   check: { fontSize: typeScale.input, color: colors.success, fontFamily: fonts.semibold },
   detail: { padding: spacing.lg, gap: spacing.sm },
@@ -169,4 +171,4 @@ const styles = StyleSheet.create({
   compareRow: { gap: spacing.sm },
   cellRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   cellScore: { fontFamily: fonts.semibold, fontSize: typeScale.caption, color: colors.success, minWidth: 48 },
-});
+}));

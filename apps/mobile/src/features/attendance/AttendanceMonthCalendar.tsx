@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { GlassCard } from '../../ui/glass/GlassCard';
@@ -6,7 +6,10 @@ import { GlassPressable } from '../../ui/glass/GlassPressable';
 import type { AttendanceStatus, DayHalf } from '../../api/attendance';
 
 import { isoToLocalDate, localDateToIso } from '../../lib/dates';
-import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import type { ThemeColors } from '../../theme/theme-palettes';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type DayItem = { date: string; status: AttendanceStatus; late_at: string | null; half_leave: DayHalf | null };
@@ -32,7 +35,7 @@ function daysInMonth(isoMonth: string): number {
   return new Date(y, m, 0).getDate();
 }
 
-function borderColor(status: AttendanceStatus): string {
+function borderColor(status: AttendanceStatus, colors: ThemeColors): string {
   if (status === 'present') return colors.success;
   if (status === 'absent') return colors.error;
   if (status === 'leave') return colors.warning;
@@ -50,6 +53,8 @@ export function AttendanceMonthCalendar({
   onMonthChange,
   onFutureDayPress,
 }: AttendanceMonthCalendarProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t, i18n } = useTranslation();
   const statusMap = statusByDate(items);
   const halfByDate = new Map(items.map((i) => [i.date, i.half_leave]));
@@ -109,7 +114,7 @@ export function AttendanceMonthCalendar({
           const half = halfByDate.get(date);
           const label = `${lateByDate.get(date) ? t('attendance.lateAt', { time: lateByDate.get(date) }) : t(`teacher.attendance.status.${status}`)}${half ? `, ${t(`attendance.halfLeave.${half}`)}` : ''}`;
           const isToday = date === todayIso;
-          const border = isFuture ? colors.border : borderColor(status);
+          const border = isFuture ? colors.border : borderColor(status, colors);
 
           const cell = (
             <View
@@ -156,7 +161,7 @@ export function AttendanceMonthCalendar({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   panel: { padding: spacing.md, gap: spacing.sm },
   header: {
     flexDirection: 'row',
@@ -172,7 +177,7 @@ const styles = StyleSheet.create({
   navLabel: {
     fontSize: typeScale.display,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   monthLabel: {
     flex: 1,
@@ -224,4 +229,4 @@ const styles = StyleSheet.create({
   dayNumToday: {
     fontFamily: fonts.semibold,
   },
-});
+}));
