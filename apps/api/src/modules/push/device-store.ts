@@ -12,7 +12,8 @@ export type PushDevice = {
   session_id: string;
 };
 
-type PushUser = { devices: PushDevice[]; preferences: AlertPreferences };
+/** `bus_stops`: how many stops ahead the bus is when the parent is told (F44). */
+type PushUser = { devices: PushDevice[]; preferences: AlertPreferences; bus_stops: 2 | 3 };
 
 const MAX_DEVICES = 5;
 /** Same as a login. The app registers again each time it opens. */
@@ -23,10 +24,11 @@ const tokenKey = (token: string) => `push:token:${token}`;
 
 export async function getPushUser(kv: KVNamespace, userId: string): Promise<PushUser> {
   const raw = await kv.get(userKey(userId));
-  const saved = raw ? (JSON.parse(raw) as PushUser) : null;
+  const saved = raw ? (JSON.parse(raw) as Partial<PushUser>) : null;
   return {
     devices: saved?.devices ?? [],
     preferences: { attendance: true, bus: true, requests: true, health: true, events: true, ...saved?.preferences },
+    bus_stops: saved?.bus_stops ?? 3,
   };
 }
 
@@ -55,6 +57,10 @@ export async function savePreferences(
   const preferences = { ...user.preferences, ...patch };
   await putPushUser(kv, userId, { ...user, preferences });
   return preferences;
+}
+
+export async function saveBusStops(kv: KVNamespace, userId: string, stops: 2 | 3): Promise<void> {
+  await putPushUser(kv, userId, { ...(await getPushUser(kv, userId)), bus_stops: stops });
 }
 
 /** F31 — part of erasing a guardian. */

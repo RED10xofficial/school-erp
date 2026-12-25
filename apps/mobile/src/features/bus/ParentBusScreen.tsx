@@ -26,15 +26,21 @@ import { GlassCard } from '../../ui/glass/GlassCard';
 import { AsyncState } from '../../ui/layout/AsyncState';
 import { ListGroup } from '../../ui/layout/ListGroup';
 import { ListRow } from '../../ui/layout/ListRow';
-import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { StatusPill } from '../../ui/layout/StatusPill';
 import { BusRequestSheet, stopTimeLine } from './BusRequestSheet';
+import { LiveBus, useLiveBus } from './LiveBus';
 
 type ParentBusScreenProps = { studentId: string; onBack?: () => void };
 
-const SERVICE_TONE: Record<BusServiceStatus, Tone> = { normal: 'success', delayed: 'warning', not_running: 'danger' };
+const SERVICE_TONE: Record<BusServiceStatus, Tone> = {
+  normal: 'success',
+  delayed: 'warning',
+  route_changed: 'warning',
+  breakdown: 'danger',
+  not_running: 'danger',
+};
 const REQUEST_TONE: Record<BusRequestStatus, Tone> = {
   open: 'info',
   approved: 'success',
@@ -45,7 +51,7 @@ const REQUEST_TONE: Record<BusRequestStatus, Tone> = {
 /**
  * F15 — the child's school bus: route, stop, times and today's status, plus requests to the
  * office. A child not on the bus sees only "request a bus" and their own past requests (AC 1, 5).
- * No live map: the office sets the status when a bus is late or not running (AC 4).
+ * F44 adds where the bus is now. Requests still name places in words, never on a map (AC 4).
  */
 export function ParentBusScreen({ studentId, onBack }: ParentBusScreenProps) {
   const { t, i18n } = useTranslation();
@@ -63,6 +69,9 @@ export function ParentBusScreen({ studentId, onBack }: ParentBusScreenProps) {
   const frozen = data?.frozen ?? false;
   const view = data && !data.frozen ? data.data : null;
   const enrolment = view?.enrolment ?? null;
+  const live = useLiveBus(studentId, enrolment !== null);
+  // The live answer is newer: the driver may have reported something since the page opened.
+  const route = live.data?.route ?? enrolment?.route ?? null;
   const requests = view?.requests ?? [];
   const openTypes = new Set(requests.filter((r) => r.status === 'open').map((r) => r.type));
   const dateLabel = (iso: string) => formatDateLabel(iso.slice(0, 10), i18n.language);
@@ -100,16 +109,16 @@ export function ParentBusScreen({ studentId, onBack }: ParentBusScreenProps) {
             <GlassCard padding="lg" contentStyle={styles.card}>
               <View style={styles.row}>
                 <Text style={styles.cardTitle} accessibilityRole="header">
-                  {enrolment.route?.name ?? ''}
+                  {route?.name ?? ''}
                 </Text>
-                {enrolment.route ? (
+                {route ? (
                   <StatusPill
-                    label={t(`parent.bus.service.${enrolment.route.service_status}`)}
-                    tone={SERVICE_TONE[enrolment.route.service_status]}
+                    label={t(`parent.bus.service.${route.service_status}`)}
+                    tone={SERVICE_TONE[route.service_status]}
                   />
                 ) : null}
               </View>
-              {enrolment.route?.status_note ? <Text style={styles.statusNote}>{enrolment.route.status_note}</Text> : null}
+              {route?.status_note ? <Text style={styles.statusNote}>{route.status_note}</Text> : null}
               {enrolment.stop ? (
                 <View style={styles.stopBlock}>
                   <Text style={styles.label}>{t('parent.bus.stop')}</Text>
@@ -133,6 +142,8 @@ export function ParentBusScreen({ studentId, onBack }: ParentBusScreenProps) {
             </GlassCard>
           ) : null}
 
+          {enrolment ? <LiveBus studentId={studentId} data={live.data} isError={live.isError} /> : null}
+
           {enrolment ? (
             <View style={styles.actions}>
               <GlassButton variant="secondary" onPress={() => setSheet('change_stop')}>
@@ -149,8 +160,6 @@ export function ParentBusScreen({ studentId, onBack }: ParentBusScreenProps) {
               </GlassButton>
             </View>
           ) : null}
-
-          {view ? <Notice tone="info" message={t('parent.bus.noLiveTracking')} /> : null}
 
           {requests.length > 0 ? (
             <View style={styles.section}>

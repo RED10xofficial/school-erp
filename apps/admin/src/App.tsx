@@ -90,6 +90,9 @@ const MeetingDetailPage = lazy(() =>
 const BusPage = lazy(() =>
   import('./routes/BusPage').then((module) => ({ default: module.BusPage })),
 );
+const DriverPage = lazy(() =>
+  import('./routes/DriverPage').then((module) => ({ default: module.DriverPage })),
+);
 const AiHelperPage = lazy(() =>
   import('./routes/AiHelperPage').then((module) => ({ default: module.AiHelperPage })),
 );
@@ -163,6 +166,7 @@ export function App() {
               )
             }
           />
+          <Route path="/driver" element={<DriverPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route

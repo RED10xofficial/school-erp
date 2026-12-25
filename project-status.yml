@@ -640,6 +640,28 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F44
+    name: Live bus tracking
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — the driver opens a private link on a phone in the bus, starts the trip and the page sends the bus's place. Parents see their child's bus on an OpenStreetMap map with the stops away and the expected time. The office sees all buses on one map."
+      - "Alerts to the families: 3 or 2 stops before their stop (each parent chooses), late, broken down, route changed, stop left out today, and a stop's time or place changed by the office. The driver reports from big buttons; lateness of 10 minutes or more is also noticed by itself."
+      - "Changes the F15 decision 'no live GPS' (question 14) at the user's request. No spec file."
+      - "Privacy: only the latest place is kept, and it is deleted when the trip ends. Parents see only their own child's bus. The driver page shows numbers of children, no names."
+      - "There is no driver account: whoever has the link can act as the driver of that route. The office can replace or remove it at any time."
+      - "API tests (11) and one mobile test file. Tried with a pretend bus in the browser (driver in both languages, office in English) and the iOS simulator (parent, English)."
+      - "Limits: the driver's page must stay open with the screen on, and needs https. A place can be up to about a minute old. Alerts reach real phones only once a push service is connected (F32)."
+      - "Before real use: OpenStreetMap's public map server is for light use only, so set MAP_TILE_URL to an own or paid tile server; and tell families and drivers about the location in the privacy notice."
+      - "Not built: boarding marks, SOS, overspeed, AIS-140 devices, directions. Not tried on a real phone in a moving bus, on Android or on Cloudflare."
+
   - id: F43
     name: Event replies and permission slips
     type: product
@@ -1278,7 +1300,7 @@ interview:
       status: resolved
     - q: 14
       asked: "Bus — live tracking vs request-only in v1?"
-      answer: "C — route/stop/status + requests; no live GPS"
+      answer: "C — route/stop/status + requests; no live GPS. Changed by the user on 2026-12-25: live tracking added as F44."
       status: resolved
     - q: 15
       asked: "Leave — who approves applications?"

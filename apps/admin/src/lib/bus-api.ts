@@ -1,4 +1,5 @@
 import type { ApiError } from './auth-api';
+import type { MapConfig } from './bus-trip-api';
 
 type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
 
@@ -26,11 +27,25 @@ function send<T>(method: string, path: string, body?: unknown) {
   });
 }
 
-export type BusServiceStatus = 'normal' | 'delayed' | 'not_running';
+export const SERVICE_STATUSES = ['normal', 'delayed', 'breakdown', 'route_changed', 'not_running'] as const;
+export type BusServiceStatus = (typeof SERVICE_STATUSES)[number];
+export type StopLocation = { lat: number; lng: number };
 export type BusRequestType = 'join' | 'change_stop' | 'change_route' | 'new_stop' | 'leave';
 export type BusRequestStatus = 'open' | 'approved' | 'rejected' | 'superseded';
 
-export type BusStop = { id: string; name: string; pickup_time: string | null; drop_time: string | null };
+export type BusStop = {
+  id: string;
+  name: string;
+  pickup_time: string | null;
+  drop_time: string | null;
+  location?: StopLocation;
+};
+type StopInput = {
+  name: string;
+  pickup_time: string | null;
+  drop_time: string | null;
+  location: StopLocation | null;
+};
 
 export type BusRoute = {
   id: string;
@@ -40,6 +55,7 @@ export type BusRoute = {
   service_status: BusServiceStatus;
   status_note: string | null;
   status_updated_at: string | null;
+  driver_link_at: string | null;
   stops: BusStop[];
   rider_count?: number;
 };
@@ -82,7 +98,7 @@ export type AdminBusRequest = BusRequest & { student: BusStudent; current: BusEn
 export type StudentBus = { enrolment: BusEnrolment | null; requests: BusRequest[] };
 
 export const busApi = {
-  routes: () => request<{ data: BusRoute[] }>('/v1/admin/bus/routes'),
+  routes: () => request<{ data: BusRoute[]; map: MapConfig }>('/v1/admin/bus/routes'),
   createRoute: (body: { name: string; description?: string | null }) =>
     send<BusRoute>('POST', '/v1/admin/bus/routes', body),
   updateRoute: (
@@ -95,12 +111,12 @@ export const busApi = {
       status_note: string | null;
     }>,
   ) => send<BusRoute>('PATCH', `/v1/admin/bus/routes/${encodeURIComponent(routeId)}`, body),
-  addStop: (routeId: string, body: { name: string; pickup_time: string | null; drop_time: string | null }) =>
+  addStop: (routeId: string, body: StopInput) =>
     send<BusRoute>('POST', `/v1/admin/bus/routes/${encodeURIComponent(routeId)}/stops`, body),
   updateStop: (
     routeId: string,
     stopId: string,
-    body: Partial<{ name: string; pickup_time: string | null; drop_time: string | null; move: 'up' | 'down' }>,
+    body: Partial<StopInput & { move: 'up' | 'down' }>,
   ) =>
     send<BusRoute>(
       'PATCH',
@@ -132,7 +148,7 @@ export const busApi = {
 
 export function serviceStatusTone(status: BusServiceStatus): 'success' | 'warning' | 'error' {
   if (status === 'normal') return 'success';
-  return status === 'delayed' ? 'warning' : 'error';
+  return status === 'delayed' || status === 'route_changed' ? 'warning' : 'error';
 }
 
 export function requestStatusTone(status: BusRequestStatus): 'default' | 'success' | 'error' | 'muted' {

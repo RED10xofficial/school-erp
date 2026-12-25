@@ -1,11 +1,14 @@
 /**
- * F15 — bus roster and requests (KV). No live GPS: routes, named stops with times, who rides
- * which stop, and family requests the office approves. Nothing here stores coordinates (AC 4).
+ * F15 — bus roster and requests (KV): routes, named stops with times, who rides which stop, and
+ * family requests the office approves. A stop may have a place on the map (F44); a request never
+ * carries coordinates (AC 4). The bus on the road is in trip-store.ts.
  *
  * Writes that touch one student's bus place or requests run under `withStudentLock`, so two
  * guardians sending the same stop request at once still end with one open request (AC 7).
  * ponytail: like the F14 due lock, this serialises inside one Worker isolate only.
  */
+import { z } from 'zod';
+
 import { deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import {
   findLinkedContactByUserId,
@@ -15,7 +18,10 @@ import {
   linkedContactStudentView,
 } from '../roster/roster-store';
 
-export type BusServiceStatus = 'normal' | 'delayed' | 'not_running';
+export type BusServiceStatus = 'normal' | 'delayed' | 'breakdown' | 'route_changed' | 'not_running';
+
+export const locationBody = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
+export type StopLocation = z.infer<typeof locationBody>;
 
 export type BusStop = {
   id: string;
@@ -23,6 +29,8 @@ export type BusStop = {
   /** HH:MM, India time; null when not set yet. */
   pickup_time: string | null;
   drop_time: string | null;
+  /** F44 — set by the office on the map. */
+  location?: StopLocation | null;
 };
 
 export type BusRoute = {
@@ -33,6 +41,12 @@ export type BusRoute = {
   service_status: BusServiceStatus;
   status_note: string | null;
   status_updated_at: string | null;
+  /** F44 — how late, when the driver said so. */
+  status_minutes?: number | null;
+  /** F44 — a driver's word ends with the trip; the office's stays. */
+  status_by?: 'driver' | null;
+  /** F44 — the hash of the key in the driver's private link. */
+  driver_link?: { hash: string; created_at: string } | null;
   stops: BusStop[];
   created_at: string;
   updated_at: string | null;
@@ -83,10 +97,11 @@ const P = {
   studentRequestIds: (studentId: string) => `bus:student:${studentId}:request-ids`,
 };
 
+const DRIVER_STATUS_MS = 12 * 60 * 60_000;
 export const NAME_MAX = 80;
 export const TEXT_MAX = 300;
 const REQUEST_TYPES: BusRequestType[] = ['join', 'change_stop', 'change_route', 'new_stop', 'leave'];
-const SERVICE_STATUSES: BusServiceStatus[] = ['normal', 'delayed', 'not_running'];
+const SERVICE_STATUSES: BusServiceStatus[] = ['normal', 'delayed', 'breakdown', 'route_changed', 'not_running'];
 
 type Fail<C extends string> = { ok: false; code: C; message?: string };
 
@@ -133,6 +148,13 @@ function parseTime(value: unknown): { ok: true; value: string | null } | { ok: f
   return validTime(value) ? { ok: true, value } : { ok: false };
 }
 
+/** undefined: not sent. null: taken off the map. */
+function parseLocation(value: unknown): { ok: true; value: StopLocation | null | undefined } | { ok: false } {
+  if (value == null) return { ok: true, value: value as null | undefined };
+  const parsed = locationBody.safeParse(value);
+  return parsed.success ? { ok: true, value: parsed.data } : { ok: false };
+}
+
 function todayIst(): string {
   return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 }
@@ -140,8 +162,15 @@ function todayIst(): string {
 // --- Routes and stops (admin) ---
 
 export async function getRoute(kv: KVNamespace, routeId: string): Promise<BusRoute | null> {
-  return getJson<BusRoute>(kv, P.route(routeId));
+  const route = await getJson<BusRoute>(kv, P.route(routeId));
+  // F44 — a trip nobody ended must not leave the driver's "late" standing for the next day.
+  const old = Date.now() - Date.parse(route?.status_updated_at ?? '') > DRIVER_STATUS_MS;
+  return route?.status_by === 'driver' && old
+    ? { ...route, service_status: 'normal', status_note: null, status_minutes: null, status_by: null }
+    : route;
 }
+
+export const saveRoute = (kv: KVNamespace, route: BusRoute) => putJson(kv, P.route(route.id), route);
 
 export async function listRoutes(kv: KVNamespace): Promise<BusRoute[]> {
   const ids = (await getJson<string[]>(kv, P.allRouteIds)) ?? [];
@@ -232,6 +261,8 @@ export async function updateRoute(
     // Back to normal clears an old delay note unless a new one is given.
     if (route.service_status === 'normal' && patch.status_note === undefined) route.status_note = null;
     route.status_updated_at = new Date().toISOString();
+    route.status_minutes = null;
+    route.status_by = null;
   }
   route.updated_at = new Date().toISOString();
   await putJson(kv, P.route(route.id), route);
@@ -241,7 +272,7 @@ export async function updateRoute(
 export async function addStop(
   kv: KVNamespace,
   routeId: string,
-  input: { name?: unknown; pickup_time?: unknown; drop_time?: unknown },
+  input: { name?: unknown; pickup_time?: unknown; drop_time?: unknown; location?: unknown },
 ): Promise<{ ok: true; route: BusRoute; stop: BusStop } | Fail<'NOT_FOUND' | 'UNPROCESSABLE' | 'CONFLICT'>> {
   const route = await getRoute(kv, routeId);
   if (!route) return { ok: false, code: 'NOT_FOUND' };
@@ -253,7 +284,15 @@ export async function addStop(
   const pickup = parseTime(input.pickup_time);
   const drop = parseTime(input.drop_time);
   if (!pickup.ok || !drop.ok) return { ok: false, code: 'UNPROCESSABLE', message: 'Times must be HH:MM' };
-  const stop: BusStop = { id: newId('buss'), name, pickup_time: pickup.value, drop_time: drop.value };
+  const location = parseLocation(input.location);
+  if (!location.ok) return { ok: false, code: 'UNPROCESSABLE', message: 'Unknown place on the map' };
+  const stop: BusStop = {
+    id: newId('buss'),
+    name,
+    pickup_time: pickup.value,
+    drop_time: drop.value,
+    ...(location.value ? { location: location.value } : {}),
+  };
   route.stops.push(stop);
   route.updated_at = new Date().toISOString();
   await putJson(kv, P.route(route.id), route);
@@ -264,7 +303,7 @@ export async function updateStop(
   kv: KVNamespace,
   routeId: string,
   stopId: string,
-  patch: { name?: unknown; pickup_time?: unknown; drop_time?: unknown; move?: unknown },
+  patch: { name?: unknown; pickup_time?: unknown; drop_time?: unknown; location?: unknown; move?: unknown },
 ): Promise<{ ok: true; route: BusRoute } | Fail<'NOT_FOUND' | 'UNPROCESSABLE' | 'CONFLICT'>> {
   const route = await getRoute(kv, routeId);
   if (!route) return { ok: false, code: 'NOT_FOUND' };
@@ -290,6 +329,9 @@ export async function updateStop(
     if (!t.ok) return { ok: false, code: 'UNPROCESSABLE', message: 'Times must be HH:MM' };
     stop.drop_time = t.value;
   }
+  const location = parseLocation(patch.location);
+  if (!location.ok) return { ok: false, code: 'UNPROCESSABLE', message: 'Unknown place on the map' };
+  if (location.value !== undefined) stop.location = location.value;
   if (patch.move !== undefined) {
     if (patch.move !== 'up' && patch.move !== 'down') {
       return { ok: false, code: 'UNPROCESSABLE', message: 'move must be up or down' };
@@ -705,7 +747,9 @@ export function routeView(route: BusRoute, riderCount?: number) {
     service_status: route.service_status,
     status_note: route.status_note,
     status_updated_at: route.status_updated_at,
-    stops: route.stops.map((s) => stopView(s)!),
+    status_minutes: route.status_minutes ?? null,
+    driver_link_at: route.driver_link?.created_at ?? null,
+    stops: route.stops.map((s) => ({ ...stopView(s)!, ...(s.location ? { location: s.location } : {}) })),
     ...(riderCount === undefined ? {} : { rider_count: riderCount }),
     created_at: route.created_at,
     updated_at: route.updated_at,
@@ -724,6 +768,7 @@ function enrolmentView(row: BusEnrolment, route: BusRoute | null) {
           service_status: route.service_status,
           status_note: route.status_note,
           status_updated_at: route.status_updated_at,
+          status_minutes: route.status_minutes ?? null,
         }
       : null,
     stop: stopView(route?.stops.find((s) => s.id === row.stop_id)),

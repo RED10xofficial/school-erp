@@ -8,6 +8,7 @@ import type { Env } from '../../env';
 import { logJson } from '../../middleware/logger';
 import { getSession } from '../auth/session-store';
 import { listActiveEnrolments, type BusRoute } from '../bus/bus-store';
+import type { TripAlert } from '../bus/trip-store';
 import { todayIst } from '../fees/fees-store';
 import { getLinkedContact, getStudent, linksForStudent } from '../roster/roster-store';
 import { getPushUser, type AlertKind, type PushLanguage } from './device-store';
@@ -55,6 +56,46 @@ const TEXTS = {
     en: ['School bus', "Your child's bus is running normally again."],
     ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് വീണ്ടും സാധാരണ പോലെ ഓടുന്നു.'],
   },
+  bus_breakdown: {
+    kind: 'bus',
+    en: ['School bus', "Your child's bus has broken down. Open the app for details."],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് കേടായി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  bus_route_changed: {
+    kind: 'bus',
+    en: ['School bus', "Your child's bus takes a different way today. Open the app for details."],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് ഇന്ന് വേറെ വഴിയാണ് പോകുന്നത്. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  bus_stop_skipped: {
+    kind: 'bus',
+    en: ['School bus', "The bus will not come to your child's stop today. Open the app for details."],
+    ml: ['സ്കൂൾ ബസ്', 'ബസ് ഇന്ന് നിങ്ങളുടെ കുട്ടിയുടെ സ്റ്റോപ്പിൽ വരില്ല. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  bus_stop_back: {
+    kind: 'bus',
+    en: ['School bus', "The bus will come to your child's stop today after all."],
+    ml: ['സ്കൂൾ ബസ്', 'ബസ് ഇന്ന് നിങ്ങളുടെ കുട്ടിയുടെ സ്റ്റോപ്പിൽ വരും.'],
+  },
+  bus_place_changed: {
+    kind: 'bus',
+    en: ['School bus', "Your child's bus stop, or its time or place, has changed. Open the app for details."],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് സ്റ്റോപ്പിലോ അതിന്റെ സമയത്തിലോ സ്ഥലത്തിലോ മാറ്റമുണ്ട്. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  bus_near_3: {
+    kind: 'bus',
+    en: ['School bus', "The bus is 3 stops before your child's stop."],
+    ml: ['സ്കൂൾ ബസ്', 'ബസ് നിങ്ങളുടെ കുട്ടിയുടെ സ്റ്റോപ്പിന് 3 സ്റ്റോപ്പ് അകലെ എത്തി.'],
+  },
+  bus_near_2: {
+    kind: 'bus',
+    en: ['School bus', "The bus is 2 stops before your child's stop."],
+    ml: ['സ്കൂൾ ബസ്', 'ബസ് നിങ്ങളുടെ കുട്ടിയുടെ സ്റ്റോപ്പിന് 2 സ്റ്റോപ്പ് അകലെ എത്തി.'],
+  },
+  bus_near_1: {
+    kind: 'bus',
+    en: ['School bus', "Your child's stop is the next one for the bus."],
+    ml: ['സ്കൂൾ ബസ്', 'ബസ് അടുത്തതായി എത്തുന്നത് നിങ്ങളുടെ കുട്ടിയുടെ സ്റ്റോപ്പിലാണ്.'],
+  },
   request_updated: {
     kind: 'requests',
     en: ['Data request', 'The school has updated your data request. Open the app to read it.'],
@@ -98,10 +139,10 @@ async function guardianUserIds(kv: KVNamespace, studentId: string, onlyContactId
   return contacts.flatMap((c) => (c?.status === 'active' ? [c.user_id] : []));
 }
 
-async function messagesFor(kv: KVNamespace, userId: string, studentId: string, alert: Alert): Promise<PushMessage[]> {
+async function messagesFor(kv: KVNamespace, userId: string, studentId: string, alert: Alert, busStops?: number): Promise<PushMessage[]> {
   const text = TEXTS[alert];
-  const { devices, preferences } = await getPushUser(kv, userId);
-  if (!preferences[text.kind]) return [];
+  const { devices, preferences, bus_stops } = await getPushUser(kv, userId);
+  if (!preferences[text.kind] || (busStops && busStops !== bus_stops)) return [];
   const live = await Promise.all(
     devices.map(async (d) => ((await getSession(kv, d.session_id))?.userId === userId ? d : null)),
   );
@@ -116,7 +157,11 @@ async function sendAlert(
   env: Env,
   alert: Alert,
   studentIds: string[],
-  { onlyContactId, oncePerUser = false }: { onlyContactId?: string; oncePerUser?: boolean } = {},
+  {
+    onlyContactId,
+    oncePerUser = false,
+    busStops,
+  }: { onlyContactId?: string; oncePerUser?: boolean; /** Only parents who chose this many stops ahead. */ busStops?: number } = {},
 ): Promise<void> {
   const sender = pushSender(env);
   if (!sender) return;
@@ -137,7 +182,7 @@ async function sendAlert(
       told.add(userId);
       return true;
     });
-    const messages = (await Promise.all(due.map((d) => messagesFor(env.KV, d.userId, d.studentId, alert)))).flat();
+    const messages = (await Promise.all(due.map((d) => messagesFor(env.KV, d.userId, d.studentId, alert, busStops)))).flat();
     if (messages.length > 0) await sender.send(messages);
     sent += messages.length;
   }
@@ -202,6 +247,21 @@ export async function notifyBusStatus(env: Env, before: BusRoute, after: BusRout
     { oncePerUser: true },
   );
 }
+
+/** F44 — while the bus is on the road. */
+export async function notifyTrip(env: Env, alerts: TripAlert[]): Promise<void> {
+  for (const a of alerts) {
+    if (a.alert === 'near') {
+      await sendAlert(env, `bus_near_${a.away as 1 | 2 | 3}`, a.students, { oncePerUser: true, busStops: a.choice });
+    } else {
+      await sendAlert(env, a.alert, a.students, { oncePerUser: true });
+    }
+  }
+}
+
+/** F44 — the office moved a child to another stop, or a stop to another time or place. */
+export const notifyBusPlace = (env: Env, studentIds: string[]) =>
+  sendAlert(env, 'bus_place_changed', studentIds, { oncePerUser: true });
 
 /** Only the guardian who sent the request. */
 export async function notifyDataRequest(

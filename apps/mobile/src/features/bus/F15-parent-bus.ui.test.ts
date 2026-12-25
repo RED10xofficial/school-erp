@@ -20,8 +20,8 @@ describe('F15 — Parent bus (mobile)', () => {
   });
 
   it('[AC 2] shows route, stop, times and the office-set status', () => {
-    expect(screen).toContain('enrolment.route.service_status');
-    expect(screen).toContain('enrolment.route.status_note');
+    expect(screen).toContain('route.service_status');
+    expect(screen).toContain('route.status_note');
     expect(screen).toContain('stopTimeLine(enrolment.stop, t)');
   });
 
@@ -31,7 +31,7 @@ describe('F15 — Parent bus (mobile)', () => {
     }
   });
 
-  it('[AC 4] no map or location: places are typed text', () => {
+  it('[AC 4] requests never carry a location: places are typed text', () => {
     for (const source of [screen, sheet]) {
       expect(source).not.toMatch(/latitude|longitude|expo-location|MapView/);
     }
@@ -60,7 +60,7 @@ describe('F15 — Parent bus (mobile)', () => {
       keys.push(`parent.bus.request.title.${type}`, `parent.bus.request.intro.${type}`, `parent.bus.request.type.${type}`);
     }
     for (const s of ['open', 'approved', 'rejected', 'superseded']) keys.push(`parent.bus.request.status.${s}`);
-    for (const s of ['normal', 'delayed', 'not_running']) keys.push(`parent.bus.service.${s}`);
+    for (const s of ['normal', 'delayed', 'breakdown', 'route_changed', 'not_running']) keys.push(`parent.bus.service.${s}`);
     expect(keys.length).toBeGreaterThan(30);
     for (const key of keys) {
       expect((en as Record<string, string>)[key], `en ${key}`).toBeTruthy();

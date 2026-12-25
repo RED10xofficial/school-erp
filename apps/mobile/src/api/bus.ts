@@ -1,6 +1,6 @@
 import { apiFetch } from './http';
 
-export type BusServiceStatus = 'normal' | 'delayed' | 'not_running';
+export type BusServiceStatus = 'normal' | 'delayed' | 'breakdown' | 'route_changed' | 'not_running';
 export type BusRequestType = 'join' | 'change_stop' | 'change_route' | 'new_stop' | 'leave';
 export type BusRequestStatus = 'open' | 'approved' | 'rejected' | 'superseded';
 
@@ -66,4 +66,44 @@ export function listBusRouteOptionsMobile(token: string) {
 
 export function createBusRequestMobile(token: string, body: NewBusRequest) {
   return apiFetch('/v1/linked-contact/bus/requests', { method: 'POST', body: JSON.stringify(body) }, token);
+}
+
+// --- F44: the bus on the road ---
+
+type Place = { lat: number; lng: number };
+export type MapConfig = { tiles: string; credit: string };
+export type NearStops = 2 | 3;
+
+export type LiveStop = {
+  id: string;
+  name: string;
+  time: string | null;
+  location: Place | null;
+  state: 'reached' | 'next' | 'ahead' | 'skipped';
+};
+
+export type LiveTrip = {
+  direction: 'morning' | 'afternoon';
+  running: boolean;
+  started_at: string;
+  ended_at: string | null;
+  position: (Place & { at: string }) | null;
+  delay_minutes: number;
+  stops: LiveStop[];
+  child: { stop_id: string; stops_away: number | null; expected: string | null };
+};
+
+export type LiveBusView = {
+  map: MapConfig;
+  near_stops: NearStops;
+  route: NonNullable<ParentBusEnrolment['route']>;
+  trip: LiveTrip | null;
+};
+
+export function getLiveBusMobile(token: string) {
+  return apiFetch('/v1/linked-contact/bus/live', { method: 'GET' }, token);
+}
+
+export function saveNearStopsMobile(token: string, stops: NearStops) {
+  return apiFetch('/v1/linked-contact/bus/near', { method: 'PUT', body: JSON.stringify({ stops }) }, token);
 }

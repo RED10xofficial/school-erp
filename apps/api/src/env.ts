@@ -4,6 +4,9 @@ export const envSchema = z.object({
   ENVIRONMENT: z.enum(['dev', 'staging', 'production']).default('dev'),
   // ponytail: optional wrangler var — upgrade to typed binding when seed strategy locks
   SEED_DEV_ROSTER: z.string().optional(),
+  /** F44 — map pictures with {z}/{x}/{y}, and who to credit. OpenStreetMap's own server when unset. */
+  MAP_TILE_URL: z.string().url().optional(),
+  MAP_CREDIT: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema> & {

@@ -35,7 +35,7 @@ Office staff work mainly on the **website**.
 - **Publish the school calendar** (official events families can see)
 - **Offer optional school services** (with capacity and waitlist); payment for those is handled offline / by the office
 - **Manage fees** — create what is owed, record cash paid at the office; **send fee reminders** to overdue families (F25, with F14)
-- **Manage buses** — routes and stops, and approve family requests to join or change a bus (no live GPS tracking)
+- **Manage buses** — routes and stops, and approve family requests to join or change a bus ; see the buses on a live map and give each driver a private link
 - **Name the year’s exams** so teachers publish marks against a shared list
 
 The office does **not** chat with parents pretending to be a teacher.
@@ -81,7 +81,7 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **See the official school calendar**
 - **Opt into optional school services** (and join a waitlist if full)
 - **See fees and pay online** (Razorpay); the office can also record cash paid at school
-- **If your child uses the bus** — see route, stop, and status, and request a bus or stop change for the office to approve (no live map tracking)
+- **If your child uses the bus** — see route, stop, and status, and request a bus or stop change for the office to approve ; see the bus on a live map during the trip and get an alert 3 or 2 stops before yours
 - **Ask the AI helper for progress thoughts** when you choose to — only if the primary guardian has agreed; the child’s name is not sent to the AI provider
 
 Parents cannot mark attendance as a teacher, change school roster, or create official exams.

@@ -5,8 +5,9 @@ import { appendAuditEvent } from '../auth/audit-store';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
-import { afterResponse, notifyBusStatus } from '../push/notify';
+import { afterResponse, notifyBusPlace, notifyBusStatus } from '../push/notify';
 import {
+  activeEnrolment,
   addStop,
   adminRequestsView,
   adminRosterView,
@@ -18,6 +19,7 @@ import {
   decideRequest,
   endStudentTransport,
   getRoute,
+  listActiveEnrolments,
   parentBusView,
   parentRouteOptions,
   removeStop,
@@ -25,6 +27,7 @@ import {
   updateRoute,
   updateStop,
 } from './bus-store';
+import { mapConfig } from './trip-store';
 
 const FEATURE = 'bus';
 
@@ -79,7 +82,7 @@ async function audit(c: Ctx, action: string, meta: Record<string, string>) {
 async function getRoutes(c: Ctx) {
   const data = await adminRoutesView(c.env.KV);
   logFeatureSuccess(c, FEATURE, 'admin_routes');
-  return c.json({ data });
+  return c.json({ data, map: mapConfig(c.env) });
 }
 
 async function postRoute(c: Ctx) {
@@ -121,10 +124,20 @@ async function patchStop(c: Ctx) {
   if (!body) return invalidJson(c, 'stop_update');
   const routeId = c.req.param('routeId') ?? '';
   const stopId = c.req.param('stopId') ?? '';
+  const stopOf = (route: Awaited<ReturnType<typeof getRoute>>) => {
+    const stop = route?.stops.find((s) => s.id === stopId);
+    return stop && JSON.stringify([stop.pickup_time, stop.drop_time, stop.location ?? null]);
+  };
+  const before = stopOf(await getRoute(c.env.KV, routeId));
   const result = await updateStop(c.env.KV, routeId, stopId, body);
   if (!result.ok) return fail(c, 'stop_update', result.code, result.message ?? 'Route not found');
   await audit(c, 'stop_update', { route_id: routeId, stop_id: stopId });
   logFeatureSuccess(c, FEATURE, 'stop_update', { route_id: routeId });
+  // Another time or place for a stop is news for the families who use it (F44).
+  if (before !== stopOf(result.route)) {
+    const riders = (await listActiveEnrolments(c.env.KV)).filter((e) => e.stop_id === stopId);
+    await afterResponse(c, notifyBusPlace(c.env, riders.map((e) => e.student_id)));
+  }
   return c.json(routeView(result.route));
 }
 
@@ -155,6 +168,7 @@ async function putStudentBus(c: Ctx) {
   const body = await readBody(c);
   if (!body) return invalidJson(c, 'assign');
   const studentId = c.req.param('studentId') ?? '';
+  const before = await activeEnrolment(c.env.KV, studentId);
   const result = await assignStudent(c.env.KV, studentId, body, c.get('userId'));
   if (!result.ok) return fail(c, 'assign', result.code, result.message);
   await audit(c, 'assign', {
@@ -163,6 +177,7 @@ async function putStudentBus(c: Ctx) {
     stop_id: result.enrolment.stop_id,
   });
   logFeatureSuccess(c, FEATURE, 'assign', { student_id: studentId });
+  if (before && before.stop_id !== result.enrolment.stop_id) await afterResponse(c, notifyBusPlace(c.env, [studentId]));
   return c.json(await adminStudentBusView(c.env.KV, studentId));
 }
 
@@ -195,6 +210,7 @@ async function postDecision(c: Ctx) {
     status: result.request.status,
   });
   logFeatureSuccess(c, FEATURE, 'decide', { request_id: requestId, status: result.request.status });
+  if (result.enrolment?.status === 'active') await afterResponse(c, notifyBusPlace(c.env, [result.request.student_id]));
   return c.json({ id: result.request.id, status: result.request.status, superseded: result.superseded });
 }
 

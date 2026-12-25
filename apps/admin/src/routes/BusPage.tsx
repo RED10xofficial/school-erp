@@ -1,5 +1,5 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Ban, Check, MapPin, Pencil, Plus, Power, Trash2, X } from 'lucide-react';
+import { FormEvent, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, Ban, Check, Link as LinkIcon, MapPin, Pencil, Plus, Power, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import { Badge } from '../components/Badge';
@@ -27,6 +27,7 @@ import { useValidatedForm } from '../hooks/useValidatedForm';
 import type { MeUser } from '../lib/auth-api';
 import {
   busApi,
+  SERVICE_STATUSES,
   classLabel,
   requestStatusTone,
   serviceStatusTone,
@@ -37,12 +38,19 @@ import {
   type BusServiceStatus,
   type BusStop,
   type BusStudent,
+  type StopLocation,
 } from '../lib/bus-api';
+import type { MapConfig } from '../lib/bus-trip-api';
 import { apiErrorMessage, rosterApi, type ClassWithDivisions, type StudentAdmin } from '../lib/roster-api';
 import { matchesTableSearch } from '../lib/table-search';
+import { BusDriverLinkPanel } from './BusDriverLinkPanel';
+
+// The map library is only loaded where a map is shown.
+const BusLiveTab = lazy(() => import('./BusLiveTab').then((m) => ({ default: m.BusLiveTab })));
+const BusMap = lazy(() => import('../components/BusMap').then((m) => ({ default: m.BusMap })));
 
 type BusPageProps = { user: MeUser; onLogout: () => void };
-type Tab = 'requests' | 'roster' | 'routes';
+type Tab = 'live' | 'requests' | 'roster' | 'routes';
 type Panel =
   | { kind: 'decide'; request: AdminBusRequest; decision: 'approve' | 'reject' }
   | { kind: 'assign'; student: BusStudent | null; routeId?: string; stopId?: string }
@@ -50,13 +58,15 @@ type Panel =
   | { kind: 'route'; route: BusRoute | null }
   | { kind: 'status'; route: BusRoute }
   | { kind: 'stop'; route: BusRoute; stop: BusStop | null }
+  | { kind: 'driver'; route: BusRoute }
   | null;
 
-/** F15 — bus routes, stops, who rides where, and family requests. No live GPS. */
+/** F15 — bus routes, stops, who rides where, family requests, and (F44) the buses on the road. */
 export function BusPage({ user, onLogout }: BusPageProps) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('requests');
+  const [tab, setTab] = useState<Tab>('live');
   const [routes, setRoutes] = useState<BusRoute[]>([]);
+  const [map, setMap] = useState<MapConfig | null>(null);
   const [roster, setRoster] = useState<BusRosterRow[]>([]);
   const [requests, setRequests] = useState<AdminBusRequest[]>([]);
   const [showDecided, setShowDecided] = useState(false);
@@ -78,6 +88,7 @@ export function BusPage({ user, onLogout }: BusPageProps) {
       return;
     }
     setRoutes(r.body.data);
+    setMap(r.body.map);
     setRoster(ro.body.data);
     setRequests(rq.body.data);
   }, [showDecided, t]);
@@ -116,7 +127,7 @@ export function BusPage({ user, onLogout }: BusPageProps) {
 
         <PageSurface className="p-1">
           <div role="tablist" aria-label={t('admin.bus.tab.label')} className="flex gap-1">
-            {(['requests', 'roster', 'routes'] as const).map((value) => {
+            {(['live', 'requests', 'roster', 'routes'] as const).map((value) => {
               const selected = tab === value;
               return (
                 <button
@@ -143,8 +154,11 @@ export function BusPage({ user, onLogout }: BusPageProps) {
         </PageSurface>
 
         <div role="tabpanel" id={`bus-panel-${tab}`} aria-labelledby={`bus-tab-${tab}`} className="space-y-4">
-          <p className="text-sm text-text-muted">{t('admin.bus.noGps')}</p>
-          {tab === 'requests' ? (
+          {tab === 'live' ? (
+            <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
+              <BusLiveTab />
+            </Suspense>
+          ) : tab === 'requests' ? (
             <RequestsTab
               loading={loading}
               requests={requests}
@@ -201,8 +215,15 @@ export function BusPage({ user, onLogout }: BusPageProps) {
         <StatusPanel route={panel.route} onClose={() => setPanel(null)} onSaved={closeAndReload} />
       ) : null}
       {panel?.kind === 'stop' ? (
-        <StopPanel route={panel.route} stop={panel.stop} onClose={() => setPanel(null)} onSaved={closeAndReload} />
+        <StopPanel
+          route={panel.route}
+          stop={panel.stop}
+          map={map}
+          onClose={() => setPanel(null)}
+          onSaved={closeAndReload}
+        />
       ) : null}
+      {panel?.kind === 'driver' ? <BusDriverLinkPanel route={panel.route} onClose={() => void closeAndReload()} /> : null}
     </AppShell>
   );
 }
@@ -489,6 +510,10 @@ function RoutesTab({
               <Button size="sm" variant="ghost" onClick={() => onOpen({ kind: 'status', route })}>
                 {t('admin.bus.route.setStatus')}
               </Button>
+              <Button size="sm" variant="ghost" onClick={() => onOpen({ kind: 'driver', route })}>
+                <LinkIcon className="size-4" aria-hidden />
+                {t('admin.bus.link.open')}
+              </Button>
               <Button size="sm" variant="ghost" onClick={() => onOpen({ kind: 'route', route })}>
                 <Pencil className="size-4" aria-hidden />
                 {t('admin.bus.route.edit')}
@@ -525,7 +550,12 @@ function RoutesTab({
                 route.stops.map((stop, i) => (
                   <tr key={stop.id} className="border-t border-border">
                     <td className="py-2 pr-4 text-text-muted">{i + 1}</td>
-                    <td className="py-2 pr-4 text-text">{stop.name}</td>
+                    <td className="py-2 pr-4 text-text">
+                      {stop.name}
+                      {stop.location ? null : (
+                        <span className="block text-sm text-text-muted">{t('admin.bus.stop.notOnMap')}</span>
+                      )}
+                    </td>
                     <td className="py-2 pr-4 tabular-nums text-text">{stop.pickup_time ?? '—'}</td>
                     <td className="py-2 pr-4 tabular-nums text-text">{stop.drop_time ?? '—'}</td>
                     <td className="py-2 text-right">
@@ -991,7 +1021,7 @@ function StatusPanel({ route, onClose, onSaved }: { route: BusRoute; onClose: ()
         {validation.formError ? <ErrorState message={validation.formError} /> : null}
         <p className="text-sm text-text-muted">{t('admin.bus.route.statusHint')}</p>
         <FieldSelect label={t('admin.bus.col.status')} value={status} onChange={(v) => setStatus(v as BusServiceStatus)}>
-          {(['normal', 'delayed', 'not_running'] as const).map((s) => (
+          {SERVICE_STATUSES.map((s) => (
             <FieldSelectItem key={s} value={s}>
               {t(`admin.bus.service.${s}`)}
             </FieldSelectItem>
@@ -1012,11 +1042,13 @@ function StatusPanel({ route, onClose, onSaved }: { route: BusRoute; onClose: ()
 function StopPanel({
   route,
   stop,
+  map,
   onClose,
   onSaved,
 }: {
   route: BusRoute;
   stop: BusStop | null;
+  map: MapConfig | null;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
@@ -1025,6 +1057,19 @@ function StopPanel({
   const [name, setName] = useState(stop?.name ?? '');
   const [pickup, setPickup] = useState(stop?.pickup_time ?? '');
   const [drop, setDrop] = useState(stop?.drop_time ?? '');
+  const [place, setPlace] = useState<StopLocation | null>(stop?.location ?? null);
+  // The other stops help to find the way on the map.
+  const markers = useMemo(
+    () => [
+      ...route.stops.flatMap((s) =>
+        s.location && s.id !== stop?.id
+          ? [{ id: s.id, place: s.location, label: s.name, kind: 'faded' as const, named: true }]
+          : [],
+      ),
+      ...(place ? [{ id: 'this', place, label: name || t('admin.bus.col.stop'), kind: 'stop' as const, named: true }] : []),
+    ],
+    [route.stops, stop?.id, place, name, t],
+  );
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
@@ -1035,7 +1080,7 @@ function StopPanel({
       return;
     }
     setSaving(true);
-    const body = { name: name.trim(), pickup_time: pickup || null, drop_time: drop || null };
+    const body = { name: name.trim(), pickup_time: pickup || null, drop_time: drop || null, location: place };
     const res = stop ? await busApi.updateStop(route.id, stop.id, body) : await busApi.addStop(route.id, body);
     setSaving(false);
     if (!res.ok) {
@@ -1064,6 +1109,20 @@ function StopPanel({
         />
         <Input label={t('admin.bus.stop.pickup')} type="time" value={pickup} onChange={(e) => setPickup(e.target.value)} />
         <Input label={t('admin.bus.stop.drop')} type="time" value={drop} onChange={(e) => setDrop(e.target.value)} />
+        {map ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-text">{t('admin.bus.stop.place')}</p>
+            <p className="text-sm text-text-muted">{t('admin.bus.stop.placeHint')}</p>
+            <Suspense fallback={<Skeleton className="h-72 w-full rounded-lg" />}>
+              <BusMap config={map} markers={markers} label={t('admin.bus.stop.place')} onPick={setPlace} className="h-72" />
+            </Suspense>
+            {place ? (
+              <Button type="button" size="sm" variant="ghost" onClick={() => setPlace(null)}>
+                {t('admin.bus.stop.placeRemove')}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </form>
     </SidePanel>
   );
