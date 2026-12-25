@@ -38,7 +38,15 @@
       "expo-secure-store",
       "expo-font",
       "expo-notifications",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ClassSync adds the photos you choose to messages, homework and notices.",
+          "cameraPermission": "ClassSync uses the camera for photos you add to messages, homework and notices.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "autolinkingModuleResolution": true

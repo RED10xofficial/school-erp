@@ -13,6 +13,7 @@ import {
   cancelCase,
   CONCERN_TOPICS,
   escalateCase,
+  keepReportedFiles,
   officeCase,
   officeCases,
   ownCases,
@@ -97,6 +98,7 @@ async function postReport(c: Ctx) {
     { ...body, thread_id: param(c, 'threadId'), message_id: param(c, 'messageId') },
   );
   if (!result.ok) return fail(c, 'report', result.code);
+  await keepReportedFiles(c.env, result.row);
   await auditCase(c, 'report', result.row);
   return c.json({ id: result.row.id, due_at: result.row.due_at }, 201);
 }

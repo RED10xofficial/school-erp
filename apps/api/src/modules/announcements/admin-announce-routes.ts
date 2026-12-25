@@ -53,6 +53,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     publish_at?: unknown;
     needs_ack?: unknown;
     pinned_until?: unknown;
+    file_ids?: unknown;
   };
   try {
     body = await c.req.json();
@@ -76,6 +77,7 @@ export async function postAdminAnnouncementRoute(c: Context<{ Bindings: Env; Var
     publish_at: body.publish_at,
     needs_ack: body.needs_ack,
     pinned_until: body.pinned_until,
+    file_ids: body.file_ids,
   });
 
   if (!result.ok) {

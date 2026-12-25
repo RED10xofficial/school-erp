@@ -31,6 +31,7 @@ Office staff work mainly on the **website**.
 - **Correct attendance** when needed (with a clear record of who changed what)
 - **Import students, parents and teachers** from a spreadsheet (CSV), with a check of every row first (F27)
 - **Send an emergency message** (sudden holiday, early closing, bus or safety problem) to the whole school, some classes or one bus route, see who has not confirmed it, and send an update or “all clear”
+- **Add PDFs and photos** to announcements
 - **Answer concerns and reported messages**; serious ones go only to the principal, who can also open a chat for one hour with a written reason that the family and teacher see
 - **Set quiet hours** so that ordinary phone alerts wait at night, on Sundays and on holidays
 - **Send school announcements** to the whole school, a class, a division, one student, all teachers, or one teacher; **fee overdue reminders** when fees are enabled (F25)
@@ -62,6 +63,7 @@ Teachers work mainly on the **mobile app**.
 ### Subject teacher
 
 - **Confirm emergency messages** from the office, and set your own office hours for chat alerts
+- **Add PDFs and photos** to homework, class announcements and chat; the app shows whose guardians have not allowed photos
 - **Report a chat message** to the school and read its answer
 - **Chat with a parent** about one child in your subject (a thread per child per subject)
 - **Enter marks and reports as draft**, then **publish** when ready — parents see them only after publish
@@ -79,6 +81,7 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **Pick which child you are looking at** if you have more than one
 - **Home screen at a glance** — today’s attendance, recent exam marks total, and the latest few announcements, with taps that take you deeper
 - **Attendance calendar** for the month — present, leave, absent, or not marked yet; you can start a leave request from a future day
+- **Open files** in announcements, homework and chat, and **send a photo or PDF** to a teacher
 - **Send a concern** to the office or only to the principal, **report a chat message**, and follow the answer
 - **See emergency messages** from the school on top of the app until you confirm them
 - **Read announcements** in a full inbox, search them, and filter (all / general / marks)

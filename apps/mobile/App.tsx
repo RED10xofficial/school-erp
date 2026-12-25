@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { bindQueryFocus, queryClient } from './src/api/query-client';
 import { preloadLiquidGlassArt } from './src/assets/preload';
+import { clearOpenedFiles } from './src/lib/opened-files';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { SessionProvider, useSession } from './src/providers/SessionProvider';
 import { ThemeProvider, useAppTheme } from './src/theme/ThemeProvider';
@@ -20,6 +21,7 @@ ExpoSplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
   useEffect(bindQueryFocus, []);
+  useEffect(clearOpenedFiles, []);
 
   return (
     <SafeAreaProvider>

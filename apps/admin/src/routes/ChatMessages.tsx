@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { FileList } from '../components/FileList';
 import { formatAnnouncementWhen } from '../lib/announcements-display';
 import type { ReadMessage } from '../lib/safety-api';
 
@@ -20,7 +21,8 @@ export function ChatMessages({ messages }: { messages: (ReadMessage & { reported
             {[m.name ?? t('admin.safety.unknown'), t(`admin.safety.role.${m.role}`), formatAnnouncementWhen(m.created_at, i18n.language)].join(' · ')}
           </p>
           {m.reported ? <p className="font-medium text-error">{t('admin.safety.reported')}</p> : null}
-          <p className="whitespace-pre-wrap break-words">{m.body}</p>
+          {m.body ? <p className="whitespace-pre-wrap break-words">{m.body}</p> : null}
+          <FileList files={m.files} />
         </li>
       ))}
     </ol>

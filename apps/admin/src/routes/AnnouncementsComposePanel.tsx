@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AttachmentsField } from '../components/AttachmentsField';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { FieldSelect } from '../components/FieldSelect';
@@ -17,6 +18,7 @@ import {
 import type { AnnouncementGroup } from '../lib/announcement-groups-api';
 import { formatAnnouncementWhen, type AnnounceComposePreset } from '../lib/announcements-display';
 import { apiErrorMessage, type ClassWithDivisions, type StudentAdmin, type Teacher } from '../lib/roster-api';
+import type { FileRef } from '../lib/files-api';
 import { useValidatedForm } from '../hooks/useValidatedForm';
 import { AnnounceOptionsFields, EMPTY_OPTIONS, readOptions } from './AnnounceOptionsFields';
 import { AnnouncementGroupField } from './AnnouncementGroupField';
@@ -74,6 +76,8 @@ export function AnnouncementsComposePanel({
   const [preview, setPreview] = useState<FeeOverduePreview | 'loading' | 'error'>('loading');
   const [submitting, setSubmitting] = useState(false);
   const [options, setOptions] = useState(EMPTY_OPTIONS);
+  const [files, setFiles] = useState<FileRef[]>([]);
+  const [adding, setAdding] = useState(false);
 
   const isFeeReminder = audience === 'fee_overdue';
   const minDaysValid = /^\d+$/.test(minDays) && Number(minDays) >= 1 && Number(minDays) <= MIN_DAYS_MAX;
@@ -171,6 +175,7 @@ export function AnnouncementsComposePanel({
           }
         : {}),
       ...(inReplyTo ? { in_reply_to: inReplyTo.id } : {}),
+      file_ids: files.map((file) => file.id),
       ...read.options,
     };
     const res = await announcementsApi.create(payload);
@@ -218,7 +223,7 @@ export function AnnouncementsComposePanel({
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('roster.cancel')}
           </Button>
-          <Button type="submit" form="announce-compose-form" disabled={submitting}>
+          <Button type="submit" form="announce-compose-form" disabled={submitting || adding}>
             {submitting
               ? t('admin.announce.publishing')
               : t(options.later && !isFeeReminder ? 'admin.announce.schedule' : 'admin.announce.publish')}
@@ -431,6 +436,7 @@ export function AnnouncementsComposePanel({
             </p>
           ) : null}
         </div>
+        <AttachmentsField value={files} onChange={setFiles} busy={adding} onBusy={setAdding} />
         <AnnounceOptionsFields
           value={options}
           onChange={(next) => {

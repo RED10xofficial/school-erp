@@ -1,4 +1,5 @@
-import { collectExpired, deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
+import { claimFiles, dropFiles, takeFiles, type FileRef } from '../files/file-store';
+import { collectExpired, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import {
   findClassTeacherForDivision,
   findTeacherByUserId,
@@ -31,6 +32,8 @@ export type ChatMessageRecord = {
   sender_role: ChatSenderRole;
   body: string;
   created_at: string;
+  /** F47 */
+  files?: FileRef[];
 };
 
 // ponytail: KV chat store — ceiling until D1 + Drizzle per F7 DATABASE.md
@@ -310,7 +313,7 @@ export async function authorizeThreadWrite(
 
 export type SendMessageResult =
   | { ok: true; message: ChatMessageRecord; thread: ChatThreadRecord }
-  | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' | 'UNPROCESSABLE' };
+  | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' | 'UNPROCESSABLE' | 'BAD_FILES' };
 
 export async function sendChatMessage(
   kv: KVNamespace,
@@ -319,6 +322,7 @@ export async function sendChatMessage(
     activeMode: 'Teacher' | 'LinkedContact' | 'Admin' | null;
     threadId: string;
     body: string;
+    file_ids?: unknown;
   },
 ): Promise<SendMessageResult> {
   const thread = await getChatThread(kv, input.threadId);
@@ -332,8 +336,11 @@ export async function sendChatMessage(
   if (!authz.ok) return { ok: false, code: authz.code };
 
   const body = input.body.trim();
-  if (!body) return { ok: false, code: 'UNPROCESSABLE' };
   if (body.length > BODY_MAX) return { ok: false, code: 'UNPROCESSABLE' };
+  const files = await takeFiles(kv, input.userId, input.file_ids);
+  if (!files) return { ok: false, code: 'BAD_FILES' };
+  // A photo can go without words.
+  if (!body && files.length === 0) return { ok: false, code: 'UNPROCESSABLE' };
 
   // AC9: re-check write gate immediately before persist — mid-freeze fail-closed, no partial deliver
   const gate = await authorizeThreadWrite(kv, {
@@ -351,12 +358,15 @@ export async function sendChatMessage(
     sender_role: gate.sender_role,
     body,
     created_at: now,
+    ...(files.length > 0 ? { files } : {}),
   };
 
   await putJson(kv, `${P.msg}${message.id}`, message);
   const ids = (await getJson<string[]>(kv, `${P.threadMsgs}${thread.id}`)) ?? [];
   ids.push(message.id);
   await putJson(kv, `${P.threadMsgs}${thread.id}`, ids);
+
+  await claimFiles(kv, files, { kind: 'chat', thread_id: thread.id, message_id: message.id });
 
   thread.last_message_at = now;
   await putJson(kv, `${P.thread}${thread.id}`, thread);
@@ -371,6 +381,7 @@ export function toChatMessageResponse(message: ChatMessageRecord) {
     sender_user_id: message.sender_user_id,
     sender_role: message.sender_role,
     body: message.body,
+    files: message.files ?? [],
     created_at: message.created_at,
   };
 }
@@ -500,6 +511,8 @@ export async function listChatMessages(
   }
   return { ok: true, messages };
 }
+
+export const getChatMessage = (kv: KVNamespace, id: string) => getJson<ChatMessageRecord>(kv, `${P.msg}${id}`);
 
 /**
  * F46 — messages in the order they were sent: the last `count`, or with `aroundId` that message and
@@ -744,7 +757,10 @@ export async function purgeChatMessages(
       budget,
     );
     if (expired.ids.length > 0) {
-      for (const m of expired.rows) await kv.delete(`${P.msg}${m.id}`);
+      for (const m of expired.rows) {
+        await kv.delete(`${P.msg}${m.id}`);
+        await dropFiles(kv, m.files);
+      }
       const left = await dropFromIndex(kv, key, expired.ids);
       if (left.length === 0) await putJson(kv, `${P.thread}${thread.id}`, { ...thread, last_message_at: null });
       deleted += expired.rows.length;
@@ -787,10 +803,17 @@ export async function eraseStudentChats(kv: KVNamespace, studentId: string, budg
     if (threadId) {
       const key = `${P.threadMsgs}${threadId}`;
       const ids = (await getJson<string[]>(kv, key)) ?? [];
-      const { done, complete } = await deleteRecords(kv, ids, (id) => `${P.msg}${id}`, budget);
+      const done: string[] = [];
+      for (const id of ids) {
+        if (!budget.take(3)) break;
+        const message = await getChatMessage(kv, id);
+        await dropFiles(kv, message?.files);
+        await kv.delete(`${P.msg}${id}`);
+        done.push(id);
+      }
       deleted += done.length;
       const left = await dropFromIndex(kv, key, done);
-      if (!complete || left.length > 0) return { deleted, complete: false };
+      if (left.length > 0) return { deleted, complete: false };
       await kv.delete(key);
       await kv.delete(`${P.thread}${threadId}`);
       await dropFromIndex(kv, P.list, [threadId]);

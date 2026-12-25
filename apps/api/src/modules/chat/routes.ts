@@ -169,7 +169,7 @@ export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables
     return c.json(err('VALIDATION_ERROR', 'threadId is required'), 400);
   }
 
-  let body: { body?: string };
+  let body: { body?: string; file_ids?: unknown };
   try {
     body = await c.req.json();
   } catch {
@@ -185,6 +185,7 @@ export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables
     activeMode: c.get('activeMode'),
     threadId,
     body: body.body,
+    file_ids: body.file_ids,
   });
 
   if (!result.ok) {
@@ -193,6 +194,10 @@ export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables
       return c.json(err('NOT_FOUND', 'Thread not found'), 404);
     }
     if (result.code === 'WRONG_MODE') return denyMode(c, 'send_message');
+    if (result.code === 'BAD_FILES') {
+      logFeatureError(c, FEATURE, 'send_message', result.code, { thread_id: threadId });
+      return c.json(err('BAD_FILES', 'A file is missing or was already used'), 422);
+    }
     if (result.code === 'UNPROCESSABLE') {
       logFeatureError(c, FEATURE, 'send_message', result.code, { thread_id: threadId });
       return c.json(err('UNPROCESSABLE', 'Message body empty or exceeds 4000 characters'), 422);

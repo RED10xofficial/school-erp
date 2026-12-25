@@ -13,6 +13,7 @@ import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
+import { FileList } from '../../ui/files/FileList';
 import { TextField } from '../../ui/form/TextField';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
@@ -127,6 +128,7 @@ export function ParentAnnouncementsScreen({ studentId, onBack }: ParentAnnouncem
                 {row.title}
               </Text>
               <Text style={styles.body}>{row.body}</Text>
+              <FileList files={row.files} />
             </GlassCard>
           ))}
           {inbox.hasMore ? (

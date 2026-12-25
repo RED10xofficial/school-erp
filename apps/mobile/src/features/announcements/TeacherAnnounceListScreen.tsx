@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassCard } from '../../ui/glass/GlassCard';
+import { FileList } from '../../ui/files/FileList';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { listTeacherAnnouncementInboxMobile, listTeacherAnnouncementsMobile, saveTeacherReceiptMobile } from '../../api/announcements';
 import { callAuthed } from '../../api/http';
@@ -38,10 +39,12 @@ function AnnouncementCard({
   title,
   body,
   publishedAt,
+  files,
 }: {
   title: string;
   body: string;
   publishedAt: string;
+  files: AnnouncementSummary['files'];
 }) {
   return (
     <GlassCard style={styles.card}>
@@ -52,6 +55,7 @@ function AnnouncementCard({
       <Text style={styles.cardBody} numberOfLines={3}>
         {body}
       </Text>
+      <FileList files={files} />
     </GlassCard>
   );
 }
@@ -210,6 +214,7 @@ export function TeacherAnnounceListScreen({
                       title={row.title}
                       body={row.body}
                       publishedAt={row.published_at}
+                      files={row.files}
                     />
                   ))}
                 </View>

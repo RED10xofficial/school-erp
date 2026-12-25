@@ -49,6 +49,7 @@ export async function listParentInbox(
     division_id: student?.division_id ?? '',
     author_display_name: row.author_display_name,
     announcement_type: 'general' as const,
+    files: row.files ?? [],
     from_office: true,
     pinned: isPinned(row),
     needs_ack: row.needs_ack ?? false,

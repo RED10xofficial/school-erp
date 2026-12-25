@@ -1,3 +1,4 @@
+import type { FileRef } from './files-api';
 import { request } from './request';
 
 export type CaseKind = 'report' | 'concern';
@@ -18,7 +19,7 @@ export type CaseRow = {
   due_at: string;
 };
 
-export type ReadMessage = { id: string; name: string | null; role: Role; body: string; created_at: string };
+export type ReadMessage = { id: string; name: string | null; role: Role; body: string; files: FileRef[]; created_at: string };
 
 export type CaseDetail = CaseRow & {
   student_id: string;

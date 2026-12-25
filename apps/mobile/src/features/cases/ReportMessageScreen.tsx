@@ -52,7 +52,9 @@ export function ReportMessageScreen({ role, message, onBack, onSent }: Props) {
       <ScreenHeader title={t('cases.report.title')} onBack={onBack} />
       <View style={styles.stack}>
         <GlassCard padding="lg">
-          <Text style={styles.body}>{message.body}</Text>
+          <Text style={styles.body}>
+            {message.body || message.files?.map((file) => file.name).join(', ')}
+          </Text>
         </GlassCard>
         <Section title={t('cases.report.why')}>
           {REPORT_REASONS.map((value) => (

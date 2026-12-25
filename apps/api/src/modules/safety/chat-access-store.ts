@@ -126,9 +126,18 @@ export async function readOpenedChat(kv: KVNamespace, userId: string, id: string
       name: names.get(m.sender_user_id) ?? null,
       role: m.sender_role,
       body: m.body,
+      files: m.files ?? [],
       created_at: m.created_at,
     })),
   };
+}
+
+/** F47 — true while this account may read the chat, for its files. */
+export async function hasOpenedChat(kv: KVNamespace, userId: string, threadId: string): Promise<boolean> {
+  if (!(await onlyPrincipal(kv, userId)).ok) return false;
+  const now = new Date().toISOString();
+  const rows = await loadRows(kv, await getIds(kv, threadKey(threadId)));
+  return rows.some((row) => row.opened_by === userId && row.ends_at > now);
 }
 
 /** The reason for silence is over: the family and the teacher see the opening from now on. */

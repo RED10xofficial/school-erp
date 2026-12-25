@@ -6,9 +6,11 @@
  * serious one is for the principal alone, once the school has chosen a principal. Never the teacher
  * or guardian it is about, and never the child's other guardian.
  */
+import type { Env } from '../../env';
 import { withKeyLock } from '../../lib/key-lock';
 import { getChatThread, authorizeThreadRead, threadMessages, type ChatMessageRecord, type ChatSenderRole } from '../chat/chat-store';
 import { childrenOfContact, ownLink } from '../data-requests/data-request-store';
+import { copyFiles, dropFiles, type FileRef } from '../files/file-store';
 import { principalUserId } from '../exams/report-card-store';
 import { collectExpired, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import {
@@ -27,7 +29,7 @@ export type ConcernTopic = (typeof CONCERN_TOPICS)[number];
 export type CaseStatus = 'new' | 'handling' | 'closed' | 'cancelled';
 
 /** A copy, because the chat may be deleted before the case is answered. Holds no names. */
-type CopiedMessage = Pick<ChatMessageRecord, 'id' | 'sender_user_id' | 'sender_role' | 'body' | 'created_at'>;
+type CopiedMessage = Pick<ChatMessageRecord, 'id' | 'sender_user_id' | 'sender_role' | 'body' | 'created_at' | 'files'>;
 
 export type SchoolCase = {
   id: string;
@@ -176,6 +178,25 @@ export async function reportMessage(
   });
 }
 
+/** F47 — gives the case its own copies of the files in the reported messages. */
+export async function keepReportedFiles(env: Env, row: SchoolCase): Promise<void> {
+  const { report } = row;
+  if (!report) return;
+  const messages = await threadMessages(env.KV, report.thread_id, report.message_id, AROUND);
+  const copies = new Map<string, FileRef[]>();
+  for (const { id, files } of messages) {
+    if (files?.length) copies.set(id, await copyFiles(env, files, { kind: 'case', id: row.id }));
+  }
+  if (copies.size === 0) return;
+  await change(env.KV, row.id, (latest) => ({
+    ...latest,
+    report: latest.report && {
+      ...latest.report,
+      messages: latest.report.messages.map((m) => ({ ...m, files: copies.get(m.id) })),
+    },
+  }));
+}
+
 /** Also for a child whose access is paused: withdrawing consent must not take away the right to complain. */
 export async function sendConcern(
   kv: KVNamespace,
@@ -208,7 +229,7 @@ async function toOwnRow(kv: KVNamespace, row: SchoolCase) {
     topic: row.topic,
     student_name: (await getStudent(kv, row.student_id))?.name ?? '',
     details: row.details,
-    message: row.report?.messages.find((m) => m.id === row.report!.message_id)?.body ?? null,
+    message: row.report?.messages.find((m) => m.id === row.report!.message_id)?.body || null,
     principal_only: row.principal_only,
     status: row.status,
     created_at: row.created_at,
@@ -354,6 +375,7 @@ export async function officeCase(kv: KVNamespace, userId: string, id: string) {
           name: await personName(kv, m.sender_user_id, m.sender_role),
           role: m.sender_role,
           body: m.body,
+          files: m.files ?? [],
           created_at: m.created_at,
           reported: m.id === row.report!.message_id,
         })),
@@ -407,6 +429,7 @@ async function deleteCase(kv: KVNamespace, row: SchoolCase): Promise<void> {
   await dropIds(kv, userKey(row.from_user_id), [row.id]);
   await dropIds(kv, studentKey(row.student_id), [row.id]);
   await kv.delete(itemKey(row.id));
+  await dropFiles(kv, row.report?.messages.flatMap((m) => m.files ?? []));
 }
 
 const erasable = (row: SchoolCase) => !row.principal_only;

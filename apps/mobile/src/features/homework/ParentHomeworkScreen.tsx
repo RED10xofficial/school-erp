@@ -17,6 +17,7 @@ import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
+import { FileList } from '../../ui/files/FileList';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { HomeworkTabIcon } from '../../ui/icons/TabIcons';
@@ -90,6 +91,7 @@ export function ParentHomeworkScreen({ studentId }: { studentId: string }) {
           {item.title}
         </Text>
         {item.details ? <Text style={styles.body}>{item.details}</Text> : null}
+        <FileList files={item.files} />
         <Text style={styles.meta}>{dueLabel(item.due_on)}</Text>
         <View style={styles.actions}>
           {item.status === 'done' ? (

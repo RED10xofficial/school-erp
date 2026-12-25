@@ -13,6 +13,8 @@ import { queryClient } from '../../api/query-client';
 import { teacherKeys } from '../../api/query-keys';
 import { isoToLocalDate, localDateToIso } from '../../lib/dates';
 import { TextField } from '../../ui/form/TextField';
+import { AttachmentsField } from '../../ui/files/AttachmentsField';
+import { useAttachments } from '../../ui/files/useAttachments';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
@@ -43,6 +45,7 @@ export function TeacherHomeworkFormScreen({
   const [title, setTitle] = useState(homework?.title ?? '');
   const [details, setDetails] = useState(homework?.details ?? '');
   const [dueOn, setDueOn] = useState(homework?.due_on ?? localDateToIso(daysFromNow(1)));
+  const attachments = useAttachments(homework?.files);
   const [busy, setBusy] = useState<'save' | 'remove' | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Old homework keeps its own date selectable.
@@ -68,7 +71,7 @@ export function TeacherHomeworkFormScreen({
       setError(t('teacher.homework.error.title'));
       return;
     }
-    const input = { title: title.trim(), details: details.trim(), due_on: dueOn };
+    const input = { title: title.trim(), details: details.trim(), due_on: dueOn, file_ids: attachments.files.map((file) => file.id) };
     void run('save', () =>
       callAuthed((token) => saveHomeworkMobile(token, klass.assignment_id, input, homework?.id)),
     );
@@ -120,8 +123,9 @@ export function TeacherHomeworkFormScreen({
         minimumDate={original < today ? original : today}
         maximumDate={daysFromNow(180)}
       />
+      <AttachmentsField attachments={attachments} assignmentId={klass.assignment_id} />
       {error ? <Notice message={error} /> : null}
-      <GlassButton onPress={save} loading={busy === 'save'} disabled={busy != null}>
+      <GlassButton onPress={save} loading={busy === 'save'} disabled={busy != null || attachments.adding}>
         {t(homework ? 'teacher.homework.save' : 'teacher.homework.post')}
       </GlassButton>
       {homework ? (

@@ -7,6 +7,8 @@ export type AnnounceOptionsInput = {
   needs_ack?: unknown;
   /** YYYY-MM-DD, the last day it stays on top; missing or null = not pinned. */
   pinned_until?: unknown;
+  /** F47 — ids of added files. */
+  file_ids?: unknown;
 };
 
 export type AnnounceOptions = {
@@ -16,7 +18,7 @@ export type AnnounceOptions = {
   pinned_until: string | null;
 };
 
-export type OptionsFailure = 'UNPROCESSABLE' | 'BAD_PUBLISH_AT' | 'BAD_PINNED_UNTIL';
+export type OptionsFailure = 'UNPROCESSABLE' | 'BAD_FILES' | 'BAD_PUBLISH_AT' | 'BAD_PINNED_UNTIL';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SCHEDULE_MAX_DAYS = 365;

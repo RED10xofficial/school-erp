@@ -27,6 +27,7 @@ type Ctx = Context<{ Bindings: Env; Variables: AuthVars & LogVars }>;
 export const ANNOUNCE_FAILURES = {
   UNPROCESSABLE: [422, 'VALIDATION_ERROR', 'Invalid announcement'],
   NO_MATCHING_STUDENTS: [422, 'NO_MATCHING_STUDENTS', 'No students match this audience'],
+  BAD_FILES: [422, 'BAD_FILES', 'A file is missing or was already used'],
   BAD_PUBLISH_AT: [422, 'BAD_PUBLISH_AT', 'Choose a time from now on, within a year'],
   BAD_PINNED_UNTIL: [422, 'BAD_PINNED_UNTIL', 'Choose a day on or after the day it goes out'],
   NOT_FOUND: [404, 'NOT_FOUND', 'Announcement not found'],
@@ -106,8 +107,10 @@ export function registerAnnounceReaderRoutes(app: Hono<{ Bindings: Env; Variable
       publish_at: body.publish_at,
       needs_ack: body.needs_ack,
       pinned_until: body.pinned_until,
+      file_ids: body.file_ids,
     };
-    return changed(c, 'reschedule', await updateScheduledAnnouncement(c.env.KV, c.req.param('announcementId')!, input));
+    const result = await updateScheduledAnnouncement(c.env.KV, c.get('userId'), c.req.param('announcementId')!, input);
+    return changed(c, 'reschedule', result);
   });
   app.delete('/v1/admin/announcements/:announcementId/schedule', ...admin, async (c) =>
     changed(c, 'cancel', await cancelScheduledAnnouncement(c.env.KV, c.req.param('announcementId')!)),

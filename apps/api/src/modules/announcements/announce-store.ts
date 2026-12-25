@@ -1,3 +1,4 @@
+import { claimFiles, dropFiles, takeFiles, type FileRef } from '../files/file-store';
 import { collectExpired, dropFromIndex, type OpBudget } from '../retention/expire';
 import { istDate, placementPeriods } from '../roster/placements';
 import {
@@ -23,6 +24,8 @@ export type AnnouncementRecord = {
   published_at: string;
   /** F20/F21 — Marks inbox filter; omitted = general */
   announcement_type?: 'general' | 'marks';
+  /** F47 */
+  files?: FileRef[];
 };
 
 const P = {
@@ -120,6 +123,7 @@ export function toAnnouncementSummary(row: AnnouncementRecord) {
     division_id: row.division_id,
     author_display_name: row.author_display_name,
     announcement_type: row.announcement_type ?? 'general',
+    files: row.files ?? [],
   };
 }
 
@@ -150,7 +154,7 @@ export async function createMarksAdHocAnnouncement(
 
 export async function createTeacherAnnouncement(
   kv: KVNamespace,
-  input: { userId: string; title: string; body: string },
+  input: { userId: string; title: string; body: string; file_ids?: unknown },
 ): Promise<
   | {
       ok: true;
@@ -158,7 +162,7 @@ export async function createTeacherAnnouncement(
       delivered_count: number;
       skipped_count: number;
     }
-  | { ok: false; code: 'NOT_TEACHER' | 'NOT_CLASS_TEACHER' | 'UNPROCESSABLE' | 'WRONG_MODE' }
+  | { ok: false; code: 'NOT_TEACHER' | 'NOT_CLASS_TEACHER' | 'UNPROCESSABLE' | 'WRONG_MODE' | 'BAD_FILES' }
 > {
   const teacher = await findTeacherByUserId(kv, input.userId);
   if (!teacher) return { ok: false, code: 'NOT_TEACHER' };
@@ -173,6 +177,9 @@ export async function createTeacherAnnouncement(
     return { ok: false, code: 'UNPROCESSABLE' };
   }
 
+  const files = await takeFiles(kv, input.userId, input.file_ids);
+  if (!files) return { ok: false, code: 'BAD_FILES' };
+
   const teacherRow = await getTeacher(kv, teacher.id);
   const published_at = new Date().toISOString();
   const row: AnnouncementRecord = {
@@ -185,10 +192,12 @@ export async function createTeacherAnnouncement(
     title,
     body,
     published_at,
+    files,
   };
 
   await putJson(kv, `${P.item}${row.id}`, row);
   await appendClassAnnouncement(kv, row.class_id, row.division_id, row.id);
+  await claimFiles(kv, files, { kind: 'class_announcement', id: row.id });
 
   const counts = await deliveryCounts(kv, row.class_id, row.division_id);
 
@@ -343,7 +352,10 @@ export async function purgeClassAnnouncements(
         cutoff,
         budget,
       );
-      for (const row of expired.rows) await kv.delete(`${P.item}${row.id}`);
+      for (const row of expired.rows) {
+        await kv.delete(`${P.item}${row.id}`);
+        await dropFiles(kv, row.files);
+      }
       if (expired.ids.length > 0) await dropFromIndex(kv, key, expired.ids);
       deleted += expired.rows.length;
       if (!expired.complete) return { deleted, complete: false };

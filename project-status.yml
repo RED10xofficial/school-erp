@@ -640,6 +640,28 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F47
+    name: Photos and files in messages
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — PDF, JPEG and PNG files in office announcements, class teachers' announcements, homework and chat; up to 5 per message, 10 MB each, 100 a day per person. The app takes or picks a photo and makes it smaller; files load only when tapped."
+      - "A file opens only for people who can read its message at that moment; anyone else gets 'not found'. The office cannot open files in a chat; the principal can while they have that chat open (F46). A reported message gets its own copy, kept with the report."
+      - "The server checks what a file really is and removes place, time, phone model and comments from photos. PDFs are stored as they are, so details inside a PDF stay."
+      - "Files are deleted with their message (storage period, erasure of a child, removed homework, cancelled announcement): access ends at once, the nightly job deletes the file. Files that were never sent go after a day."
+      - "A teacher who adds a photo sees which children's guardians have not allowed photos; the office gets a general reminder. Nobody checks the picture itself."
+      - "The privacy notice now mentions photos and files in messages (version 8), so guardians are asked to agree again."
+      - "API tests (15) and one mobile test file. Tried in the browser (office) and the iOS simulator (parent and class teacher). No spec file."
+      - "Limits: no virus scan. Online use needs Cloudflare R2 switched on, and the phone app needs a new build. Opening a file in a new browser tab, the camera and choosing a PDF on the phone were not tried; nor were Android, a real phone or Cloudflare."
+      - "Not built: voice notes, video links, small previews in the chat, files from parents with homework."
+
   - id: F46
     name: Chat safety and complaints
     type: product

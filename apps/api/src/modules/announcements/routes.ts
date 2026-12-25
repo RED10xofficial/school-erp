@@ -36,7 +36,7 @@ function err(code: string, message: string) {
 
 export async function postTeacherAnnouncementRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
   const start = Date.now();
-  let body: { title?: string; body?: string };
+  let body: { title?: string; body?: string; file_ids?: unknown };
   try {
     body = await c.req.json();
   } catch {
@@ -47,11 +47,16 @@ export async function postTeacherAnnouncementRoute(c: Context<{ Bindings: Env; V
     userId: c.get('userId'),
     title: body.title ?? '',
     body: body.body ?? '',
+    file_ids: body.file_ids,
   });
 
   if (!result.ok) {
     if (result.code === 'UNPROCESSABLE') {
       return c.json(err('VALIDATION_ERROR', 'Title and body are required'), 422);
+    }
+    if (result.code === 'BAD_FILES') {
+      logFeatureError(c, FEATURE, 'create', result.code);
+      return c.json(err('BAD_FILES', 'A file is missing or was already used'), 422);
     }
     if (result.code === 'NOT_CLASS_TEACHER' || result.code === 'NOT_TEACHER') {
       logAuthFailure(c, result.code, 'announce create');

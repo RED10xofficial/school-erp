@@ -1,3 +1,4 @@
+import type { FileRef } from './files';
 import { apiFetch } from './http';
 
 export type HomeworkMark = 'seen' | 'done';
@@ -12,10 +13,11 @@ export type HomeworkClass = {
 export type HomeworkInput = { title: string; details: string; due_on: string };
 
 /** `seen` and `done` count students; done counts as seen too. */
-export type TeacherHomework = HomeworkInput & { id: string; seen: number; done: number };
+export type TeacherHomework = HomeworkInput & { files?: FileRef[]; id: string; seen: number; done: number };
 export type TeacherHomeworkPage = { students: number; data: TeacherHomework[] };
 
 export type ChildHomework = HomeworkInput & {
+  files?: FileRef[];
   id: string;
   subject_name: string;
   status: HomeworkMark | null;
@@ -34,7 +36,12 @@ export function listTeacherHomeworkMobile(token: string, assignmentId: string) {
 }
 
 /** Creates homework, or changes it when `id` is given. */
-export function saveHomeworkMobile(token: string, assignmentId: string, input: HomeworkInput, id?: string) {
+export function saveHomeworkMobile(
+  token: string,
+  assignmentId: string,
+  input: HomeworkInput & { file_ids: string[] },
+  id?: string,
+) {
   return apiFetch(
     `${TEACHER}/${id ? path(assignmentId, id) : path(assignmentId)}`,
     { method: id ? 'PUT' : 'POST', body: JSON.stringify(input) },

@@ -14,6 +14,7 @@ import {
 import { istDate, placementOn, placementPeriods } from '../roster/placements';
 import { withKeyLock } from '../../lib/key-lock';
 import { hasAnyDues, listOverdueStudentIds, schoolNow, todayIst } from '../fees/fees-store';
+import { claimFiles, dropFiles, takeFiles, type FileRef } from '../files/file-store';
 import { collectExpired, deleteRecords, dropFromIndex, type ErasedPart, type OpBudget } from '../retention/expire';
 import { deliveryCountsForStudents } from './announce-store';
 import { parseAnnounceOptions, parsePinnedUntil, type AnnounceOptionsInput, type OptionsFailure } from './announce-options';
@@ -55,6 +56,8 @@ export type AdminAnnouncementRecord = {
   needs_ack?: boolean;
   /** F38 — the last day it stays above other notices, in India. */
   pinned_until?: string | null;
+  /** F47 */
+  files?: FileRef[];
 };
 
 const P = {
@@ -179,6 +182,7 @@ export function toAdminAnnouncementSummary(row: AdminAnnouncementRecord) {
     author_display_name: row.author_display_name,
     needs_ack: row.needs_ack ?? false,
     pinned_until: isPinned(row) ? row.pinned_until! : null,
+    files: row.files ?? [],
   };
 }
 
@@ -447,6 +451,8 @@ export async function createAdminAnnouncement(
     skipped_count = counts.skipped;
   }
 
+  const files = await takeFiles(kv, input.userId, input.file_ids);
+  if (!files) return { ok: false, code: 'BAD_FILES' };
   const author = await findUserById(kv, input.userId);
   const row: AdminAnnouncementRecord = {
     id: `ann_${crypto.randomUUID().slice(0, 12)}`,
@@ -472,6 +478,7 @@ export async function createAdminAnnouncement(
     published_at,
     needs_ack,
     pinned_until,
+    files,
   };
 
   await putJson(kv, `${P.item}${row.id}`, row);
@@ -483,6 +490,7 @@ export async function createAdminAnnouncement(
   }
   const audienceKey = audienceListKey(row);
   if (audienceKey) await prependId(kv, audienceKey, row.id);
+  await claimFiles(kv, files, { kind: 'office_announcement', id: row.id });
 
   return {
     ok: true,
@@ -534,6 +542,7 @@ type ChangeResult = { ok: true; announcement: AdminAnnouncementRecord } | { ok: 
 /** F38 — changes text, time or options before it goes out. The audience stays. `publish_at: null` = send now. */
 export function updateScheduledAnnouncement(
   kv: KVNamespace,
+  userId: string,
   id: string,
   input: { title: string; body: string } & AnnounceOptionsInput,
 ): Promise<ChangeResult> {
@@ -549,8 +558,12 @@ export function updateScheduledAnnouncement(
     const parsed = parseAnnounceOptions(input);
     if (!parsed.ok) return parsed;
     const { published_at, needs_ack, pinned_until } = parsed.options;
-    const announcement = { ...row, title, body, published_at, needs_ack, pinned_until };
+    const before = row.files ?? [];
+    const files = input.file_ids === undefined ? before : await takeFiles(kv, userId, input.file_ids, before);
+    if (!files) return { ok: false, code: 'BAD_FILES' };
+    const announcement = { ...row, title, body, published_at, needs_ack, pinned_until, files };
     await putJson(kv, `${P.item}${id}`, announcement);
+    await claimFiles(kv, files, { kind: 'office_announcement', id }, before);
     return { ok: true, announcement };
   });
 }
@@ -564,6 +577,7 @@ export function cancelScheduledAnnouncement(kv: KVNamespace, id: string): Promis
     await dropFromIndex(kv, P.scheduled, [id]);
     const audienceKey = audienceListKey(row);
     if (audienceKey) await dropFromIndex(kv, audienceKey, [id]);
+    await dropFiles(kv, row.files);
     return { ok: true, announcement: row };
   });
 }
@@ -679,6 +693,7 @@ export async function purgeAdminAnnouncements(
   const byList = new Map<string, string[]>();
   for (const row of expired.rows) {
     await kv.delete(`${P.item}${row.id}`);
+    await dropFiles(kv, row.files);
     const key = audienceListKey(row);
     if (key) byList.set(key, [...(byList.get(key) ?? []), row.id]);
   }
@@ -702,6 +717,9 @@ export async function eraseStudentAnnouncements(
   const ids = (await getJson<string[]>(kv, key)) ?? [];
   for (const id of ids) {
     if (!(await deleteReceipts(kv, id, budget))) return { deleted: 0, complete: false };
+    // Noted twice when a stopped run starts again, which does no harm.
+    if (!budget.take(2)) return { deleted: 0, complete: false };
+    await dropFiles(kv, (await getAdminAnnouncement(kv, id))?.files);
   }
   const { done, complete } = await deleteRecords(kv, ids, (id) => `${P.item}${id}`, budget);
   if (done.length > 0) {

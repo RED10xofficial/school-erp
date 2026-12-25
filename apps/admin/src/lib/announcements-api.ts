@@ -1,4 +1,5 @@
 import type { ApiError } from './auth-api';
+import type { FileRef } from './files-api';
 
 type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
 
@@ -44,6 +45,7 @@ export type AdminAnnouncementSummary = {
   needs_ack: boolean;
   /** F38 — the last day it stays on top; null once that day has passed. */
   pinned_until: string | null;
+  files: FileRef[];
 };
 
 /** F38 — school dates and times: `publish_at` is YYYY-MM-DDTHH:MM, null = now. */
@@ -87,6 +89,7 @@ export type CreateAdminAnnouncementRequest = {
   min_days_overdue?: number;
   group_id?: string;
   in_reply_to?: string;
+  file_ids?: string[];
 } & Partial<AnnounceOptions>;
 
 export type AdminAnnouncementCreateResult = {
@@ -120,7 +123,7 @@ export const announcementsApi = {
     }),
   readers: (id: string) => request<AnnouncementReaders>(`/v1/admin/announcements/${encodeURIComponent(id)}/readers`),
   scheduled: () => request<{ data: AdminAnnouncementSummary[] }>('/v1/admin/announcements/scheduled'),
-  updateScheduled: (id: string, body: { title: string; body: string } & AnnounceOptions) =>
+  updateScheduled: (id: string, body: { title: string; body: string; file_ids: string[] } & AnnounceOptions) =>
     request<Changed>(`/v1/admin/announcements/${encodeURIComponent(id)}/schedule`, {
       method: 'PUT',
       headers: jsonHeaders(),

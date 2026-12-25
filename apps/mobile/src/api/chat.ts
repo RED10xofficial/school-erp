@@ -1,3 +1,4 @@
+import type { FileRef } from './files';
 import { apiFetch } from './http';
 
 export type ChatThread = {
@@ -20,8 +21,10 @@ export type ChatMessage = {
   thread_id: string;
   sender_user_id: string;
   sender_role: 'SubjectTeacher' | 'LinkedContact';
+  /** Empty when only a file was sent. */
   body: string;
   created_at: string;
+  files?: FileRef[];
 };
 
 export type ChatThreadPage = {
@@ -50,10 +53,10 @@ export async function listChatMessagesMobile(token: string, threadId: string) {
   );
 }
 
-export async function sendChatMessageMobile(token: string, threadId: string, body: string) {
+export async function sendChatMessageMobile(token: string, threadId: string, body: string, fileIds: string[]) {
   return apiFetch(
     `/v1/chat/threads/${encodeURIComponent(threadId)}/messages`,
-    { method: 'POST', body: JSON.stringify({ body }) },
+    { method: 'POST', body: JSON.stringify({ body, file_ids: fileIds }) },
     token,
   );
 }

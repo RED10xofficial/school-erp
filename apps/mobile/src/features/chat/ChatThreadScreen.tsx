@@ -14,6 +14,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FileList } from '../../ui/files/FileList';
+import { useAttachments } from '../../ui/files/useAttachments';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassSurface } from '../../ui/glass/GlassSurface';
@@ -40,13 +42,15 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState('');
+  const attachments = useAttachments();
   const [error, setError] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
   const title = threadTitle(meta);
   const opened = meta.school_openings?.[0];
-  const canSend = meta.can_write && draft.trim().length > 0 && !sending;
+  const canSend =
+    meta.can_write && (draft.trim().length > 0 || attachments.files.length > 0) && !sending && !attachments.adding;
 
   const load = useCallback(async () => {
     setError(null);
@@ -99,7 +103,7 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
 
   async function handleSend() {
     const body = draft.trim();
-    if (!body || sending || !meta.can_write) return;
+    if (!canSend) return;
 
     setSending(true);
     setError(null);
@@ -110,7 +114,7 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
       return;
     }
 
-    const result = await sendChatMessageMobile(token, thread.id, body);
+    const result = await sendChatMessageMobile(token, thread.id, body, attachments.files.map((file) => file.id));
     setSending(false);
 
     if (result.status === 403) {
@@ -125,6 +129,7 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
 
     const message = result.body as ChatMessage;
     setDraft('');
+    attachments.clear();
     setMessages((prev) => [...prev, message]);
   }
 
@@ -207,20 +212,28 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
             if (mine) {
               return (
                 <View style={[styles.bubble, styles.bubbleMine]}>
-                  <Text style={[styles.bubbleText, styles.bubbleTextMine]}>{item.body}</Text>
+                  {item.body ? <Text style={[styles.bubbleText, styles.bubbleTextMine]}>{item.body}</Text> : null}
+                  <FileList files={item.files} inverse />
                 </View>
               );
             }
             return (
-              <Pressable
-                style={[styles.bubble, styles.bubbleOther]}
-                onPress={() => offerReport(item)}
-                accessibilityRole="button"
-                accessibilityLabel={item.body}
-                accessibilityHint={t('cases.report.hint')}
-              >
-                <Text style={styles.bubbleText}>{item.body}</Text>
-              </Pressable>
+              <View style={[styles.bubble, styles.bubbleOther]}>
+                <FileList files={item.files} />
+                <Pressable
+                  onPress={() => offerReport(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.body || t('cases.report.title')}
+                  accessibilityHint={t('cases.report.hint')}
+                  hitSlop={{ top: spacing.sm, bottom: spacing.sm, left: spacing.md, right: spacing.md }}
+                >
+                  {item.body ? (
+                    <Text style={styles.bubbleText}>{item.body}</Text>
+                  ) : (
+                    <Text style={styles.reportFile}>{t('cases.report.title')}</Text>
+                  )}
+                </Pressable>
+              </View>
             );
           }}
         />
@@ -230,8 +243,30 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
         <Text style={styles.away}>{awayText(meta.teacher_away_until)}</Text>
       ) : null}
 
+      {attachments.files.length > 0 || attachments.error ? (
+        <View style={styles.attachments}>
+          <FileList files={attachments.files} onRemove={attachments.remove} />
+          {attachments.error ? <Text style={styles.attachError}>{t(attachments.error)}</Text> : null}
+        </View>
+      ) : null}
+
       <GlassSurface material="chrome" borderRadius={0}>
         <View style={[styles.composer, { paddingBottom: insets.bottom + spacing.sm }]}>
+          <GlassPressable
+            haptic="light"
+            style={[styles.attach, (!meta.can_write || sending || attachments.full) && styles.sendDisabled]}
+            onPress={attachments.choose}
+            disabled={!meta.can_write || sending || attachments.adding || attachments.full}
+            accessibilityRole="button"
+            accessibilityLabel={t('files.add')}
+            accessibilityState={{ busy: attachments.adding }}
+          >
+            {attachments.adding ? (
+              <ActivityIndicator color={colors.primaryBrand} />
+            ) : (
+              <Text style={styles.attachLabel}>+</Text>
+            )}
+          </GlassPressable>
           <GlassSurface material="field" borderRadius={radius.lg} style={styles.inputShell}>
             <TextInput
               style={styles.input}
@@ -341,6 +376,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     marginBottom: spacing.sm,
+    gap: spacing.sm,
   },
   bubbleMine: {
     alignSelf: 'flex-end',
@@ -359,6 +395,33 @@ const styles = StyleSheet.create({
   },
   bubbleTextMine: {
     color: colors.primaryForeground,
+  },
+  reportFile: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+  },
+  attachments: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
+    gap: spacing.sm,
+  },
+  attachError: {
+    fontSize: typeScale.link,
+    fontFamily: fonts.regular,
+    color: colors.error,
+  },
+  attach: {
+    width: touch.min,
+    height: touch.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  attachLabel: {
+    fontSize: 28,
+    lineHeight: 32,
+    fontFamily: fonts.regular,
+    color: colors.primaryBrand,
   },
   away: {
     paddingHorizontal: spacing.md,

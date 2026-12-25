@@ -6,6 +6,7 @@ import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middlewa
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
+import { MAX_FILES } from '../files/file-store';
 import {
   childHomework,
   markHomework,
@@ -32,6 +33,8 @@ const homeworkBody = z.object({
   title: z.string().trim().min(1).max(120),
   details: z.string().trim().max(2000).default(''),
   due_on: day,
+  /** F47 — every file it should have from now on. */
+  file_ids: z.array(z.string()).max(MAX_FILES).optional(),
 });
 
 const markBody = z.object({ status: z.enum(['seen', 'done']) });
@@ -39,6 +42,7 @@ const markBody = z.object({ status: z.enum(['seen', 'done']) });
 const FAILURES = {
   VALIDATION_ERROR: [422, 'Invalid request'],
   BAD_DUE_DATE: [422, 'Choose a due date from today, within six months'],
+  BAD_FILES: [422, 'A file is missing or was already used'],
   NOT_ASSIGNED: [403, 'You do not teach this class and subject'],
   NOT_FOUND: [404, 'Not found'],
   NOT_SET: [422, 'Choose a child first'],

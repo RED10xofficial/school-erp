@@ -1,3 +1,4 @@
+import type { FileRef } from './files';
 import { apiFetch } from './http';
 import { parentInboxPath, type ParentInboxParams } from './inbox-query';
 import type { LinkedChildSummary } from './parent';
@@ -14,6 +15,7 @@ export type OfficeNotice = {
   pinned?: boolean;
   needs_ack?: boolean;
   receipt?: NoticeReceipt | null;
+  files?: FileRef[];
 };
 
 export type AnnouncementSummary = {
@@ -28,7 +30,7 @@ export type AnnouncementSummary = {
   /** F21 — Marks filter; older servers omit it (treated as general). */
   announcement_type?: 'general' | 'marks';
   from_office?: boolean;
-} & Pick<OfficeNotice, 'pinned' | 'needs_ack' | 'receipt'>;
+} & Pick<OfficeNotice, 'pinned' | 'needs_ack' | 'receipt' | 'files'>;
 
 export type TeacherAnnouncementPage = {
   class_id: string;
@@ -46,7 +48,7 @@ export type AdminAnnouncementInboxSummary = {
   author_display_name?: string;
   /** The last day it stays on top; null when it is not pinned today. */
   pinned_until?: string | null;
-} & Pick<OfficeNotice, 'needs_ack' | 'receipt'>;
+} & Pick<OfficeNotice, 'needs_ack' | 'receipt' | 'files'>;
 
 export type TeacherAnnouncementInboxPage = {
   data: AdminAnnouncementInboxSummary[];
@@ -88,7 +90,7 @@ export function saveTeacherReceiptMobile(token: string, id: string, acknowledge:
 
 export async function createTeacherAnnouncementMobile(
   token: string,
-  payload: { title: string; body: string },
+  payload: { title: string; body: string; file_ids: string[] },
 ) {
   return apiFetch(
     '/v1/teacher/announcements',

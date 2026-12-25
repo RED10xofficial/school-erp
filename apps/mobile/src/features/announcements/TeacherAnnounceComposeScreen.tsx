@@ -10,6 +10,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AttachmentsField } from '../../ui/files/AttachmentsField';
+import { useAttachments } from '../../ui/files/useAttachments';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassButton } from '../../ui/glass/GlassButton';
@@ -31,6 +33,7 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
   const insets = useSafeAreaInsets();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const attachments = useAttachments();
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSend() {
@@ -45,6 +48,7 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
     const result = await createTeacherAnnouncementMobile(token, {
       title: title.trim(),
       body: body.trim(),
+      file_ids: attachments.files.map((file) => file.id),
     });
     setSubmitting(false);
     if (result.status === 403) {
@@ -67,7 +71,7 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
     ]);
   }
 
-  const canSend = title.trim().length > 0 && body.trim().length > 0 && !submitting;
+  const canSend = title.trim().length > 0 && body.trim().length > 0 && !submitting && !attachments.adding;
 
   return (
     <View style={styles.root}>
@@ -122,6 +126,8 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
               />
             </GlassSurface>
           </View>
+
+          <AttachmentsField attachments={attachments} />
 
           <GlassButton onPress={() => void handleSend()} loading={submitting} disabled={!canSend}>
             {t('teacher.announce.send')}

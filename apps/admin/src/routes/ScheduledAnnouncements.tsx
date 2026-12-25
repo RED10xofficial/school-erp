@@ -1,9 +1,11 @@
 import { Clock3 } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AttachmentsField } from '../components/AttachmentsField';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
+import { FileList } from '../components/FileList';
 import { FieldLabel } from '../components/FieldLabel';
 import { Input } from '../components/Input';
 import { PageSurface } from '../components/PageLayout';
@@ -49,6 +51,7 @@ export function ScheduledAnnouncements({ items, audienceOf, onEdit, onChanged }:
             <div className="flex min-w-0 flex-col gap-1">
               <p className="font-medium text-text">{row.title}</p>
               <p className="line-clamp-2 text-sm text-muted-foreground">{row.body}</p>
+              <FileList files={row.files} />
               <p className="flex flex-wrap items-center gap-2 text-sm text-text">
                 <Clock3 className="size-4 text-muted-foreground" aria-hidden />
                 {formatAnnouncementWhen(row.published_at, i18n.language)}
@@ -87,6 +90,8 @@ export function ScheduledEditPanel({
   const { t } = useTranslation();
   const [title, setTitle] = useState(row.title);
   const [body, setBody] = useState(row.body);
+  const [files, setFiles] = useState(row.files);
+  const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState<OptionsDraft>(() => {
     const [date, time] = schoolDateTime(new Date(row.published_at)).split('T');
     return { later: true, date: date!, time: time!, needsAck: row.needs_ack, pin: !!row.pinned_until, pinUntil: row.pinned_until ?? '' };
@@ -103,7 +108,7 @@ export function ScheduledEditPanel({
     setSaving(true);
     setError(null);
     const res = await announcementsApi
-      .updateScheduled(row.id, { title: title.trim(), body: body.trim(), ...read.options })
+      .updateScheduled(row.id, { title: title.trim(), body: body.trim(), file_ids: files.map((file) => file.id), ...read.options })
       .catch(() => null);
     setSaving(false);
     if (res?.ok) return onSaved(draft.later ? 'admin.announce.scheduled.saved' : 'admin.announce.scheduled.sentNow');
@@ -121,7 +126,7 @@ export function ScheduledEditPanel({
             <Button type="button" variant="secondary" onClick={onClose}>
               {t('roster.cancel')}
             </Button>
-            <Button type="submit" form="scheduled-form" disabled={saving}>
+            <Button type="submit" form="scheduled-form" disabled={saving || adding}>
               {t(draft.later ? 'roster.save' : 'admin.announce.publish')}
             </Button>
           </SidePanelFooter>
@@ -142,6 +147,7 @@ export function ScheduledEditPanel({
             required
           />
         </div>
+        <AttachmentsField value={files} onChange={setFiles} busy={adding} onBusy={setAdding} />
         <AnnounceOptionsFields value={draft} onChange={(next) => (setDraft(next), setError(null))} fixedGroup={row.audience === 'custom_group'} />
         {draft.later ? null : <p className="text-sm text-muted-foreground">{t('admin.announce.scheduled.sendsNow')}</p>}
       </form>

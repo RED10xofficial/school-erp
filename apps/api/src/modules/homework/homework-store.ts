@@ -1,5 +1,6 @@
 /** F33 — daily homework per class and subject, and what each family marked as seen or done (KV). */
 import { todayIst } from '../fees/fees-store';
+import { claimFiles, dropFiles, takeFiles, type FileRef } from '../files/file-store';
 import type { ErasedPart, OpBudget } from '../retention/expire';
 import { istDate, presentSince } from '../roster/placements';
 import {
@@ -17,7 +18,13 @@ import {
 export type HomeworkMark = 'seen' | 'done';
 export type HomeworkInput = { title: string; details: string; due_on: string };
 
-type Homework = HomeworkInput & { id: string; created_at: string; updated_at: string | null };
+type Homework = HomeworkInput & {
+  id: string;
+  created_at: string;
+  updated_at: string | null;
+  /** F47 */
+  files?: FileRef[];
+};
 /** Kept in the class list, so one read finds what is due without opening every homework. */
 type Entry = { id: string; subject_id: string; due_on: string };
 /** One record per child: a whole class answers on the same evening, and KV has no transactions. */
@@ -92,7 +99,7 @@ export async function teacherClasses(kv: KVNamespace, userId: string) {
 
 type Fail<Code extends string> = { ok: false; code: Code };
 
-async function ownAssignment(kv: KVNamespace, userId: string, assignmentId: string) {
+export async function ownAssignment(kv: KVNamespace, userId: string, assignmentId: string) {
   return (await ownAssignments(kv, userId)).find((a) => a.id === assignmentId) ?? null;
 }
 
@@ -112,11 +119,12 @@ export async function teacherHomework(kv: KVNamespace, userId: string, assignmen
   return {
     ok: true as const,
     students: students.length,
-    data: items.map(({ id, title, details, due_on }) => ({
+    data: items.map(({ id, title, details, due_on, files }) => ({
       id,
       title,
       details,
       due_on,
+      files: files ?? [],
       // Done counts as seen too.
       seen: marks.filter((m) => m[id]).length,
       done: marks.filter((m) => m[id] === 'done').length,
@@ -124,14 +132,24 @@ export async function teacherHomework(kv: KVNamespace, userId: string, assignmen
   };
 }
 
-type SaveFailure = Fail<'NOT_ASSIGNED' | 'NOT_FOUND' | 'BAD_DUE_DATE'>;
+/** F47 — the files of homework in a class and subject this teacher has now. */
+export async function teacherHomeworkFiles(kv: KVNamespace, userId: string, id: string): Promise<FileRef[]> {
+  for (const { division_id, subject_id } of await ownAssignments(kv, userId)) {
+    if ((await classList(kv, division_id)).some((e) => e.id === id && e.subject_id === subject_id)) {
+      return (await getJson<Homework>(kv, itemKey(id)))?.files ?? [];
+    }
+  }
+  return [];
+}
+
+type SaveFailure = Fail<'NOT_ASSIGNED' | 'NOT_FOUND' | 'BAD_DUE_DATE' | 'BAD_FILES'>;
 
 /** Creates homework, or changes it when `id` is given. */
 export async function saveHomework(
   kv: KVNamespace,
   userId: string,
   assignmentId: string,
-  input: HomeworkInput,
+  { file_ids, ...input }: HomeworkInput & { file_ids?: string[] },
   id?: string,
 ): Promise<{ ok: true; id: string } | SaveFailure> {
   const assignment = await ownAssignment(kv, userId, assignmentId);
@@ -147,12 +165,17 @@ export async function saveHomework(
   if (input.due_on !== current?.due_on && (input.due_on < today || input.due_on > addDays(today, MAX_DAYS_AHEAD))) {
     return { ok: false, code: 'BAD_DUE_DATE' };
   }
+  // An older app does not send files; changing the text there must not remove them.
+  const before = current?.files ?? [];
+  const files = file_ids ? await takeFiles(kv, userId, file_ids, before) : before;
+  if (!files) return { ok: false, code: 'BAD_FILES' };
   const now = new Date().toISOString();
   const item: Homework = {
     id: current?.id ?? `hw_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`,
     ...input,
     created_at: current?.created_at ?? now,
     updated_at: current ? now : null,
+    files,
   };
   await kv.put(itemKey(item.id), JSON.stringify(item));
   if (item.due_on !== entry?.due_on) {
@@ -160,6 +183,7 @@ export async function saveHomework(
     next.push({ id: item.id, subject_id, due_on: item.due_on });
     await kv.put(listKey(division_id), JSON.stringify(next));
   }
+  await claimFiles(kv, files, { kind: 'homework', id: item.id }, before);
   return { ok: true, id: item.id };
 }
 
@@ -175,8 +199,10 @@ export async function removeHomework(
   if (!entries.some((e) => e.id === id && e.subject_id === assignment.subject_id)) {
     return { ok: false, code: 'NOT_FOUND' };
   }
+  const item = await getJson<Homework>(kv, itemKey(id));
   await kv.put(listKey(assignment.division_id), JSON.stringify(entries.filter((e) => e.id !== id)));
   await kv.delete(itemKey(id));
+  await dropFiles(kv, item?.files);
   return { ok: true };
 }
 
@@ -197,11 +223,12 @@ export async function childHomework(kv: KVNamespace, userId: string, studentId: 
   const subjects = await subjectNames(kv, items.map((i) => i.subject_id));
   return {
     ok: true as const,
-    data: items.map(({ id, title, details, due_on, subject_id }) => ({
+    data: items.map(({ id, title, details, due_on, subject_id, files }) => ({
       id,
       title,
       details,
       due_on,
+      files: files ?? [],
       subject_name: subjects.get(subject_id) ?? '',
       status: marks[id] ?? null,
     })),
@@ -229,7 +256,7 @@ export async function markHomework(
 
 // --- Retention (F29) and erasure (F31) ---
 
-/** Deletes homework due before the cutoff. The class lists hold the dates, so no homework is opened. */
+/** Deletes homework due before the cutoff, with its files. */
 export async function purgeHomework(kv: KVNamespace, cutoff: string, budget: OpBudget): Promise<ErasedPart> {
   const before = cutoff.slice(0, 10);
   let deleted = 0;
@@ -242,8 +269,10 @@ export async function purgeHomework(kv: KVNamespace, cutoff: string, budget: OpB
       const expired = ((await getJson<Entry[]>(kv, name)) ?? []).filter((e) => e.due_on < before);
       const gone = new Set<string>();
       for (const { id } of expired) {
-        if (!budget.take(1)) break;
+        if (!budget.take(3)) break;
+        const item = await getJson<Homework>(kv, itemKey(id));
         await kv.delete(itemKey(id));
+        await dropFiles(kv, item?.files);
         gone.add(id);
       }
       if (gone.size > 0) {

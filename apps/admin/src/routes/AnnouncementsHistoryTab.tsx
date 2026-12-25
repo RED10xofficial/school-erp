@@ -2,6 +2,7 @@ import { Eye, MessageSquareReply, Pin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { FileList } from '../components/FileList';
 import {
   DataTable,
   TableEmptyRow,
@@ -93,6 +94,7 @@ export function AnnouncementsHistoryTab({
                   <div className="flex flex-col gap-1">
                     <span className="font-medium text-text">{row.title}</span>
                     <p className="line-clamp-2 text-sm text-muted-foreground">{row.body}</p>
+                    <FileList files={row.files} />
                     <div className="flex flex-wrap gap-2 empty:hidden">
                       {row.pinned_until ? <Badge>{t('admin.announce.badge.pinned')}</Badge> : null}
                       {row.needs_ack ? <Badge tone="muted">{t('admin.announce.badge.needsAck')}</Badge> : null}

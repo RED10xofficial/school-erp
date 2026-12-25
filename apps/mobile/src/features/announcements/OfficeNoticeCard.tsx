@@ -6,6 +6,7 @@ import type { NoticeReceipt, OfficeNotice } from '../../api/announcements';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
+import { FileList } from '../../ui/files/FileList';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
@@ -67,6 +68,9 @@ export function OfficeNoticeCard({ notice, meta, onSave }: OfficeNoticeCardProps
       <Text style={styles.body} numberOfLines={expanded ? undefined : 2}>
         {notice.body}
       </Text>
+      {!expanded && notice.files?.length ? (
+        <Text style={styles.hint}>{t('files.count', { count: notice.files.length })}</Text>
+      ) : null}
       {receipt ? <Text style={styles.link}>{t(open ? 'announce.close' : 'announce.open')}</Text> : null}
     </>
   );
@@ -85,6 +89,7 @@ export function OfficeNoticeCard({ notice, meta, onSave }: OfficeNoticeCardProps
       ) : (
         <View style={styles.text}>{text}</View>
       )}
+      {expanded ? <FileList files={notice.files} /> : null}
       {open && waiting ? (
         <View style={styles.confirm}>
           <Text style={styles.hint}>{t('announce.confirmHint')}</Text>

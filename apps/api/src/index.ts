@@ -123,6 +123,8 @@ import { registerStaffLeaveRoutes } from './modules/staff-leave/routes';
 import { registerCertificateRoutes } from './modules/certificates/routes';
 import { registerSchoolYearRoutes } from './modules/school-year/routes';
 import { registerPickupRoutes } from './modules/pickup/routes';
+import { sweepFiles } from './modules/files/file-store';
+import { registerFileRoutes } from './modules/files/routes';
 import { registerHomeworkRoutes } from './modules/homework/routes';
 import { registerPushRoutes } from './modules/push/routes';
 import { sendWaitingAlerts } from './modules/push/notify';
@@ -131,6 +133,7 @@ import { registerEmergencyRoutes } from './modules/emergency/routes';
 import { continueEmergencies } from './modules/emergency/emergency-send';
 import { runDueErasures } from './modules/data-requests/erasure';
 import { registerDataRequestRoutes } from './modules/data-requests/routes';
+import { OpBudget } from './modules/retention/expire';
 import { runRetentionCleanup } from './modules/retention/cleanup';
 import { registerRetentionRoutes } from './modules/retention/routes';
 import { registerCopilotRoutes } from './modules/ai/copilot-routes';
@@ -437,6 +440,7 @@ registerPushRoutes(app);
 registerEmergencyRoutes(app);
 registerSafetyRoutes(app);
 registerHomeworkRoutes(app);
+registerFileRoutes(app);
 registerTimetableRoutes(app);
 registerMeetingRoutes(app);
 registerPickupRoutes(app);
@@ -450,6 +454,8 @@ registerDefinedExamRoutes(app);
 
 /** Must be the same as in wrangler.jsonc. */
 const EVERY_MINUTE = '* * * * *';
+/** Beside the 800 of the other nightly work, below the KV limit of about 1,000 for one run. */
+const FILE_OPS = 150;
 
 /**
  * Cron triggers (wrangler.jsonc). Every minute: alerts still to be sent (F45). At night: F31 planned
@@ -462,7 +468,10 @@ async function scheduled(event: ScheduledController, env: Env): Promise<void> {
     return;
   }
   const now = new Date();
-  await runRetentionCleanup(env, now, await runDueErasures(env, now));
+  const left = await runDueErasures(env, now);
+  await runRetentionCleanup(env, now, left);
+  // Last, with operations of its own: files of what was deleted just now go in the same run.
+  await sweepFiles(env, now, new OpBudget(FILE_OPS));
 }
 
 export default Object.assign(app, { scheduled });
