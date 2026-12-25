@@ -643,14 +643,14 @@ features:
   - id: F45
     name: Emergency broadcast and quiet hours
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — the office sends an urgent message (ready-made texts in English and Malayalam, or its own) to the whole school, some classes or one bus route; all teachers are always told. It ignores quiet hours and switched-off alerts, and stays as a red banner on top of the app until the person confirms it. An update or a green 'all clear' replaces it and asks again. A sudden holiday can be added to the calendar in the same step."
       - "The office sees who has not confirmed, with the guardian's phone number. It leaves the app 48 hours after the last update; records are kept for 180 days."
@@ -661,6 +661,7 @@ features:
       - "API tests (13) and one mobile test file. Tried in the browser (office, both languages) and the iOS simulator (parent and teacher, English)."
       - "Limits: alerts reach real phones only once a push service is connected (F32); until then the banner appears when the app is open, within a minute. No SMS, and no special sound on a phone set to silent."
       - "Not built: phone alerts for announcements, homework and marks. Not tried on a real phone, on Android, on Cloudflare or with a large school's data."
+      - "demo approved 2026-12-25; feature commit 2819e32"
 
   - id: F44
     name: Live bus tracking
