@@ -8,7 +8,8 @@ import { getCalendarEvent, schoolHolidays } from './calendar-store';
 import { eraseStudentReplies } from './event-replies';
 
 function createMemoryKv() {
-  const store = new Map<string, string>();
+  // F45 — alerts must not wait because the tests run at night or on a Sunday.
+  const store = new Map<string, string>([['push:quiet-hours', JSON.stringify({ enabled: false })]]);
   const metadata = new Map<string, unknown>();
   return {
     store,

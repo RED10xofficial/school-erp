@@ -1,4 +1,5 @@
 import { revokeAllSessionsForUser } from '../auth/session-store';
+import { deleteForFamily } from '../emergency/emergency-store';
 import { deletePushUser } from '../push/device-store';
 import {
   createAuthUser,
@@ -280,6 +281,9 @@ export async function listStudentsInDivisionForYear(
 ): Promise<StudentRecord[]> {
   return (await listAllStudents(kv)).filter((s) => placementInYear(s, year)?.division_id === divisionId);
 }
+
+/** Ids only, for work that reads the children in parts. */
+export const allStudentIds = async (kv: KVNamespace) => (await getJson<string[]>(kv, P.listStudents)) ?? [];
 
 /** Every student record, including frozen and inactive ones. */
 export async function listAllStudents(kv: KVNamespace): Promise<StudentRecord[]> {
@@ -1031,6 +1035,7 @@ export async function guardianErasures(kv: KVNamespace, studentId: string): Prom
 export async function eraseGuardian(kv: KVNamespace, { contact, outcome }: GuardianErasure): Promise<void> {
   if (outcome === 'kept') return;
   await deletePushUser(kv, contact.user_id);
+  await deleteForFamily(kv, contact.user_id);
   if (outcome === 'staff') await removeUserRole(kv, contact.user_id, 'LinkedContact');
   else {
     await revokeAllSessionsForUser(kv, contact.user_id);

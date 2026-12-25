@@ -12,6 +12,7 @@ import { ParentHomeSkeleton } from '../../ui/ParentScreenSkeletons';
 import { LowAttendanceNotice } from '../attendance/LowAttendanceNotice';
 import type { CalendarEvent } from '../../api/calendar';
 import { EventNews } from '../calendar/EventNews';
+import { EmergencyNotice } from '../emergency/EmergencyNotice';
 import { SickRoomNotice } from '../health/SickRoomNotice';
 import { ClassChangesNotice } from '../staff-leave/ClassChangesNotice';
 import { AiRobotLauncher, ROBOT_SCROLL_ROOM } from '../ai/AiRobotLauncher';
@@ -91,6 +92,7 @@ export function ParentHomeScreen({
                 onPressMarks={onOpenMarks}
                 onPressAttendance={onOpenAttendance}
               />
+              <EmergencyNotice />
               <SickRoomNotice studentId={studentId} />
               <LowAttendanceNotice studentId={studentId} />
               <ClassChangesNotice studentId={studentId} todayOnly />

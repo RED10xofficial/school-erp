@@ -4,6 +4,8 @@ import type { Env } from '../../env';
 import { logAuthFailure, logFeatureError, logFeatureSuccess } from '../../middleware/logger';
 import type { AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
+import { afterResponse, chatTeacherUserId, notifyChat } from '../push/notify';
+import { teacherWaitsUntil } from '../push/quiet-hours';
 import {
   ensureChatThread,
   getAuthorizedChatThread,
@@ -216,6 +218,7 @@ export async function sendChatMessageRoute(c: Context<{ Bindings: Env; Variables
     duration_ms: Date.now() - start,
   });
 
+  await afterResponse(c, notifyChat(c.env, result.thread, result.message.sender_role));
   return c.json(toChatMessageResponse(result.message), 201);
 }
 
@@ -248,13 +251,16 @@ export async function getChatThreadRoute(c: Context<{ Bindings: Env; Variables: 
     duration_ms: Date.now() - start,
   });
 
-  return c.json(
-    toChatThreadResponse(result.thread, {
+  // F45 — so that a family writing at night does not expect an answer at once.
+  const teacher = c.get('activeMode') === 'LinkedContact' ? await chatTeacherUserId(c.env.KV, result.thread) : null;
+  return c.json({
+    ...toChatThreadResponse(result.thread, {
       can_write: result.can_write,
       subject_name: result.subject_name,
       student_display_name: result.student_display_name,
     }),
-  );
+    teacher_away_until: teacher && (await teacherWaitsUntil(c.env.KV, teacher)),
+  });
 }
 
 /** GET /v1/chat/threads/:threadId/messages — list messages (AC3 LinkedContact read). */

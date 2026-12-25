@@ -22,6 +22,7 @@ import {
   PanelLeftClose,
   School,
   ShieldCheck,
+  Siren,
   Sparkles,
   Table2,
   UserRoundCheck,
@@ -48,6 +49,7 @@ const NAV_GROUPS: Array<{ groupKey: string; items: NavItem[] }> = [
     groupKey: 'roster.nav.group.overview',
     items: [
       { to: '/', end: true, key: 'roster.nav.dashboard', icon: LayoutDashboard },
+      { to: '/admin/emergency', key: 'roster.nav.emergency', icon: Siren },
       { to: '/admin/copilot', key: 'roster.nav.copilot', icon: WandSparkles },
     ],
   },

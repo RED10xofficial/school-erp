@@ -309,7 +309,7 @@ export async function authorizeThreadWrite(
 }
 
 export type SendMessageResult =
-  | { ok: true; message: ChatMessageRecord }
+  | { ok: true; message: ChatMessageRecord; thread: ChatThreadRecord }
   | { ok: false; code: 'NOT_FOUND' | 'FORBIDDEN' | 'WRONG_MODE' | 'UNPROCESSABLE' };
 
 export async function sendChatMessage(
@@ -361,7 +361,7 @@ export async function sendChatMessage(
   thread.last_message_at = now;
   await putJson(kv, `${P.thread}${thread.id}`, thread);
 
-  return { ok: true, message };
+  return { ok: true, message, thread };
 }
 
 export function toChatMessageResponse(message: ChatMessageRecord) {

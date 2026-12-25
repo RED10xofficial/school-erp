@@ -1,13 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
-import { createContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { callAuthed } from '../../api/http';
 import { listChildrenMobile, setActiveChildMobile, type LinkedChildrenPage } from '../../api/parent';
-import { getPushSettingsMobile, registerPushDeviceMobile, type AlertKind, type PushSettings } from '../../api/push';
+import {
+  getPushSettingsMobile,
+  registerPushDeviceMobile,
+  type AlertKind,
+  type PushRole,
+  type PushSettings,
+} from '../../api/push';
 import { invalidateParentData, queryClient } from '../../api/query-client';
-import { parentKeys } from '../../api/query-keys';
+import { parentKeys, teacherKeys } from '../../api/query-keys';
 import {
   askPushPermission,
   getPushPermission,
@@ -17,13 +23,14 @@ import {
   wasPushAsked,
 } from '../../lib/push';
 import { useActiveChild } from '../../providers/ActiveChildProvider';
+import { refreshEmergencies } from '../emergency/useEmergencies';
 
 const PERMISSION_KEY = ['push-permission'];
 
-export function usePushSettings() {
+export function usePushSettings(role: PushRole = 'parent') {
   return useQuery({
-    queryKey: parentKeys.notifications(),
-    queryFn: () => callAuthed<PushSettings>(getPushSettingsMobile),
+    queryKey: role === 'teacher' ? teacherKeys.notifications() : parentKeys.notifications(),
+    queryFn: () => callAuthed<PushSettings>((token) => getPushSettingsMobile(token, role)),
   });
 }
 
@@ -36,10 +43,10 @@ export async function turnOnPush(channelName: string): Promise<void> {
   queryClient.setQueryData(PERMISSION_KEY, await askPushPermission(channelName));
 }
 
-/** Keeps this phone registered while the parent is signed in, and explains and asks once. */
-export function usePushRegistration() {
+/** Keeps this phone registered while the person is signed in, and explains and asks once. */
+export function usePushRegistration(role: PushRole = 'parent') {
   const { t, i18n } = useTranslation();
-  const available = usePushSettings().data?.available ?? false;
+  const available = usePushSettings(role).data?.available ?? false;
   const permission = usePushPermission();
   const language = i18n.language === 'ml' ? 'ml' : 'en';
 
@@ -47,16 +54,17 @@ export function usePushRegistration() {
     if (!available || permission !== 'granted') return;
     void getPushToken().then((token) =>
       // A failure is not shown: the app registers again the next time it opens.
-      token ? callAuthed((auth) => registerPushDeviceMobile(auth, { token, language })).catch(() => {}) : null,
+      token ? callAuthed((auth) => registerPushDeviceMobile(auth, { token, language }, role)).catch(() => {}) : null,
     );
-  }, [available, permission, language]);
+  }, [available, permission, language, role]);
 
   useEffect(() => {
     if (!available || permission !== 'ask') return;
     void wasPushAsked().then((asked) => {
       if (asked) return;
       void markPushAsked();
-      Alert.alert(t('parent.notifications.ask.title'), t('parent.notifications.ask.body'), [
+      const body = role === 'teacher' ? t('teacher.notifications.ask.body') : t('parent.notifications.ask.body');
+      Alert.alert(t('parent.notifications.ask.title'), body, [
         { text: t('parent.notifications.ask.later'), style: 'cancel' },
         {
           text: t('parent.notifications.ask.allow'),
@@ -69,10 +77,20 @@ export function usePushRegistration() {
   }, [available, permission]);
 }
 
-type AlertScreen = AlertKind | 'certificates';
-const SCREENS: AlertScreen[] = ['attendance', 'bus', 'requests', 'health', 'events', 'certificates'];
+type AlertScreen = AlertKind | 'certificates' | 'emergency' | 'home';
+const SCREENS: AlertScreen[] = [
+  'attendance',
+  'bus',
+  'requests',
+  'health',
+  'events',
+  'certificates',
+  'chat',
+  'emergency',
+  'home',
+];
 /** These pages show every child of the parent, also one who cannot be selected. */
-const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates'];
+const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates', 'emergency', 'home'];
 
 type TappedAlert = { screen: AlertScreen | null; clear: () => void };
 
@@ -92,6 +110,8 @@ export function usePushTaps(): TappedAlert {
     const target = SCREENS.find((s) => s === alert.screen);
     if (!target) return;
     const studentId = alert.student_id;
+    // Meant for a teacher who is using the app as a parent now.
+    if (target === 'chat' && studentId === undefined) return;
     if (!WITHOUT_CHILD.includes(target) && typeof studentId === 'string' && studentId !== childId) {
       const page = await callAuthed<LinkedChildrenPage>(listChildrenMobile);
       const child = page.items.find((item) => item.student_id === studentId);
@@ -114,8 +134,34 @@ export function usePushTaps(): TappedAlert {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, active.status]);
 
+  usePushEvents(setData);
+
+  return useMemo(() => ({ screen, clear: () => setScreen(null) }), [screen]);
+}
+
+/** F45 — a teacher's alerts: only a chat message has a page of its own. */
+export function useTeacherPushTaps(openChat: () => void) {
+  usePushEvents((data) => {
+    // One about a child is for this person as a parent.
+    if (data?.screen !== 'chat' || data.student_id !== undefined) return;
+    // Next tick: a move made while the screens are first mounting is lost.
+    setTimeout(openChat, 0);
+  });
+}
+
+function usePushEvents(onTapped: (data: Record<string, unknown> | null) => void) {
+  const latest = useRef(onTapped);
+  useEffect(() => {
+    latest.current = onTapped;
+  });
+
   useEffect(() => {
     if (!notifications) return;
+    const refresh = () => {
+      void refreshEmergencies();
+      void invalidateParentData();
+      void queryClient.invalidateQueries({ queryKey: teacherKeys.chatThreads() });
+    };
     const api = notifications;
     api.setNotificationHandler({
       handleNotification: async () => ({
@@ -130,16 +176,15 @@ export function usePushTaps(): TappedAlert {
       if (!response || response.notification.request.identifier === handledId) return;
       handledId = response.notification.request.identifier;
       api.clearLastNotificationResponse();
-      setData(response.notification.request.content.data ?? null);
+      refresh();
+      latest.current(response.notification.request.content.data ?? null);
     };
     onTap(api.getLastNotificationResponse()); // The tap that opened the app.
-    const onTapped = api.addNotificationResponseReceivedListener(onTap);
-    const onReceived = api.addNotificationReceivedListener(() => void invalidateParentData());
+    const tapped = api.addNotificationResponseReceivedListener(onTap);
+    const onReceived = api.addNotificationReceivedListener(refresh);
     return () => {
-      onTapped.remove();
+      tapped.remove();
       onReceived.remove();
     };
   }, []);
-
-  return useMemo(() => ({ screen, clear: () => setScreen(null) }), [screen]);
 }

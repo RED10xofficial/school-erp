@@ -7,7 +7,8 @@ import { OpBudget } from '../retention/expire';
 import { eraseStudentCertificates, feeYears } from './certificate-store';
 
 function createMemoryKv() {
-  const store = new Map<string, string>();
+  // F45 — alerts must not wait because the tests run at night or on a Sunday.
+  const store = new Map<string, string>([['push:quiet-hours', JSON.stringify({ enabled: false })]]);
   return {
     store,
     async get(key: string) {

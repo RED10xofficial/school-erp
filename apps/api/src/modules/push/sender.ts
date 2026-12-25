@@ -1,7 +1,7 @@
 import type { Env } from '../../env';
 
 /** The page of the app a tapped alert opens. */
-export type AlertScreen = 'attendance' | 'bus' | 'requests' | 'health' | 'events' | 'certificates';
+export type AlertScreen = 'attendance' | 'bus' | 'requests' | 'health' | 'events' | 'certificates' | 'chat' | 'emergency' | 'home';
 
 /**
  * F32 — push sender seam.
@@ -19,7 +19,9 @@ export type PushMessage = {
   title: string;
   body: string;
   /** Read by the app when the alert is tapped. Ids only, never names. */
-  data: { screen: AlertScreen; student_id: string };
+  data: { screen: AlertScreen; student_id?: string };
+  /** F45 — ask the phone to show it at once, also when it is saving power. */
+  urgent?: true;
 };
 
 export type PushSender = { name: 'stand-in'; send(messages: PushMessage[]): Promise<void> };

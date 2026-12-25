@@ -1,6 +1,7 @@
-/** F32 — the phones a parent gets alerts on, and which alerts they want. */
+/** F32 — the phones a parent or teacher (F45) gets alerts on, and which alerts they want. */
+import { deleteWaiting } from './waiting';
 
-export const ALERT_KINDS = ['attendance', 'bus', 'requests', 'health', 'events'] as const;
+export const ALERT_KINDS = ['attendance', 'bus', 'requests', 'health', 'events', 'chat'] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export type AlertPreferences = Record<AlertKind, boolean>;
 export type PushLanguage = 'en' | 'ml';
@@ -12,8 +13,17 @@ export type PushDevice = {
   session_id: string;
 };
 
-/** `bus_stops`: how many stops ahead the bus is when the parent is told (F44). */
-type PushUser = { devices: PushDevice[]; preferences: AlertPreferences; bus_stops: 2 | 3 };
+/** HH:MM */
+export type Hours = { from: string; to: string };
+
+type PushUser = {
+  devices: PushDevice[];
+  preferences: AlertPreferences;
+  /** How many stops ahead the bus is when the parent is told (F44). */
+  bus_stops: 2 | 3;
+  /** A teacher's hours for chat alerts (F45). Null = only the school's quiet hours count. */
+  office_hours: Hours | null;
+};
 
 const MAX_DEVICES = 5;
 /** Same as a login. The app registers again each time it opens. */
@@ -27,8 +37,9 @@ export async function getPushUser(kv: KVNamespace, userId: string): Promise<Push
   const saved = raw ? (JSON.parse(raw) as Partial<PushUser>) : null;
   return {
     devices: saved?.devices ?? [],
-    preferences: { attendance: true, bus: true, requests: true, health: true, events: true, ...saved?.preferences },
+    preferences: { attendance: true, bus: true, requests: true, health: true, events: true, chat: true, ...saved?.preferences },
     bus_stops: saved?.bus_stops ?? 3,
+    office_hours: saved?.office_hours ?? null,
   };
 }
 
@@ -63,9 +74,14 @@ export async function saveBusStops(kv: KVNamespace, userId: string, stops: 2 | 3
   await putPushUser(kv, userId, { ...(await getPushUser(kv, userId)), bus_stops: stops });
 }
 
+export async function saveOfficeHours(kv: KVNamespace, userId: string, hours: Hours | null): Promise<void> {
+  await putPushUser(kv, userId, { ...(await getPushUser(kv, userId)), office_hours: hours });
+}
+
 /** F31 — part of erasing a guardian. */
 export async function deletePushUser(kv: KVNamespace, userId: string): Promise<void> {
   const { devices } = await getPushUser(kv, userId);
   for (const { token } of devices) await kv.delete(tokenKey(token));
+  await deleteWaiting(kv, userId);
   await kv.delete(userKey(userId));
 }

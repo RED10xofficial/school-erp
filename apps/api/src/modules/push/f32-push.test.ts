@@ -6,7 +6,8 @@ import { todayIst } from '../fees/fees-store';
 import { OUTBOX_KEY, type PushMessage } from './sender';
 
 function createMemoryKv() {
-  const store = new Map<string, string>();
+  // F45 — alerts must not wait because the tests run at night or on a Sunday.
+  const store = new Map<string, string>([['push:quiet-hours', JSON.stringify({ enabled: false })]]);
   return {
     store,
     async get(key: string) {
@@ -259,12 +260,19 @@ describe('F32 phone notifications', () => {
   });
 
   it('respects each choice', async () => {
-    expect((await call(env, fx.parentA, 'GET', PUSH)).body).toEqual({
+    expect((await call(env, fx.parentA, 'GET', PUSH)).body).toMatchObject({
       available: true,
-      preferences: { attendance: true, bus: true, requests: true, health: true, events: true },
+      preferences: { attendance: true, bus: true, requests: true, health: true, events: true, chat: true },
     });
     const saved = await call(env, fx.parentA, 'PUT', `${PUSH}/preferences`, { attendance: false });
-    expect(saved.body.preferences).toEqual({ attendance: false, bus: true, requests: true, health: true, events: true });
+    expect(saved.body.preferences).toEqual({
+      attendance: false,
+      bus: true,
+      requests: true,
+      health: true,
+      events: true,
+      chat: true,
+    });
     await mark('absent');
     expect(to(take())).toEqual(['StandInToken[b]']);
     expect((await call(env, fx.parentA, 'PUT', `${PUSH}/preferences`, { fees: true })).status).toBe(422);

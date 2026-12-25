@@ -1,4 +1,4 @@
-import { getLinkedContact, linksForStudent, listClassesWithDivisions, type StudentRecord } from '../roster/roster-store';
+import { getLinkedContact, linksForStudent, listClassesWithDivisions, type LinkedContactRecord, type StudentRecord } from '../roster/roster-store';
 import { getAdminAnnouncement, recipientsOf } from './admin-announce-store';
 import { schoolNow } from '../fees/fees-store';
 import { isTracked, listReceipts, type Receipt } from './receipt-store';
@@ -23,6 +23,16 @@ const earliest = (receipts: { name: string; receipt: Receipt }[], field: 'read_a
     .flatMap(({ name, receipt }) => (receipt[field] ? [{ name, at: receipt[field] }] : []))
     .sort((a, b) => a.at.localeCompare(b.at))[0];
 
+/** The guardians on record who can open the app for this child now, the main one first. */
+export async function guardiansWithAccess(kv: KVNamespace, student: StudentRecord): Promise<LinkedContactRecord[]> {
+  const links = (await linksForStudent(kv, student.id)).filter(
+    (link) => !student.frozen && link.status !== 'revoked' && link.status !== 'frozen' && !link.is_restricted,
+  );
+  links.sort((a, b) => Number(b.is_primary_guardian) - Number(a.is_primary_guardian));
+  const contacts = await Promise.all(links.map((link) => getLinkedContact(kv, link.linked_contact_id)));
+  return contacts.filter((c): c is LinkedContactRecord => c?.status === 'active');
+}
+
 /** One guardian opening or confirming it is enough for the child's family. */
 async function familyRow(
   kv: KVNamespace,
@@ -30,26 +40,18 @@ async function familyRow(
   classLabel: string,
   receipts: Map<string, Receipt>,
 ): Promise<ReaderRow> {
-  const links = (await linksForStudent(kv, student.id)).filter((link) => link.status !== 'revoked');
-  const guardians = await Promise.all(
-    links.map(async (link) => ({ link, contact: await getLinkedContact(kv, link.linked_contact_id) })),
-  );
-  const canRead = guardians.filter(
-    ({ link, contact }) =>
-      !student.frozen && link.status !== 'frozen' && !link.is_restricted && contact?.status === 'active',
-  );
-  const seen = canRead.flatMap(({ contact }) => {
-    const receipt = receipts.get(contact!.user_id);
-    return receipt ? [{ name: contact!.display_name, receipt }] : [];
+  const canRead = await guardiansWithAccess(kv, student);
+  const seen = canRead.flatMap((contact) => {
+    const receipt = receipts.get(contact.user_id);
+    return receipt ? [{ name: contact.display_name, receipt }] : [];
   });
   const read = earliest(seen, 'read_at');
   const confirmed = earliest(seen, 'acknowledged_at');
-  const main = canRead.find(({ link }) => link.is_primary_guardian) ?? canRead[0];
   return {
     id: student.id,
     name: student.name,
     class_label: classLabel,
-    guardian: main?.contact?.display_name ?? null,
+    guardian: canRead[0]?.display_name ?? null,
     unreachable: canRead.length === 0,
     read_at: read?.at ?? null,
     read_by: read?.name ?? null,

@@ -9,6 +9,8 @@ export type ChatThread = {
   can_write: boolean;
   last_message_at: string | null;
   created_at: string;
+  /** F45 — for a parent: when the teacher is told about a message written now. Null = at once. */
+  teacher_away_until?: string | null;
 };
 
 export type ChatMessage = {

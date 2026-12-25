@@ -14,6 +14,7 @@ type TeacherMoreScreenProps = {
   onOpenMarks: () => void;
   onOpenLeave: () => void;
   onOpenCalendar: () => void;
+  onOpenNotifications: () => void;
   onLogout: () => void;
 };
 
@@ -22,6 +23,7 @@ export function TeacherMoreScreen({
   onOpenMarks,
   onOpenLeave,
   onOpenCalendar,
+  onOpenNotifications,
   onLogout,
 }: TeacherMoreScreenProps) {
   const { t } = useTranslation();
@@ -87,6 +89,18 @@ export function TeacherMoreScreen({
             style={styles.rowHit}
           >
             <Text style={[styles.rowLabel, { color: colors.text }]}>{t('teacher.leave.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </GlassPressable>
+        </GlassCard>
+
+        <GlassCard style={styles.row}>
+          <GlassPressable
+            haptic="light"
+            onPress={onOpenNotifications}
+            accessibilityRole="button"
+            style={styles.rowHit}
+          >
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('teacher.notifications.title')}</Text>
             <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
           </GlassPressable>
         </GlassCard>

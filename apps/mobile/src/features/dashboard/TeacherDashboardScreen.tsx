@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmergencyNotice } from '../emergency/EmergencyNotice';
 import { CoverNotice } from '../staff-leave/CoverNotice';
 import { TeacherDashboardHero } from './TeacherDashboardHero';
 import { TeacherDashboardSections } from './TeacherDashboardSections';
@@ -97,6 +98,7 @@ export function TeacherDashboardScreen({
       }
     >
       <TeacherDashboardHero roleLabel={roleLabel} />
+      <EmergencyNotice />
       <CoverNotice />
 
       <TeacherDashboardSections

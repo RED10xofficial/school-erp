@@ -25,7 +25,7 @@ describe('F42 — Certificates (mobile)', () => {
 
   it('a tapped alert opens the list without selecting the child, who may have left', () => {
     const taps = read('../notifications/usePush.ts');
-    expect(taps).toContain("const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates']");
+    expect(taps).toContain("const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates'");
     expect(taps).toContain('!WITHOUT_CHILD.includes(target)');
   });
 

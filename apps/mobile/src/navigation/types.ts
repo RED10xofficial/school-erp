@@ -94,6 +94,7 @@ export type TeacherStackParamList = {
   CoverAttendance: { divisionId: string; date: string };
   EventReplies: { eventId: string; title: string };
   OwnLeaveForm: { today: string; maxDays: number };
+  Notifications: undefined;
   ChatThread: { thread: ChatThread };
 };
 

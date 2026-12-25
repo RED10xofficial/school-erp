@@ -1,6 +1,7 @@
 import { DarkTheme, DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { useMemo } from 'react';
 
+import { EmergencyBanner } from '../features/emergency/EmergencyBanner';
 import { useSession } from '../providers/SessionProvider';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { GlassBackground } from '../ui/glass/GlassBackground';
@@ -40,5 +41,10 @@ function SessionSwitch() {
   if (session.status === 'loading') return <GlassBackground />;
   if (session.status === 'signedOut') return <AuthNavigator />;
   if (session.requiresModeSelection) return <ModeSelectGate availableModes={session.availableModes} />;
-  return session.user.active_mode === 'LinkedContact' ? <ParentNavigator /> : <TeacherNavigator />;
+  return (
+    <>
+      {session.user.active_mode === 'LinkedContact' ? <ParentNavigator /> : <TeacherNavigator />}
+      <EmergencyBanner />
+    </>
+  );
 }

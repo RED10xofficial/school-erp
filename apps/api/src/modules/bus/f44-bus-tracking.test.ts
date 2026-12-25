@@ -4,7 +4,8 @@ import type { Env } from '../../env';
 import { OUTBOX_KEY, type PushMessage } from '../push/sender';
 
 function createMemoryKv() {
-  const store = new Map<string, string>();
+  // F45 — alerts must not wait because the tests run at night or on a Sunday.
+  const store = new Map<string, string>([['push:quiet-hours', JSON.stringify({ enabled: false })]]);
   return {
     store,
     async get(key: string) {

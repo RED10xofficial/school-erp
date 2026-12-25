@@ -115,6 +115,7 @@ function SettingsRoute({ navigation }: TeacherTabScreenProps<'Settings'>) {
       onOpenMarks={() => navigation.navigate('Marks')}
       onOpenLeave={() => navigation.navigate('Leave')}
       onOpenCalendar={() => navigation.navigate('Calendar')}
+      onOpenNotifications={() => navigation.navigate('Notifications')}
       onLogout={signOut}
     />
   );

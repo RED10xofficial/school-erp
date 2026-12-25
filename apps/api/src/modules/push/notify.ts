@@ -9,10 +9,13 @@ import { logJson } from '../../middleware/logger';
 import { getSession } from '../auth/session-store';
 import { listActiveEnrolments, type BusRoute } from '../bus/bus-store';
 import type { TripAlert } from '../bus/trip-store';
-import { todayIst } from '../fees/fees-store';
-import { getLinkedContact, getStudent, linksForStudent } from '../roster/roster-store';
-import { getPushUser, type AlertKind, type PushLanguage } from './device-store';
+import { nowIst, todayIst } from '../fees/fees-store';
+import { getLinkedContact, getStudent, getTeacher, linksForStudent } from '../roster/roster-store';
+import { findActiveAssignmentForStudentSubject, type ChatThreadRecord } from '../chat/chat-store';
+import { getPushUser, type AlertKind, type PushDevice, type PushLanguage } from './device-store';
+import { teacherWaitsUntil, waitsUntil } from './quiet-hours';
 import { pushSender, type AlertScreen, type PushMessage } from './sender';
+import { dueUserIds, holdAlert, takeWaiting } from './waiting';
 
 const TEXTS = {
   absent: {
@@ -78,6 +81,7 @@ const TEXTS = {
   },
   bus_place_changed: {
     kind: 'bus',
+    waits: true,
     en: ['School bus', "Your child's bus stop, or its time or place, has changed. Open the app for details."],
     ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് സ്റ്റോപ്പിലോ അതിന്റെ സമയത്തിലോ സ്ഥലത്തിലോ മാറ്റമുണ്ട്. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
   },
@@ -98,26 +102,51 @@ const TEXTS = {
   },
   request_updated: {
     kind: 'requests',
+    waits: true,
     en: ['Data request', 'The school has updated your data request. Open the app to read it.'],
     ml: ['വിവരങ്ങളെക്കുറിച്ചുള്ള അപേക്ഷ', 'നിങ്ങളുടെ അപേക്ഷയിൽ സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
   certificate: {
     kind: 'requests',
+    waits: true,
     screen: 'certificates',
     en: ['School office', 'The school has news about a certificate. Open the app to read it.'],
     ml: ['സ്കൂൾ ഓഫീസ്', 'ഒരു സർട്ടിഫിക്കറ്റിനെക്കുറിച്ച് സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
   event_question: {
     kind: 'events',
+    waits: true,
     en: ['School calendar', 'The school has a question about an event. Open the app to answer.'],
     ml: ['സ്കൂൾ കലണ്ടർ', 'ഒരു പരിപാടിയെക്കുറിച്ച് സ്കൂളിന് ഒരു ചോദ്യമുണ്ട്. മറുപടി നൽകാൻ ആപ്പ് തുറക്കുക.'],
   },
   event_changed: {
     kind: 'events',
+    waits: true,
     en: ['School calendar', 'An event was moved or cancelled. Open the app for details.'],
     ml: ['സ്കൂൾ കലണ്ടർ', 'ഒരു പരിപാടി മാറ്റി അല്ലെങ്കിൽ റദ്ദാക്കി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
   },
-} satisfies Record<string, { kind: AlertKind; /** The page to open, when it is not named like the kind. */ screen?: AlertScreen } & Record<PushLanguage, [title: string, body: string]>>;
+  chat: {
+    kind: 'chat',
+    waits: true,
+    en: ['New message', 'You have a new message in ClassSync. Open the app to read it.'],
+    ml: ['പുതിയ സന്ദേശം', 'ClassSync-ൽ നിങ്ങൾക്ക് പുതിയ സന്ദേശമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
+} satisfies Record<
+  string,
+  {
+    kind: AlertKind;
+    /** The page to open, when it is not named like the kind. */
+    screen?: AlertScreen;
+    /** F45 — held back in quiet hours. The others are about today, so they never wait. */
+    waits?: true;
+  } & Record<PushLanguage, [title: string, body: string]>
+>;
+
+/** F45 — in place of several alerts that waited. */
+const SEVERAL: Record<PushLanguage, [title: string, body: string]> = {
+  en: ['News from the school', 'There is more than one new thing for you. Open the app to read it.'],
+  ml: ['സ്കൂളിൽ നിന്നുള്ള വിവരങ്ങൾ', 'നിങ്ങൾക്ക് ഒന്നിലധികം പുതിയ വിവരങ്ങളുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+};
 
 type Alert = keyof typeof TEXTS;
 
@@ -125,7 +154,7 @@ type Alert = keyof typeof TEXTS;
 const CHUNK = 20;
 
 /** Users who may be told about this child now: never a paused, restricted or removed guardian. */
-async function guardianUserIds(kv: KVNamespace, studentId: string, onlyContactId?: string): Promise<string[]> {
+export async function guardianUserIds(kv: KVNamespace, studentId: string, onlyContactId?: string): Promise<string[]> {
   const student = await getStudent(kv, studentId);
   if (!student || student.frozen || student.status !== 'active') return [];
   const links = (await linksForStudent(kv, studentId)).filter(
@@ -139,17 +168,34 @@ async function guardianUserIds(kv: KVNamespace, studentId: string, onlyContactId
   return contacts.flatMap((c) => (c?.status === 'active' ? [c.user_id] : []));
 }
 
-async function messagesFor(kv: KVNamespace, userId: string, studentId: string, alert: Alert, busStops?: number): Promise<PushMessage[]> {
-  const text = TEXTS[alert];
-  const { devices, preferences, bus_stops } = await getPushUser(kv, userId);
-  if (!preferences[text.kind] || (busStops && busStops !== bus_stops)) return [];
+/** The person's phones whose login is still open. */
+export async function livePhones(kv: KVNamespace, userId: string): Promise<PushDevice[]> {
+  const { devices } = await getPushUser(kv, userId);
   const live = await Promise.all(
     devices.map(async (d) => ((await getSession(kv, d.session_id))?.userId === userId ? d : null)),
   );
-  return live.flatMap((d) => {
-    if (!d) return [];
+  return live.flatMap((d) => d ?? []);
+}
+
+const screenOf = (alert: Alert): AlertScreen => {
+  const text = TEXTS[alert];
+  return 'screen' in text ? text.screen : text.kind;
+};
+
+async function messagesFor(
+  kv: KVNamespace,
+  userId: string,
+  studentId: string | null,
+  alert: Alert,
+  busStops?: number,
+): Promise<PushMessage[]> {
+  const text = TEXTS[alert];
+  const { preferences, bus_stops } = await getPushUser(kv, userId);
+  if (!preferences[text.kind] || (busStops && busStops !== bus_stops)) return [];
+  const data = { screen: screenOf(alert), ...(studentId ? { student_id: studentId } : {}) };
+  return (await livePhones(kv, userId)).map((d) => {
     const [title, body] = text[d.language];
-    return [{ to: d.token, title, body, data: { screen: 'screen' in text ? text.screen : text.kind, student_id: studentId } }];
+    return { to: d.token, title, body, data };
   });
 }
 
@@ -165,6 +211,7 @@ async function sendAlert(
 ): Promise<void> {
   const sender = pushSender(env);
   if (!sender) return;
+  const until = 'waits' in TEXTS[alert] ? await waitsUntil(env.KV) : null;
   const told = new Set<string>();
   let sent = 0;
   for (let i = 0; i < studentIds.length; i += CHUNK) {
@@ -182,11 +229,15 @@ async function sendAlert(
       told.add(userId);
       return true;
     });
+    if (until) {
+      await Promise.all(due.map((d) => holdAlert(env.KV, d.userId, { alert, student_id: d.studentId }, until)));
+      continue;
+    }
     const messages = (await Promise.all(due.map((d) => messagesFor(env.KV, d.userId, d.studentId, alert, busStops)))).flat();
     if (messages.length > 0) await sender.send(messages);
     sent += messages.length;
   }
-  logJson('INFO', 'push alert', { alert, sender: sender.name, children: studentIds.length, sent });
+  logJson('INFO', 'push alert', { alert, sender: sender.name, children: studentIds.length, sent, waits_until: until });
 }
 
 const ALERT_TTL_S = 60 * 60 * 24 * 2;
@@ -285,6 +336,58 @@ export async function notifyCertificate(
 /** F43. A family with several children gets one alert. */
 export const notifyEvent = (env: Env, alert: 'event_question' | 'event_changed', studentIds: string[]) =>
   sendAlert(env, alert, studentIds, { oncePerUser: true });
+
+/** F45 — a new chat message: to the family, or to the teacher who has the class now. */
+export async function notifyChat(env: Env, thread: ChatThreadRecord, from: 'SubjectTeacher' | 'LinkedContact'): Promise<void> {
+  if (from === 'SubjectTeacher') return sendAlert(env, 'chat', [thread.student_id]);
+  const sender = pushSender(env);
+  const userId = sender && (await chatTeacherUserId(env.KV, thread));
+  if (!userId) return;
+  const until = await teacherWaitsUntil(env.KV, userId);
+  if (until) return holdAlert(env.KV, userId, { alert: 'chat', student_id: null }, until);
+  const messages = await messagesFor(env.KV, userId, null, 'chat');
+  if (messages.length > 0) await sender.send(messages);
+}
+
+export async function chatTeacherUserId(kv: KVNamespace, thread: ChatThreadRecord): Promise<string | null> {
+  const student = await getStudent(kv, thread.student_id);
+  const assignment = student && (await findActiveAssignmentForStudentSubject(kv, student, thread.subject_id));
+  const teacher = assignment && (await getTeacher(kv, assignment.teacher_id));
+  return teacher?.status === 'active' ? teacher.user_id : null;
+}
+
+/** People and alerts served in one run, to stay below the KV limit. */
+const WAITING_PER_RUN = 50;
+const ALERTS_PER_RUN = 80;
+
+/** F45 — sends what waited in quiet hours, as one alert for each person. */
+export async function sendWaitingAlerts(env: Env): Promise<void> {
+  const sender = pushSender(env);
+  if (!sender) return;
+  const kv = env.KV;
+  let checked = 0;
+  for (const userId of await dueUserIds(kv, nowIst(), WAITING_PER_RUN)) {
+    if (checked >= ALERTS_PER_RUN) return;
+    const messages: PushMessage[] = [];
+    let alerts = 0;
+    for (const { alert, student_id } of await takeWaiting(kv, userId)) {
+      checked += 1;
+      if (!(alert in TEXTS)) continue;
+      // The family's access or the choice of alerts may have changed since.
+      if (student_id && !(await guardianUserIds(kv, student_id)).includes(userId)) continue;
+      const found = await messagesFor(kv, userId, student_id, alert as Alert);
+      if (found.length > 0) alerts += 1;
+      messages.push(...found);
+    }
+    if (alerts === 1) await sender.send(messages);
+    if (alerts > 1) {
+      const phones = await livePhones(kv, userId);
+      await sender.send(
+        phones.map((d) => ({ to: d.token, title: SEVERAL[d.language][0], body: SEVERAL[d.language][1], data: { screen: 'home' } })),
+      );
+    }
+  }
+}
 
 /** Sends after the reply has gone out. A failed alert never fails the office's or teacher's action. */
 export async function afterResponse(c: Context, work: Promise<void>): Promise<void> {

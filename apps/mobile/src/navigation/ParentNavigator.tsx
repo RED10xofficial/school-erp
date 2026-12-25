@@ -111,7 +111,15 @@ function ChildSelectRoute({ navigation }: ParentStackScreenProps<'ChildSelect'>)
   );
 }
 
-const TAB_OF_ALERT = { attendance: 'Attendance', bus: 'Bus', health: 'Health', events: 'Calendar' } as const;
+const TAB_OF_ALERT = {
+  attendance: 'Attendance',
+  bus: 'Bus',
+  health: 'Health',
+  events: 'Calendar',
+  chat: 'Chat',
+  emergency: 'Home',
+  home: 'Home',
+} as const;
 
 /** Alerts start here, once a child is chosen and the privacy notice is settled. */
 function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {

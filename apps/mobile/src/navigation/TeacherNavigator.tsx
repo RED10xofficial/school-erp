@@ -14,6 +14,8 @@ import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPi
 import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
 import { TeacherMeetingOutcomeScreen } from '../features/meetings/TeacherMeetingOutcomeScreen';
 import { TeacherMeetingScreen } from '../features/meetings/TeacherMeetingScreen';
+import { TeacherNotificationsScreen } from '../features/notifications/TeacherNotificationsScreen';
+import { usePushRegistration, useTeacherPushTaps } from '../features/notifications/usePush';
 import { CoverClassScreen } from '../features/staff-leave/CoverClassScreen';
 import { OwnLeaveFormScreen } from '../features/staff-leave/OwnLeaveFormScreen';
 import { glassScreenLayout, stackScreenOptions } from './stack-options';
@@ -25,7 +27,7 @@ const Stack = createNativeStackNavigator<TeacherStackParamList>();
 export function TeacherNavigator() {
   return (
     <Stack.Navigator screenOptions={stackScreenOptions} screenLayout={glassScreenLayout}>
-      <Stack.Screen name="Tabs" component={TeacherTabsNavigator} />
+      <Stack.Screen name="Tabs" component={TabsRoute} />
       <Stack.Screen name="AnnounceCompose" component={AnnounceComposeRoute} />
       <Stack.Screen name="HomeworkList" component={HomeworkListRoute} />
       <Stack.Screen name="HomeworkForm" component={HomeworkFormRoute} />
@@ -38,9 +40,20 @@ export function TeacherNavigator() {
       <Stack.Screen name="CoverAttendance" component={CoverAttendanceRoute} />
       <Stack.Screen name="EventReplies" component={EventRepliesRoute} />
       <Stack.Screen name="OwnLeaveForm" component={OwnLeaveFormRoute} />
+      <Stack.Screen name="Notifications" component={NotificationsRoute} />
       <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
     </Stack.Navigator>
   );
+}
+
+function TabsRoute({ navigation }: TeacherStackScreenProps<'Tabs'>) {
+  usePushRegistration('teacher');
+  useTeacherPushTaps(() => navigation.popTo('Tabs', { screen: 'Chat' }));
+  return <TeacherTabsNavigator />;
+}
+
+function NotificationsRoute({ navigation }: TeacherStackScreenProps<'Notifications'>) {
+  return <TeacherNotificationsScreen onBack={navigation.goBack} />;
 }
 
 function AnnounceComposeRoute({ navigation }: TeacherStackScreenProps<'AnnounceCompose'>) {

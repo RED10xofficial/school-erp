@@ -45,6 +45,7 @@ export const teacherKeys = {
   all: ['teacher'] as const,
   dashboard: (divisionId?: string) => [...teacherKeys.all, 'dashboard', divisionId ?? 'default'] as const,
   chatThreads: () => [...teacherKeys.all, 'chat'] as const,
+  notifications: () => [...teacherKeys.all, 'notifications'] as const,
   leave: () => [...teacherKeys.all, 'leave'] as const,
   attendanceLow: () => [...teacherKeys.all, 'attendance', 'low'] as const,
   pickups: () => [...teacherKeys.all, 'pickups'] as const,

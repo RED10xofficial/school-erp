@@ -17,6 +17,7 @@ import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassSurface } from '../../ui/glass/GlassSurface';
 import { getChatThreadMobile, listChatMessagesMobile, sendChatMessageMobile } from '../../api/chat';
 import type { ChatMessage, ChatThread } from '../../api/chat';
+import { isoToLocalDate, schoolDay } from '../../lib/dates';
 import { getSessionToken } from '../../lib/session';
 import { colors, glass, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
@@ -28,7 +29,7 @@ type ChatThreadScreenProps = {
 };
 
 export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadScreenProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [meta, setMeta] = useState<ChatThread>(thread);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -81,6 +82,15 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
   useEffect(() => {
     void load().finally(() => setLoading(false));
   }, [load]);
+
+  /** `until` is a time in India: YYYY-MM-DDTHH:MM. */
+  function awayText(until: string): string {
+    const [day, time] = until.split('T') as [string, string];
+    if (day === schoolDay(new Date().toISOString())) return t('chat.away.today', { time });
+    const locale = i18n.language === 'ml' ? 'ml-IN' : 'en-IN';
+    const name = isoToLocalDate(day).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+    return t('chat.away.day', { day: name, time });
+  }
 
   async function handleSend() {
     const body = draft.trim();
@@ -182,6 +192,10 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
           }}
         />
       )}
+
+      {meta.can_write && meta.teacher_away_until ? (
+        <Text style={styles.away}>{awayText(meta.teacher_away_until)}</Text>
+      ) : null}
 
       <GlassSurface material="chrome" borderRadius={0}>
         <View style={[styles.composer, { paddingBottom: insets.bottom + spacing.sm }]}>
@@ -306,6 +320,15 @@ const styles = StyleSheet.create({
   },
   bubbleTextMine: {
     color: colors.primaryForeground,
+  },
+  away: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
+    fontSize: typeScale.link,
+    lineHeight: 20,
+    fontFamily: fonts.regular,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
   composer: {
     flexDirection: 'row',

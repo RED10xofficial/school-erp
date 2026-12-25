@@ -640,6 +640,28 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F45
+    name: Emergency broadcast and quiet hours
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — the office sends an urgent message (ready-made texts in English and Malayalam, or its own) to the whole school, some classes or one bus route; all teachers are always told. It ignores quiet hours and switched-off alerts, and stays as a red banner on top of the app until the person confirms it. An update or a green 'all clear' replaces it and asks again. A sudden holiday can be added to the calendar in the same step."
+      - "The office sees who has not confirmed, with the guardian's phone number. It leaves the app 48 hours after the last update; records are kept for 180 days."
+      - "Quiet hours: 21:00 to 06:00, Sundays and school holidays, changed on the same office page. Waiting alerts come as one afterwards. Never waiting: emergencies, absence, sick room, early pickup, and the bus being near, late or broken down."
+      - "New with it: phone alerts for chat messages, for parents and for teachers, who had no alerts before. A teacher can set office hours, and a parent writing outside them sees from when the teacher may read it."
+      - "Only the office can send (user's choice). No spec file."
+      - "A large school is sent to in parts: the office page asks for the next part, and a job that runs every minute goes on if the page is closed. That job is a second cron trigger in wrangler.jsonc."
+      - "API tests (13) and one mobile test file. Tried in the browser (office, both languages) and the iOS simulator (parent and teacher, English)."
+      - "Limits: alerts reach real phones only once a push service is connected (F32); until then the banner appears when the app is open, within a minute. No SMS, and no special sound on a phone set to silent."
+      - "Not built: phone alerts for announcements, homework and marks. Not tried on a real phone, on Android, on Cloudflare or with a large school's data."
+
   - id: F44
     name: Live bus tracking
     type: product

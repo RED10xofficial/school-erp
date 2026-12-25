@@ -125,6 +125,9 @@ import { registerSchoolYearRoutes } from './modules/school-year/routes';
 import { registerPickupRoutes } from './modules/pickup/routes';
 import { registerHomeworkRoutes } from './modules/homework/routes';
 import { registerPushRoutes } from './modules/push/routes';
+import { sendWaitingAlerts } from './modules/push/notify';
+import { registerEmergencyRoutes } from './modules/emergency/routes';
+import { continueEmergencies } from './modules/emergency/emergency-send';
 import { runDueErasures } from './modules/data-requests/erasure';
 import { registerDataRequestRoutes } from './modules/data-requests/routes';
 import { runRetentionCleanup } from './modules/retention/cleanup';
@@ -430,6 +433,7 @@ registerConsentRoutes(app);
 registerRetentionRoutes(app);
 registerDataRequestRoutes(app);
 registerPushRoutes(app);
+registerEmergencyRoutes(app);
 registerHomeworkRoutes(app);
 registerTimetableRoutes(app);
 registerMeetingRoutes(app);
@@ -442,8 +446,19 @@ registerExamRoutes(app);
 registerCopilotRoutes(app);
 registerDefinedExamRoutes(app);
 
-/** Cron trigger (wrangler.jsonc): F31 planned erasures, then the F29 clean-up with what is left. */
-async function scheduled(_event: ScheduledController, env: Env): Promise<void> {
+/** Must be the same as in wrangler.jsonc. */
+const EVERY_MINUTE = '* * * * *';
+
+/**
+ * Cron triggers (wrangler.jsonc). Every minute: alerts still to be sent (F45). At night: F31 planned
+ * erasures, then the F29 clean-up with what is left.
+ */
+async function scheduled(event: ScheduledController, env: Env): Promise<void> {
+  if (event.cron === EVERY_MINUTE) {
+    // One of the two in a run, as they share the KV limit.
+    if (!(await continueEmergencies(env))) await sendWaitingAlerts(env);
+    return;
+  }
   const now = new Date();
   await runRetentionCleanup(env, now, await runDueErasures(env, now));
 }
