@@ -24,11 +24,11 @@ type Props = {
   klass: HomeworkClass;
   onBack: () => void;
   onAdd: () => void;
-  onEdit: (homework: TeacherHomework) => void;
+  onOpen: (homework: TeacherHomework) => void;
 };
 
 /** F33 — homework set for one class and subject, with how many families saw or finished it. */
-export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onEdit }: Props) {
+export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpen }: Props) {
   const { t, i18n } = useTranslation();
   const { data, loading, refreshing, error, refresh } = useRefreshableQuery({
     queryKey: teacherKeys.homework(klass.assignment_id),
@@ -45,14 +45,20 @@ export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onEdit }: Prop
       {rows.map((item) => {
         const due = t('teacher.homework.due', { date: formatDateLabel(item.due_on, i18n.language) });
         const counts = t('teacher.homework.counts', { seen: item.seen, done: item.done, total: data?.students ?? 0 });
+        const more = [
+          item.checked ? t('teacher.homework.missedCount', { count: item.missed }) : null,
+          !item.checked && item.due_on < today ? t('teacher.homework.unchecked') : null,
+          item.notes > 0 ? t('teacher.homework.notesCount', { count: item.notes }) : null,
+        ].filter(Boolean);
+        const meta = [counts, ...more].join(' · ');
         return (
           <ListRow
             key={item.id}
             title={item.title}
             subtitle={due}
-            meta={counts}
-            onPress={() => onEdit(item)}
-            accessibilityLabel={`${item.title}. ${due}. ${counts}`}
+            meta={meta}
+            onPress={() => onOpen(item)}
+            accessibilityLabel={`${item.title}. ${due}. ${meta}`}
           />
         );
       })}

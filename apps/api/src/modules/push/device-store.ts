@@ -1,7 +1,7 @@
 /** F32 — the phones a parent or teacher (F45) gets alerts on, and which alerts they want. */
 import { deleteWaiting } from './waiting';
 
-export const ALERT_KINDS = ['attendance', 'bus', 'requests', 'health', 'events', 'chat'] as const;
+export const ALERT_KINDS = ['attendance', 'bus', 'requests', 'health', 'events', 'chat', 'homework'] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export type AlertPreferences = Record<AlertKind, boolean>;
 export type PushLanguage = 'en' | 'ml';
@@ -37,7 +37,7 @@ export async function getPushUser(kv: KVNamespace, userId: string): Promise<Push
   const saved = raw ? (JSON.parse(raw) as Partial<PushUser>) : null;
   return {
     devices: saved?.devices ?? [],
-    preferences: { attendance: true, bus: true, requests: true, health: true, events: true, chat: true, ...saved?.preferences },
+    preferences: { attendance: true, bus: true, requests: true, health: true, events: true, chat: true, homework: true, ...saved?.preferences },
     bus_stops: saved?.bus_stops ?? 3,
     office_hours: saved?.office_hours ?? null,
   };

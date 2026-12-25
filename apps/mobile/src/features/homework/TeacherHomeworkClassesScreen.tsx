@@ -14,17 +14,32 @@ import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 export const classLabel = (c: HomeworkClass) => `${c.class_name} ${c.division_name}`.trim();
 
 /** F33 — the classes and subjects this teacher can set homework for. */
-export function TeacherHomeworkClassesScreen({ onOpen }: { onOpen: (klass: HomeworkClass) => void }) {
+export function TeacherHomeworkClassesScreen({
+  onOpen,
+  onOpenMissed,
+}: {
+  onOpen: (klass: HomeworkClass) => void;
+  onOpenMissed: () => void;
+}) {
   const { t } = useTranslation();
   const { data, loading, refreshing, error, refresh } = useRefreshableQuery({
     queryKey: teacherKeys.homeworkClasses(),
-    queryFn: () => callAuthed<{ data: HomeworkClass[] }>(listHomeworkClassesMobile),
+    queryFn: () => callAuthed<{ data: HomeworkClass[]; class_teacher: boolean }>(listHomeworkClassesMobile),
   });
   const classes = data?.data ?? [];
 
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>
       <ScreenHeader title={t('teacher.homework.title')} subtitle={t('teacher.homework.choose')} />
+      {data?.class_teacher ? (
+        <ListGroup inset={false}>
+          <ListRow
+            title={t('teacher.homework.missed.title')}
+            subtitle={t('teacher.homework.missed.open')}
+            onPress={onOpenMissed}
+          />
+        </ListGroup>
+      ) : null}
       <AsyncState
         loading={loading}
         error={error}

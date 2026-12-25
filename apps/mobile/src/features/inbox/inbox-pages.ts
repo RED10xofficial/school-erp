@@ -38,6 +38,7 @@ const PAGE_OF_ALERT: Record<string, InboxTarget> = {
   event_question: 'Calendar',
   event_changed: 'Calendar',
   chat: 'Chat',
+  homework_missed: 'Homework',
 };
 export const KNOWN_ALERTS = Object.keys(PAGE_OF_ALERT);
 

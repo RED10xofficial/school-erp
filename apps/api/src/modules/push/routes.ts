@@ -28,6 +28,7 @@ const preferencesBody = z
     health: z.boolean(),
     events: z.boolean(),
     chat: z.boolean(),
+    homework: z.boolean(),
   })
   .partial()
   .strict();

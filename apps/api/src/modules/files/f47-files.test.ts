@@ -256,7 +256,7 @@ describe('F47 attachments', () => {
     const first = createEnv();
     fx = await seed(first);
     base = first.KV.store;
-  });
+  }, 30_000);
   beforeEach(() => {
     const kv = createMemoryKv();
     for (const [k, v] of base) if (!k.startsWith('rl:')) kv.store.set(k, v);

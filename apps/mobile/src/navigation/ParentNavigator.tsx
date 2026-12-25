@@ -129,6 +129,7 @@ const TAB_OF_ALERT = {
   health: 'Health',
   events: 'Calendar',
   chat: 'Chat',
+  homework: 'Homework',
   emergency: 'Home',
   home: 'Home',
 } as const;

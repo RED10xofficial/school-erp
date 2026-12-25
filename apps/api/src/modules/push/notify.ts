@@ -123,6 +123,13 @@ const TEXTS = {
     en: ['School bus', 'Your child did not get on the school bus. Open the app for details.'],
     ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടി സ്കൂൾ ബസിൽ കയറിയില്ല. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
   },
+  // Not which subject or how often: the lock screen may be read by others.
+  homework_missed: {
+    kind: 'homework',
+    waits: true,
+    en: ['Homework', 'The teacher has marked homework as not done. Open the app for details.'],
+    ml: ['ഗൃഹപാഠം', 'ഒരു ഗൃഹപാഠം ചെയ്തിട്ടില്ലെന്ന് ടീച്ചർ രേഖപ്പെടുത്തി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
   request_updated: {
     kind: 'requests',
     waits: true,
@@ -361,6 +368,10 @@ export async function notifyTrip(env: Env, alerts: TripAlert[]): Promise<void> {
 /** F44 — the office moved a child to another stop, or a stop to another time or place. */
 export const notifyBusPlace = (env: Env, studentIds: string[]) =>
   sendAlert(env, 'bus_place_changed', studentIds, { oncePerUser: true });
+
+/** F52 — once for each homework; taking the mark back is only shown in the app. */
+export const notifyHomeworkMissed = (env: Env, studentIds: string[]) =>
+  sendAlert(env, 'homework_missed', studentIds);
 
 /** Only the guardian who sent the request. */
 export async function notifyDataRequest(

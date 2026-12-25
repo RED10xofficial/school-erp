@@ -87,6 +87,7 @@ const SCREENS: AlertScreen[] = [
   'certificates',
   'cases',
   'chat',
+  'homework',
   'emergency',
   'home',
 ];

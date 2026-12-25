@@ -67,6 +67,7 @@ Teachers work mainly on the **mobile app**.
 
 - **Confirm emergency messages** from the office, and set your own office hours for chat alerts
 - **Add PDFs and photos** to homework, class announcements and chat; the app shows whose guardians have not allowed photos
+- **Mark who has not done homework** — their guardians are told; read notes from families; class teachers see which children often miss homework
 - **Report a chat message** to the school and read its answer
 - **Chat with a parent** about one child in your subject (a thread per child per subject)
 - **Enter marks and reports as draft**, then **publish** when ready — parents see them only after publish
@@ -86,6 +87,7 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **Home screen at a glance** — today’s attendance, recent exam marks total, and the latest few announcements, with taps that take you deeper
 - **Attendance calendar** for the month — present, leave, absent, or not marked yet; you can start a leave request from a future day
 - **Open files** in announcements, homework and chat, and **send a photo or PDF** to a teacher
+- **Know when homework was not done**, and write the teacher a short note about it
 - **Send a concern** to the office or only to the principal, **report a chat message**, and follow the answer
 - **See emergency messages** from the school on top of the app until you confirm them
 - **Today card** on the home screen — bus, homework to do, coming events, booked meetings and fees to pay

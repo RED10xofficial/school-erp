@@ -640,6 +640,26 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F52
+    name: Homework follow-up
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — from the due date the teacher opens a homework, switches on the children who have not done it and saves. The page shows what each family marked, its note, and who was away on the due date."
+      - "Guardians of a child marked now get one alert, without the child's name or the subject; it waits in quiet hours and can be turned off. It is also in the inbox and on the homework. Taking a mark back changes the app but sends nothing."
+      - "Parents can write a short note about any homework, change it or remove it. The subject teacher and the child's other guardians can read it. A note also counts as seen."
+      - "Class teachers see which children of their class had homework missing in the last 30 days, by subject. Only homework a teacher has checked is counted."
+      - "Moving homework to a later day takes the marks back. Marks and notes are deleted after 60 days and are part of erasing a child's records. Privacy notice version 12, so guardians are asked again."
+      - "API tests (9) and additions to two mobile test files. Tried in the iOS simulator as parent (English) and teacher (English and Malayalam). Not tried: Android, a real phone, real alerts, Cloudflare. No spec file."
+      - "Limits: no alert to the teacher about a new note, only a count in the list; no overview for the office; children do not hand in work in the app."
+
   - id: F51
     name: Bus safety
     type: product

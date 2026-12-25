@@ -11,8 +11,10 @@ import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanc
 import { EventRepliesScreen } from '../features/calendar/EventRepliesScreen';
 import { TEACHER_HELP } from '../features/help/help-topics';
 import { HelpScreen } from '../features/help/HelpScreen';
+import { TeacherHomeworkCheckScreen } from '../features/homework/TeacherHomeworkCheckScreen';
 import { TeacherHomeworkFormScreen } from '../features/homework/TeacherHomeworkFormScreen';
 import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
+import { TeacherHomeworkMissedScreen } from '../features/homework/TeacherHomeworkMissedScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
 import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPickScreen';
 import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
@@ -35,6 +37,8 @@ export function TeacherNavigator() {
       <Stack.Screen name="AnnounceCompose" component={AnnounceComposeRoute} />
       <Stack.Screen name="HomeworkList" component={HomeworkListRoute} />
       <Stack.Screen name="HomeworkForm" component={HomeworkFormRoute} />
+      <Stack.Screen name="HomeworkCheck" component={HomeworkCheckRoute} />
+      <Stack.Screen name="HomeworkMissed" component={HomeworkMissedRoute} />
       <Stack.Screen name="MeetingSlots" component={MeetingSlotsRoute} />
       <Stack.Screen name="MeetingOutcome" component={MeetingOutcomeRoute} />
       <Stack.Screen name="MarksExamPick" component={MarksExamPickRoute} />
@@ -102,13 +106,37 @@ function HomeworkListRoute({ navigation, route }: TeacherStackScreenProps<'Homew
       klass={klass}
       onBack={navigation.goBack}
       onAdd={() => navigation.navigate('HomeworkForm', { klass })}
-      onEdit={(homework) => navigation.navigate('HomeworkForm', { klass, homework })}
+      onOpen={(homework) => navigation.navigate('HomeworkCheck', { klass, homeworkId: homework.id })}
     />
   );
 }
 
 function HomeworkFormRoute({ navigation, route }: TeacherStackScreenProps<'HomeworkForm'>) {
-  return <TeacherHomeworkFormScreen {...route.params} onDone={navigation.goBack} />;
+  const { klass, homework } = route.params;
+  return (
+    <TeacherHomeworkFormScreen
+      klass={klass}
+      homework={homework}
+      onDone={navigation.goBack}
+      onRemoved={() => navigation.popTo('HomeworkList', { klass })}
+    />
+  );
+}
+
+function HomeworkCheckRoute({ navigation, route }: TeacherStackScreenProps<'HomeworkCheck'>) {
+  const { klass, homeworkId } = route.params;
+  return (
+    <TeacherHomeworkCheckScreen
+      klass={klass}
+      homeworkId={homeworkId}
+      onBack={navigation.goBack}
+      onEdit={(homework) => navigation.navigate('HomeworkForm', { klass, homework })}
+    />
+  );
+}
+
+function HomeworkMissedRoute({ navigation }: TeacherStackScreenProps<'HomeworkMissed'>) {
+  return <TeacherHomeworkMissedScreen onBack={navigation.goBack} />;
 }
 
 function MeetingSlotsRoute({ navigation, route }: TeacherStackScreenProps<'MeetingSlots'>) {

@@ -16,6 +16,9 @@ describe('F33 — Homework (mobile)', () => {
     'TeacherHomeworkClassesScreen',
     'TeacherHomeworkListScreen',
     'TeacherHomeworkFormScreen',
+    'TeacherHomeworkCheckScreen',
+    'TeacherHomeworkMissedScreen',
+    'HomeworkNote',
   ]
     .map((name) => read(`${name}.tsx`))
     .join('\n');
@@ -33,9 +36,19 @@ describe('F33 — Homework (mobile)', () => {
     expect(form).toContain('confirmRemove(homework.id)');
   });
 
+  it('F52: a removed homework does not leave its empty page behind', () => {
+    expect(read('../../navigation/TeacherNavigator.tsx')).toContain("onRemoved={() => navigation.popTo('HomeworkList', { klass })}");
+  });
+
+  it('F52: a tapped alert opens homework', () => {
+    expect(read('../notifications/usePush.ts')).toContain("  'homework',");
+    expect(read('../../navigation/ParentNavigator.tsx')).toContain("homework: 'Homework',");
+  });
+
   it('every string exists in English and Malayalam', () => {
     const keys = [...screens.matchAll(/'((?:parent|teacher)\.homework\.[a-zA-Z.]+)'/g)].map((m) => m[1]!);
     keys.push('parent.homework.status.seen', 'parent.homework.status.done');
+    for (const family of ['none', 'seen', 'done']) keys.push(`teacher.homework.family.${family}`);
     keys.push('parent.tab.homework', 'teacher.tab.homework');
     for (const code of ['BAD_DUE_DATE', 'NOT_ASSIGNED', 'NOT_FOUND', 'save']) {
       keys.push(`teacher.homework.error.${code}`);

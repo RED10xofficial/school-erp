@@ -7,10 +7,16 @@ import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
 import { MAX_FILES } from '../files/file-store';
+import { afterResponse, notifyHomeworkMissed } from '../push/notify';
 import {
   childHomework,
+  homeworkCheck,
+  isClassTeacher,
   markHomework,
+  missedOverview,
+  noteHomework,
   removeHomework,
+  saveCheck,
   saveHomework,
   teacherClasses,
   teacherHomework,
@@ -39,11 +45,18 @@ const homeworkBody = z.object({
 
 const markBody = z.object({ status: z.enum(['seen', 'done']) });
 
+/** F52 */
+const checkBody = z.object({ missed: z.array(z.string()).max(200) });
+const noteBody = z.object({ text: z.string().trim().max(300) });
+
 const FAILURES = {
   VALIDATION_ERROR: [422, 'Invalid request'],
   BAD_DUE_DATE: [422, 'Choose a due date from today, within six months'],
   BAD_FILES: [422, 'A file is missing or was already used'],
   NOT_ASSIGNED: [403, 'You do not teach this class and subject'],
+  NOT_DUE: [422, 'This homework is not due yet'],
+  BAD_CHILD: [422, 'A child is not in this class'],
+  NO_CLASS: [403, 'You are not a class teacher'],
   NOT_FOUND: [404, 'Not found'],
   NOT_SET: [422, 'Choose a child first'],
   FROZEN: [403, 'Student access is frozen'],
@@ -73,7 +86,11 @@ async function audit(c: Ctx, action: string, homeworkId: string) {
 }
 
 async function getClasses(c: Ctx) {
-  return c.json({ data: await teacherClasses(c.env.KV, c.get('userId')) });
+  const [data, class_teacher] = await Promise.all([
+    teacherClasses(c.env.KV, c.get('userId')),
+    isClassTeacher(c.env.KV, c.get('userId')),
+  ]);
+  return c.json({ data, class_teacher });
 }
 
 async function getClassHomework(c: Ctx) {
@@ -109,6 +126,38 @@ async function deleteHomework(c: Ctx) {
   return c.json({ ok: true });
 }
 
+async function getCheck(c: Ctx) {
+  const result = await homeworkCheck(c.env.KV, c.get('userId'), param(c, 'assignmentId'), param(c, 'homeworkId'));
+  return result.ok ? c.json(result.data) : fail(c, 'check_read', result.code);
+}
+
+async function putCheck(c: Ctx) {
+  const body = await parseBody(c, checkBody);
+  if (!body) return fail(c, 'check', 'VALIDATION_ERROR');
+  const id = param(c, 'homeworkId');
+  const result = await saveCheck(c.env.KV, c.get('userId'), param(c, 'assignmentId'), id, body.missed);
+  if (!result.ok) return fail(c, 'check', result.code);
+  await audit(c, 'check', id);
+  await afterResponse(c, notifyHomeworkMissed(c.env, result.told));
+  return c.json({ told: result.told.length });
+}
+
+async function getOverview(c: Ctx) {
+  const result = await missedOverview(c.env.KV, c.get('userId'));
+  return result.ok ? c.json(result.data) : fail(c, 'overview', result.code);
+}
+
+async function putNote(c: Ctx) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return fail(c, 'note', 'NOT_SET');
+  const body = await parseBody(c, noteBody);
+  if (!body) return fail(c, 'note', 'VALIDATION_ERROR');
+  const result = await noteHomework(c.env.KV, c.get('userId'), studentId, param(c, 'homeworkId'), body.text);
+  if (!result.ok) return fail(c, 'note', result.code);
+  logFeatureSuccess(c, FEATURE, 'note');
+  return c.json({ note: body.text || null });
+}
+
 async function getChildHomework(c: Ctx) {
   const studentId = c.get('session').activeStudentId;
   if (!studentId) return fail(c, 'child_list', 'NOT_SET');
@@ -131,6 +180,9 @@ export function registerHomeworkRoutes(app: Hono<{ Bindings: Env; Variables: Aut
   const teacher = [sessionAuth, requireCapability('Teacher'), requireMode('Teacher')] as const;
   app.get('/v1/teacher/homework', ...teacher, getClasses);
   app.get('/v1/teacher/homework/:assignmentId', ...teacher, getClassHomework);
+  app.get('/v1/teacher/homework-overview', ...teacher, getOverview);
+  app.get('/v1/teacher/homework/:assignmentId/:homeworkId/check', ...teacher, getCheck);
+  app.put('/v1/teacher/homework/:assignmentId/:homeworkId/check', ...teacher, putCheck);
   app.post('/v1/teacher/homework/:assignmentId', ...teacher, postHomework);
   app.put('/v1/teacher/homework/:assignmentId/:homeworkId', ...teacher, putHomework);
   app.delete('/v1/teacher/homework/:assignmentId/:homeworkId', ...teacher, deleteHomework);
@@ -138,4 +190,5 @@ export function registerHomeworkRoutes(app: Hono<{ Bindings: Env; Variables: Aut
   const parent = [sessionAuth, requireCapability('LinkedContact'), requireMode('LinkedContact')] as const;
   app.get('/v1/linked-contact/homework', ...parent, getChildHomework);
   app.put('/v1/linked-contact/homework/:homeworkId', ...parent, putMark);
+  app.put('/v1/linked-contact/homework/:homeworkId/note', ...parent, putNote);
 }

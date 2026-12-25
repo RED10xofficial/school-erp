@@ -63,4 +63,6 @@ export const teacherKeys = {
   exams: () => [...teacherKeys.all, 'exams'] as const,
   homeworkClasses: () => [...teacherKeys.all, 'homework'] as const,
   homework: (assignmentId: string) => [...teacherKeys.homeworkClasses(), assignmentId] as const,
+  homeworkCheck: (assignmentId: string, id: string) => [...teacherKeys.homework(assignmentId), id] as const,
+  homeworkMissed: () => [...teacherKeys.homeworkClasses(), 'missed'] as const,
 };

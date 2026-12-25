@@ -6,7 +6,7 @@ import {
   deleteHomeworkMobile,
   saveHomeworkMobile,
   type HomeworkClass,
-  type TeacherHomework,
+  type SavedHomework,
 } from '../../api/homework';
 import { ApiError, callAuthed } from '../../api/http';
 import { queryClient } from '../../api/query-client';
@@ -36,10 +36,13 @@ export function TeacherHomeworkFormScreen({
   klass,
   homework,
   onDone,
+  onRemoved,
 }: {
   klass: HomeworkClass;
-  homework?: TeacherHomework;
+  homework?: SavedHomework;
   onDone: () => void;
+  /** Its own page is gone too, so not back to there. */
+  onRemoved: () => void;
 }) {
   const { t } = useTranslation();
   const [title, setTitle] = useState(homework?.title ?? '');
@@ -58,7 +61,8 @@ export function TeacherHomeworkFormScreen({
     try {
       await work();
       await queryClient.invalidateQueries({ queryKey: teacherKeys.homework(klass.assignment_id) });
-      onDone();
+      if (kind === 'remove') onRemoved();
+      else onDone();
     } catch (e) {
       const code = e instanceof ApiError && KNOWN_ERRORS.includes(e.code) ? e.code : 'save';
       setError(t(`teacher.homework.error.${code}`));

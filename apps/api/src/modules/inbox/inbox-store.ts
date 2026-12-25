@@ -27,6 +27,7 @@ const KIND_OF_ALERT: Record<AlertKind, InboxKind> = {
   bus: 'bus',
   events: 'events',
   chat: 'messages',
+  homework: 'homework',
   health: 'messages',
   requests: 'messages',
 };

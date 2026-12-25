@@ -1,9 +1,11 @@
 /** F33 — daily homework per class and subject, and what each family marked as seen or done (KV). */
+import { getTodayStatusForStudent } from '../attendance/attendance-store';
 import { todayIst } from '../fees/fees-store';
 import { claimFiles, dropFiles, takeFiles, type FileRef } from '../files/file-store';
 import type { ErasedPart, OpBudget } from '../retention/expire';
 import { istDate, presentSince } from '../roster/placements';
 import {
+  findClassTeacherForTeacher,
   findTeacherByUserId,
   getClass,
   getDivision,
@@ -12,8 +14,10 @@ import {
   linkedContactStudentView,
   listStudentsInDivision,
   listTeachingAssignments,
+  type StudentRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
+import { deleteFollowUps, followUpsOf, readNote, saveMissed, saveNote } from './follow-up-store';
 
 export type HomeworkMark = 'seen' | 'done';
 export type HomeworkInput = { title: string; details: string; due_on: string };
@@ -24,6 +28,8 @@ type Homework = HomeworkInput & {
   updated_at: string | null;
   /** F47 */
   files?: FileRef[];
+  /** F52 — when the teacher last wrote down who had not done it. */
+  checked_at?: string;
 };
 /** Kept in the class list, so one read finds what is due without opening every homework. */
 type Entry = { id: string; subject_id: string; due_on: string };
@@ -115,16 +121,25 @@ export async function teacherHomework(kv: KVNamespace, userId: string, assignmen
     readItems(kv, entries),
     listStudentsInDivision(kv, assignment.division_id),
   ]);
-  const marks = items.length > 0 ? await Promise.all(students.map((s) => marksOf(kv, s.id))) : [];
+  const [marks, followUps] =
+    items.length > 0
+      ? await Promise.all([
+          Promise.all(students.map((s) => marksOf(kv, s.id))),
+          Promise.all(students.map((s) => followUpsOf(kv, s.id))),
+        ])
+      : [[], []];
   return {
     ok: true as const,
     students: students.length,
-    data: items.map(({ id, title, details, due_on, files }) => ({
+    data: items.map(({ id, title, details, due_on, files, checked_at }) => ({
       id,
       title,
       details,
       due_on,
       files: files ?? [],
+      checked: Boolean(checked_at),
+      missed: followUps.filter((f) => f.missed.has(id)).length,
+      notes: followUps.filter((f) => f.notes.has(id)).length,
       // Done counts as seen too.
       seen: marks.filter((m) => m[id]).length,
       done: marks.filter((m) => m[id] === 'done').length,
@@ -170,12 +185,19 @@ export async function saveHomework(
   const files = file_ids ? await takeFiles(kv, userId, file_ids, before) : before;
   if (!files) return { ok: false, code: 'BAD_FILES' };
   const now = new Date().toISOString();
+  // Moved to a later day: what was missing is not late any more.
+  const checked_at = input.due_on > today ? undefined : current?.checked_at;
+  if (current?.checked_at && !checked_at) {
+    const students = await listStudentsInDivision(kv, division_id);
+    await Promise.all(students.map((s) => saveMissed(kv, s.id, current.id, false)));
+  }
   const item: Homework = {
     id: current?.id ?? `hw_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`,
     ...input,
     created_at: current?.created_at ?? now,
     updated_at: current ? now : null,
     files,
+    ...(checked_at ? { checked_at } : {}),
   };
   await kv.put(itemKey(item.id), JSON.stringify(item));
   if (item.due_on !== entry?.due_on) {
@@ -206,6 +228,140 @@ export async function removeHomework(
   return { ok: true };
 }
 
+// --- Who has not done it (F52) ---
+
+/** The children this homework was given to: not those who joined the class later (F41). */
+const givenTo = (students: StudentRecord[], item: Homework) =>
+  students.filter((s) => istDate(item.created_at) > presentSince(s));
+
+async function ownHomework(kv: KVNamespace, userId: string, assignmentId: string, id: string) {
+  const assignment = await ownAssignment(kv, userId, assignmentId);
+  if (!assignment) return { ok: false as const, code: 'NOT_ASSIGNED' as const };
+  const { division_id, subject_id } = assignment;
+  const listed = (await classList(kv, division_id)).some((e) => e.id === id && e.subject_id === subject_id);
+  const item = listed ? await getJson<Homework>(kv, itemKey(id)) : null;
+  if (!item) return { ok: false as const, code: 'NOT_FOUND' as const };
+  const students = givenTo(await listStudentsInDivision(kv, division_id), item);
+  return { ok: true as const, item, students };
+}
+
+/** One homework with each child: what the family said, and whether the teacher found it missing. */
+export async function homeworkCheck(kv: KVNamespace, userId: string, assignmentId: string, id: string) {
+  const found = await ownHomework(kv, userId, assignmentId, id);
+  if (!found.ok) return found;
+  const { item, students } = found;
+  const due = item.due_on <= todayIst();
+  const children = await Promise.all(
+    students.map(async (s) => {
+      const [marks, followUp, note, day] = await Promise.all([
+        marksOf(kv, s.id),
+        followUpsOf(kv, s.id),
+        readNote(kv, s.id, id),
+        due ? getTodayStatusForStudent(kv, s, item.due_on) : null,
+      ]);
+      return {
+        student_id: s.id,
+        name: s.name,
+        family: marks[id] ?? null,
+        note: note?.text ?? null,
+        missed: followUp.missed.has(id),
+        // So that a child who was ill is not reported by mistake.
+        away: day?.status === 'absent' || day?.status === 'leave',
+      };
+    }),
+  );
+  return {
+    ok: true as const,
+    data: {
+      id,
+      title: item.title,
+      details: item.details,
+      due_on: item.due_on,
+      files: item.files ?? [],
+      can_check: due,
+      checked_at: item.checked_at ?? null,
+      children: children.sort((a, b) => a.name.localeCompare(b.name)),
+    },
+  };
+}
+
+/** Saves who has not done it. `told` are the children marked now and not before. */
+export async function saveCheck(
+  kv: KVNamespace,
+  userId: string,
+  assignmentId: string,
+  id: string,
+  missed: string[],
+): Promise<{ ok: true; told: string[] } | Fail<'NOT_ASSIGNED' | 'NOT_FOUND' | 'NOT_DUE' | 'BAD_CHILD'>> {
+  const found = await ownHomework(kv, userId, assignmentId, id);
+  if (!found.ok) return found;
+  if (found.item.due_on > todayIst()) return { ok: false, code: 'NOT_DUE' };
+  const now = new Set(missed);
+  if (missed.some((studentId) => !found.students.some((s) => s.id === studentId))) {
+    return { ok: false, code: 'BAD_CHILD' };
+  }
+  const before = await Promise.all(found.students.map(async (s) => (await followUpsOf(kv, s.id)).missed.has(id)));
+  const changed = found.students.filter((s, i) => before[i] !== now.has(s.id));
+  await Promise.all(changed.map((s) => saveMissed(kv, s.id, id, now.has(s.id))));
+  const checked: Homework = { ...found.item, checked_at: new Date().toISOString() };
+  await kv.put(itemKey(id), JSON.stringify(checked));
+  return { ok: true, told: changed.filter((s) => now.has(s.id)).map((s) => s.id) };
+}
+
+async function classTeacherOf(kv: KVNamespace, userId: string) {
+  const teacher = await findTeacherByUserId(kv, userId);
+  return teacher ? findClassTeacherForTeacher(kv, teacher.id) : null;
+}
+
+export const isClassTeacher = async (kv: KVNamespace, userId: string) => (await classTeacherOf(kv, userId)) != null;
+
+/** For the class teacher: children with homework missing in the last 30 days, in all subjects. */
+export async function missedOverview(kv: KVNamespace, userId: string) {
+  const own = await classTeacherOf(kv, userId);
+  if (!own) return { ok: false as const, code: 'NO_CLASS' as const };
+  const from = addDays(todayIst(), -TEACHER_DAYS_BACK);
+  const entries = (await classList(kv, own.division_id)).filter((e) => e.due_on >= from && e.due_on <= todayIst());
+  const [klass, division, items, students] = await Promise.all([
+    getClass(kv, own.class_id),
+    getDivision(kv, own.division_id),
+    readItems(kv, entries),
+    listStudentsInDivision(kv, own.division_id),
+  ]);
+  const checked = items.filter((item) => item.checked_at);
+  const subjects = await subjectNames(kv, checked.map((item) => item.subject_id));
+  const rows = await Promise.all(
+    students.map(async (s) => {
+      const { missed } = await followUpsOf(kv, s.id);
+      const given = checked.filter((item) => istDate(item.created_at) > presentSince(s));
+      const bySubject = new Map<string, number>();
+      for (const item of given) {
+        if (missed.has(item.id)) bySubject.set(item.subject_id, (bySubject.get(item.subject_id) ?? 0) + 1);
+      }
+      return {
+        student_id: s.id,
+        name: s.name,
+        checked: given.length,
+        missed: [...bySubject.values()].reduce((sum, n) => sum + n, 0),
+        subjects: [...bySubject]
+          .map(([subjectId, count]) => ({ name: subjects.get(subjectId) ?? '', count }))
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+      };
+    }),
+  );
+  return {
+    ok: true as const,
+    data: {
+      class_name: klass?.name ?? '',
+      division_name: division?.name ?? '',
+      days: TEACHER_DAYS_BACK,
+      checked: checked.length,
+      children: rows
+        .filter((r) => r.missed > 0)
+        .sort((a, b) => b.missed - a.missed || a.name.localeCompare(b.name)),
+    },
+  };
+}
+
 // --- Parent ---
 
 export async function childHomework(kv: KVNamespace, userId: string, studentId: string) {
@@ -220,7 +376,15 @@ export async function childHomework(kv: KVNamespace, userId: string, studentId: 
   const items = (await readItems(kv, entries.filter((e) => e.due_on >= from))).filter(
     (item) => istDate(item.created_at) > since,
   );
-  const subjects = await subjectNames(kv, items.map((i) => i.subject_id));
+  const [subjects, { missed, notes }] = await Promise.all([
+    subjectNames(kv, items.map((i) => i.subject_id)),
+    followUpsOf(kv, studentId),
+  ]);
+  const texts = new Map(
+    await Promise.all(
+      items.filter((i) => notes.has(i.id)).map(async (i) => [i.id, (await readNote(kv, studentId, i.id))?.text] as const),
+    ),
+  );
   return {
     ok: true as const,
     data: items.map(({ id, title, details, due_on, subject_id, files, created_at }) => ({
@@ -231,6 +395,8 @@ export async function childHomework(kv: KVNamespace, userId: string, studentId: 
       files: files ?? [],
       subject_name: subjects.get(subject_id) ?? '',
       status: marks[id] ?? null,
+      missed: missed.has(id),
+      note: texts.get(id) ?? null,
       created_at,
     })),
   };
@@ -253,6 +419,23 @@ export async function markHomework(
   const kept = Object.fromEntries(Object.entries(marks).filter(([key]) => current.has(key)));
   await kv.put(marksKey(studentId), JSON.stringify({ ...kept, [id]: status }), { expirationTtl: MARKS_TTL_S });
   return { ok: true };
+}
+
+/** F52 — a few words to the teacher about one homework; empty removes them. Either guardian. */
+export async function noteHomework(
+  kv: KVNamespace,
+  userId: string,
+  studentId: string,
+  id: string,
+  text: string,
+): Promise<{ ok: true } | Fail<'NOT_LINKED' | 'FROZEN' | 'NOT_FOUND'>> {
+  const list = await childHomework(kv, userId, studentId);
+  if (!list.ok) return list;
+  const item = list.data.find((h) => h.id === id);
+  if (!item) return { ok: false, code: 'NOT_FOUND' };
+  await saveNote(kv, studentId, id, text);
+  // Who writes about it has seen it.
+  return text && !item.status ? markHomework(kv, userId, studentId, id, 'seen') : { ok: true };
 }
 
 // --- Retention (F29) and erasure (F31) ---
@@ -289,14 +472,15 @@ export async function purgeHomework(kv: KVNamespace, cutoff: string, budget: OpB
   return { deleted, complete: true };
 }
 
-/** The homework itself belongs to the class; only this child's marks are erased. */
+/** The homework itself belongs to the class; only this child's marks and notes are erased. */
 export async function eraseStudentHomework(
   kv: KVNamespace,
   studentId: string,
   budget: OpBudget,
 ): Promise<ErasedPart> {
-  if (!budget.take(2)) return { deleted: 0, complete: false };
-  const deleted = Object.keys(await marksOf(kv, studentId)).length;
+  const followUps = await deleteFollowUps(kv, studentId, budget);
+  if (!followUps.complete || !budget.take(2)) return { deleted: followUps.deleted, complete: false };
+  const marks = Object.keys(await marksOf(kv, studentId)).length;
   await kv.delete(marksKey(studentId));
-  return { deleted, complete: true };
+  return { deleted: followUps.deleted + marks, complete: true };
 }

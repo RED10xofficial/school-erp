@@ -28,7 +28,7 @@ describe('F32 — Phone notifications (mobile)', () => {
 
   it('every string exists in English and Malayalam', () => {
     const keys = [...(screen + hooks).matchAll(/'(parent\.notifications\.[a-zA-Z.]+)'/g)].map((m) => m[1]!);
-    for (const kind of ['attendance', 'bus', 'requests', 'health']) {
+    for (const kind of ['attendance', 'bus', 'requests', 'health', 'events', 'chat', 'homework']) {
       keys.push(`parent.notifications.kind.${kind}`, `parent.notifications.hint.${kind}`);
     }
     expect(keys.length).toBeGreaterThan(15);

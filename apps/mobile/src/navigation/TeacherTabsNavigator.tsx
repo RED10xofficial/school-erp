@@ -79,7 +79,12 @@ function AnnouncementsRoute({ navigation }: TeacherTabScreenProps<'Announcements
 }
 
 function HomeworkRoute({ navigation }: TeacherTabScreenProps<'Homework'>) {
-  return <TeacherHomeworkClassesScreen onOpen={(klass) => navigation.navigate('HomeworkList', { klass })} />;
+  return (
+    <TeacherHomeworkClassesScreen
+      onOpen={(klass) => navigation.navigate('HomeworkList', { klass })}
+      onOpenMissed={() => navigation.navigate('HomeworkMissed')}
+    />
+  );
 }
 
 function MeetingsRoute({ navigation }: TeacherTabScreenProps<'Meetings'>) {

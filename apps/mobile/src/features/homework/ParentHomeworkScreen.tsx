@@ -27,6 +27,7 @@ import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { Section } from '../../ui/layout/Section';
 import { StatusPill } from '../../ui/layout/StatusPill';
+import { HomeworkNote } from './HomeworkNote';
 
 /** F33 — the child's homework by due date; either guardian marks it seen or done. */
 export function ParentHomeworkScreen({ studentId }: { studentId: string }) {
@@ -93,6 +94,7 @@ export function ParentHomeworkScreen({ studentId }: { studentId: string }) {
         {item.details ? <Text style={styles.body}>{item.details}</Text> : null}
         <FileList files={item.files} />
         <Text style={styles.meta}>{dueLabel(item.due_on)}</Text>
+        {item.missed ? <Notice tone="warning" message={t('parent.homework.missed')} /> : null}
         <View style={styles.actions}>
           {item.status === 'done' ? (
             action('seen', t('parent.homework.undo'), 'secondary')
@@ -103,6 +105,12 @@ export function ParentHomeworkScreen({ studentId }: { studentId: string }) {
             </>
           )}
         </View>
+        <HomeworkNote
+          homeworkId={item.id}
+          about={about}
+          note={item.note}
+          onSaved={() => queryClient.invalidateQueries({ queryKey })}
+        />
       </GlassCard>
     );
   }

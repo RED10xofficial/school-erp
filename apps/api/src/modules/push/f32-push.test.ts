@@ -262,7 +262,7 @@ describe('F32 phone notifications', () => {
   it('respects each choice', async () => {
     expect((await call(env, fx.parentA, 'GET', PUSH)).body).toMatchObject({
       available: true,
-      preferences: { attendance: true, bus: true, requests: true, health: true, events: true, chat: true },
+      preferences: { attendance: true, bus: true, requests: true, health: true, events: true, chat: true, homework: true },
     });
     const saved = await call(env, fx.parentA, 'PUT', `${PUSH}/preferences`, { attendance: false });
     expect(saved.body.preferences).toEqual({
@@ -272,6 +272,7 @@ describe('F32 phone notifications', () => {
       health: true,
       events: true,
       chat: true,
+      homework: true,
     });
     await mark('absent');
     expect(to(take())).toEqual(['StandInToken[b]']);
