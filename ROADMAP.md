@@ -62,12 +62,9 @@
 - [x] **F52** Homework follow-up (catalogue 11.6) — demo approved 2026-12-25
 - [x] **F53** Approved pickup people (catalogue 20.5) — demo approved 2026-12-25
 - [x] **F54** Marks from Excel and grades beyond exams (catalogue 12.3, 12.10) — demo approved 2026-12-25
+- [x] **F55** Class diary and what to bring (catalogue 6.6, 11.2) — demo approved 2026-12-25
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
-
-## Awaiting demo approval
-
-- [ ] **F55** Class diary and what to bring (catalogue 6.6, 11.2) — built 2026-12-25; waiting for demo approval, not committed.
 
 ## On hold
 
