@@ -9,6 +9,8 @@ import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { TeacherAnnounceComposeScreen } from '../features/announcements/TeacherAnnounceComposeScreen';
 import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanceScreen';
 import { EventRepliesScreen } from '../features/calendar/EventRepliesScreen';
+import { TEACHER_HELP } from '../features/help/help-topics';
+import { HelpScreen } from '../features/help/HelpScreen';
 import { TeacherHomeworkFormScreen } from '../features/homework/TeacherHomeworkFormScreen';
 import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
@@ -43,6 +45,7 @@ export function TeacherNavigator() {
       <Stack.Screen name="EventReplies" component={EventRepliesRoute} />
       <Stack.Screen name="OwnLeaveForm" component={OwnLeaveFormRoute} />
       <Stack.Screen name="Notifications" component={NotificationsRoute} />
+      <Stack.Screen name="Help" component={HelpRoute} />
       <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
       <Stack.Screen name="ReportMessage" component={ReportMessageRoute} />
       <Stack.Screen name="Cases" component={CasesRoute} />
@@ -54,6 +57,19 @@ function TabsRoute({ navigation }: TeacherStackScreenProps<'Tabs'>) {
   usePushRegistration('teacher');
   useTeacherPushTaps(() => navigation.popTo('Tabs', { screen: 'Chat' }));
   return <TeacherTabsNavigator />;
+}
+
+function HelpRoute({ navigation }: TeacherStackScreenProps<'Help'>) {
+  return (
+    <HelpScreen
+      topics={TEACHER_HELP}
+      onBack={navigation.goBack}
+      onOpen={({ tab, page }) => {
+        if (page) navigation.navigate(page);
+        else if (tab) navigation.popTo('Tabs', { screen: tab });
+      }}
+    />
+  );
 }
 
 function NotificationsRoute({ navigation }: TeacherStackScreenProps<'Notifications'>) {

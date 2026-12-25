@@ -19,6 +19,7 @@ import {
   findUserById,
   findUserByIdentifier,
   isSeedUserId,
+  markJoined,
   requiresModeSelection,
   resolveInitialMode,
   toMeUser,
@@ -110,6 +111,7 @@ export async function postLogin(c: Context<{ Bindings: Env }>) {
   const initialMode = resolveInitialMode(user.roles);
   const session = await createSession(c.env.KV, user.id, initialMode);
   const me = toMeUser(user, initialMode);
+  if (user.roles.includes('LinkedContact')) await markJoined(c.env.KV, user.id);
 
   logFeatureSuccess(c, FEATURE, 'login', {
     user_id: user.id,

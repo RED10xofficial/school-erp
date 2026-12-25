@@ -197,6 +197,7 @@ function SettingsRoute({ navigation }: ParentTabScreenProps<'Settings'>) {
       onOpenCertificates={() => navigation.navigate('Certificates')}
       onOpenCases={() => navigation.navigate('Cases')}
       onOpenNotifications={() => navigation.navigate('Notifications')}
+      onOpenHelp={() => navigation.navigate('Help')}
       onOpenPrivacy={() => navigation.navigate('Privacy')}
     />
   );

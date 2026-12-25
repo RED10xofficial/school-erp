@@ -13,6 +13,7 @@ These belong to every user — office staff, teachers, and parents.
 - **Sign in** with the account the school created for you
 - **Sign out** when you are done
 - **Forgot password** and **reset password** if you cannot get in
+- **Read short help answers** in Malayalam or English in the phone app, with a button to the right page
 - **Stay signed in securely** on your phone or computer
 - **Choose English or Malayalam**
 - **Light or dark look** on the phone (the website stays light and simple)
@@ -26,6 +27,7 @@ Office staff work mainly on the **website**.
 
 - **Set up the school roster** — students, classes, subjects, and which teacher is class teacher or subject teacher
 - **Create parent and teacher accounts** and link parents to the right children
+- **Print QR slips** for the parents of a class, so each guardian opens their own account at a parents’ meeting; see who uses the app already
 - **Name a primary guardian** when a student is added (required for privacy rules)
 - **Freeze family access** if that primary consent is withdrawn, until a new primary guardian is set
 - **Correct attendance** when needed (with a clear record of who changed what)
@@ -78,6 +80,7 @@ Teachers cannot send whole-school announcements or invent the official exam name
 
 Parents work on the **mobile app**. You only see children the school has linked to you. If access is frozen for a child, you cannot use that child’s information until the school restores it.
 
+- **Open your account with the slip from school** — scan the QR code or type the code, answer one question and choose a password
 - **Pick which child you are looking at** if you have more than one
 - **Home screen at a glance** — today’s attendance, recent exam marks total, and the latest few announcements, with taps that take you deeper
 - **Attendance calendar** for the month — present, leave, absent, or not marked yet; you can start a leave request from a future day

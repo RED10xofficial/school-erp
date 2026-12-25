@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F49) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F50) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,15 +25,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 76 |
 | 🟡 Partial | 51 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 6 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 97 |
+| ⬜ Not started | 95 |
 | ⚠️ Differs | 4 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 57% of catalogue items are fully or partly built (76 done + 51 partial + 4 in progress + 5 on hold).
+About 58% of catalogue items are fully or partly built (76 done + 51 partial + 6 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. Documents, driver app and most P2/P3 items are not started.
 
@@ -89,6 +89,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F47 | Photos and files in messages | ✅ Done | Built 2026-12-25: PDFs and photos in announcements, homework and chat; opened only by people who can read the message, deleted with it, and place details removed from photos. Demo approved 2026-12-25. |
 | F48 | One inbox and a fuller Today card | ✅ Done | Built 2026-12-25: the parent home shows bus, homework, events, meetings and fees; one inbox holds all school alerts and notices with search and filters. Demo approved 2026-12-25. |
 | F49 | Half-day leave and private medical certificates | ✅ Done | Built 2026-12-25: leave for a morning or afternoon that attendance follows; certificates only guardians, class teacher and office can open, deleted after 30 days. Demo approved 2026-12-25. |
+| F50 | Help in Malayalam and joining by QR code | 🔄 In progress | Built 2026-12-25: the office prints QR slips, guardians open their account with one; short help answers on the phone in both languages. Waiting for demo approval. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -418,5 +419,5 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 28.3 | — | Admin emergency alerts on mobile | ⬜ Not started |  |
 | 28.4 | F1 | Hosted in Indian cloud regions | ⚠️ Differs | Cloudflare Workers/D1/KV/R2 (global edge). Staging/production deploy targets were added 2026-12-21, but resource IDs are placeholders and no India data location is set. |
 | 28.5 | F1 | Encryption in transit and at rest | 🟡 Partial | HTTPS via Cloudflare, plus HSTS and no-store caching on API responses (2026-12-21). At-rest relies on platform defaults, not verified. |
-| 28.6 | — | Help centre / in-app support in Malayalam | ⬜ Not started |  |
-| 28.7 | — | Onboarding at PTMs via QR code | ⬜ Not started |  |
+| 28.6 | F50 | Help centre / in-app support in Malayalam | 🔄 In progress | Built 2026-12-25: help on the phone before and after sign-in, for parents and teachers; parents can write to the office. Waiting for demo approval. |
+| 28.7 | F50 | Onboarding at PTMs via QR code | 🔄 In progress | Built 2026-12-25: printed slips per class, used once within 14 days, with a check question. Waiting for demo approval. |

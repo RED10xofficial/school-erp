@@ -43,8 +43,16 @@
         "expo-image-picker",
         {
           "photosPermission": "ClassSync adds the photos you choose to messages, homework and notices.",
-          "cameraPermission": "ClassSync uses the camera for photos you add to messages, homework and notices.",
+          "cameraPermission": "ClassSync uses the camera for photos you add to messages, homework and notices, and to scan the QR code from school.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "ClassSync uses the camera for photos you add to messages, homework and notices, and to scan the QR code from school.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

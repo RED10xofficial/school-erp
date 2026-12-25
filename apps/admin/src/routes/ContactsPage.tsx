@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRightLeft, KeyRound, UserX } from 'lucide-react';
+import { ArrowRightLeft, KeyRound, QrCode, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import type { MeUser } from '../lib/auth-api';
@@ -22,6 +22,7 @@ import { LinkedStudentsCell } from '../components/LinkedStudentsCell';
 import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
 import { TablePagination } from '../components/TablePagination';
 import { apiErrorMessage, rosterApi, type Admin, type LinkedContact, type Teacher } from '../lib/roster-api';
+import { JoinSlipsPanel } from './JoinSlipsPanel';
 import { ResetPasswordPanel } from './ResetPasswordPanel';
 import { TeacherHandoverPanel } from './TeacherHandoverPanel';
 
@@ -76,6 +77,7 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
+  const [showSlips, setShowSlips] = useState(false);
   const [handover, setHandover] = useState<{ id: string; name: string; mode: 'deactivate' | 'handover' } | null>(
     null,
   );
@@ -208,7 +210,15 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
           title={t('roster.contacts.title')}
           subtitle={t('roster.contacts.subtitle')}
           action={
-            <Button onClick={() => setShowCreate(true)}>{t(tabConfig.addKey)}</Button>
+            <div className="flex flex-wrap gap-3">
+              {tab === 'parents' ? (
+                <Button variant="secondary" onClick={() => setShowSlips(true)}>
+                  <QrCode className="mr-2 size-4" aria-hidden />
+                  {t('admin.join.action')}
+                </Button>
+              ) : null}
+              <Button onClick={() => setShowCreate(true)}>{t(tabConfig.addKey)}</Button>
+            </div>
           }
         />
 
@@ -307,6 +317,8 @@ export function ContactsPage({ user, onLogout }: ContactsPageProps) {
       ) : null}
 
       {resetTarget ? <ResetPasswordPanel account={resetTarget} onClose={() => setResetTarget(null)} /> : null}
+
+      {showSlips ? <JoinSlipsPanel onClose={() => setShowSlips(false)} /> : null}
 
       {showCreate ? (
         <CreateAccountPanel

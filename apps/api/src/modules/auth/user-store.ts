@@ -12,6 +12,8 @@ export type AuthUser = {
 
 const USER_PREFIX = 'user:';
 const ID_PREFIX = 'user_id:';
+/** F50: set once a guardian has opened the app, so the office sees who still needs a slip. */
+const JOINED_PREFIX = 'user_joined:';
 const SEED_PASSWORD = 'CorrectHorseBattery1!';
 
 const SEEDS: Array<Omit<AuthUser, 'password_hash'>> = [
@@ -204,6 +206,13 @@ export async function updateUserPassword(
   return next;
 }
 
+export const hasJoined = async (kv: KVNamespace, userId: string) =>
+  (await kv.get(`${JOINED_PREFIX}${userId}`)) != null;
+
+export async function markJoined(kv: KVNamespace, userId: string): Promise<void> {
+  if (!(await hasJoined(kv, userId))) await kv.put(`${JOINED_PREFIX}${userId}`, '1');
+}
+
 export function requiresModeSelection(roles: Role[]): boolean {
   return roles.includes('Teacher') && roles.includes('LinkedContact');
 }
@@ -311,4 +320,5 @@ export async function deleteAuthUser(kv: KVNamespace, userId: string): Promise<v
     if (raw && (JSON.parse(raw) as AuthUser).id === userId) await kv.delete(keyFor(identifier!));
   }
   await kv.delete(`${ID_PREFIX}${userId}`);
+  await kv.delete(`${JOINED_PREFIX}${userId}`);
 }

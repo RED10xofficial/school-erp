@@ -15,10 +15,13 @@ import { fonts } from '../../theme/typography';
 type LoginScreenProps = {
   onSuccess: () => void;
   onForgot: () => void;
+  /** F50 — open an account with the slip from school. */
+  onJoin: () => void;
+  onHelp: () => void;
 };
 
 /** Login — desk wash + frosted panel + milky fields (mockup). */
-export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
+export function LoginScreen({ onSuccess, onForgot, onJoin, onHelp }: LoginScreenProps) {
   const { t } = useTranslation();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -29,21 +32,25 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit() {
+    if (!identifier.trim() || !password) {
+      setError(t(identifier.trim() ? 'auth.validation.passwordRequired' : 'auth.validation.identifierRequired'));
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       const result = await loginMobile(identifier.trim(), password);
       if (!result.ok || !result.body.access_token) {
         if (result.status === 0) {
-          setError(result.body.error?.message ?? t('auth.error.network'));
+          setError(t('auth.error.network'));
         } else if (result.status === 401 || result.status === 403) {
           setError(
             result.body.error?.code === 'WRONG_CLIENT'
-              ? t('auth.error.useMobileApp')
+              ? t('auth.error.useOfficeSite')
               : t('auth.error.invalidCredentials'),
           );
         } else {
-          setError(result.body.error?.message ?? t('auth.error.generic'));
+          setError(t(result.status === 429 ? 'auth.error.tooMany' : 'auth.error.generic'));
         }
         return;
       }
@@ -154,7 +161,13 @@ export function LoginScreen({ onSuccess, onForgot }: LoginScreenProps) {
         {t('auth.login.submit')}
       </GlassButton>
 
-      <Text style={styles.welcomeBack}>{t('auth.mobile.welcomeBack')}</Text>
+      <GlassButton variant="secondary" onPress={onJoin} disabled={loading}>
+        {t('join.cta')}
+      </GlassButton>
+
+      <Pressable onPress={onHelp} accessibilityRole="button" style={styles.help}>
+        <Text style={styles.forgotLabel}>{t('help.title')}</Text>
+      </Pressable>
     </LiquidGlassSplashBase>
   );
 }
@@ -251,12 +264,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     textDecorationLine: 'underline',
   },
-  welcomeBack: {
-    fontFamily: fonts.regular,
-    fontSize: typeScale.link,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: 4,
+  help: {
+    minHeight: touch.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
   },
   errorBox: {
     backgroundColor: colors.errorMuted,

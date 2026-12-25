@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppearanceToggle } from './AppearanceToggle';
+import { LanguageSwitcher } from '../../ui/brand/LanguageSwitcher';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { glassScrollInsets } from '../../theme/glassInsets';
@@ -18,6 +19,7 @@ type ParentMoreScreenProps = {
   onOpenCertificates: () => void;
   onOpenCases: () => void;
   onOpenNotifications: () => void;
+  onOpenHelp: () => void;
   onOpenPrivacy: () => void;
 };
 
@@ -30,6 +32,7 @@ export function ParentMoreScreen({
   onOpenCertificates,
   onOpenCases,
   onOpenNotifications,
+  onOpenHelp,
   onOpenPrivacy,
 }: ParentMoreScreenProps) {
   const { t } = useTranslation();
@@ -48,6 +51,10 @@ export function ParentMoreScreen({
         <GlassCard style={styles.appearancePanel}>
           <View style={styles.appearanceInner}>
             <AppearanceToggle />
+            <View style={styles.language}>
+              <Text style={[styles.languageLabel, { color: colors.text }]}>{t('locale.group')}</Text>
+              <LanguageSwitcher />
+            </View>
           </View>
         </GlassCard>
 
@@ -147,6 +154,13 @@ export function ParentMoreScreen({
           </GlassPressable>
         </GlassCard>
 
+        <GlassCard style={styles.row}>
+          <GlassPressable haptic="light" onPress={onOpenHelp} accessibilityRole="button" style={styles.rowHit}>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('help.title')}</Text>
+            <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
+          </GlassPressable>
+        </GlassCard>
+
         <View style={styles.spacer} />
 
         <GlassCard style={styles.row}>
@@ -174,7 +188,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
   },
   appearancePanel: { padding: 0, overflow: 'hidden' },
-  appearanceInner: { padding: spacing.lg },
+  appearanceInner: { padding: spacing.lg, gap: spacing.md },
+  language: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  languageLabel: { flexShrink: 1, fontSize: typeScale.link, fontFamily: fonts.semibold },
   row: { padding: 0, overflow: 'hidden' },
   rowHit: {
     flexDirection: 'row',

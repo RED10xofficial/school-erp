@@ -640,6 +640,26 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F50
+    name: Help in Malayalam and joining by QR code
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — the office prints one slip per guardian of a class (8 on an A4 page, Malayalam and English) with a QR code. The guardian scans it in the app or types the code, answers one question and chooses a password."
+      - "The question is the last 4 digits of the phone number on file, or the admission number of their child. Neither is on the slip, so a lost slip does not open the account."
+      - "A code works once, for 14 days, and stops after 5 wrong answers. A new slip, a password reset or an erased account ends the old code. Only a hash of the code is stored. A new password signs out the guardian's other phones."
+      - "The office list shows who uses the app, who has a slip and who is new. Accounts that also belong to staff cannot get a slip."
+      - "Help: short answers in Malayalam and English on the sign-in page (6), for parents (15) and for teachers (11), most with a button to the right page. Parents can write to the office from there."
+      - "The language can now be changed in Settings after signing in. Sign-in errors are shown in the chosen language instead of the server's English text. Forms stay visible above the iPhone keyboard."
+      - "API tests (14) and two mobile test files. Tried in the iOS simulator as guardian and teacher, in both languages, and in the browser as the office; a QR reader read both codes from the slip page. Not tried: scanning with a camera, Android, a real phone, Cloudflare. No spec file."
+
   - id: F49
     name: Half-day leave and private medical certificates
     type: product

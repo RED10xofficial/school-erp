@@ -12,6 +12,8 @@ import { ChildPickerSheet } from '../features/children/ChildPickerSheet';
 import { ReportCardScreen } from '../features/exams/ReportCardScreen';
 import { HealthDetailsScreen } from '../features/health/HealthDetailsScreen';
 import { MedicineFormScreen } from '../features/health/MedicineFormScreen';
+import { PARENT_HELP } from '../features/help/help-topics';
+import { HelpScreen } from '../features/help/HelpScreen';
 import { LeaveCertificatesScreen } from '../features/leave/LeaveCertificatesScreen';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
@@ -79,6 +81,7 @@ function ParentStack() {
           <Stack.Screen name="ReportMessage" component={ReportMessageRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
           <Stack.Screen name="Notifications" component={NotificationsRoute} />
+          <Stack.Screen name="Help" component={HelpRoute} />
           <Stack.Screen name="MyData" component={MyDataRoute} />
         </>
       )}
@@ -147,6 +150,20 @@ function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
     return () => clearTimeout(timer);
   }, [screen, clear, navigation]);
   return <ParentTabsNavigator />;
+}
+
+function HelpRoute({ navigation }: ParentStackScreenProps<'Help'>) {
+  return (
+    <HelpScreen
+      topics={PARENT_HELP}
+      onBack={navigation.goBack}
+      onOpen={({ tab, page }) => {
+        if (page) navigation.navigate(page);
+        else if (tab) navigation.popTo('Tabs', { screen: tab });
+      }}
+      onWriteOffice={() => navigation.navigate('Cases')}
+    />
+  );
 }
 
 function NotificationsRoute({ navigation }: ParentStackScreenProps<'Notifications'>) {

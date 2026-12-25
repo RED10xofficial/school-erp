@@ -45,7 +45,10 @@ export function ForgotPasswordScreen({ onBack }: ForgotPasswordScreenProps) {
       <Text style={styles.heading}>{t('auth.forgot.title')}</Text>
 
       {sent ? (
-        <Text style={styles.body}>{t('auth.forgot.success')}</Text>
+        <>
+          <Text style={styles.body}>{t('auth.forgot.success')}</Text>
+          <Text style={styles.body}>{t('auth.forgot.office')}</Text>
+        </>
       ) : (
         <>
           {error ? (

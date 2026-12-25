@@ -36,7 +36,7 @@ export function ModeSelectScreen({ availableModes, onSuccess }: ModeSelectScreen
     try {
       const result = await postModeMobile(token, mode);
       if (!result.ok) {
-        setError(result.body.error?.message ?? t('auth.error.generic'));
+        setError(t('auth.error.generic'));
         return;
       }
       onSuccess();

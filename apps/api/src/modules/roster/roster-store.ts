@@ -1,5 +1,6 @@
 import { revokeAllSessionsForUser } from '../auth/session-store';
 import { deleteForFamily } from '../emergency/emergency-store';
+import { dropJoinCode } from '../join/join-code-store';
 import { deletePushUser } from '../push/device-store';
 import {
   createAuthUser,
@@ -1035,6 +1036,7 @@ export async function guardianErasures(kv: KVNamespace, studentId: string): Prom
 export async function eraseGuardian(kv: KVNamespace, { contact, outcome }: GuardianErasure): Promise<void> {
   if (outcome === 'kept') return;
   await deletePushUser(kv, contact.user_id);
+  await dropJoinCode(kv, contact.id);
   await deleteForFamily(kv, contact.user_id);
   if (outcome === 'staff') await removeUserRole(kv, contact.user_id, 'LinkedContact');
   else {

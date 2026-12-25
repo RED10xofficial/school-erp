@@ -1,7 +1,10 @@
 import { DarkTheme, DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { useMemo } from 'react';
+import { Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { EmergencyBanner } from '../features/emergency/EmergencyBanner';
+import { useJoinLink } from '../features/join/useJoinLink';
 import { useSession } from '../providers/SessionProvider';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { GlassBackground } from '../ui/glass/GlassBackground';
@@ -45,6 +48,16 @@ function SessionSwitch() {
     <>
       {session.user.active_mode === 'LinkedContact' ? <ParentNavigator /> : <TeacherNavigator />}
       <EmergencyBanner />
+      <JoinWhileSignedIn name={session.user.display_name} />
     </>
   );
+}
+
+/** A slip is for another account, or already used: never swap accounts without asking (F50). */
+function JoinWhileSignedIn({ name }: { name: string }) {
+  const { t } = useTranslation();
+  useJoinLink(() =>
+    Alert.alert(t('join.signedIn.title'), t('join.signedIn.body', { name }), [{ text: t('join.signedIn.ok') }]),
+  );
+  return null;
 }

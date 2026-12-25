@@ -10,6 +10,7 @@ import { appendAuditEvent } from '../auth/audit-store';
 import { endAllConsents } from '../consent/consent-store';
 import { revokeAllSessionsForUser } from '../auth/session-store';
 import { findUserById, updateUserPassword } from '../auth/user-store';
+import { dropJoinCode } from '../join/join-code-store';
 import {
   createClass,
   createClassTeacher,
@@ -412,7 +413,10 @@ export async function deactivateLinkedContactRoute(c: Context<{ Bindings: Env; V
 
 export async function resetLinkedContactPasswordRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
   const lc = await getLinkedContact(c.env.KV, pathId(c, 'linkedContactId'));
-  return resetAccountPassword(c, 'roster.linked_contact_password_reset', lc);
+  const res = await resetAccountPassword(c, 'roster.linked_contact_password_reset', lc);
+  // An older slip must not open the account the office has just secured (F50).
+  if (lc && res.ok) await dropJoinCode(c.env.KV, lc.id);
+  return res;
 }
 
 export async function listStudentsRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {

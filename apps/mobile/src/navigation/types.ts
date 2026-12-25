@@ -16,6 +16,9 @@ export type AuthStackParamList = {
   Login: undefined;
   ForgotPassword: undefined;
   ResetPassword: { token?: string } | undefined;
+  Join: { code?: string } | undefined;
+  JoinScan: undefined;
+  Help: undefined;
 };
 
 export type ParentTabParamList = {
@@ -42,6 +45,7 @@ export type ParentStackParamList = {
   PrivacyNotice: undefined;
   Privacy: undefined;
   Notifications: undefined;
+  Help: undefined;
   MyData: undefined;
   DataRequests: undefined;
   DataRequestNew: undefined;
@@ -99,6 +103,7 @@ export type TeacherStackParamList = {
   EventReplies: { eventId: string; title: string };
   OwnLeaveForm: { today: string; maxDays: number };
   Notifications: undefined;
+  Help: undefined;
   Cases: undefined;
   ChatThread: { thread: ChatThread };
   ReportMessage: { message: ChatMessage };

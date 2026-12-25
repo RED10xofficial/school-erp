@@ -5,7 +5,7 @@ import type { ActiveMode, MeResponse, MeUser } from './auth';
 const API_BASE = resolveApiBase();
 const TIMEOUT_MS = 12_000;
 
-type ErrorEnvelope = { error?: { code?: string; message?: string } };
+type ErrorEnvelope = { error?: { code?: string; message?: string; left?: number } };
 
 type ApiBody = ErrorEnvelope &
   Partial<MeResponse> & { access_token?: string; active_mode?: ActiveMode; user?: MeUser };

@@ -5,6 +5,7 @@ export type ActiveMode = 'Admin' | 'Teacher' | 'LinkedContact';
 export type MeUser = {
   id: string;
   email: string;
+  phone?: string;
   display_name: string;
   roles: string[];
   active_mode?: ActiveMode | null;
@@ -23,6 +24,11 @@ export async function loginMobile(identifier: string, password: string) {
     method: 'POST',
     body: JSON.stringify({ identifier, password }),
   });
+}
+
+/** F50 — `answer`: last 4 digits of the guardian's phone, or a child's admission number. */
+export async function joinMobile(code: string, answer: string, password: string) {
+  return apiFetch('/v1/auth/join', { method: 'POST', body: JSON.stringify({ code, answer, password }) });
 }
 
 export async function logoutMobile(token: string) {

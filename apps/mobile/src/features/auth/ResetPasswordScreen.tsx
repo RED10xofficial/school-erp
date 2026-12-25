@@ -37,9 +37,13 @@ export function ResetPasswordScreen({ token, onBack }: ResetPasswordScreenProps)
       const result = await resetPasswordMobile(token, password);
       if (!result.ok) {
         setError(
-          result.status === 422
-            ? t('auth.error.resetInvalid')
-            : (result.body.error?.message ?? t('auth.error.generic')),
+          t(
+            result.status === 422
+              ? 'auth.error.resetInvalid'
+              : result.status === 400
+                ? 'auth.validation.passwordMin'
+                : 'auth.error.generic',
+          ),
         );
         return;
       }
