@@ -23,17 +23,17 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 69 |
-| 🟡 Partial | 51 |
-| 🔄 In progress | 7 |
+| ✅ Done | 72 |
+| 🟡 Partial | 52 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 101 |
+| ⬜ Not started | 100 |
 | ⚠️ Differs | 4 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 55% of catalogue items are fully or partly built (69 done + 51 partial + 7 in progress + 5 on hold).
+About 55% of catalogue items are fully or partly built (72 done + 52 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. Documents, driver app and most P2/P3 items are not started.
 
@@ -85,7 +85,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F43 | Event replies and permission slips | ✅ Done | Built 2026-12-25: the office asks families about an event, parents answer in the app, and the list can be printed. Demo approved 2026-12-25. |
 | F44 | Live bus tracking | ✅ Done | Built 2026-12-25: driver page, live map for parents and office, and alerts when the bus is near, late, broken down or on another route. Demo approved 2026-12-25. |
 | F45 | Emergency broadcast and quiet hours | ✅ Done | Built 2026-12-25: urgent messages with a banner to confirm, a list of who has not, quiet hours, chat alerts and teacher office hours. Demo approved 2026-12-25. |
-| F46 | Chat safety and complaints | 🔄 In progress | Built 2026-12-25: reporting a chat message, concerns with status and reply-by date, serious ones only to the principal, and opening a chat only with a written reason that the family sees. Waiting for demo approval. |
+| F46 | Chat safety and complaints | ✅ Done | Built 2026-12-25: reporting a chat message, concerns with status and reply-by date, serious ones only to the principal, and opening a chat only with a written reason that the family sees. Demo approved 2026-12-25. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -244,8 +244,8 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 7.5 | — | Voice notes, images, documents | ⬜ Not started | Text only. |
 | 7.6 | — | Quick reply templates | ⬜ Not started |  |
 | 7.7 | — | AI message drafts | ⬜ Not started |  |
-| 7.8 | F46 | Escalate to principal | 🔄 In progress | Built 2026-12-25: an answered concern can go to the principal once; serious ones go there directly. Waiting for demo approval. |
-| 7.9 | F46 | Report / block abuse | 🔄 In progress | Built 2026-12-25: reporting a message; no blocking of a person. Waiting for demo approval. |
+| 7.8 | F46 | Escalate to principal | ✅ Done | Built 2026-12-25: an answered concern can go to the principal once; serious ones go there directly. Demo approved 2026-12-25. |
+| 7.9 | F46 | Report / block abuse | 🟡 Partial | Built 2026-12-25: reporting a message; no blocking of a person. Demo approved 2026-12-25. |
 | 7.10 | F7 | Threads move to new teacher | 🔄 In progress | Comes with the 1.10 handover: the replacement reads full history and replies; parents see the new teacher. Awaiting demo approval and commit. |
 | 7.11 | F29 | Chat retention limits and export | 🟡 Partial | Retention limit built (F29); no export. |
 | 7.12 | F45 | Do-not-disturb on Sundays/holidays | ✅ Done | Built 2026-12-25: part of quiet hours, for all alerts that can wait. Demo approved 2026-12-25. |
@@ -368,7 +368,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 20.5 | — | Authorised pickup persons with photo | ⬜ Not started |  |
 | 20.6 | — | Visitor log | ⬜ Not started |  |
 | 20.7 | F45 | Emergency drill / incident notifications | 🟡 Partial | Built 2026-12-25: safety incidents through the emergency message; no drills. Demo approved 2026-12-25. |
-| 20.8 | — | Anti-bullying / safety concern reporting | ⬜ Not started |  |
+| 20.8 | F46 | Anti-bullying / safety concern reporting | ✅ Done | Built 2026-12-25: part of concerns, sent to the office or only to the principal. Demo approved 2026-12-25. |
 | 21.1 | — | Weekly canteen menu | ⬜ Not started |  |
 | 21.2 | — | Canteen prepaid wallet | ⬜ Not started |  |
 | 21.3 | — | Book and uniform orders | ⬜ Not started |  |
@@ -386,7 +386,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 24.1 | — | Polls | ⬜ Not started |  |
 | 24.2 | — | Satisfaction surveys | ⬜ Not started |  |
 | 24.3 | — | Suggestions box | ⬜ Not started |  |
-| 24.4 | F46 | Complaint tracking | 🔄 In progress | Built 2026-12-25: status, reply-by date and answer for parents and the office. Waiting for demo approval. |
+| 24.4 | F46 | Complaint tracking | ✅ Done | Built 2026-12-25: status, reply-by date and answer for parents and the office. Demo approved 2026-12-25. |
 | 25.1 | F10 | Staff notices (staff-only circulars) | ✅ Done | Audience "all teachers" / one teacher; teacher inbox. |
 | 25.2 | — | Staff directory | ⬜ Not started |  |
 | 25.3 | — | Lesson plans / syllabus coverage | ⬜ Not started |  |

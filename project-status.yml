@@ -643,14 +643,14 @@ features:
   - id: F46
     name: Chat safety and complaints
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — a parent or teacher taps a chat message to report it; the school gets that message and up to two on each side, not the chat. A parent can send a concern (teaching, bullying, safety, staff, bus, fees, other) and follow its status, the reply-by date and the answer, and can take an answered one to the principal once."
       - "Serious concerns and 'a child may be at risk' reports go only to the principal, reply by 3 days; the rest go to the office, 14 days."
@@ -660,6 +660,7 @@ features:
       - "API tests (13) and one mobile test file. Tried in the browser (office, English) and the iOS simulator (teacher in English, parent in Malayalam). No spec file."
       - "Limits: until the school chooses a principal, every office account can read serious cases and nobody can open a chat. A concern about the principal has no separate route. No alert to the office when a case arrives, and teachers get no phone alert for an answer."
       - "Not built: blocking a person in chat, automatic word filter. Notice wording and storage periods need a lawyer's check. Not tried on Android, a real phone or Cloudflare."
+      - "demo approved 2026-12-25; feature commit 23b8bb5"
 
   - id: F45
     name: Emergency broadcast and quiet hours
