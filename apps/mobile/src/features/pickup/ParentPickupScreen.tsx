@@ -28,10 +28,10 @@ const STATUS_TONE: Record<ChildPickup['status'], Tone> = {
   collected: 'success',
 };
 
-type Props = { studentId: string; onBack: () => void; onAsk: (view: ChildPickups) => void };
+type Props = { studentId: string; onBack: () => void; onAsk: (view: ChildPickups) => void; onOpenPeople: () => void };
 
 /** F36 — the child's early pickup requests, and the way to ask for one. */
-export function ParentPickupScreen({ studentId, onBack, onAsk }: Props) {
+export function ParentPickupScreen({ studentId, onBack, onAsk, onOpenPeople }: Props) {
   const { t, i18n } = useTranslation();
   const child = useSelectedChild();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -87,6 +87,9 @@ export function ParentPickupScreen({ studentId, onBack, onAsk }: Props) {
           <>
             <Notice tone="info" message={t('parent.pickup.how')} />
             <GlassButton onPress={() => onAsk(view)}>{t('parent.pickup.ask')}</GlassButton>
+            <GlassButton variant="secondary" onPress={onOpenPeople}>
+              {t('parent.pickupPeople.title')}
+            </GlassButton>
           </>
         ) : (
           <Notice tone="warning" message={t('parent.pickup.notAllowed')} />
@@ -104,10 +107,12 @@ export function ParentPickupScreen({ studentId, onBack, onAsk }: Props) {
               <ListRow
                 key={row.id}
                 title={when(row)}
-                subtitle={row.mine ? row.reason : t('parent.pickup.otherGuardian')}
+                subtitle={row.walk_in ? t('parent.pickup.walkIn') : row.mine ? row.reason : t('parent.pickup.otherGuardian')}
                 meta={
                   [
-                    row.collected_at ? t('parent.pickup.collectedAt', { time: row.collected_at }) : '',
+                    !row.collected_at && row.person_name ? t('parent.pickup.sends', { name: row.person_name }) : '',
+                    row.collected_at && !row.walk_in ? t('parent.pickup.collectedAt', { time: row.collected_at }) : '',
+                    row.collected_by ? t('parent.pickup.collectedBy', { name: row.collected_by }) : '',
                     row.note ? t('parent.pickup.note', { note: row.note }) : '',
                   ]
                     .filter(Boolean)

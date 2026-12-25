@@ -5,6 +5,7 @@ import { listTeacherAnnouncements } from '../announcements/announce-store';
 import { listParentInbox } from '../announcements/parent-inbox';
 import { authorizeThreadRead, getChatMessage, getChatThread } from '../chat/chat-store';
 import { childHomework, teacherHomeworkFiles } from '../homework/homework-store';
+import { mayOpenPersonPhoto } from '../pickup/collector-store';
 import { findTeacherByUserId } from '../roster/roster-store';
 import { mayOpenCertificate } from '../leave/leave-store';
 import { officeCase } from '../safety/case-store';
@@ -33,6 +34,7 @@ export async function mayOpenFile(kv: KVNamespace, who: Reader, file: FileRecord
     return !!thread && (await authorizeThreadRead(kv, { ...who, thread })).ok;
   }
 
+  if (owner.kind === 'pickup_person') return mayOpenPersonPhoto(kv, who, owner.id, file.id);
   if (owner.kind === 'leave') return mayOpenCertificate(kv, who, owner.id, file.id);
 
   if (who.isAdmin) {

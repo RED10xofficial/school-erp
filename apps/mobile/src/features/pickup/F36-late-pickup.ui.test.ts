@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import en from '../../../../../packages/i18n/src/locales/en/common.json';
 import ml from '../../../../../packages/i18n/src/locales/ml/common.json';
+import { photoAddress } from '../../lib/photo-address';
 import { timeToLocalDate, toTime } from '../../lib/dates';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,6 +31,19 @@ describe('F36 — Late arrival, early pickup, low attendance (mobile)', () => {
     expect(screen.match(/void cancel\(/g)).toHaveLength(1);
   });
 
+  it('asks before a person is removed, and shows the list only to a guardian who may collect (F53)', () => {
+    const screen = read('PickupPeopleScreen.tsx');
+    expect(screen).toContain('{view?.allowed ? (');
+    expect(screen.match(/void remove\(/g)).toHaveLength(1);
+  });
+
+  it('shows a photo without writing a file, also a large one (F53)', () => {
+    const bytes = Uint8Array.from({ length: 20_000 }, (_, i) => i % 256);
+    const address = photoAddress('image/jpeg', bytes);
+    expect(address.startsWith('data:image/jpeg;base64,')).toBe(true);
+    expect(new Uint8Array(Buffer.from(address.split(',')[1]!, 'base64'))).toEqual(bytes);
+  });
+
   it('turns a time into a date and back', () => {
     for (const time of ['00:00', '09:05', '23:59']) expect(toTime(timeToLocalDate(time))).toBe(time);
   });
@@ -38,6 +52,9 @@ describe('F36 — Late arrival, early pickup, low attendance (mobile)', () => {
     const source = [
       'ParentPickupScreen.tsx',
       'PickupRequestScreen.tsx',
+      'PickupPeopleScreen.tsx',
+      'AddPickupPersonScreen.tsx',
+      'PersonPhoto.tsx',
       '../attendance/LowAttendanceNotice.tsx',
       '../attendance/LeavingEarlyCard.tsx',
       '../attendance/TeacherAttendanceScreen.tsx',
@@ -47,6 +64,8 @@ describe('F36 — Late arrival, early pickup, low attendance (mobile)', () => {
       .join('\n');
     const keys = [...source.matchAll(/'((?:parent|teacher|attendance)\.[a-zA-Z._]+)'/g)].map((m) => m[1]!);
     for (const code of ['BAD_DATE', 'EXISTS', 'NOT_ALLOWED']) keys.push(`parent.pickup.error.${code}`);
+    for (const code of ['NOT_ALLOWED', 'BAD_PHOTO', 'TOO_MANY']) keys.push(`parent.pickupPeople.error.${code}`);
+    keys.push('parent.pickup.error.PERSON_GONE', 'parent.myData.record.pickupPeople', 'parent.myData.kept.untilRemoved');
     for (const status of ['pending', 'approved', 'declined', 'cancelled', 'collected']) {
       keys.push(`parent.pickup.status.${status}`);
     }

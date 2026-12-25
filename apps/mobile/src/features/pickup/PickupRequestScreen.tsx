@@ -2,22 +2,27 @@ import { useState } from 'react';
 import { Keyboard, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { ApiError, callAuthed } from '../../api/http';
-import { requestPickupMobile } from '../../api/pickups';
+import { ApiError, callAuthed, callConsented } from '../../api/http';
+import { getPickupPeopleMobile, requestPickupMobile, type PickupPeople } from '../../api/pickups';
+import { queryClient } from '../../api/query-client';
+import { parentKeys } from '../../api/query-keys';
+import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { isoToLocalDate, toTime } from '../../lib/dates';
 import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { spacing } from '../../theme/tokens';
+import { ChoiceRow } from '../../ui/form/ChoiceRow';
 import { TextField } from '../../ui/form/TextField';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
+import { Section } from '../../ui/layout/Section';
 import { MobileDatePickerField, PickerTrigger } from '../../ui/MobileDatePickerField';
 import { TimePicker } from '../../ui/TimePicker';
 
-const KNOWN_ERRORS = ['BAD_DATE', 'EXISTS', 'NOT_ALLOWED'];
+const KNOWN_ERRORS = ['BAD_DATE', 'EXISTS', 'NOT_ALLOWED', 'PERSON_GONE'];
 
 type Props = {
   /** The school's day, and the last day that can be asked for. */
@@ -27,7 +32,7 @@ type Props = {
   onSent: () => void;
 };
 
-/** F36 — ask the office to let the child leave early. The guardian who asks is the one who comes. */
+/** F36 — ask the office to let the child leave early. The guardian comes, or sends somebody from the list (F53). */
 export function PickupRequestScreen({ today, lastDate, onBack, onSent }: Props) {
   const { t } = useTranslation();
   const styles = useStyles();
@@ -38,6 +43,12 @@ export function PickupRequestScreen({ today, lastDate, onBack, onSent }: Props) 
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [personId, setPersonId] = useState<string | null>(null);
+  const query = useRefreshableQuery({
+    queryKey: parentKeys.pickupPeople(child.student_id),
+    queryFn: () => callConsented<PickupPeople>(getPickupPeopleMobile),
+  });
+  const people = query.data && !query.data.frozen ? query.data.data.data.filter((p) => p.allowed) : [];
 
   async function send() {
     Keyboard.dismiss();
@@ -48,11 +59,15 @@ export function PickupRequestScreen({ today, lastDate, onBack, onSent }: Props) 
     setError(null);
     setSending(true);
     try {
-      await callAuthed((token) => requestPickupMobile(token, { date, time, reason: reason.trim() }));
+      await callAuthed((token) => requestPickupMobile(token, { date, time, reason: reason.trim(), person_id: personId }));
       onSent();
     } catch (e) {
       const code = e instanceof ApiError && KNOWN_ERRORS.includes(e.code) ? e.code : 'save';
       setError(t(`parent.pickup.error.${code}`));
+      if (code === 'PERSON_GONE') {
+        setPersonId(null);
+        void queryClient.invalidateQueries({ queryKey: parentKeys.pickupPeople(child.student_id) });
+      }
     } finally {
       setSending(false);
     }
@@ -89,7 +104,21 @@ export function PickupRequestScreen({ today, lastDate, onBack, onSent }: Props) 
           minHeight={96}
         />
       </GlassCard>
-      <Notice tone="info" message={t('parent.pickup.youCollect')} />
+      {people.length > 0 ? (
+        <Section title={t('parent.pickup.who')}>
+          <ChoiceRow label={t('parent.pickup.who.me')} selected={personId === null} onPress={() => setPersonId(null)} />
+          {people.map((person) => (
+            <ChoiceRow
+              key={person.id}
+              label={person.name}
+              hint={person.relation}
+              selected={personId === person.id}
+              onPress={() => setPersonId(person.id)}
+            />
+          ))}
+        </Section>
+      ) : null}
+      <Notice tone="info" message={t(people.length > 0 ? 'parent.pickup.officeChecks' : 'parent.pickup.youCollect')} />
       {error ? <Notice message={error} /> : null}
       <GlassButton onPress={() => void send()} loading={sending}>
         {t('parent.pickup.send')}

@@ -57,6 +57,8 @@ export type ParentStackParamList = {
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   LeaveCertificates: { application: LeaveApplication };
   Pickup: undefined;
+  PickupPeople: undefined;
+  AddPickupPerson: undefined;
   ReportCard: { card: ReportCard };
   EventReply: { eventId: string };
   HealthDetails: { profile: HealthProfile };

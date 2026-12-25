@@ -25,6 +25,7 @@ const RECORDS = [
   'announcements',
   'leave',
   'pickups',
+  'pickupPeople',
   'health',
   'healthDetails',
   'fees',
@@ -46,6 +47,7 @@ export function MyDataScreen({ studentId, onBack, onAskCorrection }: Props) {
   const view = data && !data.frozen ? data.data : null;
 
   function keptFor(row: (typeof RECORDS)[number]) {
+    if (row === 'pickupPeople') return t('parent.myData.kept.untilRemoved');
     // Early pickups, medicines and sick-room visits are kept as long as leave applications.
     const record = row === 'pickups' || row === 'health' ? 'leave' : row;
     if (!view || !(record in view.kept_months)) return t('parent.myData.kept.record');

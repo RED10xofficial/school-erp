@@ -20,6 +20,8 @@ import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
 import { NotificationsScreen } from '../features/notifications/NotificationsScreen';
 import { TappedAlertContext, usePushRegistration, usePushTaps } from '../features/notifications/usePush';
 import { ParentPickupScreen } from '../features/pickup/ParentPickupScreen';
+import { AddPickupPersonScreen } from '../features/pickup/AddPickupPersonScreen';
+import { PickupPeopleScreen } from '../features/pickup/PickupPeopleScreen';
 import { PickupRequestScreen } from '../features/pickup/PickupRequestScreen';
 import { CasesScreen } from '../features/cases/CasesScreen';
 import { ConcernFormScreen } from '../features/cases/ConcernFormScreen';
@@ -72,6 +74,8 @@ function ParentStack() {
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
           <Stack.Screen name="LeaveCertificates" component={LeaveCertificatesRoute} />
           <Stack.Screen name="Pickup" component={PickupRoute} />
+          <Stack.Screen name="PickupPeople" component={PickupPeopleRoute} />
+          <Stack.Screen name="AddPickupPerson" component={AddPickupPersonRoute} />
           <Stack.Screen name="PickupRequest" component={PickupRequestRoute} />
           <Stack.Screen name="HealthDetails" component={HealthDetailsRoute} />
           <Stack.Screen name="MedicineForm" component={MedicineFormRoute} />
@@ -273,6 +277,32 @@ function PickupRoute({ navigation }: ParentStackScreenProps<'Pickup'>) {
       studentId={child.student_id}
       onBack={navigation.goBack}
       onAsk={({ today, last_date }) => navigation.navigate('PickupRequest', { today, lastDate: last_date })}
+      onOpenPeople={() => navigation.navigate('PickupPeople')}
+    />
+  );
+}
+
+function PickupPeopleRoute({ navigation }: ParentStackScreenProps<'PickupPeople'>) {
+  const child = useSelectedChild();
+  return (
+    <PickupPeopleScreen
+      key={child.student_id}
+      studentId={child.student_id}
+      onBack={navigation.goBack}
+      onAdd={() => navigation.navigate('AddPickupPerson')}
+    />
+  );
+}
+
+function AddPickupPersonRoute({ navigation }: ParentStackScreenProps<'AddPickupPerson'>) {
+  const child = useSelectedChild();
+  return (
+    <AddPickupPersonScreen
+      onBack={navigation.goBack}
+      onSaved={() => {
+        invalidateParentData(child.student_id);
+        navigation.goBack();
+      }}
     />
   );
 }

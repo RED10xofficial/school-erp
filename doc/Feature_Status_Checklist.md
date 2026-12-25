@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F52) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F53) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,15 +25,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 86 |
 | 🟡 Partial | 51 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 5 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 87 |
+| ⬜ Not started | 86 |
 | ⚠️ Differs | 4 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 61% of catalogue items are fully or partly built (86 done + 51 partial + 4 in progress + 5 on hold).
+About 61% of catalogue items are fully or partly built (86 done + 51 partial + 5 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. Documents, driver app and most P2/P3 items are not started.
 
@@ -92,6 +92,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F50 | Help in Malayalam and joining by QR code | ✅ Done | Built 2026-12-25: the office prints QR slips, guardians open their account with one; short help answers on the phone in both languages. Demo approved 2026-12-25. |
 | F51 | Bus safety | ✅ Done | Built 2026-12-25: boarding list for the driver, alerts to parents when a child gets on, off or does not get on, and an SOS button to the office. Demo approved 2026-12-25. |
 | F52 | Homework follow-up | ✅ Done | Built 2026-12-25: teachers mark who has not done homework, guardians are told and can write a note, class teachers see who often misses it. Demo approved 2026-12-25. |
+| F53 | Approved pickup people | 🔄 In progress | Built 2026-12-25: guardians list who may collect the child, with photo and phone; the office checks the photo and records who came; guardians are told. Waiting for demo approval. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -371,7 +372,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 20.2 | F39 | Allergy / critical medical alert | ✅ Done | Built 2026-12-24: guardians enter it; the class teacher sees an alert on attendance. Demo approved 2026-12-24. |
 | 20.3 | F39 | Medicine-at-school authorisation | ✅ Done | Built 2026-12-24: a guardian allows a medicine for set days; the office records each dose. Demo approved 2026-12-24. |
 | 20.4 | F39 | Sick-room visit note | ✅ Done | Built 2026-12-24: the office records the visit; guardians get a notice. Phone alert uses the stand-in sender. Demo approved 2026-12-24. |
-| 20.5 | — | Authorised pickup persons with photo | ⬜ Not started |  |
+| 20.5 | F53 | Authorised pickup persons with photo | 🔄 In progress | Built 2026-12-25: up to 5 people per child, and an office-only note of people who must not collect. Waiting for demo approval. |
 | 20.6 | — | Visitor log | ⬜ Not started |  |
 | 20.7 | F45 | Emergency drill / incident notifications | 🟡 Partial | Built 2026-12-25: safety incidents through the emergency message; no drills. Demo approved 2026-12-25. |
 | 20.8 | F46 | Anti-bullying / safety concern reporting | ✅ Done | Built 2026-12-25: part of concerns, sent to the office or only to the principal. Demo approved 2026-12-25. |

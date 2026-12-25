@@ -410,7 +410,7 @@ describe('F31 erasing a child’s records', () => {
     await runDueErasures(env, later(), 300);
     expect(await row()).toMatchObject({ status: 'open', erasing: true });
     expect((await call(env, fx.admin, 'DELETE', path())).body.error.code).toBe('NOT_SCHEDULED');
-    for (let i = 0; i < 6; i += 1) await runDueErasures(env, later(), 300);
+    for (let i = 0; i < 8; i += 1) await runDueErasures(env, later(), 300);
     expect(await row()).toMatchObject({ status: 'done', erased: true });
     expect([...env.KV.store.keys()].filter((k) => k.startsWith('chat:msg:'))).toEqual([]);
     expect(read(`datareq:item:${requestId}`).erasure.deleted).toMatchObject({ messages: 400, leave: 1 });

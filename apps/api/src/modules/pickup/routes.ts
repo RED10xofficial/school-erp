@@ -6,12 +6,24 @@ import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middlewa
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
-import { afterResponse, notifyPickup } from '../push/notify';
+import { afterResponse, notifyCollected, notifyPickup, notifyPickupPeople } from '../push/notify';
+import {
+  addBlocked,
+  addPickupPerson,
+  childPickupPeople,
+  collectingGuardians,
+  officeCollectors,
+  removeBlocked,
+  removeOwnPickupPerson,
+  removePickupPerson,
+} from './collector-store';
 import {
   adminPickups,
   cancelPickup,
   childPickups,
+  childToday,
   classPickupsToday,
+  collectChild,
   decidePickup,
   requestPickup,
   type PickupAction,
@@ -32,7 +44,24 @@ const requestBody = z.object({
     }),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   reason: z.string().trim().min(1).max(300),
+  /** F53 — somebody from the child's list; without it, the guardian comes. */
+  person_id: z.string().min(1).max(60).nullable().default(null),
 });
+const personBody = z.object({
+  name: z.string().trim().min(1).max(80),
+  relation: z.string().trim().min(1).max(40),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[\d ()-]{7,20}$/)
+    .refine((v) => (v.match(/\d/g) ?? []).length >= 7),
+  photo: z.string().min(1).max(60),
+});
+const blockedBody = z.object({
+  name: z.string().trim().min(1).max(80),
+  note: z.string().trim().max(300).default(''),
+});
+const collectorBody = z.object({ kind: z.enum(['guardian', 'person']), id: z.string().min(1).max(60) });
 const noteBody = z.object({ note: z.string().trim().max(300).default('') });
 
 const FAILURES = {
@@ -40,8 +69,12 @@ const FAILURES = {
   BAD_DATE: [422, 'Choose a time from now on, within 30 days'],
   EXISTS: [409, 'There is already a request for this day'],
   CLOSED: [409, 'This request can no longer be changed'],
-  NOT_TODAY: [409, 'This request is for another day'],
-  NOT_ALLOWED: [409, 'This guardian is not allowed to collect the child'],
+  NOT_ALLOWED: [409, 'This person is not allowed to collect the child'],
+  PERSON_GONE: [409, 'This person is no longer on the list'],
+  BLOCKED: [409, 'The office has noted that this person must not collect the child'],
+  ALREADY: [409, 'The child was already collected today'],
+  BAD_PHOTO: [422, 'Add a photo of the person'],
+  TOO_MANY: [409, 'The list is full'],
   NOT_FOUND: [404, 'Not found'],
   NOT_SET: [422, 'Choose a child first'],
   FROZEN: [403, 'Student access is frozen'],
@@ -74,7 +107,7 @@ const decide = (action: PickupAction) => async (c: Ctx) => {
   const result = await decidePickup(c.env.KV, c.get('userId'), id, action, body.data.note);
   if (!result.ok) return fail(c, action, result.code);
   await audit(c, action, { pickup_id: id, student_id: result.student_id });
-  if (action !== 'collected') await afterResponse(c, notifyPickup(c.env, result));
+  await afterResponse(c, notifyPickup(c.env, result));
   return c.json({ ok: true });
 };
 
@@ -113,12 +146,98 @@ async function getClassPickups(c: Ctx) {
   return data ? c.json({ data }) : fail(c, 'class_list', 'NO_CLASS_TEACHER');
 }
 
+// --- Who may collect the child (F53) ---
+
+async function getPeople(c: Ctx) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return fail(c, 'people_list', 'NOT_SET');
+  const result = await childPickupPeople(c.env.KV, c.get('userId'), studentId);
+  if (!result.ok) return fail(c, 'people_list', result.code);
+  const { allowed, max, data } = result;
+  return c.json({ allowed, max, data });
+}
+
+/** Somebody on the list can take the child away, so the other guardians hear of every change. */
+async function tellOthers(c: Ctx, studentId: string, except?: string) {
+  const others = (await collectingGuardians(c.env.KV, studentId)).filter((id) => id !== except);
+  await afterResponse(c, notifyPickupPeople(c.env, studentId, others));
+}
+
+async function postPerson(c: Ctx) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return fail(c, 'person_add', 'NOT_SET');
+  const body = personBody.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return fail(c, 'person_add', 'VALIDATION_ERROR');
+  const result = await addPickupPerson(c.env.KV, c.get('userId'), studentId, body.data);
+  if (!result.ok) return fail(c, 'person_add', result.code);
+  await audit(c, 'person_add', { person_id: result.id, student_id: studentId });
+  await tellOthers(c, studentId, result.contactId);
+  return c.json({ id: result.id }, 201);
+}
+
+async function deletePerson(c: Ctx) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return fail(c, 'person_remove', 'NOT_SET');
+  const id = c.req.param('personId') ?? '';
+  const result = await removeOwnPickupPerson(c.env.KV, c.get('userId'), studentId, id);
+  if (!result.ok) return fail(c, 'person_remove', result.code);
+  await audit(c, 'person_remove', { person_id: id, student_id: studentId });
+  await tellOthers(c, studentId, result.contactId);
+  return c.json({ ok: true });
+}
+
+const childId = (c: Ctx) => c.req.param('studentId') ?? '';
+
+async function getCollectors(c: Ctx) {
+  const view = await officeCollectors(c.env.KV, childId(c));
+  return view ? c.json({ ...view, today: await childToday(c.env.KV, childId(c)) }) : fail(c, 'collectors', 'NOT_FOUND');
+}
+
+async function postCollected(c: Ctx) {
+  const body = collectorBody.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return fail(c, 'collected', 'VALIDATION_ERROR');
+  const student_id = childId(c);
+  const result = await collectChild(c.env.KV, c.get('userId'), student_id, body.data);
+  if (!result.ok) return fail(c, 'collected', result.code);
+  await audit(c, 'collected', { pickup_id: result.id, student_id, [body.data.kind]: body.data.id });
+  await afterResponse(c, notifyCollected(c.env, student_id));
+  return c.json({ ok: true });
+}
+
+async function officeDeletePerson(c: Ctx) {
+  const [student_id, person_id] = [childId(c), c.req.param('personId') ?? ''];
+  if (!(await removePickupPerson(c.env.KV, student_id, person_id))) return fail(c, 'person_remove', 'NOT_FOUND');
+  await audit(c, 'person_remove', { person_id, student_id });
+  await tellOthers(c, student_id);
+  return c.json({ ok: true });
+}
+
+async function postBlocked(c: Ctx) {
+  const body = blockedBody.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return fail(c, 'blocked_add', 'VALIDATION_ERROR');
+  const result = await addBlocked(c.env.KV, c.get('userId'), childId(c), body.data);
+  if (!result.ok) return fail(c, 'blocked_add', result.code);
+  await audit(c, 'blocked_add', { blocked_id: result.id, student_id: childId(c) });
+  return c.json({ id: result.id }, 201);
+}
+
+async function deleteBlocked(c: Ctx) {
+  const blocked_id = c.req.param('blockedId') ?? '';
+  if (!(await removeBlocked(c.env.KV, childId(c), blocked_id))) return fail(c, 'blocked_remove', 'NOT_FOUND');
+  await audit(c, 'blocked_remove', { blocked_id, student_id: childId(c) });
+  return c.json({ ok: true });
+}
+
 export function registerPickupRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
   const admin = [sessionAuth, requireCapability('Admin')] as const;
   app.get('/v1/admin/pickups', ...admin, getAdminPickups);
   app.post('/v1/admin/pickups/:pickupId/approve', ...admin, decide('approve'));
   app.post('/v1/admin/pickups/:pickupId/decline', ...admin, decide('decline'));
-  app.post('/v1/admin/pickups/:pickupId/collected', ...admin, decide('collected'));
+  app.get('/v1/admin/collectors/:studentId', ...admin, getCollectors);
+  app.post('/v1/admin/collectors/:studentId/collected', ...admin, postCollected);
+  app.delete('/v1/admin/collectors/:studentId/people/:personId', ...admin, officeDeletePerson);
+  app.post('/v1/admin/collectors/:studentId/blocked', ...admin, postBlocked);
+  app.delete('/v1/admin/collectors/:studentId/blocked/:blockedId', ...admin, deleteBlocked);
 
   const teacher = [sessionAuth, requireCapability('Teacher'), requireMode('Teacher')] as const;
   app.get('/v1/teacher/pickups', ...teacher, getClassPickups);
@@ -127,4 +246,7 @@ export function registerPickupRoutes(app: Hono<{ Bindings: Env; Variables: AuthV
   app.get('/v1/linked-contact/pickups', ...parent, getChildPickups);
   app.post('/v1/linked-contact/pickups', ...parent, postPickup);
   app.delete('/v1/linked-contact/pickups/:pickupId', ...parent, deletePickup);
+  app.get('/v1/linked-contact/pickup-people', ...parent, getPeople);
+  app.post('/v1/linked-contact/pickup-people', ...parent, postPerson);
+  app.delete('/v1/linked-contact/pickup-people/:personId', ...parent, deletePerson);
 }

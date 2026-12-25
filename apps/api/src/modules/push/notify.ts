@@ -39,6 +39,19 @@ const TEXTS = {
     en: ['Early pickup', 'The school has answered your early pickup request. Open the app to read it.'],
     ml: ['നേരത്തെ കൂട്ടിക്കൊണ്ടുപോകൽ', 'നിങ്ങളുടെ അപേക്ഷയ്ക്ക് സ്കൂൾ മറുപടി നൽകി. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
+  // Whatever the person chose: every guardian has to know that the child has left.
+  pickup_collected: {
+    kind: 'attendance',
+    always: true,
+    en: ['School office', 'Your child has been collected from school. Open the app for details.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'നിങ്ങളുടെ കുട്ടിയെ സ്കൂളിൽ നിന്ന് കൂട്ടിക്കൊണ്ടുപോയി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  pickup_people: {
+    kind: 'attendance',
+    always: true,
+    en: ['School office', 'The list of people who may collect your child has changed. Open the app to check it.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'കുട്ടിയെ കൂട്ടിക്കൊണ്ടുപോകാൻ അനുവാദമുള്ളവരുടെ പട്ടികയിൽ മാറ്റമുണ്ട്. പരിശോധിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
   // Nothing about health: the lock screen may be read by others.
   sick_room: {
     kind: 'health',
@@ -330,6 +343,14 @@ export async function notifyAttendance(
 /** Only the guardian who asked to collect the child (F36). */
 export async function notifyPickup(env: Env, pickup: { student_id: string; contact_id: string }): Promise<void> {
   await sendAlert(env, 'pickup_answered', [pickup.student_id], { onlyContactId: pickup.contact_id });
+}
+
+/** F53 — every guardian of the child. */
+export const notifyCollected = (env: Env, studentId: string) => sendAlert(env, 'pickup_collected', [studentId]);
+
+/** F53 — a person was added to or taken off the list of who may collect the child. */
+export async function notifyPickupPeople(env: Env, studentId: string, contactIds: string[]): Promise<void> {
+  for (const onlyContactId of contactIds) await sendAlert(env, 'pickup_people', [studentId], { onlyContactId });
 }
 
 /** Only for a visit today (F39); one written down later can be read in the app. */

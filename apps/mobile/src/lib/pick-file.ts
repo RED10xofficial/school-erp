@@ -35,11 +35,11 @@ async function readAndDiscard(uri: string): Promise<Uint8Array<ArrayBuffer>> {
 }
 
 /** Saving again as JPEG also leaves out the place and the phone model; the server checks this too. */
-async function photo(asset: ImagePickerAsset): Promise<Picked> {
+async function photo(asset: ImagePickerAsset, side: number): Promise<Picked> {
   try {
     const job = ImageManipulator.manipulate(asset.uri);
-    if (Math.max(asset.width, asset.height) > PHOTO_SIDE) {
-      job.resize(asset.width >= asset.height ? { width: PHOTO_SIDE } : { height: PHOTO_SIDE });
+    if (Math.max(asset.width, asset.height) > side) {
+      job.resize(asset.width >= asset.height ? { width: side } : { height: side });
     }
     const image = await job.renderAsync();
     const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.75 });
@@ -49,7 +49,7 @@ async function photo(asset: ImagePickerAsset): Promise<Picked> {
   }
 }
 
-export async function pickFile(source: FileSource): Promise<Picked> {
+export async function pickFile(source: FileSource, photoSide = PHOTO_SIDE): Promise<Picked> {
   if (source === 'pdf') {
     const result = await getDocumentAsync({ type: 'application/pdf' });
     const asset = result.assets?.[0];
@@ -58,5 +58,5 @@ export async function pickFile(source: FileSource): Promise<Picked> {
   if (source === 'camera' && !(await requestCameraPermissionsAsync()).granted) return { error: 'files.error.camera' };
   const launch = source === 'camera' ? launchCameraAsync : launchImageLibraryAsync;
   const asset = (await launch({ mediaTypes: ['images'], exif: false })).assets?.[0];
-  return asset ? photo(asset) : null;
+  return asset ? photo(asset, photoSide) : null;
 }

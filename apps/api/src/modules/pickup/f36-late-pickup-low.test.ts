@@ -290,6 +290,8 @@ describe('F36 early pickup', () => {
   };
   const act = (id: string, action: string, body: object = {}) =>
     call(env, fx.admin, 'POST', `${ADMIN}/${id}/${action}`, body);
+  const collect = () =>
+    call(env, fx.admin, 'POST', `/v1/admin/collectors/${fx.studentId}/collected`, { kind: 'guardian', id: fx.contactIds[0] });
   const mine = async (auth = fx.parentA) => (await call(env, auth, 'GET', PARENT)).body;
   const office = async (view = 'upcoming') => (await call(env, fx.admin, 'GET', `${ADMIN}?view=${view}`)).body.data;
   const setPickup = async (can_pickup: boolean) => {
@@ -305,14 +307,13 @@ describe('F36 early pickup', () => {
       { id, student_name: 'Anjali Menon', class_label: 'Class LP-1 A', guardian_name: 'Parent a', allowed: true, today: true },
     ]);
     expect(await classList()).toEqual([]);
-    expect(code(await act(id, 'collected'))).toBe('CLOSED');
 
     expect((await act(id, 'approve')).status).toBe(200);
     expect(await classList()).toMatchObject([{ student_name: 'Anjali Menon', guardian_name: 'Parent a', time: '13:30', collected_at: null }]);
     expect(await classList(otherTeacher)).toEqual([]);
 
     at(`${TODAY}T13:35`);
-    expect((await act(id, 'collected')).status).toBe(200);
+    expect((await collect()).status).toBe(200);
     expect((await mine()).data[0]).toMatchObject({ status: 'collected', collected_at: '13:35', can_cancel: false });
     expect(code(await act(id, 'decline'))).toBe('CLOSED');
   });
@@ -329,7 +330,7 @@ describe('F36 early pickup', () => {
     await act(id, 'approve');
     await setPickup(false);
     expect(await classList()).toEqual([]);
-    expect(code(await act(id, 'collected'))).toBe('NOT_ALLOWED');
+    expect(code(await collect())).toBe('NOT_ALLOWED');
     expect((await act(id, 'decline', { note: 'Please call us' })).status).toBe(200);
     expect((await mine()).data[0]).toMatchObject({ status: 'declined', note: 'Please call us' });
   });
@@ -362,27 +363,24 @@ describe('F36 early pickup', () => {
     expect(take()).toEqual([]);
     await act(id, 'approve');
     expect(take()).toEqual(['StandInToken[a] The school has answered your early pickup request. Open the app to read it.']);
-    await act(id, 'collected');
-    expect(take()).toEqual([]);
+    await collect();
+    expect(take()).toHaveLength(2); // F53: both guardians hear that the child has left.
   });
 
   it('can be cancelled after approval, and then asked again', async () => {
     const id = await asked();
     await act(id, 'approve');
     expect((await call(env, fx.parentA, 'DELETE', `${PARENT}/${id}`)).status).toBe(200);
-    expect(code(await act(id, 'collected'))).toBe('CLOSED');
     expect(await classList()).toEqual([]);
     await asked();
   });
 
-  it('is collected only on its own day, and moves to the past list afterwards', async () => {
+  it('moves to the past list afterwards', async () => {
     const id = await asked({ date: '2026-07-01' });
     await act(id, 'approve');
-    expect(code(await act(id, 'collected'))).toBe('NOT_TODAY');
     at('2026-07-02T09:00');
     expect(await office()).toEqual([]);
     expect(await office('past')).toMatchObject([{ id, status: 'approved', over: true }]);
-    expect(code(await act(id, 'collected'))).toBe('CLOSED');
     expect((await mine()).data[0]).toMatchObject({ over: true, can_cancel: false });
   });
 

@@ -17,6 +17,7 @@ import { anyRegister, eachInclusiveIsoDate, moveMarks } from '../attendance/atte
 import { activeEnrolment } from '../bus/bus-store';
 import { listStudentDues, remainingPaise, schoolNow, todayIst } from '../fees/fees-store';
 import { listLeaveApplicationsForStudent } from '../leave/leave-store';
+import { dropAllPeople } from '../pickup/collector-store';
 import {
   assignmentActiveOn,
   getStudent,
@@ -430,6 +431,8 @@ async function moveOne(kv: KVNamespace, plan: Plan, move: Move): Promise<void> {
   }
   // Frozen, not revoked: a family that has left can still ask for its data to be erased (F30).
   for (const link of links) await putStudentLink(kv, { ...link, status: 'frozen' });
+  // Photos of people who may collect the child (F53) go now; undoing the move does not bring them back.
+  if (!move.to) await dropAllPeople(kv, student.id);
   await putStudent(kv, {
     ...student,
     ...(move.to ?? { status: 'inactive', frozen: true }),

@@ -15,6 +15,7 @@ import {
   TableHeadCell,
   TableSkeletonRows,
 } from '../components/PageLayout';
+import { CollectChildPanel } from './CollectChildPanel';
 import type { MeUser } from '../lib/auth-api';
 import { meetingDate } from '../lib/meetings-api';
 import { pickupsApi, type Pickup, type PickupAction, type PickupStatus, type PickupView } from '../lib/pickups-api';
@@ -22,7 +23,7 @@ import { pickupsApi, type Pickup, type PickupAction, type PickupStatus, type Pic
 const COLUMNS = 6;
 /** The page stays open at the office desk, so new requests appear by themselves. */
 const REFRESH_MS = 60_000;
-const KNOWN_ERRORS = ['CLOSED', 'NOT_ALLOWED', 'NOT_TODAY', 'NOT_FOUND'];
+const KNOWN_ERRORS = ['CLOSED', 'NOT_ALLOWED', 'NOT_FOUND'];
 
 const TONES: Record<PickupStatus, 'success' | 'warning' | 'error' | 'muted'> = {
   pending: 'warning',
@@ -32,14 +33,16 @@ const TONES: Record<PickupStatus, 'success' | 'warning' | 'error' | 'muted'> = {
   collected: 'success',
 };
 
-/** F36 — requests to collect a child before school ends. */
+/** F36 — requests to collect a child before school ends. F53 — and who takes a child home at any time. */
 export function PickupsPage({ user, onLogout }: { user: MeUser; onLogout: () => void }) {
   const { t, i18n } = useTranslation();
   const [view, setView] = useState<PickupView>('upcoming');
   const current = useRef(view);
   const [rows, setRows] = useState<Pickup[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [asking, setAsking] = useState<{ action: 'decline' | 'collected'; pickup: Pickup } | null>(null);
+  const [asking, setAsking] = useState<{ action: 'decline'; pickup: Pickup } | null>(null);
+  /** The child to hand over; null in it: the office looks one up. */
+  const [collecting, setCollecting] = useState<{ studentId: string | null } | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -110,9 +113,9 @@ export function PickupsPage({ user, onLogout }: { user: MeUser; onLogout: () => 
         ) : pickup.today ? (
           <Button
             size="sm"
-            disabled={busy || !pickup.allowed}
+            disabled={busy}
             aria-label={t('admin.pickups.actionFor', { action: t('admin.pickups.collected'), name: pickup.student_name })}
-            onClick={() => setAsking({ action: 'collected', pickup })}
+            onClick={() => setCollecting({ studentId: pickup.student_id })}
           >
             {t('admin.pickups.collected')}
           </Button>
@@ -124,7 +127,11 @@ export function PickupsPage({ user, onLogout }: { user: MeUser; onLogout: () => 
   return (
     <AppShell user={user} onLogout={onLogout}>
       <PageLayout>
-        <PageHeader title={t('admin.pickups.title')} subtitle={t('admin.pickups.subtitle')} />
+        <PageHeader
+          title={t('admin.pickups.title')}
+          subtitle={t('admin.pickups.subtitle')}
+          action={<Button onClick={() => setCollecting({ studentId: null })}>{t('admin.collect.open')}</Button>}
+        />
         {error ? (
           <ErrorState
             message={t(`admin.pickups.error.${error}`)}
@@ -181,8 +188,13 @@ export function PickupsPage({ user, onLogout }: { user: MeUser; onLogout: () => 
                     </div>
                   </td>
                   <td className="px-4 py-3 align-top text-text">
-                    {pickup.guardian_name}
-                    {pickup.guardian_phone ? (
+                    {pickup.collected_by || pickup.person_name || pickup.guardian_name}
+                    {pickup.person_name && !pickup.walk_in ? (
+                      <div className="text-sm text-muted-foreground">
+                        {t('admin.pickups.askedBy', { name: pickup.guardian_name })}
+                      </div>
+                    ) : null}
+                    {pickup.guardian_phone && !pickup.walk_in ? (
                       <div className="text-sm text-muted-foreground">{pickup.guardian_phone}</div>
                     ) : null}
                     {!pickup.allowed && !pickup.over && (pickup.status === 'pending' || pickup.status === 'approved') ? (
@@ -192,7 +204,7 @@ export function PickupsPage({ user, onLogout }: { user: MeUser; onLogout: () => 
                     ) : null}
                   </td>
                   <td className="max-w-xs min-w-36 px-4 py-3 align-top text-text">
-                    {pickup.reason}
+                    {pickup.walk_in ? t('admin.pickups.walkIn') : pickup.reason}
                     {pickup.note ? (
                       <div className="text-sm text-muted-foreground">
                         {t('admin.pickups.yourNote', { note: pickup.note })}
@@ -217,21 +229,19 @@ export function PickupsPage({ user, onLogout }: { user: MeUser; onLogout: () => 
                 guardian: asking.pickup.guardian_name,
               })}
             </p>
-            {asking.action === 'decline' ? (
-              <Input
-                label={t('admin.pickups.note')}
-                hint={t('admin.pickups.noteHint')}
-                value={note}
-                maxLength={300}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            ) : null}
+            <Input
+              label={t('admin.pickups.note')}
+              hint={t('admin.pickups.noteHint')}
+              value={note}
+              maxLength={300}
+              onChange={(e) => setNote(e.target.value)}
+            />
             <div className="flex flex-wrap justify-end gap-3">
               <Button variant="ghost" onClick={() => setAsking(null)}>
                 {t('common.cancel')}
               </Button>
               <Button
-                variant={asking.action === 'decline' ? 'destructive' : 'primary'}
+                variant="destructive"
                 disabled={busy}
                 onClick={() => void act(asking.pickup, asking.action, note)}
               >
@@ -240,6 +250,13 @@ export function PickupsPage({ user, onLogout }: { user: MeUser; onLogout: () => 
             </div>
           </div>
         </Modal>
+      ) : null}
+      {collecting ? (
+        <CollectChildPanel
+          studentId={collecting.studentId}
+          onClose={() => setCollecting(null)}
+          onChanged={() => void load()}
+        />
       ) : null}
     </AppShell>
   );

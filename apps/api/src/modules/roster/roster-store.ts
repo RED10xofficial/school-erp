@@ -852,12 +852,12 @@ export async function updateStudentLinkFlags(
   return link;
 }
 
-export async function revokeStudentLink(kv: KVNamespace, linkId: string): Promise<boolean> {
+export async function revokeStudentLink(kv: KVNamespace, linkId: string): Promise<StudentLinkRecord | null> {
   const link = await getJson<StudentLinkRecord>(kv, `${P.link}${linkId}`);
-  if (!link) return false;
+  if (!link) return null;
   link.status = 'revoked';
   await putJson(kv, `${P.link}${linkId}`, link);
-  return true;
+  return link;
 }
 
 export async function revokePrimaryGuardian(kv: KVNamespace, linkId: string): Promise<StudentLinkRecord | null> {

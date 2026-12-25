@@ -19,6 +19,8 @@ const PAGE_OF_ALERT: Record<string, InboxTarget> = {
   attendance_changed: 'Attendance',
   late: 'Attendance',
   pickup_answered: 'Pickup',
+  pickup_collected: 'Pickup',
+  pickup_people: 'Pickup',
   sick_room: 'Health',
   bus_delayed: 'Bus',
   bus_not_running: 'Bus',

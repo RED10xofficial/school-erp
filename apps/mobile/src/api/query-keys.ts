@@ -10,6 +10,9 @@ export const parentKeys = {
     [...parentKeys.child(studentId), 'attendance', month] as const,
   attendanceLow: (studentId: string) => [...parentKeys.child(studentId), 'attendance', 'low'] as const,
   pickups: (studentId: string) => [...parentKeys.child(studentId), 'pickups'] as const,
+  pickupPeople: (studentId: string) => [...parentKeys.child(studentId), 'pickup-people'] as const,
+  /** Not under the list, so that a photo is not loaded again with every change of it. */
+  pickupPhoto: (studentId: string, id: string) => [...parentKeys.child(studentId), 'pickup-photo', id] as const,
   health: (studentId: string) => [...parentKeys.child(studentId), 'health'] as const,
   today: (studentId: string) => [...parentKeys.child(studentId), 'today'] as const,
   inbox: (studentId: string) => [...parentKeys.child(studentId), 'inbox'] as const,

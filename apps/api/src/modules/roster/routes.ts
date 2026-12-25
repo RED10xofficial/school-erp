@@ -54,6 +54,7 @@ import {
   updateSubject,
   updateTeacher,
 } from './roster-store';
+import { dropPeopleOfGuardian } from '../pickup/collector-store';
 
 const FEATURE = 'roster';
 
@@ -633,8 +634,9 @@ export async function updateStudentLinkFlagsRoute(c: Context<{ Bindings: Env; Va
 
 export async function revokeStudentLinkRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
   const linkId = pathId(c, 'linkId');
-  const ok = await revokeStudentLink(c.env.KV, linkId);
-  if (!ok) return c.json(err('NOT_FOUND', 'Link not found'), 404);
+  const link = await revokeStudentLink(c.env.KV, linkId);
+  if (!link) return c.json(err('NOT_FOUND', 'Link not found'), 404);
+  await dropPeopleOfGuardian(c.env.KV, link.student_id, link.linked_contact_id);
   await appendAuditEvent(c.env.KV, {
     actorUserId: c.get('userId'),
     action: 'roster.revoke_link',
