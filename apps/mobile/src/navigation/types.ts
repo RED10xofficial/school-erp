@@ -21,10 +21,10 @@ export type AuthStackParamList = {
 export type ParentTabParamList = {
   Home: undefined;
   Chat: undefined;
+  Inbox: undefined;
   Calendar: undefined;
   Services: undefined;
   Attendance: undefined;
-  Announcements: undefined;
   Timetable: undefined;
   Homework: undefined;
   Meetings: undefined;

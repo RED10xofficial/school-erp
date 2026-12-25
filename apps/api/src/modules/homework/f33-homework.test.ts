@@ -208,7 +208,7 @@ describe('F33 daily homework', () => {
     const { status, body } = await post();
     expect(status).toBe(201);
     expect(await mine()).toEqual([
-      { id: body.id, title: 'Page 12', details: 'Sums 1 to 5', due_on: inDays(1), files: [], subject_name: 'HW Maths', status: null },
+      { id: body.id, title: 'Page 12', details: 'Sums 1 to 5', due_on: inDays(1), files: [], subject_name: 'HW Maths', status: null, created_at: expect.any(String) },
     ]);
   });
 

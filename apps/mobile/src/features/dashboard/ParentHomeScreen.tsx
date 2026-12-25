@@ -23,12 +23,15 @@ import { DashboardActivitiesCard, DashboardMarksSection } from './DashboardInfoC
 import { DashboardQuickNav } from './DashboardQuickNav';
 import { ParentHomeHero } from './ParentHomeHero';
 import { StudentReportCard } from './StudentReportCard';
+import { TodayCard } from './TodayCard';
+import type { TodayTarget } from './today-rows';
 
 type ParentHomeScreenProps = {
   studentId: string;
   multiChild?: boolean;
   onOpenAttendance?: () => void;
-  onOpenAnnouncements?: () => void;
+  onOpenInbox?: () => void;
+  onOpenToday: (target: TodayTarget) => void;
   onOpenHomework?: () => void;
   onOpenMarks?: () => void;
   onOpenTimetable?: () => void;
@@ -38,12 +41,13 @@ type ParentHomeScreenProps = {
   onSwitchChild?: () => void;
 };
 
-/** Student dashboard: report card, shortcuts, marks, activities and school news. */
+/** Student dashboard: report card, today (F48), shortcuts, marks, activities and school news. */
 export function ParentHomeScreen({
   studentId,
   multiChild = false,
   onOpenAttendance,
-  onOpenAnnouncements,
+  onOpenInbox,
+  onOpenToday,
   onOpenHomework,
   onOpenMarks,
   onOpenTimetable,
@@ -94,6 +98,7 @@ export function ParentHomeScreen({
               />
               <EmergencyNotice />
               <SickRoomNotice studentId={studentId} />
+              <TodayCard studentId={studentId} onOpen={onOpenToday} />
               <LowAttendanceNotice studentId={studentId} />
               <ClassChangesNotice studentId={studentId} todayOnly />
               <EventNews studentId={studentId} onAnswer={onAnswerEvent} />
@@ -111,8 +116,8 @@ export function ParentHomeScreen({
               <DashboardActivitiesCard activities={dashboard.activities} />
               <DashboardAnnouncementsCard
                 items={dashboard.announcements}
-                onViewAll={onOpenAnnouncements}
-                onItemPress={onOpenAnnouncements}
+                onViewAll={onOpenInbox}
+                onItemPress={onOpenInbox}
               />
               {robotClosed === false ? <View style={styles.robotRoom} /> : null}
             </>

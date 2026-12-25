@@ -12,7 +12,7 @@ import { fonts } from '../../theme/typography';
 type ParentMoreScreenProps = {
   onLogout: () => void;
   onOpenLeave: () => void;
-  onOpenAnnouncements: () => void;
+  onOpenInbox: () => void;
   onOpenCalendar: () => void;
   onOpenServices: () => void;
   onOpenCertificates: () => void;
@@ -24,7 +24,7 @@ type ParentMoreScreenProps = {
 export function ParentMoreScreen({
   onLogout,
   onOpenLeave,
-  onOpenAnnouncements,
+  onOpenInbox,
   onOpenCalendar,
   onOpenServices,
   onOpenCertificates,
@@ -54,11 +54,11 @@ export function ParentMoreScreen({
         <GlassCard style={styles.row}>
           <GlassPressable
             haptic="light"
-            onPress={onOpenAnnouncements}
+            onPress={onOpenInbox}
             accessibilityRole="button"
             style={styles.rowHit}
           >
-            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.announce.title')}</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{t('parent.inbox.title')}</Text>
             <Text style={[styles.chevron, { color: colors.textMuted }]}>›</Text>
           </GlassPressable>
         </GlassCard>

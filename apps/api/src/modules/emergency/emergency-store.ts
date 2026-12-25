@@ -129,6 +129,18 @@ async function isForParent(kv: KVNamespace, userId: string, id: string): Promise
   return false;
 }
 
+/** F48 — the last word of every message that was for this child. The caller has checked the link. */
+export async function emergenciesOfChild(kv: KVNamespace, userId: string, studentId: string) {
+  const raw = await kv.get(forKey(userId));
+  const received = raw ? (JSON.parse(raw) as Received[]) : [];
+  const ids = new Set(received.filter((r) => r.student_ids.includes(studentId)).map((r) => r.id));
+  if (ids.size === 0) return [];
+  return (await listEmergencies(kv)).filter((m) => ids.has(m.id)).map((m) => {
+    const { state, text, at } = latest(m);
+    return { id: m.id, state, text, at };
+  });
+}
+
 /** What this person has to see now, newest first. Teachers see every message. */
 export async function emergenciesFor(kv: KVNamespace, userId: string, isParent: boolean) {
   const out = [];

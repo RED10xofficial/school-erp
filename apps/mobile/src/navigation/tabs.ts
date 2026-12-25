@@ -34,11 +34,11 @@ export type TabItem<Route extends string = string> = {
 /** Order is priority: leading items stay in the dock on narrow phones, the rest go to overflow. */
 export const PARENT_TABS: readonly TabItem<keyof ParentTabParamList>[] = [
   { route: 'Home', labelKey: 'parent.tab.home', Icon: HomeTabIcon },
+  { route: 'Inbox', labelKey: 'parent.inbox.title', Icon: AnnouncementsTabIcon },
   { route: 'Chat', labelKey: 'parent.tab.chat', Icon: ChatTabIcon },
   { route: 'Calendar', labelKey: 'parent.tab.calendar', Icon: CalendarTabIcon },
   { route: 'Services', labelKey: 'parent.tab.services', Icon: ServicesTabIcon },
   { route: 'Attendance', labelKey: 'parent.tab.attendance', Icon: AttendanceTabIcon },
-  { route: 'Announcements', labelKey: 'parent.tab.announcements', Icon: AnnouncementsTabIcon },
   { route: 'Timetable', labelKey: 'timetable.title', Icon: TimetableTabIcon },
   { route: 'Homework', labelKey: 'parent.tab.homework', Icon: HomeworkTabIcon },
   { route: 'Meetings', labelKey: 'meetings.tab', Icon: MeetingsTabIcon },

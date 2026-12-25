@@ -1,31 +1,31 @@
+import { useIsFocused } from '@react-navigation/native';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
-import {
-  listLinkedContactAnnouncementsMobile,
-  type AnnouncementTypeFilter,
-  type LinkedContactAnnouncementPage,
-} from './announcements';
-import { callConsented, type Consented } from './http';
-import { parentKeys } from './query-keys';
+import { callConsented, type Consented } from '../../api/http';
+import { getInboxMobile, type InboxFilter, type InboxPage } from '../../api/inbox';
+import { parentKeys } from '../../api/query-keys';
 
 const PAGE_SIZE = 20;
 
 /**
- * F21 parent inbox: newest-first pages filtered by type and keyword on the server.
+ * F48 parent inbox: newest-first pages filtered by kind and keyword on the server.
  * Previous results stay on screen while a new filter loads, so typing never flashes a spinner.
  */
-export function useParentInbox(studentId: string, type: AnnouncementTypeFilter, q: string) {
+export function useParentInbox(studentId: string, kind: InboxFilter, q: string) {
+  const focused = useIsFocused();
   const query = useInfiniteQuery({
-    queryKey: parentKeys.announcementsInbox(studentId, type, q),
+    queryKey: parentKeys.inboxList(studentId, kind, q),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      callConsented<LinkedContactAnnouncementPage>((token) =>
-        listLinkedContactAnnouncementsMobile(token, { q, type, cursor: pageParam, limit: PAGE_SIZE }),
+      callConsented<InboxPage>((token) =>
+        getInboxMobile(token, { q, kind, cursor: pageParam, limit: PAGE_SIZE }),
       ),
-    getNextPageParam: (last: Consented<LinkedContactAnnouncementPage>) =>
+    getNextPageParam: (last: Consented<InboxPage>) =>
       last.frozen ? undefined : (last.data.next_cursor ?? undefined),
     placeholderData: keepPreviousData,
+    // The tab stays open in the background; coming back to it loads what is out of date.
+    subscribed: focused,
   });
 
   const [refreshing, setRefreshing] = useState(false);
@@ -51,11 +51,13 @@ export function useParentInbox(studentId: string, type: AnnouncementTypeFilter, 
           return true;
         });
   const first = pages[0];
-  const total = first && !first.frozen ? (first.data.total ?? items.length) : 0;
+  const total = first && !first.frozen ? first.data.total : 0;
 
   return {
     items,
     total,
+    /** When the list on the screen was made. */
+    asOf: first && !first.frozen && !query.isPlaceholderData ? first.data.as_of : null,
     frozen,
     loading: query.isPending && query.fetchStatus !== 'idle',
     error: query.isError && query.data === undefined,

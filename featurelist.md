@@ -84,7 +84,8 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **Open files** in announcements, homework and chat, and **send a photo or PDF** to a teacher
 - **Send a concern** to the office or only to the principal, **report a chat message**, and follow the answer
 - **See emergency messages** from the school on top of the app until you confirm them
-- **Read announcements** in a full inbox, search them, and filter (all / general / marks)
+- **Today card** on the home screen — bus, homework to do, coming events, booked meetings and fees to pay
+- **One inbox** for everything from the school: news, marks, homework, attendance, bus, fees, events and messages, with search and filters
 - **See marks and reports** only after the teacher publishes them; compare across exams and subjects
 - **Message the subject teacher** about your child
 - **Apply for leave** (including several days or planned future leave)

@@ -204,7 +204,7 @@ async function loadEventsByIds(kv: KVNamespace, ids: string[]): Promise<Calendar
 const dayNumber = (date: string) => Date.parse(date) / 86_400_000;
 
 /** Whether an event, with its repeats, falls on this day. */
-function occursOn(event: CalendarEvent, date: string): boolean {
+export function occursOn(event: CalendarEvent, date: string): boolean {
   if (event.recurrence === 'none') return event.start_date <= date && date <= event.end_date;
   const length = dayNumber(event.end_date) - dayNumber(event.start_date);
   for (let back = 0; back <= length; back += 1) {

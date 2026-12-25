@@ -459,6 +459,25 @@ export async function parentLiveView(
   };
 }
 
+/** F48 — the short version for the home page. Null for a child who is not on the bus. */
+export async function busToday(kv: KVNamespace, studentId: string) {
+  const place = await activeEnrolment(kv, studentId);
+  const route = place && (await getRoute(kv, place.route_id));
+  if (!place || !route) return null;
+  const trip = await readTrip(kv, route.id);
+  const stop = route.stops.find((s) => s.id === place.stop_id);
+  return {
+    route_name: route.name,
+    service_status: route.service_status,
+    stop_name: stop?.name ?? '',
+    pickup_time: stop?.pickup_time ?? null,
+    drop_time: stop?.drop_time ?? null,
+    trip: trip && isRunning(trip) && startedToday(trip)
+      ? { direction: trip.direction, skipped: trip.skipped.includes(place.stop_id), ...childView(trip, place.stop_id) }
+      : null,
+  };
+}
+
 function childView(trip: BusTrip, stopId: string) {
   const index = trip.stops.findIndex((s) => s.id === stopId);
   const stop = trip.stops[index];

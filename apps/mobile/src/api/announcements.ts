@@ -1,9 +1,5 @@
 import type { FileRef } from './files';
 import { apiFetch } from './http';
-import { parentInboxPath, type ParentInboxParams } from './inbox-query';
-import type { LinkedChildSummary } from './parent';
-
-export type { AnnouncementTypeFilter, ParentInboxParams } from './inbox-query';
 
 export type NoticeReceipt = { read_at: string | null; acknowledged_at: string | null };
 
@@ -61,14 +57,6 @@ export type TeacherAnnouncementCreateResult = {
   skipped_count: number;
 };
 
-export type LinkedContactAnnouncementPage = {
-  student: LinkedChildSummary;
-  data: AnnouncementSummary[];
-  total?: number;
-  next_cursor: string | null;
-};
-
-
 export async function listTeacherAnnouncementsMobile(token: string) {
   return apiFetch('/v1/teacher/announcements', { method: 'GET' }, token);
 }
@@ -97,8 +85,4 @@ export async function createTeacherAnnouncementMobile(
     { method: 'POST', body: JSON.stringify(payload) },
     token,
   );
-}
-
-export async function listLinkedContactAnnouncementsMobile(token: string, params: ParentInboxParams = {}) {
-  return apiFetch(parentInboxPath(params), { method: 'GET' }, token);
 }

@@ -2,7 +2,6 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useActiveChild, useSelectedChild } from '../providers/ActiveChildProvider';
 import { useSession } from '../providers/SessionProvider';
 import { ParentAiScreen } from '../features/ai/ParentAiScreen';
-import { ParentAnnouncementsScreen } from '../features/announcements/ParentAnnouncementsScreen';
 import { ParentAttendanceScreen } from '../features/attendance/ParentAttendanceScreen';
 import { ParentCalendarScreen } from '../features/calendar/ParentCalendarScreen';
 import { ParentBusScreen } from '../features/bus/ParentBusScreen';
@@ -10,6 +9,7 @@ import { ParentChatListScreen } from '../features/chat/ParentChatListScreen';
 import { ParentFeesScreen } from '../features/fees/ParentFeesScreen';
 import { ParentHomeworkScreen } from '../features/homework/ParentHomeworkScreen';
 import { ParentHomeScreen } from '../features/dashboard/ParentHomeScreen';
+import { ParentInboxScreen } from '../features/inbox/ParentInboxScreen';
 import { ParentHealthScreen } from '../features/health/ParentHealthScreen';
 import { ParentLeaveListScreen } from '../features/leave/ParentLeaveListScreen';
 import { ParentMarksScreen } from '../features/marks/ParentMarksScreen';
@@ -30,11 +30,11 @@ export function ParentTabsNavigator() {
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
     >
       <Tab.Screen name="Home" component={HomeRoute} />
+      <Tab.Screen name="Inbox" component={InboxRoute} />
       <Tab.Screen name="Chat" component={ChatRoute} />
       <Tab.Screen name="Calendar" component={CalendarRoute} />
       <Tab.Screen name="Services" component={ServicesRoute} />
       <Tab.Screen name="Attendance" component={AttendanceRoute} />
-      <Tab.Screen name="Announcements" component={AnnouncementsRoute} />
       <Tab.Screen name="Timetable" component={TimetableRoute} />
       <Tab.Screen name="Homework" component={HomeworkRoute} />
       <Tab.Screen name="Meetings" component={MeetingsRoute} />
@@ -57,7 +57,8 @@ function HomeRoute({ navigation }: ParentTabScreenProps<'Home'>) {
       studentId={child.student_id}
       multiChild={multiChild}
       onOpenAttendance={() => navigation.navigate('Attendance')}
-      onOpenAnnouncements={() => navigation.navigate('Announcements')}
+      onOpenInbox={() => navigation.navigate('Inbox')}
+      onOpenToday={(target) => navigation.navigate(target)}
       onOpenHomework={() => navigation.navigate('Homework')}
       onOpenMarks={() => navigation.navigate('Marks')}
       onOpenTimetable={() => navigation.navigate('Timetable')}
@@ -122,9 +123,15 @@ function AttendanceRoute({ navigation }: ParentTabScreenProps<'Attendance'>) {
   );
 }
 
-function AnnouncementsRoute() {
+function InboxRoute({ navigation }: ParentTabScreenProps<'Inbox'>) {
   const child = useSelectedChild();
-  return <ParentAnnouncementsScreen studentId={child.student_id} />;
+  return (
+    <ParentInboxScreen
+      key={child.student_id}
+      studentId={child.student_id}
+      onOpen={(target) => navigation.navigate(target)}
+    />
+  );
 }
 
 function TimetableRoute() {
@@ -182,7 +189,7 @@ function SettingsRoute({ navigation }: ParentTabScreenProps<'Settings'>) {
   return (
     <ParentMoreScreen
       onLogout={signOut}
-      onOpenAnnouncements={() => navigation.navigate('Announcements')}
+      onOpenInbox={() => navigation.navigate('Inbox')}
       onOpenLeave={() => navigation.navigate('Leave')}
       onOpenCalendar={() => navigation.navigate('Calendar')}
       onOpenServices={() => navigation.navigate('Services')}

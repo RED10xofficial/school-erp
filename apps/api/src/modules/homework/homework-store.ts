@@ -223,7 +223,7 @@ export async function childHomework(kv: KVNamespace, userId: string, studentId: 
   const subjects = await subjectNames(kv, items.map((i) => i.subject_id));
   return {
     ok: true as const,
-    data: items.map(({ id, title, details, due_on, subject_id, files }) => ({
+    data: items.map(({ id, title, details, due_on, subject_id, files, created_at }) => ({
       id,
       title,
       details,
@@ -231,6 +231,7 @@ export async function childHomework(kv: KVNamespace, userId: string, studentId: 
       files: files ?? [],
       subject_name: subjects.get(subject_id) ?? '',
       status: marks[id] ?? null,
+      created_at,
     })),
   };
 }

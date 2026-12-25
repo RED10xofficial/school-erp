@@ -10,20 +10,10 @@ import ml from '../../../../../packages/i18n/src/locales/ml/common.json';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const read = (relativePath: string) => readFileSync(path.join(__dirname, relativePath), 'utf8');
 
-const INBOX_KEYS = [
-  'parent.announce.search.label',
-  'parent.announce.search.placeholder',
-  'parent.announce.filter.all',
-  'parent.announce.filter.general',
-  'parent.announce.filter.marks',
-  'parent.announce.resultCount',
-  'parent.announce.noMatch',
-  'parent.announce.clearFilters',
-  'parent.announce.loadMore',
-];
+const INBOX_KEYS = ['parent.announce.resultCount', 'parent.announce.clearFilters', 'parent.announce.loadMore'];
 
 describe('F21 — Parent announce inbox (mobile)', () => {
-  const screen = read('ParentAnnouncementsScreen.tsx');
+  const screen = read('ParentInboxScreen.tsx');
 
   it('[AC 1] pages with Load more', () => {
     expect(screen).toContain('inbox.hasMore');
@@ -32,19 +22,17 @@ describe('F21 — Parent announce inbox (mobile)', () => {
 
   it('[AC 2] debounced keyword search box', () => {
     expect(screen).toContain('useDebouncedValue');
-    expect(screen).toContain('parent.announce.search.label');
+    expect(screen).toContain('parent.inbox.search.label');
   });
 
-  it('[AC 3] All / General / Marks filter and a way back from an empty result', () => {
-    expect(screen).toContain('SegmentedControl');
-    for (const key of ['filter.all', 'filter.general', 'filter.marks', 'clearFilters']) {
-      expect(screen).toContain(`parent.announce.${key}`);
-    }
+  it('[AC 3] a filter and a way back from an empty result', () => {
+    expect(screen).toContain('<KindChips');
+    expect(screen).toContain('parent.announce.clearFilters');
   });
 
   it('[AC 4] home teaser opens the inbox', () => {
     const home = read('../dashboard/ParentHomeScreen.tsx');
-    expect(home).toContain('onOpenAnnouncements');
+    expect(home).toContain('onViewAll={onOpenInbox}');
   });
 
   it('every new string exists in English and Malayalam', () => {
@@ -55,9 +43,9 @@ describe('F21 — Parent announce inbox (mobile)', () => {
   });
 
   it('builds the request query from search, type and cursor', () => {
-    expect(parentInboxPath({ q: '  onam ', type: 'marks', cursor: 'abc', limit: 20 })).toBe(
-      '/v1/linked-contact/announcements?q=onam&type=marks&cursor=abc&limit=20',
+    expect(parentInboxPath({ q: '  onam ', kind: 'marks', cursor: 'abc', limit: 20 })).toBe(
+      '/v1/linked-contact/inbox?q=onam&kind=marks&cursor=abc&limit=20',
     );
-    expect(parentInboxPath({ q: '', type: 'all' })).toBe('/v1/linked-contact/announcements');
+    expect(parentInboxPath({ q: '', kind: 'all' })).toBe('/v1/linked-contact/inbox');
   });
 });

@@ -22,7 +22,7 @@ describe('F38 — school notices (mobile)', () => {
   });
 
   it('is used for office notices by parents and teachers', () => {
-    expect(read('ParentAnnouncementsScreen.tsx')).toContain('row.from_office ? (');
+    expect(read('../inbox/ParentInboxScreen.tsx')).toContain('notice.from_office ? (');
     expect(read('TeacherAnnounceListScreen.tsx')).toContain('<OfficeNoticeCard');
   });
 

@@ -10,6 +10,7 @@ import { getSession } from '../auth/session-store';
 import { listActiveEnrolments, type BusRoute } from '../bus/bus-store';
 import type { TripAlert } from '../bus/trip-store';
 import { nowIst, todayIst } from '../fees/fees-store';
+import { logAlert } from '../inbox/alert-log';
 import { getLinkedContact, getStudent, getTeacher, linksForStudent } from '../roster/roster-store';
 import { findActiveAssignmentForStudentSubject, type ChatThreadRecord } from '../chat/chat-store';
 import { getPushUser, type AlertKind, type PushDevice, type PushLanguage } from './device-store';
@@ -158,6 +159,12 @@ const SEVERAL: Record<PushLanguage, [title: string, body: string]> = {
 
 type Alert = keyof typeof TEXTS;
 
+/** F48 — what an alert in the inbox is about. Null for one this version does not know. */
+export const alertKind = (alert: string): AlertKind | null => (alert in TEXTS ? TEXTS[alert as Alert].kind : null);
+
+/** "Two stops away" is of no use later, so it is not kept for the inbox. */
+const isKept = (alert: Alert) => !alert.startsWith('bus_near_');
+
 /** Children handled together. Small, so a run that hits a KV limit has already sent the earlier ones. */
 const CHUNK = 20;
 
@@ -218,7 +225,7 @@ async function sendAlert(
   }: { onlyContactId?: string; oncePerUser?: boolean; /** Only parents who chose this many stops ahead. */ busStops?: number } = {},
 ): Promise<void> {
   const sender = pushSender(env);
-  if (!sender) return;
+  if (!sender && !isKept(alert)) return;
   const until = 'waits' in TEXTS[alert] ? await waitsUntil(env.KV) : null;
   const told = new Set<string>();
   let sent = 0;
@@ -230,6 +237,12 @@ async function sendAlert(
         userIds: await guardianUserIds(env.KV, studentId, onlyContactId),
       })),
     );
+    // Also when phone alerts are off or unavailable: the inbox shows what happened.
+    if (isKept(alert)) {
+      const told = guardians.filter((g) => g.userIds.length > 0);
+      await Promise.all(told.map((g) => logAlert(env.KV, g.studentId, alert, onlyContactId)));
+    }
+    if (!sender) continue;
     const targets = guardians.flatMap(({ studentId, userIds }) => userIds.map((userId) => ({ userId, studentId })));
     const due = targets.filter(({ userId }) => {
       if (!oncePerUser) return true;
@@ -245,7 +258,7 @@ async function sendAlert(
     if (messages.length > 0) await sender.send(messages);
     sent += messages.length;
   }
-  logJson('INFO', 'push alert', { alert, sender: sender.name, children: studentIds.length, sent, waits_until: until });
+  logJson('INFO', 'push alert', { alert, sender: sender?.name ?? 'none', children: studentIds.length, sent, waits_until: until });
 }
 
 const ALERT_TTL_S = 60 * 60 * 24 * 2;
@@ -256,7 +269,7 @@ export async function notifyAttendance(
   date: string,
   marks: { student_id: string; status: string; late_at: string | null }[],
 ): Promise<void> {
-  if (!pushSender(env) || date !== todayIst()) return;
+  if (date !== todayIst()) return;
   const key = (studentId: string) => `push:absent:${studentId}:${date}`;
   const told = await Promise.all(marks.map((m) => env.KV.get(key(m.student_id))));
   const absent = marks.filter((m, i) => m.status === 'absent' && !told[i]).map((m) => m.student_id);
@@ -297,7 +310,7 @@ export async function notifySickRoom(env: Env, studentId: string, date: string):
 export async function notifyBusStatus(env: Env, before: BusRoute, after: BusRoute): Promise<void> {
   const status = after.service_status;
   const newNote = status !== 'normal' && after.status_note !== before.status_note;
-  if (!pushSender(env) || (status === before.service_status && !newNote)) return;
+  if (status === before.service_status && !newNote) return;
   const riders = (await listActiveEnrolments(env.KV)).filter((e) => e.route_id === after.id);
   await sendAlert(
     env,

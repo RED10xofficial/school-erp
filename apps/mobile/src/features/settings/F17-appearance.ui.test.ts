@@ -25,12 +25,12 @@ describe('F17 — appearance theme switcher (AC 1–3)', () => {
     expect(toggle).toContain('appearance.title');
   });
 
-  it('[AC 2] appearance persists via appearance:v1 storage key', () => {
+  it('[AC 2] appearance persists via appearance.v1 storage key', () => {
     const storage = readFileSync(
       path.join(__dirname, '..', '..', 'lib', 'appearance-parse.ts'),
       'utf8',
     );
-    expect(storage).toContain('appearance:v1');
+    expect(storage).toContain('appearance.v1');
     expect(storage).toContain('parseAppearance');
   });
 

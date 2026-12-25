@@ -11,9 +11,9 @@ export const parentKeys = {
   attendanceLow: (studentId: string) => [...parentKeys.child(studentId), 'attendance', 'low'] as const,
   pickups: (studentId: string) => [...parentKeys.child(studentId), 'pickups'] as const,
   health: (studentId: string) => [...parentKeys.child(studentId), 'health'] as const,
-  announcements: (studentId: string) => [...parentKeys.child(studentId), 'announcements'] as const,
-  announcementsInbox: (studentId: string, type: string, q: string) =>
-    [...parentKeys.announcements(studentId), type, q] as const,
+  today: (studentId: string) => [...parentKeys.child(studentId), 'today'] as const,
+  inbox: (studentId: string) => [...parentKeys.child(studentId), 'inbox'] as const,
+  inboxList: (studentId: string, kind: string, q: string) => [...parentKeys.inbox(studentId), kind, q] as const,
   calendar: (studentId: string) => [...parentKeys.child(studentId), 'calendar'] as const,
   chat: (studentId: string) => [...parentKeys.child(studentId), 'chat'] as const,
   leave: (studentId: string) => [...parentKeys.child(studentId), 'leave'] as const,

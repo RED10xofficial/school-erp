@@ -11,7 +11,7 @@ const texts = { en: en as Record<string, string>, ml: ml as Record<string, strin
 
 describe('F47 — files (mobile)', () => {
   it('chat, homework and notices show their files', () => {
-    const screens = ['chat/ChatThreadScreen', 'homework/ParentHomeworkScreen', 'announcements/ParentAnnouncementsScreen', 'announcements/OfficeNoticeCard', 'announcements/TeacherAnnounceListScreen'];
+    const screens = ['chat/ChatThreadScreen', 'homework/ParentHomeworkScreen', 'inbox/ParentInboxScreen', 'announcements/OfficeNoticeCard', 'announcements/TeacherAnnounceListScreen'];
     for (const name of screens) expect(read(`../../features/${name}.tsx`), name).toContain('<FileList files=');
   });
 

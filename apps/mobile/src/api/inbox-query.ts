@@ -1,20 +1,22 @@
-export type AnnouncementTypeFilter = 'all' | 'general' | 'marks';
+export const INBOX_KINDS = ['news', 'marks', 'homework', 'attendance', 'bus', 'fees', 'events', 'messages'] as const;
+export type InboxKind = (typeof INBOX_KINDS)[number];
+export type InboxFilter = InboxKind | 'all';
 
 export type ParentInboxParams = {
   q?: string;
-  type?: AnnouncementTypeFilter;
+  kind?: InboxFilter;
   cursor?: string | null;
   limit?: number;
 };
 
-/** F21 — request path for the parent inbox; omits defaults so the plain path stays cacheable. */
+/** F48 — request path for the parent inbox; omits defaults so the plain path stays cacheable. */
 export function parentInboxPath(params: ParentInboxParams = {}): string {
   const query = new URLSearchParams();
   const q = params.q?.trim();
   if (q) query.set('q', q);
-  if (params.type && params.type !== 'all') query.set('type', params.type);
+  if (params.kind && params.kind !== 'all') query.set('kind', params.kind);
   if (params.cursor) query.set('cursor', params.cursor);
   if (params.limit) query.set('limit', String(params.limit));
   const suffix = query.toString();
-  return `/v1/linked-contact/announcements${suffix ? `?${suffix}` : ''}`;
+  return `/v1/linked-contact/inbox${suffix ? `?${suffix}` : ''}`;
 }
