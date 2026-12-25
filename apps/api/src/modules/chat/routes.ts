@@ -6,6 +6,7 @@ import type { AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
 import { afterResponse, chatTeacherUserId, notifyChat } from '../push/notify';
 import { teacherWaitsUntil } from '../push/quiet-hours';
+import { openingsOfChat } from '../safety/chat-access-store';
 import {
   ensureChatThread,
   getAuthorizedChatThread,
@@ -260,6 +261,8 @@ export async function getChatThreadRoute(c: Context<{ Bindings: Env; Variables: 
       student_display_name: result.student_display_name,
     }),
     teacher_away_until: teacher && (await teacherWaitsUntil(c.env.KV, teacher)),
+    /** F46 — when the principal read this chat, and why. */
+    school_openings: await openingsOfChat(c.env.KV, threadId),
   });
 }
 

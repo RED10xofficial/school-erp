@@ -38,6 +38,7 @@ type ParentSwitchScreenProps = {
   /** Shown when no child can be selected, so a paused family is not stuck here (F30). */
   onOpenDataRequests?: () => void;
   onOpenCertificates?: () => void;
+  onOpenCases?: () => void;
   onLogout?: () => void;
 };
 
@@ -49,6 +50,7 @@ export function ParentSwitchScreen({
   embedded = false,
   onOpenDataRequests,
   onOpenCertificates,
+  onOpenCases,
   onLogout,
 }: ParentSwitchScreenProps) {
   const { t } = useTranslation();
@@ -243,6 +245,7 @@ export function ParentSwitchScreen({
           {onOpenDataRequests ? (
             <GlassButton onPress={onOpenDataRequests}>{t('parent.dataRequests.title')}</GlassButton>
           ) : null}
+          {onOpenCases ? <GlassButton onPress={onOpenCases}>{t('cases.title')}</GlassButton> : null}
           {onLogout ? (
             <GlassButton variant="ghost" onPress={onLogout}>
               {t('auth.logout')}

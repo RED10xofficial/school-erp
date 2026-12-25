@@ -17,6 +17,9 @@ function createMemoryKv() {
     async delete(key: string) {
       store.delete(key);
     },
+    async list({ prefix }: { prefix: string }) {
+      return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true };
+    },
   };
 }
 
@@ -171,7 +174,7 @@ describe('F30 parent data requests', () => {
     expect(status).toBe(200);
     expect(body.child).toMatchObject({ name: 'Anjali Menon', admission_no: 'DR-1', class_name: 'Class DR-1', division_name: 'A' });
     expect(body.guardian.name).toBe('Parent b');
-    expect(body.kept_months).toEqual({ chat: 24, announcements: null, leave: null, homework: null, meetings: null });
+    expect(body.kept_months).toEqual({ chat: 24, announcements: null, leave: null, homework: null, meetings: null, cases: null });
     expect(JSON.stringify(body)).not.toContain('Parent a');
   });
 

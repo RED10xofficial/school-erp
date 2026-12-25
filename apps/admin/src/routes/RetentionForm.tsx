@@ -106,7 +106,7 @@ export function RetentionForm() {
         {!view && !failed ? <p className="text-sm text-muted-foreground">{t('admin.retention.loading')}</p> : null}
         {view && periods ? (
           <>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {view.types.map((row) => (
                 <div key={row.type} className="flex flex-col gap-2">
                   <FieldSelect

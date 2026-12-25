@@ -92,6 +92,10 @@ async function principalOf(kv: KVNamespace, settings: ReportSettings) {
   return (await activeAdmins(kv)).find((a) => a.user_id === settings.principal_user_id) ?? null;
 }
 
+/** F46 — the user id of the principal's account, or null. */
+export const principalUserId = async (kv: KVNamespace): Promise<string | null> =>
+  (await principalOf(kv, await readSettings(kv)))?.user_id ?? null;
+
 export async function reportSettings(kv: KVNamespace, userId: string) {
   const settings = await readSettings(kv);
   const [admins, principal] = await Promise.all([activeAdmins(kv), principalOf(kv, settings)]);

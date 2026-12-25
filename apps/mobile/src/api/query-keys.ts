@@ -33,6 +33,8 @@ export const parentKeys = {
   dataRequests: () => [...parentKeys.all, 'data-requests'] as const,
   /** Not scoped to a child either: also for children who have left. */
   certificates: () => [...parentKeys.all, 'certificates'] as const,
+  /** F46 — concerns and reports, for every child. */
+  cases: () => [...parentKeys.all, 'cases'] as const,
   /** Belongs to the parent, not to a child. */
   notifications: () => [...parentKeys.all, 'notifications'] as const,
   privacy: (studentId: string) => [...parentKeys.child(studentId), 'privacy'] as const,
@@ -46,6 +48,7 @@ export const teacherKeys = {
   dashboard: (divisionId?: string) => [...teacherKeys.all, 'dashboard', divisionId ?? 'default'] as const,
   chatThreads: () => [...teacherKeys.all, 'chat'] as const,
   notifications: () => [...teacherKeys.all, 'notifications'] as const,
+  cases: () => [...teacherKeys.all, 'cases'] as const,
   leave: () => [...teacherKeys.all, 'leave'] as const,
   attendanceLow: () => [...teacherKeys.all, 'attendance', 'low'] as const,
   pickups: () => [...teacherKeys.all, 'pickups'] as const,

@@ -2,7 +2,7 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import type { ChatThread } from '../api/chat';
+import type { ChatMessage, ChatThread } from '../api/chat';
 import type { HealthProfile } from '../api/child-health';
 import type { ReportCard } from '../api/exams';
 import type { HomeworkClass, TeacherHomework } from '../api/homework';
@@ -45,6 +45,8 @@ export type ParentStackParamList = {
   MyData: undefined;
   DataRequests: undefined;
   DataRequestNew: undefined;
+  Cases: undefined;
+  ConcernNew: undefined;
   Certificates: undefined;
   CertificateNew: undefined;
   Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
@@ -56,6 +58,7 @@ export type ParentStackParamList = {
   MedicineForm: { today: string; lastStart: string; maxDays: number };
   PickupRequest: { today: string; lastDate: string };
   ChatThread: { thread: ChatThread };
+  ReportMessage: { message: ChatMessage };
 };
 
 export type TeacherTabParamList = {
@@ -95,7 +98,9 @@ export type TeacherStackParamList = {
   EventReplies: { eventId: string; title: string };
   OwnLeaveForm: { today: string; maxDays: number };
   Notifications: undefined;
+  Cases: undefined;
   ChatThread: { thread: ChatThread };
+  ReportMessage: { message: ChatMessage };
 };
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<AuthStackParamList, T>;

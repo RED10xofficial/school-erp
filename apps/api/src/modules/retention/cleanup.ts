@@ -13,6 +13,8 @@ import { purgeHomework } from '../homework/homework-store';
 import { purgeLeaveApplications } from '../leave/leave-store';
 import { purgeMeetings } from '../meetings/meetings-store';
 import { purgePickups } from '../pickup/pickup-store';
+import { purgeCases } from '../safety/case-store';
+import { purgeChatAccess } from '../safety/chat-access-store';
 import { purgeCovers } from '../staff-leave/cover-store';
 import { purgeStaffLeave } from '../staff-leave/leave-store';
 import { OpBudget } from './expire';
@@ -78,6 +80,12 @@ export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_
   });
   await run('homework', (cutoff) => purgeHomework(kv, cutoff, budget));
   await run('meetings', (cutoff) => purgeMeetings(kv, cutoff, budget));
+  // Reports, concerns, and the record of chats opened by the principal (F46).
+  await run('cases', async (cutoff) => {
+    const cases = await purgeCases(kv, cutoff, budget);
+    const access = await purgeChatAccess(kv, cutoff, budget);
+    return { deleted: cases.deleted + access.deleted, complete: cases.complete && access.complete };
+  });
   // Last, because it can use everything that is left.
   await run('chat', async (cutoff) => {
     const { deleted, next_offset } = await purgeChatMessages(kv, cutoff, budget, state.chat_offset, now);

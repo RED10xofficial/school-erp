@@ -116,6 +116,7 @@ describe('F29 retention settings', () => {
       ['leave', null],
       ['homework', null],
       ['meetings', null],
+      ['cases', null],
       ['audit', 3],
     ]);
     expect(body.last_cleanup).toBeNull();
@@ -187,7 +188,7 @@ describe('F29 nightly clean-up', () => {
 
     expect((await call('GET')).body.last_cleanup).toEqual({
       at: later.toISOString(),
-      deleted: { chat: 3, announcements: 0, leave: 0, homework: 0, meetings: 0 },
+      deleted: { chat: 3, announcements: 0, leave: 0, homework: 0, meetings: 0, cases: 0 },
     });
     expect(audits().find((a) => a.action === 'retention.cleanup')).toMatchObject({
       actorUserId: 'system',

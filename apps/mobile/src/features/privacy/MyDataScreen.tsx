@@ -5,7 +5,7 @@ import { getMyDataMobile, type MyData } from '../../api/data-requests';
 import { callConsented } from '../../api/http';
 import { parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
-import { formatDateLabel } from '../../lib/dates';
+import { formatDateLabel, localDateToIso } from '../../lib/dates';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { spacing } from '../../theme/tokens';
 import { GlassButton } from '../../ui/glass/GlassButton';
@@ -30,6 +30,7 @@ const RECORDS = [
   'fees',
   'services',
   'consents',
+  'cases',
 ] as const;
 
 type Props = { studentId: string; onBack: () => void; onAskCorrection: () => void };
@@ -100,6 +101,19 @@ export function MyDataScreen({ studentId, onBack, onAskCorrection }: Props) {
                 ))}
               </ListGroup>
             </Section>
+            {view.chat_openings.length > 0 ? (
+              <Section title={t('parent.myData.openings')} footnote={t('parent.myData.openingsNote')}>
+                <ListGroup inset={false}>
+                  {view.chat_openings.map((o) => (
+                    <ListRow
+                      key={`${o.at}-${o.subject_name}`}
+                      title={`${o.subject_name}, ${formatDateLabel(localDateToIso(new Date(o.at)), i18n.language)}`}
+                      subtitle={o.reason}
+                    />
+                  ))}
+                </ListGroup>
+              </Section>
+            ) : null}
             <GlassButton variant="secondary" onPress={onAskCorrection}>
               {t('parent.myData.ask')}
             </GlassButton>

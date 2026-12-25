@@ -4,6 +4,7 @@
  *
  * Kept, because the school has to be able to show them: the register entry (name, admission number,
  * class, admission date), attendance, marks, report cards, issued certificates, fees, consent history, the data requests themselves,
+ * serious safety cases and the record of chats opened by the principal (F46, until their own period ends),
  * and the names of the guardians.
  */
 import type { Env } from '../../env';
@@ -35,6 +36,7 @@ import {
   guardianErasures,
   listAllStudents,
 } from '../roster/roster-store';
+import { countStudentCases, eraseStudentCases } from '../safety/case-store';
 import { eraseStudentServices, listStudentServiceMemberships } from '../services/services-store';
 import { getDataRequest, ownLink, saveDataRequest, type DataRequest } from './data-request-store';
 
@@ -68,12 +70,13 @@ export async function erasurePreview(kv: KVNamespace, id: string) {
   const open = await openErasure(kv, id);
   if (!open.ok) return open;
   const studentId = open.request.student_id;
-  const [messages, leave, bus, services, announcements, guardians, dues] = await Promise.all([
+  const [messages, leave, bus, services, announcements, cases, guardians, dues] = await Promise.all([
     countStudentMessages(kv, studentId),
     countStudentLeave(kv, studentId),
     countStudentBusRecords(kv, studentId),
     listStudentServiceMemberships(kv, studentId),
     countStudentAnnouncements(kv, studentId),
+    countStudentCases(kv, studentId),
     guardianErasures(kv, studentId),
     listStudentDues(kv, studentId),
   ]);
@@ -87,6 +90,7 @@ export async function erasurePreview(kv: KVNamespace, id: string) {
         bus,
         services: services.enrolled.length + services.waitlisted.length,
         announcements,
+        cases,
       },
       guardians: guardians.map((g) => ({ name: g.contact.display_name, outcome: g.outcome })),
       outstanding_paise: dues
@@ -156,6 +160,7 @@ const STEPS: Step[] = [
   ['event_replies', eraseStudentReplies],
   ['health', eraseStudentHealth],
   ['certificates', eraseStudentCertificates],
+  ['cases', eraseStudentCases],
   ['messages', eraseStudentChats],
   ['guardians', eraseGuardians],
 ];

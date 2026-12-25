@@ -247,7 +247,7 @@ describe('F31 erasing a child’s records', () => {
     const before = JSON.stringify([...env.KV.store].filter(([k]) => !k.startsWith('sess')));
     const { status, body } = await call(env, fx.admin, 'GET', path());
     expect(status).toBe(200);
-    expect(body.deletes).toEqual({ messages: 3, leave: 1, bus: 2, services: 1, announcements: 1 });
+    expect(body.deletes).toEqual({ messages: 3, leave: 1, bus: 2, services: 1, announcements: 1, cases: 0 });
     expect(body.outstanding_paise).toBe(50_000);
     expect(body.guardians).toEqual(
       expect.arrayContaining([

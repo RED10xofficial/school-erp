@@ -24,6 +24,7 @@ const body = z
     leave: period('leave'),
     homework: period('homework'),
     meetings: period('meetings'),
+    cases: period('cases'),
     audit: period('audit'),
   })
   .strict();

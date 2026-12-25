@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { queryClient } from '../api/query-client';
 import { teacherKeys } from '../api/query-keys';
 import { useCurrentUser } from '../providers/SessionProvider';
+import { CasesScreen } from '../features/cases/CasesScreen';
+import { ReportMessageScreen } from '../features/cases/ReportMessageScreen';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { TeacherAnnounceComposeScreen } from '../features/announcements/TeacherAnnounceComposeScreen';
 import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanceScreen';
@@ -42,6 +44,8 @@ export function TeacherNavigator() {
       <Stack.Screen name="OwnLeaveForm" component={OwnLeaveFormRoute} />
       <Stack.Screen name="Notifications" component={NotificationsRoute} />
       <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
+      <Stack.Screen name="ReportMessage" component={ReportMessageRoute} />
+      <Stack.Screen name="Cases" component={CasesRoute} />
     </Stack.Navigator>
   );
 }
@@ -54,6 +58,21 @@ function TabsRoute({ navigation }: TeacherStackScreenProps<'Tabs'>) {
 
 function NotificationsRoute({ navigation }: TeacherStackScreenProps<'Notifications'>) {
   return <TeacherNotificationsScreen onBack={navigation.goBack} />;
+}
+
+function CasesRoute({ navigation }: TeacherStackScreenProps<'Cases'>) {
+  return <CasesScreen role="teacher" onBack={navigation.goBack} />;
+}
+
+function ReportMessageRoute({ navigation, route }: TeacherStackScreenProps<'ReportMessage'>) {
+  return (
+    <ReportMessageScreen
+      role="teacher"
+      message={route.params.message}
+      onBack={navigation.goBack}
+      onSent={() => navigation.replace('Cases')}
+    />
+  );
 }
 
 function AnnounceComposeRoute({ navigation }: TeacherStackScreenProps<'AnnounceCompose'>) {
@@ -146,5 +165,12 @@ function OwnLeaveFormRoute({ navigation, route }: TeacherStackScreenProps<'OwnLe
 
 function ChatThreadRoute({ navigation, route }: TeacherStackScreenProps<'ChatThread'>) {
   const user = useCurrentUser();
-  return <ChatThreadScreen thread={route.params.thread} currentUserId={user.id} onBack={navigation.goBack} />;
+  return (
+    <ChatThreadScreen
+      thread={route.params.thread}
+      currentUserId={user.id}
+      onBack={navigation.goBack}
+      onReport={(message) => navigation.navigate('ReportMessage', { message })}
+    />
+  );
 }

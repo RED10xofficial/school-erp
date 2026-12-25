@@ -39,7 +39,9 @@ export type MyData = {
   };
   guardian: { name: string; email: string; phone: string | null };
   /** Months; null when the school has set no period. */
-  kept_months: Record<'chat' | 'announcements' | 'leave' | 'homework' | 'meetings', number | null>;
+  kept_months: Record<'chat' | 'announcements' | 'leave' | 'homework' | 'meetings' | 'cases', number | null>;
+  /** F46 — when the principal read a chat about this child, and why. */
+  chat_openings: { at: string; reason: string; subject_name: string }[];
 };
 
 const BASE = '/v1/linked-contact';

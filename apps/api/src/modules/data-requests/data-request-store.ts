@@ -15,6 +15,7 @@ import {
   type LinkedContactRecord,
 } from '../roster/roster-store';
 import { retentionView } from '../retention/retention-store';
+import { openingsOfStudent } from '../safety/chat-access-store';
 
 export const REQUEST_TYPES = ['correction', 'erasure', 'complaint'] as const;
 export type RequestType = (typeof REQUEST_TYPES)[number];
@@ -258,10 +259,11 @@ const contactDetails = (c: LinkedContactRecord) => ({ name: c.display_name, emai
 export async function myDataView(kv: KVNamespace, userId: string, studentId: string) {
   const access = await linkedContactStudentView(kv, userId, studentId);
   if (!access.ok) return access;
-  const [student, contact, retention] = await Promise.all([
+  const [student, contact, retention, openings] = await Promise.all([
     getStudent(kv, studentId),
     findLinkedContactByUserId(kv, userId),
     retentionView(kv),
+    openingsOfStudent(kv, studentId),
   ]);
   if (!student || !contact) return { ok: false as const, code: 'NOT_FOUND' as const };
   return {
@@ -275,6 +277,8 @@ export async function myDataView(kv: KVNamespace, userId: string, studentId: str
         admitted_on: student.admitted_on ?? null,
       },
       guardian: contactDetails(contact),
+      /** F46 — when the principal read a chat about this child, and why. */
+      chat_openings: openings,
       /** Months, or null when the school has set no period. */
       kept_months: Object.fromEntries(
         retention.types.filter((r) => r.type !== 'audit').map((r) => [r.type, r.months]),

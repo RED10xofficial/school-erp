@@ -34,7 +34,7 @@ export type ConsentLogEntry = {
 
 export type PrivacyContact = { name: string; email: string; phone: string };
 
-export type RetentionType = 'chat' | 'announcements' | 'leave' | 'homework' | 'meetings' | 'audit';
+export type RetentionType = 'chat' | 'announcements' | 'leave' | 'homework' | 'meetings' | 'cases' | 'audit';
 /** Months; null keeps the data until the office chooses a period. */
 export type RetentionPeriods = Record<RetentionType, number | null>;
 
@@ -75,7 +75,7 @@ export type DataRequestRow = {
 
 export type ErasurePreview = {
   erase_on: string;
-  deletes: Record<'messages' | 'leave' | 'bus' | 'services' | 'announcements', number>;
+  deletes: Record<'messages' | 'leave' | 'bus' | 'services' | 'announcements' | 'cases', number>;
   guardians: { name: string; outcome: 'erased' | 'kept' | 'staff' }[];
   outstanding_paise: number;
 };

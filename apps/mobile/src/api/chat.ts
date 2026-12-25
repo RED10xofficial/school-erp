@@ -11,6 +11,8 @@ export type ChatThread = {
   created_at: string;
   /** F45 — for a parent: when the teacher is told about a message written now. Null = at once. */
   teacher_away_until?: string | null;
+  /** F46 — when the principal read this chat, and why. Newest first. */
+  school_openings?: { at: string; reason: string }[];
 };
 
 export type ChatMessage = {

@@ -501,6 +501,24 @@ export async function listChatMessages(
   return { ok: true, messages };
 }
 
+/**
+ * F46 — messages in the order they were sent: the last `count`, or with `aroundId` that message and
+ * `count` on each side. Checks no access; the caller must.
+ */
+export async function threadMessages(
+  kv: KVNamespace,
+  threadId: string,
+  aroundId: string | null,
+  count: number,
+): Promise<ChatMessageRecord[]> {
+  const ids = (await getJson<string[]>(kv, `${P.threadMsgs}${threadId}`)) ?? [];
+  const at = aroundId === null ? -1 : ids.indexOf(aroundId);
+  if (aroundId !== null && at < 0) return [];
+  const wanted = aroundId === null ? ids.slice(-count) : ids.slice(Math.max(0, at - count), at + count + 1);
+  const rows = await Promise.all(wanted.map((id) => getJson<ChatMessageRecord>(kv, `${P.msg}${id}`)));
+  return rows.filter((row): row is ChatMessageRecord => row != null);
+}
+
 export type ListThreadsResult =
   | {
       ok: true;
@@ -739,6 +757,13 @@ export async function purgeChatMessages(
 async function studentPairKeys(kv: KVNamespace, studentId: string): Promise<string[]> {
   // One chat per subject, so this never reaches a second page.
   return (await kv.list({ prefix: `${P.byPair}${studentId}:` })).keys.map((k) => k.name);
+}
+
+/** F46 — the child's chats, one for each subject. */
+export async function studentThreads(kv: KVNamespace, studentId: string): Promise<ChatThreadRecord[]> {
+  const ids = await Promise.all((await studentPairKeys(kv, studentId)).map((key) => kv.get(key)));
+  const threads = await Promise.all(ids.map((id) => (id ? getChatThread(kv, id) : null)));
+  return threads.filter((thread): thread is ChatThreadRecord => thread != null);
 }
 
 export async function countStudentMessages(kv: KVNamespace, studentId: string): Promise<number> {

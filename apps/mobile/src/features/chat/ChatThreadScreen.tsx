@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -17,7 +19,7 @@ import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassSurface } from '../../ui/glass/GlassSurface';
 import { getChatThreadMobile, listChatMessagesMobile, sendChatMessageMobile } from '../../api/chat';
 import type { ChatMessage, ChatThread } from '../../api/chat';
-import { isoToLocalDate, schoolDay } from '../../lib/dates';
+import { formatDateLabel, isoToLocalDate, localDateToIso, schoolDay } from '../../lib/dates';
 import { getSessionToken } from '../../lib/session';
 import { colors, glass, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
@@ -26,9 +28,11 @@ type ChatThreadScreenProps = {
   thread: ChatThread;
   currentUserId: string;
   onBack: () => void;
+  /** F46 — report a message of the other person to the school. */
+  onReport: (message: ChatMessage) => void;
 };
 
-export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadScreenProps) {
+export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: ChatThreadScreenProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [meta, setMeta] = useState<ChatThread>(thread);
@@ -41,6 +45,7 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
   const title = threadTitle(meta);
+  const opened = meta.school_openings?.[0];
   const canSend = meta.can_write && draft.trim().length > 0 && !sending;
 
   const load = useCallback(async () => {
@@ -123,6 +128,12 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
     setMessages((prev) => [...prev, message]);
   }
 
+  const offerReport = (message: ChatMessage) =>
+    Alert.alert(t('cases.report.title'), t('cases.report.ask'), [
+      { text: t('cases.goBack'), style: 'cancel' },
+      { text: t('cases.report.action'), onPress: () => onReport(message) },
+    ]);
+
   return (
     <KeyboardAvoidingView
       style={styles.root}
@@ -148,6 +159,17 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
       {banner ? (
         <GlassCard style={styles.banner} accessibilityRole="alert">
           <Text style={styles.bannerText}>{banner}</Text>
+        </GlassCard>
+      ) : null}
+
+      {opened ? (
+        <GlassCard style={styles.banner}>
+          <Text style={styles.openedText}>
+            {t('chat.opened', {
+              date: formatDateLabel(localDateToIso(new Date(opened.at)), i18n.language),
+              reason: opened.reason,
+            })}
+          </Text>
         </GlassCard>
       ) : null}
 
@@ -182,12 +204,23 @@ export function ChatThreadScreen({ thread, currentUserId, onBack }: ChatThreadSc
           }
           renderItem={({ item }) => {
             const mine = item.sender_user_id === currentUserId;
+            if (mine) {
+              return (
+                <View style={[styles.bubble, styles.bubbleMine]}>
+                  <Text style={[styles.bubbleText, styles.bubbleTextMine]}>{item.body}</Text>
+                </View>
+              );
+            }
             return (
-              <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther]}>
-                <Text style={[styles.bubbleText, mine ? styles.bubbleTextMine : null]}>
-                  {item.body}
-                </Text>
-              </View>
+              <Pressable
+                style={[styles.bubble, styles.bubbleOther]}
+                onPress={() => offerReport(item)}
+                accessibilityRole="button"
+                accessibilityLabel={item.body}
+                accessibilityHint={t('cases.report.hint')}
+              >
+                <Text style={styles.bubbleText}>{item.body}</Text>
+              </Pressable>
             );
           }}
         />
@@ -265,6 +298,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: colors.warning,
     textAlign: 'center',
+  },
+  openedText: {
+    fontSize: typeScale.link,
+    lineHeight: 20,
+    fontFamily: fonts.regular,
+    color: colors.text,
   },
   center: {
     flex: 1,

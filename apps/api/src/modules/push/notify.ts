@@ -113,6 +113,14 @@ const TEXTS = {
     en: ['School office', 'The school has news about a certificate. Open the app to read it.'],
     ml: ['സ്കൂൾ ഓഫീസ്', 'ഒരു സർട്ടിഫിക്കറ്റിനെക്കുറിച്ച് സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
+  // Not even that it is about a concern: the lock screen may be read by others.
+  case_answered: {
+    kind: 'requests',
+    waits: true,
+    screen: 'cases',
+    en: ['School office', 'The school has written to you. Open the app to read it.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'സ്കൂൾ നിങ്ങൾക്ക് മറുപടി എഴുതിയിട്ടുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
   event_question: {
     kind: 'events',
     waits: true,
@@ -331,6 +339,11 @@ export async function notifyCertificate(
   row: { student_id: string; contact_id: string | null },
 ): Promise<void> {
   if (row.contact_id) await sendAlert(env, 'certificate', [row.student_id], { onlyContactId: row.contact_id });
+}
+
+/** F46 — only the guardian who wrote. Teachers read the answer in the app. */
+export async function notifyCase(env: Env, row: { student_id: string; contact_id: string | null }): Promise<void> {
+  if (row.contact_id) await sendAlert(env, 'case_answered', [row.student_id], { onlyContactId: row.contact_id });
 }
 
 /** F43. A family with several children gets one alert. */

@@ -640,6 +640,27 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F46
+    name: Chat safety and complaints
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — a parent or teacher taps a chat message to report it; the school gets that message and up to two on each side, not the chat. A parent can send a concern (teaching, bullying, safety, staff, bus, fees, other) and follow its status, the reply-by date and the answer, and can take an answered one to the principal once."
+      - "Serious concerns and 'a child may be at risk' reports go only to the principal, reply by 3 days; the rest go to the office, 14 days."
+      - "Only the principal can open a parent-teacher chat, with a written reason, for one hour. Family and teacher see when and why; the principal can hold that back when telling them could put a child at risk, and the whole office still sees that an opening took place."
+      - "DPDP: the office list shows no names of writers and no text until a case is opened, and each opening is in the activity log. Concerns are in 'My data'. Own storage period on the Privacy page. Erasing a child deletes ordinary cases and keeps serious ones and the record of openings until that period ends. The privacy notice says all this (version 7), so guardians are asked to agree again."
+      - "Complaints about the use of data stay in the Data requests form (F30)."
+      - "API tests (13) and one mobile test file. Tried in the browser (office, English) and the iOS simulator (teacher in English, parent in Malayalam). No spec file."
+      - "Limits: until the school chooses a principal, every office account can read serious cases and nobody can open a chat. A concern about the principal has no separate route. No alert to the office when a case arrives, and teachers get no phone alert for an answer."
+      - "Not built: blocking a person in chat, automatic word filter. Notice wording and storage periods need a lawyer's check. Not tried on Android, a real phone or Cloudflare."
+
   - id: F45
     name: Emergency broadcast and quiet hours
     type: product

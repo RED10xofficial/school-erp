@@ -77,7 +77,7 @@ export function usePushRegistration(role: PushRole = 'parent') {
   }, [available, permission]);
 }
 
-type AlertScreen = AlertKind | 'certificates' | 'emergency' | 'home';
+type AlertScreen = AlertKind | 'certificates' | 'cases' | 'emergency' | 'home';
 const SCREENS: AlertScreen[] = [
   'attendance',
   'bus',
@@ -85,12 +85,13 @@ const SCREENS: AlertScreen[] = [
   'health',
   'events',
   'certificates',
+  'cases',
   'chat',
   'emergency',
   'home',
 ];
 /** These pages show every child of the parent, also one who cannot be selected. */
-const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates', 'emergency', 'home'];
+const WITHOUT_CHILD: AlertScreen[] = ['requests', 'certificates', 'cases', 'emergency', 'home'];
 
 type TappedAlert = { screen: AlertScreen | null; clear: () => void };
 

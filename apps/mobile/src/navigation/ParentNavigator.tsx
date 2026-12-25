@@ -18,6 +18,9 @@ import { NotificationsScreen } from '../features/notifications/NotificationsScre
 import { TappedAlertContext, usePushRegistration, usePushTaps } from '../features/notifications/usePush';
 import { ParentPickupScreen } from '../features/pickup/ParentPickupScreen';
 import { PickupRequestScreen } from '../features/pickup/PickupRequestScreen';
+import { CasesScreen } from '../features/cases/CasesScreen';
+import { ConcernFormScreen } from '../features/cases/ConcernFormScreen';
+import { ReportMessageScreen } from '../features/cases/ReportMessageScreen';
 import { DataRequestFormScreen } from '../features/privacy/DataRequestFormScreen';
 import { DataRequestsScreen } from '../features/privacy/DataRequestsScreen';
 import { MyDataScreen } from '../features/privacy/MyDataScreen';
@@ -71,6 +74,7 @@ function ParentStack() {
           <Stack.Screen name="EventReply" component={EventReplyRoute} />
           <Stack.Screen name="ReportCard" component={ReportCardRoute} />
           <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
+          <Stack.Screen name="ReportMessage" component={ReportMessageRoute} />
           <Stack.Screen name="Privacy" component={PrivacyRoute} />
           <Stack.Screen name="Notifications" component={NotificationsRoute} />
           <Stack.Screen name="MyData" component={MyDataRoute} />
@@ -79,6 +83,8 @@ function ParentStack() {
       {/* Open without a selected child: a paused child cannot be selected. */}
       <Stack.Screen name="DataRequests" component={DataRequestsRoute} />
       <Stack.Screen name="DataRequestNew" component={DataRequestNewRoute} />
+      <Stack.Screen name="Cases" component={CasesRoute} />
+      <Stack.Screen name="ConcernNew" component={ConcernNewRoute} />
       <Stack.Screen name="Certificates" component={CertificatesRoute} />
       <Stack.Screen name="CertificateNew" component={CertificateNewRoute} />
     </Stack.Navigator>
@@ -106,6 +112,7 @@ function ChildSelectRoute({ navigation }: ParentStackScreenProps<'ChildSelect'>)
       onSelected={applyChild}
       onOpenDataRequests={() => navigation.navigate('DataRequests')}
       onOpenCertificates={() => navigation.navigate('Certificates')}
+      onOpenCases={() => navigation.navigate('Cases')}
       onLogout={() => void signOut()}
     />
   );
@@ -132,6 +139,7 @@ function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
       clear();
       if (screen === 'requests') navigation.navigate('DataRequests');
       else if (screen === 'certificates') navigation.navigate('Certificates');
+      else if (screen === 'cases') navigation.navigate('Cases');
       else navigation.popTo('Tabs', { screen: TAB_OF_ALERT[screen] });
     }, 0);
     return () => clearTimeout(timer);
@@ -178,6 +186,25 @@ function DataRequestsRoute({ navigation }: ParentStackScreenProps<'DataRequests'
 
 function DataRequestNewRoute({ navigation }: ParentStackScreenProps<'DataRequestNew'>) {
   return <DataRequestFormScreen onBack={navigation.goBack} onSent={() => navigation.popTo('DataRequests')} />;
+}
+
+function CasesRoute({ navigation }: ParentStackScreenProps<'Cases'>) {
+  return <CasesScreen role="parent" onBack={navigation.goBack} onNew={() => navigation.navigate('ConcernNew')} />;
+}
+
+function ConcernNewRoute({ navigation }: ParentStackScreenProps<'ConcernNew'>) {
+  return <ConcernFormScreen onBack={navigation.goBack} onSent={() => navigation.popTo('Cases')} />;
+}
+
+function ReportMessageRoute({ navigation, route }: ParentStackScreenProps<'ReportMessage'>) {
+  return (
+    <ReportMessageScreen
+      role="parent"
+      message={route.params.message}
+      onBack={navigation.goBack}
+      onSent={() => navigation.replace('Cases')}
+    />
+  );
 }
 
 function CertificatesRoute({ navigation }: ParentStackScreenProps<'Certificates'>) {
@@ -268,5 +295,12 @@ function ReportCardRoute({ navigation, route }: ParentStackScreenProps<'ReportCa
 
 function ChatThreadRoute({ navigation, route }: ParentStackScreenProps<'ChatThread'>) {
   const user = useCurrentUser();
-  return <ChatThreadScreen thread={route.params.thread} currentUserId={user.id} onBack={navigation.goBack} />;
+  return (
+    <ChatThreadScreen
+      thread={route.params.thread}
+      currentUserId={user.id}
+      onBack={navigation.goBack}
+      onReport={(message) => navigation.navigate('ReportMessage', { message })}
+    />
+  );
 }
