@@ -59,6 +59,7 @@
 - [x] **F49** Half-day leave and private medical certificates (catalogue 10.1 and 10.11) — demo approved 2026-12-25
 - [x] **F50** Help in Malayalam and joining by QR code (catalogue 28.6 and 28.7) — demo approved 2026-12-25
 - [x] **F51** Bus safety (catalogue 10.5, 14.5, 14.6, 14.9, 14.15, 27.3, 27.5, part of 14.8) — demo approved 2026-12-25
+- [x] **F52** Homework follow-up (catalogue 11.6) — demo approved 2026-12-25
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
@@ -66,10 +67,6 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
 - [ ] **F24** Admin AI copilot — built 2026-12-22 with fixed rules; **on hold: to be reworked later**, no real AI connected. Off by default, not demo approved.
-
-## Awaiting demo approval
-
-- [ ] **F52** Homework follow-up (catalogue 11.6) — built 2026-12-25; waiting for demo approval, not committed.
 
 ## Out of scope
 
