@@ -11,6 +11,7 @@ import { AsyncState } from '../../ui/layout/AsyncState';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { ExamDatesSection } from '../exams/ExamDatesSection';
+import { ClassChangesNotice } from '../staff-leave/ClassChangesNotice';
 import { TimetableWeek } from './TimetableWeek';
 
 /** F34 — the weekly timetable of the child's class. */
@@ -30,6 +31,7 @@ export function ParentTimetableScreen({ studentId }: { studentId: string }) {
   return (
     <Screen refreshing={refreshing} onRefresh={() => (refresh(), exams.refresh())}>
       <ScreenHeader title={t('timetable.title')} subtitle={child.display_name} />
+      <ClassChangesNotice studentId={studentId} />
       <ExamDatesSection exams={exams.data?.frozen ? null : exams.data?.data} error={exams.error} />
       <AsyncState
         loading={loading}

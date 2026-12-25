@@ -25,6 +25,7 @@ import { queryClient } from '../../api/query-client';
 import { teacherKeys } from '../../api/query-keys';
 import { toTime } from '../../lib/dates';
 import { Notice } from '../../ui/layout/Notice';
+import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { TimePicker } from '../../ui/TimePicker';
 import { useClassHealth } from '../health/useClassHealth';
 import { LeavingEarlyCard } from './LeavingEarlyCard';
@@ -57,10 +58,16 @@ type MarkMap = Record<string, Mark | null>;
 const savedMark = ({ status, late_at }: TeacherAttendanceSheet['students'][number]): Mark | null =>
   status === 'unmarked' ? null : { status, lateAt: late_at };
 
-export function TeacherAttendanceScreen() {
+type Props = {
+  /** F40 — a substitute keeps the attendance of another class, on this day only. */
+  cover?: { divisionId: string; date: string; onBack: () => void };
+};
+
+export function TeacherAttendanceScreen({ cover }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [date, setDate] = useState(todayIso);
+  const [date, setDate] = useState(() => cover?.date ?? todayIso());
+  const divisionId = cover?.divisionId;
   const [sheet, setSheet] = useState<TeacherAttendanceSheet | null>(null);
   const [marks, setMarks] = useState<MarkMap>({});
   const [loading, setLoading] = useState(true);
@@ -89,7 +96,7 @@ export function TeacherAttendanceScreen() {
       setLoading(false);
       return;
     }
-    const result = await getTeacherAttendanceMobile(token, date);
+    const result = await getTeacherAttendanceMobile(token, date, divisionId);
     if (result.status === 403) {
       setBlocked(true);
       setSheet(null);
@@ -113,7 +120,7 @@ export function TeacherAttendanceScreen() {
     }
     setMarks(next);
     setLoading(false);
-  }, [date, t]);
+  }, [date, divisionId, t]);
 
   useEffect(() => {
     void load();
@@ -148,7 +155,7 @@ export function TeacherAttendanceScreen() {
         status: marks[row.student_id]!.status,
         late_at: marks[row.student_id]!.lateAt,
       }));
-      const result = await putTeacherAttendanceMobile(token, { date, marks: payload });
+      const result = await putTeacherAttendanceMobile(token, { date, division_id: divisionId, marks: payload });
       if (!result.ok) {
         failed(result.body.error?.code);
         setSubmitting(false);
@@ -174,6 +181,7 @@ export function TeacherAttendanceScreen() {
 
     setSubmitting(false);
     void queryClient.invalidateQueries({ queryKey: teacherKeys.attendanceLow() });
+    void queryClient.invalidateQueries({ queryKey: teacherKeys.covers() });
     void load();
   }
 
@@ -190,7 +198,7 @@ export function TeacherAttendanceScreen() {
     return (
       <View style={[styles.center, glassScrollInsets()]}>
         <GlassCard style={styles.banner}>
-          <Text style={styles.warningText}>{t('teacher.attendance.noClassTeacher')}</Text>
+          <Text style={styles.warningText}>{t(cover ? 'teacher.covers.classError' : 'teacher.attendance.noClassTeacher')}</Text>
         </GlassCard>
       </View>
     );
@@ -231,32 +239,40 @@ export function TeacherAttendanceScreen() {
       nestedScrollEnabled
     >
       <View style={styles.stack}>
-        <Text style={styles.title}>{t('teacher.attendance.title')}</Text>
+        {cover ? (
+          <ScreenHeader title={t('teacher.attendance.title')} onBack={cover.onBack} />
+        ) : (
+          <Text style={styles.title}>{t('teacher.attendance.title')}</Text>
+        )}
 
         <GlassCard style={styles.dateRow}>
-        <GlassPressable
-          haptic="light"
-          onPress={() => setDate((d) => shiftDate(d, -1))}
-          accessibilityRole="button"
-          style={styles.dateBtn}
-        >
-          <Text style={styles.dateBtnText}>‹</Text>
-        </GlassPressable>
+        {cover ? null : (
+          <GlassPressable
+            haptic="light"
+            onPress={() => setDate((d) => shiftDate(d, -1))}
+            accessibilityRole="button"
+            style={styles.dateBtn}
+          >
+            <Text style={styles.dateBtnText}>‹</Text>
+          </GlassPressable>
+        )}
         <View style={styles.dateCenter}>
           <Text style={styles.classLabel}>{header}</Text>
           <Text style={styles.dateLabel}>{formatDateLabel(date)}</Text>
         </View>
-        <GlassPressable
-          haptic="light"
-          onPress={() => setDate((d) => shiftDate(d, 1))}
-          accessibilityRole="button"
-          style={styles.dateBtn}
-        >
-          <Text style={styles.dateBtnText}>›</Text>
-        </GlassPressable>
+        {cover ? null : (
+          <GlassPressable
+            haptic="light"
+            onPress={() => setDate((d) => shiftDate(d, 1))}
+            accessibilityRole="button"
+            style={styles.dateBtn}
+          >
+            <Text style={styles.dateBtnText}>›</Text>
+          </GlassPressable>
+        )}
         </GlassCard>
 
-        {date === todayIso() ? <LeavingEarlyCard /> : null}
+        {!cover && date === todayIso() ? <LeavingEarlyCard /> : null}
 
         {sheet.students.map((row) => (
           <GlassCard key={row.student_id} style={styles.studentRow}>

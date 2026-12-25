@@ -173,6 +173,30 @@ async function loadEventsByIds(kv: KVNamespace, ids: string[]): Promise<Calendar
   return out.sort((a, b) => b.start_date.localeCompare(a.start_date));
 }
 
+const dayNumber = (date: string) => Date.parse(date) / 86_400_000;
+
+/** Whether an event, with its repeats, falls on this day. */
+function occursOn(event: CalendarEvent, date: string): boolean {
+  if (event.recurrence === 'none') return event.start_date <= date && date <= event.end_date;
+  const length = dayNumber(event.end_date) - dayNumber(event.start_date);
+  for (let back = 0; back <= length; back += 1) {
+    const first = new Date((dayNumber(date) - back) * 86_400_000).toISOString().slice(0, 10);
+    if (first < event.start_date) return false;
+    if (event.recurrence_until && first > event.recurrence_until) continue;
+    if (event.recurrence === 'weekly' && (dayNumber(first) - dayNumber(event.start_date)) % 7 === 0) return true;
+    if (event.recurrence === 'monthly' && first.slice(8) === event.start_date.slice(8)) return true;
+    if (event.recurrence === 'yearly' && first.slice(5) === event.start_date.slice(5)) return true;
+  }
+  return false;
+}
+
+/** Tells for any day whether it is a holiday for the whole school. */
+export async function schoolHolidays(kv: KVNamespace): Promise<(date: string) => boolean> {
+  const ids = (await getJson<string[]>(kv, P.schoolEvents)) ?? [];
+  const holidays = (await loadEventsByIds(kv, ids)).filter((e) => e.kind === 'holiday');
+  return (date) => holidays.some((e) => occursOn(e, date));
+}
+
 export async function listAdminCalendarEvents(kv: KVNamespace): Promise<CalendarEvent[]> {
   const ids = (await getJson<string[]>(kv, P.allEvents)) ?? [];
   const out: CalendarEvent[] = [];

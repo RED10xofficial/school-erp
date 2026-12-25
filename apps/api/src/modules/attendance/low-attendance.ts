@@ -2,6 +2,7 @@
  * F36 — children whose attendance since the start of the school year is below the school's limit.
  * The status of every mark is in the KV list metadata, so a class is counted without reading each mark.
  */
+import { schoolYearStart } from '../../lib/school-year';
 import { todayIst } from '../fees/fees-store';
 import { getStudent, listClassesWithDivisions, listStudentsInDivision, type StudentRecord } from '../roster/roster-store';
 import { MARK_PREFIX, resolveTeacherContext, type AttendanceMarkStatus, type MarkMetadata } from './attendance-store';
@@ -25,12 +26,6 @@ export async function getLowLimit(kv: KVNamespace): Promise<number | null> {
 export async function setLowLimit(kv: KVNamespace, percent: number | null): Promise<void> {
   if (percent === null) await kv.delete(LIMIT_KEY);
   else await kv.put(LIMIT_KEY, String(percent));
-}
-
-/** 1 June, when the school year starts in Kerala. */
-export function schoolYearStart(today = todayIst()): string {
-  const year = Number(today.slice(0, 4));
-  return `${today.slice(5, 7) >= '06' ? year : year - 1}-06-01`;
 }
 
 function monthsBetween(from: string, to: string): string[] {

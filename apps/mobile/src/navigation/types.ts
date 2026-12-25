@@ -67,6 +67,8 @@ export type TeacherTabParamList = {
   Marks: undefined;
   Leave: undefined;
   Health: undefined;
+  Covers: undefined;
+  OwnLeave: undefined;
   Settings: undefined;
 };
 
@@ -85,6 +87,9 @@ export type TeacherStackParamList = {
     definedExamLabel: string;
   };
   MarksOverview: undefined;
+  CoverClass: { divisionId: string };
+  CoverAttendance: { divisionId: string; date: string };
+  OwnLeaveForm: { today: string; maxDays: number };
   ChatThread: { thread: ChatThread };
 };
 

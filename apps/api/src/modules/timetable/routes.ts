@@ -6,6 +6,7 @@ import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middlewa
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
+import { familyChanges } from '../staff-leave/cover-store';
 import {
   adminTimetable,
   childTimetable,
@@ -93,7 +94,10 @@ async function getChildTimetable(c: Ctx) {
   const studentId = c.get('session').activeStudentId;
   if (!studentId) return fail(c, 'child', 'NOT_SET');
   const result = await childTimetable(c.env.KV, c.get('userId'), studentId);
-  return result.ok ? c.json({ days: result.days, lessons: result.lessons }) : fail(c, 'child', result.code);
+  if (!result.ok) return fail(c, 'child', result.code);
+  // F40: lessons this week that another teacher takes.
+  const changes = await familyChanges(c.env.KV, result.division_id);
+  return c.json({ days: result.days, lessons: result.lessons, changes });
 }
 
 export function registerTimetableRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {

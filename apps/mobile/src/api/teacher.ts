@@ -33,6 +33,8 @@ export type TeacherScheduleItem = {
   time: string;
   subject_name: string;
   class_label: string;
+  /** The teacher on leave whose lesson this is (F40). */
+  instead_of?: string;
 };
 
 export type TeacherDashboardAnnouncement = {

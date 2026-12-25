@@ -59,7 +59,7 @@ type AttendanceTableRow = {
   status: AttendanceStatus;
   /** HH:MM, when the child came late (F36). */
   lateAt: string | null;
-  lastChangedBy: 'class_teacher' | 'admin' | 'system' | null;
+  lastChangedBy: 'class_teacher' | 'substitute' | 'admin' | 'system' | null;
   editable: boolean;
 };
 
@@ -130,7 +130,7 @@ function dayStudentsToRows(
     display_name: string;
     status: AttendanceStatus;
     late_at: string | null;
-    last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
+    last_changed_by: 'class_teacher' | 'substitute' | 'admin' | 'system' | null;
     editable: boolean;
   }>,
   studentById: Map<string, StudentAdmin>,

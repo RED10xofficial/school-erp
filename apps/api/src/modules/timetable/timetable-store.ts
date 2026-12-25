@@ -61,15 +61,14 @@ export async function saveSettings(kv: KVNamespace, input: SettingsInput): Promi
 }
 
 /** Slots on a school day and in a period that still exists. */
-async function divisionSlots(kv: KVNamespace, divisionId: string, settings: TimetableSettings): Promise<Slot[]> {
+export async function divisionSlots(kv: KVNamespace, divisionId: string, settings: TimetableSettings): Promise<Slot[]> {
   const slots = (await getJson<Slot[]>(kv, divisionKey(divisionId))) ?? [];
   const periods = new Set(settings.periods.map((p) => p.id));
   return slots.filter((s) => periods.has(s.period_id) && settings.days.includes(s.day));
 }
 
-async function activeAssignments(kv: KVNamespace): Promise<TeachingAssignmentRecord[]> {
-  const today = todayIst();
-  return (await listTeachingAssignments(kv)).filter((a) => a.ends_on == null || a.ends_on >= today);
+export async function activeAssignments(kv: KVNamespace, date = todayIst()): Promise<TeachingAssignmentRecord[]> {
+  return (await listTeachingAssignments(kv)).filter((a) => a.ends_on == null || a.ends_on >= date);
 }
 
 async function names(ids: string[], read: (id: string) => Promise<string | undefined>) {
@@ -206,7 +205,7 @@ export async function childTimetable(kv: KVNamespace, userId: string, studentId:
   if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
   const [settings, assignments] = await Promise.all([getSettings(kv), activeAssignments(kv)]);
   const rows = await lessons(kv, settings, student.division_id, assignments);
-  return { ok: true as const, days: settings.days, lessons: rows.sort(inOrder) };
+  return { ok: true as const, division_id: student.division_id, days: settings.days, lessons: rows.sort(inOrder) };
 }
 
 /** The teacher's own week, across every class they teach. */
@@ -228,5 +227,7 @@ export async function teacherTimetable(kv: KVNamespace, userId: string) {
   return { days: settings.days, lessons: rows.flat().sort(inOrder) };
 }
 
+export const weekdayOf = (date: string): Weekday => new Date(date).getUTCDay() || 7;
+
 /** Today in India as a weekday number. */
-export const weekdayIst = (): Weekday => new Date(todayIst()).getUTCDay() || 7;
+export const weekdayIst = (): Weekday => weekdayOf(todayIst());

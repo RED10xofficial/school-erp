@@ -7,6 +7,7 @@ import {
   BusTabIcon,
   CalendarTabIcon,
   ChatTabIcon,
+  CoverTabIcon,
   FeesTabIcon,
   HealthTabIcon,
   HomeTabIcon,
@@ -62,6 +63,8 @@ export const TEACHER_TABS: readonly TabItem<keyof TeacherTabParamList>[] = [
   { route: 'Marks', labelKey: 'teacher.tab.marks', Icon: MarksTabIcon },
   { route: 'Leave', labelKey: 'teacher.tab.leave', Icon: LeaveTabIcon },
   { route: 'Health', labelKey: 'health.tab', Icon: HealthTabIcon },
+  { route: 'Covers', labelKey: 'teacher.covers.title', Icon: CoverTabIcon },
+  { route: 'OwnLeave', labelKey: 'teacher.ownLeave.title', Icon: LeaveTabIcon },
   { route: 'Settings', labelKey: 'teacher.tab.settings', Icon: SettingsTabIcon },
 ];
 

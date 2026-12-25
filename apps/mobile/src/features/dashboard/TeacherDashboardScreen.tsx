@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CoverNotice } from '../staff-leave/CoverNotice';
 import { TeacherDashboardHero } from './TeacherDashboardHero';
 import { TeacherDashboardSections } from './TeacherDashboardSections';
 import { ParentHomeSkeleton } from '../../ui/ParentScreenSkeletons';
@@ -11,6 +12,7 @@ import type { TeacherDashboard } from '../../api/teacher';
 
 
 import { callAuthed } from '../../api/http';
+import { queryClient } from '../../api/query-client';
 import { teacherKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { glassScrollInsets } from '../../theme/glassInsets';
@@ -85,13 +87,17 @@ export function TeacherDashboardScreen({
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          onRefresh={refresh}
+          onRefresh={() => {
+            void queryClient.invalidateQueries({ queryKey: teacherKeys.covers() });
+            refresh();
+          }}
           tintColor={colors.primaryAccent}
           colors={[colors.primaryAccent]}
         />
       }
     >
       <TeacherDashboardHero roleLabel={roleLabel} />
+      <CoverNotice />
 
       <TeacherDashboardSections
         classes={dashboard.classes}

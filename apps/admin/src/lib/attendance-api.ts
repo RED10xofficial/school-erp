@@ -25,7 +25,7 @@ export type AdminAttendanceDay = {
     display_name: string;
     status: AttendanceStatus;
     late_at: string | null;
-    last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
+    last_changed_by: 'class_teacher' | 'substitute' | 'admin' | 'system' | null;
     editable: boolean;
   }>;
 };
@@ -52,7 +52,7 @@ export type AdminStudentAttendanceHistory = {
     date: string;
     status: AttendanceStatus;
     late_at: string | null;
-    last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
+    last_changed_by: 'class_teacher' | 'substitute' | 'admin' | 'system' | null;
     editable: boolean;
   }>;
 };
@@ -68,7 +68,7 @@ export type AdminDivisionAttendanceRange = {
     student_id: string;
     status: AttendanceStatus;
     late_at: string | null;
-    last_changed_by: 'class_teacher' | 'admin' | 'system' | null;
+    last_changed_by: 'class_teacher' | 'substitute' | 'admin' | 'system' | null;
     editable: boolean;
   }>;
 };

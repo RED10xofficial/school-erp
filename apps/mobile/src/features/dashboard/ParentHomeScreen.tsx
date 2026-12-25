@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { callAuthed } from '../../api/http';
 import { getDashboardMobile, type DashboardShell } from '../../api/parent';
+import { invalidateParentData } from '../../api/query-client';
 import { parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { AsyncState } from '../../ui/layout/AsyncState';
@@ -10,6 +11,7 @@ import { Screen } from '../../ui/layout/Screen';
 import { ParentHomeSkeleton } from '../../ui/ParentScreenSkeletons';
 import { LowAttendanceNotice } from '../attendance/LowAttendanceNotice';
 import { SickRoomNotice } from '../health/SickRoomNotice';
+import { ClassChangesNotice } from '../staff-leave/ClassChangesNotice';
 import { AiRobotLauncher, ROBOT_SCROLL_ROOM } from '../ai/AiRobotLauncher';
 import { useRobotClosed } from '../ai/robot-visibility';
 import { CARD_GAP } from './dashboard-theme';
@@ -57,10 +59,15 @@ export function ParentHomeScreen({
     queryKey: parentKeys.home(studentId),
     queryFn: () => callAuthed<DashboardShell>(getDashboardMobile),
   });
+  /** The notices on this page have their own data; a pull must bring those up to date too. */
+  const refreshAll = () => {
+    void invalidateParentData(studentId);
+    refresh();
+  };
 
   return (
     <View style={styles.root}>
-      <Screen refreshing={refreshing} onRefresh={refresh} contentStyle={styles.board}>
+      <Screen refreshing={refreshing} onRefresh={refreshAll} contentStyle={styles.board}>
         <AsyncState
           loading={loading}
           error={error || !dashboard}
@@ -82,6 +89,7 @@ export function ParentHomeScreen({
               />
               <SickRoomNotice studentId={studentId} />
               <LowAttendanceNotice studentId={studentId} />
+              <ClassChangesNotice studentId={studentId} todayOnly />
               <DashboardQuickNav
                 onTimetable={onOpenTimetable}
                 onHomework={onOpenHomework}

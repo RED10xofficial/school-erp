@@ -1,8 +1,11 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { queryClient } from '../api/query-client';
+import { teacherKeys } from '../api/query-keys';
 import { useCurrentUser } from '../providers/SessionProvider';
 import { ChatThreadScreen } from '../features/chat/ChatThreadScreen';
 import { TeacherAnnounceComposeScreen } from '../features/announcements/TeacherAnnounceComposeScreen';
+import { TeacherAttendanceScreen } from '../features/attendance/TeacherAttendanceScreen';
 import { TeacherHomeworkFormScreen } from '../features/homework/TeacherHomeworkFormScreen';
 import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
@@ -10,6 +13,8 @@ import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPi
 import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
 import { TeacherMeetingOutcomeScreen } from '../features/meetings/TeacherMeetingOutcomeScreen';
 import { TeacherMeetingScreen } from '../features/meetings/TeacherMeetingScreen';
+import { CoverClassScreen } from '../features/staff-leave/CoverClassScreen';
+import { OwnLeaveFormScreen } from '../features/staff-leave/OwnLeaveFormScreen';
 import { glassScreenLayout, stackScreenOptions } from './stack-options';
 import { TeacherTabsNavigator } from './TeacherTabsNavigator';
 import type { TeacherStackParamList, TeacherStackScreenProps } from './types';
@@ -28,6 +33,9 @@ export function TeacherNavigator() {
       <Stack.Screen name="MarksExamPick" component={MarksExamPickRoute} />
       <Stack.Screen name="MarksRoster" component={MarksRosterRoute} />
       <Stack.Screen name="MarksOverview" component={MarksOverviewRoute} />
+      <Stack.Screen name="CoverClass" component={CoverClassRoute} />
+      <Stack.Screen name="CoverAttendance" component={CoverAttendanceRoute} />
+      <Stack.Screen name="OwnLeaveForm" component={OwnLeaveFormRoute} />
       <Stack.Screen name="ChatThread" component={ChatThreadRoute} />
     </Stack.Navigator>
   );
@@ -87,6 +95,34 @@ function MarksRosterRoute({ navigation, route }: TeacherStackScreenProps<'MarksR
 
 function MarksOverviewRoute({ navigation }: TeacherStackScreenProps<'MarksOverview'>) {
   return <TeacherMarksClassOverviewScreen onBack={navigation.goBack} />;
+}
+
+function CoverClassRoute({ navigation, route }: TeacherStackScreenProps<'CoverClass'>) {
+  const { divisionId } = route.params;
+  return (
+    <CoverClassScreen
+      divisionId={divisionId}
+      onBack={navigation.goBack}
+      onTakeAttendance={(date) => navigation.navigate('CoverAttendance', { divisionId, date })}
+    />
+  );
+}
+
+function CoverAttendanceRoute({ navigation, route }: TeacherStackScreenProps<'CoverAttendance'>) {
+  return <TeacherAttendanceScreen cover={{ ...route.params, onBack: navigation.goBack }} />;
+}
+
+function OwnLeaveFormRoute({ navigation, route }: TeacherStackScreenProps<'OwnLeaveForm'>) {
+  return (
+    <OwnLeaveFormScreen
+      {...route.params}
+      onBack={navigation.goBack}
+      onSent={() => {
+        void queryClient.invalidateQueries({ queryKey: teacherKeys.ownLeave() });
+        navigation.goBack();
+      }}
+    />
+  );
 }
 
 function ChatThreadRoute({ navigation, route }: TeacherStackScreenProps<'ChatThread'>) {

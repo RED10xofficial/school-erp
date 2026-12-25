@@ -269,6 +269,9 @@ export function TeacherDashboardSections({
                 <View style={styles.scheduleCopy}>
                   <Text style={styles.scheduleSubject}>{slot.subject_name}</Text>
                   <Text style={styles.scheduleRoom}>{slot.class_label}</Text>
+                  {slot.instead_of ? (
+                    <Text style={styles.scheduleRoom}>{t('teacher.covers.insteadOf', { name: slot.instead_of })}</Text>
+                  ) : null}
                 </View>
               </View>
             ))

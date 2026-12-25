@@ -1,5 +1,5 @@
 import { appendAuditEvent } from '../auth/audit-store';
-import { nowIst } from '../fees/fees-store';
+import { nowIst, todayIst } from '../fees/fees-store';
 import { deleteRecords, type ErasedPart, type OpBudget } from '../retention/expire';
 import type { StudentRecord } from '../roster/roster-store';
 import {
@@ -11,6 +11,7 @@ import {
   listClassesWithDivisions,
   listStudentsInDivision,
 } from '../roster/roster-store';
+import { coverAccess } from '../staff-leave/cover-store';
 
 export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
 export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
@@ -24,7 +25,7 @@ type StoredMark = {
   late_at?: string;
   updated_at: string;
   updated_by_user_id: string;
-  changed_by: 'class_teacher' | 'admin';
+  changed_by: 'class_teacher' | 'substitute' | 'admin';
 };
 
 type DayMeta = {
@@ -121,6 +122,7 @@ export async function getTodayStatusForStudent(
 type TeacherContext =
   | {
       ok: true;
+      role: 'class_teacher' | 'substitute';
       teacherId: string;
       classTeacher: { class_id: string; division_id: string };
       className: string;
@@ -140,6 +142,7 @@ export async function resolveTeacherContext(
   const division = await getDivision(kv, classTeacher.division_id);
   return {
     ok: true,
+    role: 'class_teacher',
     teacherId: teacher.id,
     classTeacher,
     className: klass?.name ?? '',
@@ -147,17 +150,31 @@ export async function resolveTeacherContext(
   };
 }
 
-async function assertClassTeacherForDivision(
+/**
+ * Who may keep the attendance of a class: its class teacher, and today also the substitute chosen
+ * for it while the class teacher is on leave (F40). Without a class: the teacher's own.
+ */
+async function resolveRegister(
   kv: KVNamespace,
   userId: string,
-  divisionId: string,
+  date: string,
+  divisionId?: string,
 ): Promise<TeacherContext | { ok: false; code: 'FORBIDDEN' }> {
-  const ctx = await resolveTeacherContext(kv, userId);
-  if (!ctx.ok) return ctx;
-  if (ctx.classTeacher.division_id !== divisionId) {
-    return { ok: false, code: 'FORBIDDEN' };
+  const own = await resolveTeacherContext(kv, userId);
+  if (!divisionId || (own.ok && own.classTeacher.division_id === divisionId)) return own;
+  const teacher = await findTeacherByUserId(kv, userId);
+  const division = await getDivision(kv, divisionId);
+  if (teacher && division && date === todayIst() && (await coverAccess(kv, teacher.id, divisionId))?.register) {
+    return {
+      ok: true,
+      role: 'substitute',
+      teacherId: teacher.id,
+      classTeacher: { class_id: division.class_id, division_id: divisionId },
+      className: (await getClass(kv, division.class_id))?.name ?? '',
+      divisionName: division.name,
+    };
   }
-  return ctx;
+  return own.ok ? { ok: false, code: 'FORBIDDEN' } : own;
 }
 
 function enqueueRenotify(kv: KVNamespace, studentId: string, date: string): boolean {
@@ -165,8 +182,13 @@ function enqueueRenotify(kv: KVNamespace, studentId: string, date: string): bool
   return true;
 }
 
-export async function getTeacherAttendanceSheet(kv: KVNamespace, userId: string, date: string) {
-  const ctx = await resolveTeacherContext(kv, userId);
+export async function getTeacherAttendanceSheet(
+  kv: KVNamespace,
+  userId: string,
+  date: string,
+  divisionId?: string,
+) {
+  const ctx = await resolveRegister(kv, userId, date, divisionId);
   if (!ctx.ok) {
     return { ok: false as const, code: ctx.code };
   }
@@ -208,9 +230,13 @@ export type SavedMark = { student_id: string; status: AttendanceMarkStatus; late
 export async function submitTeacherAttendanceDay(
   kv: KVNamespace,
   userId: string,
-  input: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus; late_at?: string | null }> },
+  input: {
+    date: string;
+    division_id?: string;
+    marks: Array<{ student_id: string; status: AttendanceMarkStatus; late_at?: string | null }>;
+  },
 ) {
-  const ctx = await resolveTeacherContext(kv, userId);
+  const ctx = await resolveRegister(kv, userId, input.date, input.division_id);
   if (!ctx.ok) {
     return { ok: false as const, code: ctx.code };
   }
@@ -244,7 +270,7 @@ export async function submitTeacherAttendanceDay(
       ...late,
       updated_at: now,
       updated_by_user_id: userId,
-      changed_by: 'class_teacher',
+      changed_by: ctx.role,
     };
     await putMark(kv, stored);
     saved.push({ student_id: mark.student_id, status: mark.status, late_at: late.late_at ?? null });
@@ -278,7 +304,7 @@ export async function patchTeacherAttendanceMark(
   const student = await getStudent(kv, studentId);
   if (!student) return { ok: false as const, code: 'NOT_FOUND' as const };
 
-  const auth = await assertClassTeacherForDivision(kv, userId, student.division_id);
+  const auth = await resolveRegister(kv, userId, input.date, student.division_id);
   if (!auth.ok) {
     if ('code' in auth && auth.code === 'FORBIDDEN') {
       return { ok: false as const, code: 'FORBIDDEN' as const };
@@ -305,7 +331,7 @@ export async function patchTeacherAttendanceMark(
     ...late,
     updated_at: now,
     updated_by_user_id: userId,
-    changed_by: 'class_teacher',
+    changed_by: auth.role,
   };
   await putMark(kv, stored);
 

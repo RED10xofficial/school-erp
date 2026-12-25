@@ -47,9 +47,10 @@ export async function addToIndex(kv: KVNamespace, indexKey: string, id: string):
 export async function purgeDated(
   kv: KVNamespace,
   prefix: string,
-  indexKeyOf: (studentId: string) => string,
+  indexKeyOf: (ownerId: string) => string,
   cutoff: string,
   budget: OpBudget,
+  owner: 'student_id' | 'teacher_id' = 'student_id',
 ): Promise<ErasedPart> {
   const before = cutoff.slice(0, 10);
   let deleted = 0;
@@ -62,7 +63,7 @@ export async function purgeDated(
       if (id.slice(0, 10) >= before) return { deleted, complete: true };
       if (!budget.take(4)) return { deleted, complete: false };
       const raw = await kv.get(name);
-      if (raw) await dropFromIndex(kv, indexKeyOf((JSON.parse(raw) as { student_id: string }).student_id), [id]);
+      if (raw) await dropFromIndex(kv, indexKeyOf((JSON.parse(raw) as Record<string, string>)[owner]!), [id]);
       await kv.delete(name);
       deleted += 1;
     }

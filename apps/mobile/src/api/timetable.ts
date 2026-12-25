@@ -11,7 +11,18 @@ export type Lesson = {
   division_name: string;
 };
 
-export type Timetable = { days: number[]; lessons: Lesson[] };
+/** F40 — a lesson this week that another teacher takes. */
+export type LessonChange = {
+  date: string;
+  start: string;
+  end: string;
+  subject_name: string;
+  teacher_name: string;
+  substitute_name: string;
+};
+
+/** `changes` only for parents. */
+export type Timetable = { days: number[]; lessons: Lesson[]; changes?: LessonChange[] };
 
 export function getChildTimetableMobile(token: string) {
   return apiFetch('/v1/linked-contact/timetable', { method: 'GET' }, token);

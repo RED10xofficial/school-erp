@@ -62,7 +62,12 @@ export async function getTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
   const date = c.req.query('date')?.trim();
   if (!date) return c.json(err('VALIDATION_ERROR', 'date is required'), 400);
 
-  const result = await getTeacherAttendanceSheet(c.env.KV, c.get('userId'), date);
+  const result = await getTeacherAttendanceSheet(
+    c.env.KV,
+    c.get('userId'),
+    date,
+    c.req.query('division_id')?.trim() || undefined,
+  );
   if (!result.ok) {
     return c.json(err('FORBIDDEN', 'ClassTeacher not assigned for this class'), 403);
   }
@@ -70,7 +75,7 @@ export async function getTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
 }
 
 export async function putTeacherAttendanceRoute(c: Context<{ Bindings: Env; Variables: AuthVars }>) {
-  let body: { date?: string; marks?: Array<{ student_id?: string; status?: string; late_at?: unknown }> };
+  let body: { date?: string; division_id?: unknown; marks?: Array<{ student_id?: string; status?: string; late_at?: unknown }> };
   try {
     body = await c.req.json();
   } catch {
@@ -93,10 +98,11 @@ export async function putTeacherAttendanceRoute(c: Context<{ Bindings: Env; Vari
 
   const result = await submitTeacherAttendanceDay(c.env.KV, c.get('userId'), {
     date: body.date,
+    division_id: typeof body.division_id === 'string' ? body.division_id : undefined,
     marks,
   });
   if (!result.ok) {
-    if (result.code === 'NO_CLASS_TEACHER' || result.code === 'NOT_TEACHER') {
+    if (result.code === 'NO_CLASS_TEACHER' || result.code === 'NOT_TEACHER' || result.code === 'FORBIDDEN') {
       logAttendanceFailure(c, 'submit_day', result.code, { date: body.date });
       return c.json(err('FORBIDDEN', 'ClassTeacher not assigned for this class'), 403);
     }

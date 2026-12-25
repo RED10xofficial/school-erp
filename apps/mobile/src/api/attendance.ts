@@ -31,13 +31,15 @@ export type LinkedContactAttendanceMonthPage = {
 export type AttendanceMarkStatus = 'present' | 'absent' | 'leave';
 export type AttendanceStatus = AttendanceMarkStatus | 'unmarked';
 
-export async function getTeacherAttendanceMobile(token: string, date: string) {
-  return apiFetch(`/v1/teacher/attendance?date=${encodeURIComponent(date)}`, { method: 'GET' }, token);
+/** `divisionId` only for a substitute (F40); without it, the teacher's own class. */
+export async function getTeacherAttendanceMobile(token: string, date: string, divisionId?: string) {
+  const division = divisionId ? `&division_id=${encodeURIComponent(divisionId)}` : '';
+  return apiFetch(`/v1/teacher/attendance?date=${encodeURIComponent(date)}${division}`, { method: 'GET' }, token);
 }
 
 export async function putTeacherAttendanceMobile(
   token: string,
-  body: { date: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus; late_at: string | null }> },
+  body: { date: string; division_id?: string; marks: Array<{ student_id: string; status: AttendanceMarkStatus; late_at: string | null }> },
 ) {
   return apiFetch('/v1/teacher/attendance', { method: 'PUT', body: JSON.stringify(body) }, token);
 }

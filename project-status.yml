@@ -640,6 +640,29 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F40
+    name: Staff leave and substitute teachers
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-24: built — teachers apply for leave in the app and see the days taken; the office answers, records or ends leave and sets the days allowed; for each lesson of a teacher on leave the office picks a free teacher; the substitute and the families see it in the app."
+      - "New F-id covering catalogue 6.3, 10.8, 10.9 and 25.6; there was no spec file. It uses the F34 timetable: without a timetable only the class teacher's attendance shows up to be covered."
+      - "A substitute can open the class list only on the day itself, and take the attendance only if chosen for that. Access ends at once when the choice, the leave or the timetable changes. A substitute sees no health details and no parent chats."
+      - "Only school days of the school year (1 June to 31 May) are counted. Going over the days allowed is shown to the office but not blocked. No half days."
+      - "No phone alert is sent for leave answers or substitutes; the phone alerts built so far go to parents only. The office page says so."
+      - "Families see the substitute's name for the next 7 days, not the reason. Attendance marked by a substitute is shown as such to the office."
+      - "Teachers' leave and substitutes are removed with the leave retention period, but leave of the current school year always stays."
+      - "Pulling down on the parent and teacher home pages now also refreshes the notices there."
+      - "API tests and mobile UI tests. Checked in the browser (office, mostly English) and the iOS simulator (parent in Malayalam, teacher in English)."
+      - "Limits: withdrawing leave and recording leave by the office were checked by tests only; not tried on Android, a real phone or Cloudflare."
+
   - id: F39
     name: Child health and emergency details
     type: product

@@ -14,6 +14,7 @@ import {
   type ClassTeacherRecord,
   type TeachingAssignmentRecord,
 } from '../roster/roster-store';
+import { teacherCovers } from '../staff-leave/cover-store';
 import { teacherTimetable, weekdayIst } from '../timetable/timetable-store';
 
 export type TeacherClassOption = {
@@ -50,6 +51,8 @@ export type TeacherScheduleItem = {
   time: string;
   subject_name: string;
   class_label: string;
+  /** F40 — the teacher whose lesson this is, when taken as a substitute. */
+  instead_of?: string;
 };
 
 export type TeacherDashboardAnnouncement = {
@@ -319,16 +322,27 @@ async function studentsNeedingAttention(
   return out.slice(0, 3);
 }
 
-/** The teacher's own lessons today, in every class (F34). */
-async function todaysLessons(kv: KVNamespace, userId: string): Promise<TeacherScheduleItem[]> {
+/** The teacher's own lessons today, in every class (F34), and those taken for others (F40). */
+async function todaysLessons(kv: KVNamespace, userId: string, teacherId: string): Promise<TeacherScheduleItem[]> {
   const today = weekdayIst();
-  return (await teacherTimetable(kv, userId)).lessons
-    .filter((lesson) => lesson.day === today)
-    .map(({ start, subject_name, class_name, division_name }) => ({
-      time: start,
-      subject_name,
-      class_label: `${class_name} ${division_name}`,
-    }));
+  const [own, covers] = await Promise.all([teacherTimetable(kv, userId), teacherCovers(kv, teacherId, 0)]);
+  return [
+    ...own.lessons
+      .filter((lesson) => lesson.day === today)
+      .map(({ start, subject_name, class_name, division_name }) => ({
+        time: start,
+        subject_name,
+        class_label: `${class_name} ${division_name}`,
+      })),
+    ...covers
+      .filter((cover) => cover.kind === 'lesson')
+      .map(({ start, subject_name, class_label, absent_name }) => ({
+        time: start,
+        subject_name,
+        class_label,
+        instead_of: absent_name,
+      })),
+  ].sort((a, b) => a.time.localeCompare(b.time));
 }
 
 async function announcementsForDivision(
@@ -434,7 +448,7 @@ export async function buildTeacherDashboard(
         // Low attendance is shown only to the class teacher.
         active.role === 'main' ? await divisionLowIds(kv, active.division_id) : new Set<string>(),
       ),
-      schedule: await todaysLessons(kv, userId),
+      schedule: await todaysLessons(kv, userId, teacher.id),
       announcements: await announcementsForDivision(kv, active.class_id, active.division_id),
     },
   };

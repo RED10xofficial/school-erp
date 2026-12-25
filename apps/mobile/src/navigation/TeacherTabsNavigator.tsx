@@ -12,6 +12,8 @@ import { TeacherLeaveScreen } from '../features/leave/TeacherLeaveScreen';
 import { TeacherMarksAssignmentsScreen } from '../features/marks/TeacherMarksAssignmentsScreen';
 import { TeacherMeetingsScreen } from '../features/meetings/TeacherMeetingsScreen';
 import { TeacherMoreScreen } from '../features/settings/TeacherMoreScreen';
+import { CoversScreen } from '../features/staff-leave/CoversScreen';
+import { OwnLeaveScreen } from '../features/staff-leave/OwnLeaveScreen';
 import { TeacherTimetableScreen } from '../features/timetable/TeacherTimetableScreen';
 import { GlassTabBar } from '../ui/glass/GlassTabBar';
 import { TEACHER_TABS } from './tabs';
@@ -36,6 +38,8 @@ export function TeacherTabsNavigator() {
       <Tab.Screen name="Marks" component={MarksRoute} />
       <Tab.Screen name="Leave" component={TeacherLeaveScreen} />
       <Tab.Screen name="Health" component={TeacherHealthScreen} />
+      <Tab.Screen name="Covers" component={CoversRoute} />
+      <Tab.Screen name="OwnLeave" component={OwnLeaveRoute} />
       <Tab.Screen name="Settings" component={SettingsRoute} />
     </Tab.Navigator>
   );
@@ -79,6 +83,18 @@ function MarksRoute({ navigation }: TeacherTabScreenProps<'Marks'>) {
     <TeacherMarksAssignmentsScreen
       onOpenOverview={() => navigation.navigate('MarksOverview')}
       onOpenRoster={(assignment) => navigation.navigate('MarksExamPick', { assignment })}
+    />
+  );
+}
+
+function CoversRoute({ navigation }: TeacherTabScreenProps<'Covers'>) {
+  return <CoversScreen onOpenClass={(divisionId) => navigation.navigate('CoverClass', { divisionId })} />;
+}
+
+function OwnLeaveRoute({ navigation }: TeacherTabScreenProps<'OwnLeave'>) {
+  return (
+    <OwnLeaveScreen
+      onApply={({ today, max_days }) => navigation.navigate('OwnLeaveForm', { today, maxDays: max_days })}
     />
   );
 }
