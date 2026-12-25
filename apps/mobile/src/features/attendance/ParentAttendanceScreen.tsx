@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -27,7 +26,9 @@ import { parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { formatDateLabel, localDateToIso, todayIsoLocal } from '../../lib/dates';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type ParentAttendanceScreenProps = {
@@ -49,6 +50,8 @@ export function ParentAttendanceScreen({
   onApplyLeave,
   onOpenPickup,
 }: ParentAttendanceScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [month, setMonth] = useState(currentMonthIso);
@@ -150,7 +153,7 @@ export function ParentAttendanceScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   root: { flex: 1 },
   scroll: { flex: 1 },
   stack: { gap: spacing.md },
@@ -163,7 +166,7 @@ const styles = StyleSheet.create({
   backLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   title: {
     fontSize: typeScale.display,
@@ -194,4 +197,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: spacing.lg,
   },
-});
+}));

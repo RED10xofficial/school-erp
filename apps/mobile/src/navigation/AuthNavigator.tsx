@@ -5,18 +5,21 @@ import { ForgotPasswordScreen } from '../features/auth/ForgotPasswordScreen';
 import { LoginScreen } from '../features/auth/LoginScreen';
 import { ResetPasswordScreen } from '../features/auth/ResetPasswordScreen';
 import { SplashScreen } from '../features/auth/SplashScreen';
+import { LightThemeScope } from '../theme/ThemeProvider';
 import type { AuthScreenProps, AuthStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export function AuthNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
-      <Stack.Screen name="Splash" component={SplashRoute} />
-      <Stack.Screen name="Login" component={LoginRoute} options={{ animation: 'slide_from_bottom' }} />
-      <Stack.Screen name="ForgotPassword" component={ForgotPasswordRoute} options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="ResetPassword" component={ResetPasswordRoute} options={{ animation: 'slide_from_right' }} />
-    </Stack.Navigator>
+    <LightThemeScope>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
+        <Stack.Screen name="Splash" component={SplashRoute} />
+        <Stack.Screen name="Login" component={LoginRoute} options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="ForgotPassword" component={ForgotPasswordRoute} options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="ResetPassword" component={ResetPasswordRoute} options={{ animation: 'slide_from_right' }} />
+      </Stack.Navigator>
+    </LightThemeScope>
   );
 }
 

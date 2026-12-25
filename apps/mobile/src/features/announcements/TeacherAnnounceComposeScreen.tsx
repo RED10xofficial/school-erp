@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -20,7 +19,9 @@ import { createTeacherAnnouncementMobile } from '../../api/announcements';
 import type { TeacherAnnouncementCreateResult } from '../../api/announcements';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type TeacherAnnounceComposeScreenProps = {
@@ -29,6 +30,8 @@ type TeacherAnnounceComposeScreenProps = {
 };
 
 export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounceComposeScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [title, setTitle] = useState('');
@@ -139,7 +142,7 @@ export function TeacherAnnounceComposeScreen({ onBack, onSent }: TeacherAnnounce
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   root: { flex: 1 },
   scroll: { flex: 1 },
   stack: { gap: spacing.md },
@@ -152,7 +155,7 @@ const styles = StyleSheet.create({
   backLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   title: {
     fontSize: typeScale.display,
@@ -163,7 +166,7 @@ const styles = StyleSheet.create({
   fieldGroup: { gap: spacing.sm },
   label: {
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
     fontSize: typeScale.link,
   },
   input: {
@@ -180,4 +183,4 @@ const styles = StyleSheet.create({
     minHeight: 120,
     paddingTop: spacing.md,
   },
-});
+}));

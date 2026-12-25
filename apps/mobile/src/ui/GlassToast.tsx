@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPressable } from './glass/GlassPressable';
 import { GlassSurface } from './glass/GlassSurface';
-import { colors, glass, radius, spacing, type as typeScale } from '../theme/tokens';
+import { createThemedStyles } from '../theme/createThemedStyles';
+import { useAppTheme } from '../theme/ThemeProvider';
+import { radius, spacing, type as typeScale } from '../theme/tokens';
 import { fonts } from '../theme/typography';
 
 export type GlassToastVariant = 'success' | 'waitlist';
@@ -23,6 +25,8 @@ type GlassToastProps = {
 };
 
 function ToastIcon({ variant }: { variant: GlassToastVariant }) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const tint = variant === 'success' ? colors.success : colors.warning;
   const bg = variant === 'success' ? colors.successMuted : colors.warningMuted;
 
@@ -58,6 +62,7 @@ function ToastIcon({ variant }: { variant: GlassToastVariant }) {
 
 /** Floating glass toast — auto-dismiss; tap to close early. */
 export function GlassToast({ toast, onDismiss, durationMs = 3600 }: GlassToastProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(-20)).current;
@@ -141,7 +146,7 @@ export function GlassToast({ toast, onDismiss, durationMs = 3600 }: GlassToastPr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, glass }) => ({
   anchor: {
     position: 'absolute',
     left: spacing.md,
@@ -195,4 +200,4 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     lineHeight: 20,
   },
-});
+}));

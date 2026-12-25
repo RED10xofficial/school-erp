@@ -150,7 +150,7 @@ const useStyles = createThemedStyles(({ colors, glass }) => ({
   field: { gap: spacing.sm },
   label: {
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
     fontSize: typeScale.link,
   },
   trigger: {

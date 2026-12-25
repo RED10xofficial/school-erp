@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
-import { colors, radius, spacing, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 import { IndiaFlag } from './DashboardIcons';
 
@@ -11,6 +13,7 @@ type TeacherDashboardHeroProps = {
 };
 
 function BookHeartMark({ size }: { size: number }) {
+  const { colors } = useAppTheme();
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48" accessibilityElementsHidden>
       <Path
@@ -31,6 +34,7 @@ function BookHeartMark({ size }: { size: number }) {
 
 /** Logo, wordmark and flag, then which class this teacher is looking at. */
 export function TeacherDashboardHero({ roleLabel }: TeacherDashboardHeroProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
 
   return (
@@ -51,7 +55,7 @@ export function TeacherDashboardHero({ roleLabel }: TeacherDashboardHeroProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   wrap: { gap: spacing.sm },
   topRow: {
     flexDirection: 'row',
@@ -74,11 +78,11 @@ const styles = StyleSheet.create({
   brandName: {
     fontSize: typeScale.title,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   role: {
     fontSize: typeScale.link,
     fontFamily: fonts.regular,
     color: colors.textMuted,
   },
-});
+}));

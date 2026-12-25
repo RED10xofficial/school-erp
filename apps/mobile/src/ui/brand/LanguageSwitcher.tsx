@@ -2,11 +2,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { setLocale } from '../../i18n';
-import { colors, glassLight, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
-/** EN / ML toggle for light liquid-glass auth screens. */
+/** EN / ML toggle for the auth screens and the privacy notice. */
 export function LanguageSwitcher() {
+  const styles = useStyles();
   const { i18n, t } = useTranslation();
 
   return (
@@ -36,15 +38,15 @@ export function LanguageSwitcher() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, glass }) => ({
   group: {
     flexDirection: 'row',
     gap: spacing.sm / 2,
     padding: spacing.sm / 2,
     borderRadius: radius.lg,
-    backgroundColor: glassLight.fieldFill,
+    backgroundColor: glass.fieldFill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: glassLight.chromeBorder,
+    borderColor: glass.chromeBorder,
   },
   btn: {
     minWidth: touch.min,
@@ -54,7 +56,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
   },
-  btnActive: { backgroundColor: colors.primaryAccent },
+  btnActive: { backgroundColor: colors.accentFill },
   btnPressed: { opacity: 0.85 },
   btnText: {
     fontSize: typeScale.link,
@@ -62,4 +64,4 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   btnTextActive: { color: colors.primaryForeground },
-});
+}));

@@ -23,7 +23,9 @@ import { getChatThreadMobile, listChatMessagesMobile, sendChatMessageMobile } fr
 import type { ChatMessage, ChatThread } from '../../api/chat';
 import { formatDateLabel, isoToLocalDate, localDateToIso, schoolDay } from '../../lib/dates';
 import { getSessionToken } from '../../lib/session';
-import { colors, glass, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type ChatThreadScreenProps = {
@@ -35,6 +37,8 @@ type ChatThreadScreenProps = {
 };
 
 export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: ChatThreadScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [meta, setMeta] = useState<ChatThread>(thread);
@@ -180,7 +184,7 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color={colors.primaryBrand} />
+          <ActivityIndicator color={colors.brandText} />
         </View>
       ) : error ? (
         <View style={styles.center}>
@@ -262,7 +266,7 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
             accessibilityState={{ busy: attachments.adding }}
           >
             {attachments.adding ? (
-              <ActivityIndicator color={colors.primaryBrand} />
+              <ActivityIndicator color={colors.brandText} />
             ) : (
               <Text style={styles.attachLabel}>+</Text>
             )}
@@ -301,7 +305,7 @@ function threadTitle(thread: ChatThread) {
   return student ? `${student} · ${subject}` : subject;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, glass }) => ({
   root: { flex: 1 },
   topBar: {
     paddingHorizontal: spacing.md,
@@ -315,7 +319,7 @@ const styles = StyleSheet.create({
   back: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   title: {
     fontSize: typeScale.input,
@@ -421,7 +425,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 32,
     fontFamily: fonts.regular,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   away: {
     paddingHorizontal: spacing.md,
@@ -465,4 +469,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.primaryForeground,
   },
-});
+}));

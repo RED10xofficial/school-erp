@@ -14,7 +14,9 @@ import {
   ChatTabIcon,
 } from '../../ui/icons/TabIcons';
 import { DashboardMiniBarChart, DashboardMiniLineChart } from './DashboardCharts';
-import { colors, radius, spacing, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 function relativeTime(iso: string, t: (key: string, opts?: Record<string, unknown>) => string) {
@@ -27,6 +29,8 @@ function relativeTime(iso: string, t: (key: string, opts?: Record<string, unknow
 }
 
 function AttendanceDonut({ summary }: { summary: TeacherAttendanceSummary }) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const size = 88;
   const stroke = 10;
@@ -102,6 +106,8 @@ export function TeacherDashboardSections({
   onViewStudents,
   onOpenTimetable,
 }: TeacherDashboardSectionsProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const [classOpen, setClassOpen] = useState(false);
@@ -319,7 +325,7 @@ export function TeacherDashboardSections({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ appearance, colors, glass }) => ({
   stack: { gap: spacing.md },
   classPanel: { padding: spacing.sm, gap: spacing.sm },
   classTrigger: {
@@ -336,7 +342,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   chevron: { color: colors.primaryAccent, fontSize: 14, marginLeft: spacing.sm },
   classMenu: { gap: 2 },
@@ -353,7 +359,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: colors.text,
   },
-  classOptionActive: { fontFamily: fonts.semibold, color: colors.primaryBrand },
+  classOptionActive: { fontFamily: fonts.semibold, color: colors.brandText },
   check: { color: colors.primaryAccent, fontFamily: fonts.semibold },
   quickRow: { flexDirection: 'row', gap: spacing.sm },
   quickCard: {
@@ -362,7 +368,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.md,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.5)',
+    backgroundColor: appearance === 'dark' ? glass.chipFill : 'rgba(255,255,255,0.5)',
+    ...(appearance === 'dark'
+      ? { borderWidth: 1, borderColor: glass.edgeBorder, paddingVertical: spacing.md - 1 }
+      : null),
   },
   quickIcon: {
     width: 44,
@@ -375,7 +384,7 @@ const styles = StyleSheet.create({
   quickLabel: {
     fontSize: typeScale.caption,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
     textAlign: 'center',
   },
   overviewHeader: {
@@ -405,7 +414,7 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: typeScale.title,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   statLabel: {
     fontSize: typeScale.caption,
@@ -434,7 +443,7 @@ const styles = StyleSheet.create({
   donutPct: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   donutLabel: {
     fontSize: 10,
@@ -516,4 +525,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.primaryAccent,
   },
-});
+}));

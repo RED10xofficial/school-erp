@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,7 +17,9 @@ import { queryClient } from '../../api/query-client';
 import { teacherKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, spacing } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { spacing } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 // F26 screen: AC-1 AC-2 AC-3 AC-4 AC-5 AC-6 AC-7 AC-8 AC-9 AC-11 AC-12
@@ -37,6 +39,8 @@ export function TeacherDashboardScreen({
   onViewStudents,
   onOpenTimetable,
 }: TeacherDashboardScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [divisionId, setDivisionId] = useState<string | undefined>(undefined);
@@ -124,7 +128,7 @@ export function TeacherDashboardScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   scrollView: { flex: 1, backgroundColor: 'transparent' },
   scroll: { gap: spacing.md, paddingHorizontal: spacing.md },
   scrollSpacer: { height: spacing.lg },
@@ -140,4 +144,4 @@ const styles = StyleSheet.create({
     color: colors.error,
     textAlign: 'center',
   },
-});
+}));

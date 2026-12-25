@@ -62,6 +62,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
+/** Pins the light look for screens drawn on light-only artwork (sign-in, child gate). */
+export function LightThemeScope({ children }: { children: ReactNode }) {
+  const outer = useAppTheme();
+  const value = useMemo<ThemeContextValue>(() => ({ ...outer, ...getThemePalette('light') }), [outer]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
 export function useAppTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) {

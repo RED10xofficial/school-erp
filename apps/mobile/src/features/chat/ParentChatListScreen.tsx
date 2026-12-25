@@ -21,7 +21,9 @@ import { CHAT_STALE_MS, parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type ParentChatData = {
@@ -40,6 +42,8 @@ export function ParentChatListScreen({
   studentId,
   onOpenThread,
 }: ParentChatListScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [startingId, setStartingId] = useState<string | null>(null);
@@ -187,7 +191,7 @@ export function ParentChatListScreen({
                       style={styles.rowPress}
                     >
                       <View style={styles.rowLeadIcon}>
-                        <ChatTabIcon color={colors.primaryBrand} size={22} />
+                        <ChatTabIcon color={colors.brandText} size={22} />
                       </View>
                       <View style={styles.rowText}>
                         <Text style={styles.rowTitle}>{rowLabel(thread)}</Text>
@@ -248,7 +252,7 @@ function formatChatTime(iso: string, locale: string) {
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   root: { flex: 1 },
   scroll: { flex: 1 },
   stack: { gap: spacing.md },
@@ -323,4 +327,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: colors.textMuted,
   },
-});
+}));

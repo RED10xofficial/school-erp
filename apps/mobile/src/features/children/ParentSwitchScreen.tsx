@@ -25,7 +25,9 @@ import { LiquidGlassSplashBase } from '../../ui/brand/LiquidGlassSplashBase';
 import { listChildrenMobile, setActiveChildMobile } from '../../api/parent';
 import type { LinkedChildSummary, LinkedChildrenPage } from '../../api/parent';
 import { getSessionToken } from '../../lib/session';
-import { colors, glassLight, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { LightThemeScope, useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 const GATE_COLUMNS = 2;
@@ -44,7 +46,17 @@ type ParentSwitchScreenProps = {
 
 type SwitchMode = 'gate' | 'browse';
 
-export function ParentSwitchScreen({
+/** The full-screen gate sits on light-only artwork; inside the sheet it follows the theme. */
+export function ParentSwitchScreen(props: ParentSwitchScreenProps) {
+  if (props.embedded) return <SwitchContent {...props} />;
+  return (
+    <LightThemeScope>
+      <SwitchContent {...props} />
+    </LightThemeScope>
+  );
+}
+
+function SwitchContent({
   searchEnabled,
   onSelected,
   embedded = false,
@@ -53,6 +65,8 @@ export function ParentSwitchScreen({
   onOpenCases,
   onLogout,
 }: ParentSwitchScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
   const [items, setItems] = useState<LinkedChildSummary[]>([]);
@@ -359,7 +373,7 @@ export function ParentSwitchScreen({
 export { SearchChildTile } from './ChildAvatarTile';
 
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, glass }) => ({
   subtitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -428,9 +442,9 @@ const styles = StyleSheet.create({
     fontSize: typeScale.input,
     fontFamily: fonts.regular,
     color: colors.text,
-    backgroundColor: glassLight.fieldFill,
+    backgroundColor: glass.fieldFill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: glassLight.chromeBorder,
+    borderColor: glass.chromeBorder,
   },
   gridEmbedded: {
     gap: GRID_GAP,
@@ -517,7 +531,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingTop: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: glassLight.chromeBorder,
+    borderTopColor: glass.chromeBorder,
   },
   manageCopy: {
     alignItems: 'flex-start',
@@ -533,4 +547,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: colors.textMuted,
   },
-});
+}));

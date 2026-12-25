@@ -1,7 +1,6 @@
 import {
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -16,7 +15,9 @@ import { callConsentedList } from '../../api/http';
 import { CHAT_STALE_MS, teacherKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type ChatListScreenProps = {
@@ -28,6 +29,8 @@ export function ChatListScreen({
   titleKey,
   onOpenThread,
 }: ChatListScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const { data, loading, refreshing, error, refresh } = useRefreshableQuery({
     queryKey: teacherKeys.chatThreads(),
@@ -102,7 +105,7 @@ function rowLabel(thread: ChatThread) {
   return student ? `${student} · ${subject}` : subject;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   root: { flex: 1 },
   scroll: { flex: 1 },
   stack: { gap: spacing.md },
@@ -157,4 +160,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: colors.textMuted,
   },
-});
+}));

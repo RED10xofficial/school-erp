@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -22,7 +21,9 @@ import { parentKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 import { ReportCardsSection } from '../exams/ReportCardsSection';
 
@@ -36,6 +37,8 @@ type ParentMarksScreenProps = {
 };
 
 export function ParentMarksScreen({ studentId, onBack, onOpenReportCard }: ParentMarksScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [detail, setDetail] = useState<LinkedContactMarkDetail | null>(null);
@@ -287,7 +290,7 @@ export function ParentMarksScreen({ studentId, onBack, onOpenReportCard }: Paren
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   root: { flex: 1 },
   scroll: { flex: 1 },
   stack: { gap: spacing.md },
@@ -300,7 +303,7 @@ const styles = StyleSheet.create({
   backLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   title: {
     fontSize: typeScale.display,
@@ -375,4 +378,4 @@ const styles = StyleSheet.create({
     color: colors.error,
     textAlign: 'center',
   },
-});
+}));

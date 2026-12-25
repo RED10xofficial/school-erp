@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +11,9 @@ import type { DefinedExam, TeacherMarksAssignmentSummary } from '../../api/marks
 
 import { getSessionToken } from '../../lib/session';
 import { glassScrollInsets } from '../../theme/glassInsets';
-import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type TeacherMarksExamPickScreenProps = {
@@ -25,6 +27,8 @@ export function TeacherMarksExamPickScreen({
   onBack,
   onPick,
 }: TeacherMarksExamPickScreenProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [catalog, setCatalog] = useState<DefinedExam[]>([]);
@@ -78,7 +82,7 @@ export function TeacherMarksExamPickScreen({
           ) : null}
 
           {loading ? (
-            <ActivityIndicator color={colors.primaryBrand} accessibilityLabel={t('teacher.marks.loading')} />
+            <ActivityIndicator color={colors.brandText} accessibilityLabel={t('teacher.marks.loading')} />
           ) : (
             <>
               {catalog.map((exam) => (
@@ -115,7 +119,7 @@ export function TeacherMarksExamPickScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   root: { flex: 1 },
   stack: { gap: spacing.md },
   backRow: {
@@ -127,7 +131,7 @@ const styles = StyleSheet.create({
   backLabel: {
     fontSize: typeScale.input,
     fontFamily: fonts.semibold,
-    color: colors.primaryBrand,
+    color: colors.brandText,
   },
   title: {
     fontSize: typeScale.display,
@@ -159,4 +163,4 @@ const styles = StyleSheet.create({
     fontSize: typeScale.title,
     color: colors.textMuted,
   },
-});
+}));

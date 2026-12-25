@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { UserIcon } from '../../ui/icons/AuthIcons';
@@ -7,7 +7,9 @@ import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { BookIcon, ChatTabIcon } from '../../ui/icons/TabIcons';
 import type { ChatTarget } from '../../api/chat';
 
-import { colors, spacing, touch, type as typeScale } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type TeacherRowProps = {
@@ -18,10 +20,12 @@ type TeacherRowProps = {
 };
 
 function TeacherChatRow({ target, busy, onStart, highlighted = false }: TeacherRowProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const { t } = useTranslation();
   const label = targetLabel(target);
-  const iconColor = highlighted ? colors.primaryBrand : colors.textMuted;
-  const nameColor = highlighted ? colors.primaryBrand : colors.text;
+  const iconColor = highlighted ? colors.brandText : colors.textMuted;
+  const nameColor = highlighted ? colors.brandText : colors.text;
 
   return (
     <GlassCard style={highlighted ? styles.classCard : styles.card}>
@@ -44,10 +48,10 @@ function TeacherChatRow({ target, busy, onStart, highlighted = false }: TeacherR
           </View>
         </View>
         {busy ? (
-          <ActivityIndicator size="small" color={colors.primaryBrand} />
+          <ActivityIndicator size="small" color={colors.brandText} />
         ) : (
           <View style={styles.actionIcon}>
-            <ChatTabIcon color={colors.primaryBrand} size={22} />
+            <ChatTabIcon color={colors.brandText} size={22} />
           </View>
         )}
       </GlassPressable>
@@ -72,6 +76,7 @@ type SubjectTeacherListProps = {
 };
 
 export function SubjectTeacherList({ targets, busySubjectId, onStart }: SubjectTeacherListProps) {
+  const styles = useStyles();
   if (targets.length === 0) return null;
 
   return (
@@ -92,12 +97,12 @@ function targetLabel(target: ChatTarget) {
   return `${target.teacher_name} · ${target.subject_name}`;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   list: { gap: spacing.sm },
   classCard: {
     minHeight: touch.comfort,
     borderLeftWidth: 3,
-    borderLeftColor: colors.primaryBrand,
+    borderLeftColor: colors.brandText,
     backgroundColor: colors.primaryMuted,
   },
   card: {
@@ -140,4 +145,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

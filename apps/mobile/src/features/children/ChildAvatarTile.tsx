@@ -3,15 +3,9 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import type { LinkedChildSummary } from '../../api/parent';
-import {
-  avatarPalette,
-  colors,
-  glassLight,
-  radius,
-  spacing,
-  touch,
-  type as typeScale,
-} from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/createThemedStyles';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { avatarPalette, radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 function SearchGlyph({ size, color }: { size: number; color: string }) {
@@ -60,6 +54,8 @@ export function ChildAvatarTile({
   variant = 'default',
   selected = false,
 }: ChildAvatarTileProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const fill = avatarColorForId(child.student_id);
   const label = `${child.display_name}, ${child.class_name} ${child.division_name}`;
   const dark = theme === 'dark';
@@ -132,6 +128,8 @@ export function SearchChildTile({
   disabled = false,
   theme = 'light',
 }: SearchChildTileProps) {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
   const dark = theme === 'dark';
   const glyph = dark ? colors.primaryOnDark : colors.primaryAccent;
 
@@ -165,6 +163,7 @@ export function SearchChildTile({
 }
 
 export function ChildAvatarMark({ child, size = 28 }: ChildAvatarMarkProps) {
+  const styles = useStyles();
   const fontSize = Math.max(typeScale.avatarInitialSm, Math.round(size * 0.36));
   return (
     <View
@@ -182,7 +181,7 @@ export function ChildAvatarMark({ child, size = 28 }: ChildAvatarMarkProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, glass }) => ({
   tile: {
     alignItems: 'center',
     gap: spacing.sm,
@@ -202,7 +201,7 @@ const styles = StyleSheet.create({
   },
   avatarRingLight: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: glassLight.chromeBorder,
+    borderColor: glass.chromeBorder,
     ...Platform.select({
       ios: {
         shadowColor: colors.primaryAccent,
@@ -228,7 +227,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: radius.full,
-    backgroundColor: colors.primaryAccent,
+    backgroundColor: colors.accentFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -242,7 +241,7 @@ const styles = StyleSheet.create({
     fontSize: typeScale.caption,
   },
   searchAvatarLight: {
-    backgroundColor: glassLight.fieldFill,
+    backgroundColor: glass.fieldFill,
     borderWidth: 1.5,
     borderColor: colors.primaryAccent,
     borderStyle: 'dashed',
@@ -291,4 +290,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.primaryForeground,
   },
-});
+}));
