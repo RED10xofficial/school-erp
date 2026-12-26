@@ -193,14 +193,8 @@ async function deindexEvent(kv: KVNamespace, row: CalendarEvent): Promise<void> 
 }
 
 async function loadEventsByIds(kv: KVNamespace, ids: string[]): Promise<CalendarEvent[]> {
-  const out: CalendarEvent[] = [];
-  const seen = new Set<string>();
-  for (const id of ids) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const row = await getJson<CalendarEvent>(kv, `${P.event}${id}`);
-    if (row?.published) out.push(normalizeEvent(row));
-  }
+  const rows = await Promise.all([...new Set(ids)].map((id) => getJson<CalendarEvent>(kv, `${P.event}${id}`)));
+  const out = rows.flatMap((row) => (row?.published ? [normalizeEvent(row)] : []));
   return out.sort((a, b) => b.start_date.localeCompare(a.start_date));
 }
 
@@ -230,11 +224,8 @@ export async function schoolHolidays(kv: KVNamespace): Promise<(date: string) =>
 
 export async function listAdminCalendarEvents(kv: KVNamespace): Promise<CalendarEvent[]> {
   const ids = (await getJson<string[]>(kv, P.allEvents)) ?? [];
-  const out: CalendarEvent[] = [];
-  for (const id of ids) {
-    const row = await getJson<CalendarEvent>(kv, `${P.event}${id}`);
-    if (row) out.push(normalizeEvent(row));
-  }
+  const rows = await Promise.all(ids.map((id) => getJson<CalendarEvent>(kv, `${P.event}${id}`)));
+  const out = rows.flatMap((row) => (row ? [normalizeEvent(row)] : []));
   return out.sort((a, b) => b.start_date.localeCompare(a.start_date));
 }
 
@@ -446,11 +437,8 @@ export async function listTeacherCalendarNotes(
   const teacher = await findTeacherByUserId(kv, userId);
   if (!teacher) return { ok: false, code: 'NOT_TEACHER' };
   const ids = (await getJson<string[]>(kv, P.teacherNotes(teacher.id))) ?? [];
-  const out: TeacherCalendarNote[] = [];
-  for (const id of ids) {
-    const row = await getJson<TeacherCalendarNote>(kv, `${P.note}${id}`);
-    if (row) out.push(row);
-  }
+  const rows = await Promise.all(ids.map((id) => getJson<TeacherCalendarNote>(kv, `${P.note}${id}`)));
+  const out = rows.flatMap((row) => (row ? [row] : []));
   return { ok: true, data: out.sort((a, b) => b.date.localeCompare(a.date)) };
 }
 

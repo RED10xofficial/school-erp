@@ -652,7 +652,7 @@ features:
     demo_approved: true
     git_committed: true
     notes:
-      - "2026-12-26: built on the branch f60-bus, because another session was changing the main folder at the same time. It still has to be merged into dev."
+      - "2026-12-26: built on the branch f60-bus, because another session was changing the main folder at the same time. Merged into dev the same day."
       - "Papers: the office writes the last day of a bus's fitness certificate, insurance, permit, pollution certificate and tax, and of each driver's licence. From 30 days before, a reminder stands on every office page; it can be hidden until the next day."
       - "Drivers ask for days off on their own page, without a reason. The office answers and can choose a relief driver, who gets a link that works only on those days. On those days the usual driver's link shows no children. Families are told, and see the days and the first name."
       - "Driver without internet: the page opens again from the phone, and stops reached, lists of children, reports and the end of a trip are kept and sent later with the right time. Starting a trip, SOS and the position need internet."
@@ -683,6 +683,23 @@ features:
       - "API tests (12) and mobile tests (3). Tried in the iOS simulator as parent (English, Malayalam) and teacher (English). The trial showed that a comment stayed after the work was taken back; corrected. Not tried: a PDF as handed-in work, the teacher pages in Malayalam, Android, a real phone, Cloudflare. No spec file."
       - "Limits: study material cannot be edited, only removed and added again; the teacher cannot draw on the photo or give marks for it."
       - "demo approved 2026-12-26; feature commit e811d98"
+
+  - id: F61
+    name: AI help and AI connection
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: true
+    notes:
+      - "2026-12-26: built — Settings page in the office to connect the school's own AI service (OpenAI-compatible or Anthropic). The key is stored encrypted (server secret AI_KEY_SECRET) and never shown again; saving needs a confirmed data processing agreement and a storage location; parents are shown the service and are asked again when it changes."
+      - "Catalogue 7.7, 13.3-13.5, 13.7-13.10: teacher message drafts in chat, remark suggestion on the marks roster, question paper and lesson plan drafts, topics the class found hard (counts only), hide or correct what a parent is told, 'talk to the teacher' buttons and study material to practise under the parent's reply."
+      - "API (718), mobile (173) and admin (5) tests, type checks and lint pass. Settings page tried in a browser in English (save, failed connection test). Not yet seen: the Settings page in Malayalam and all phone screens. Not tried: a real AI service."
+      - "Limits: names are matched in Latin script only; hard topics are entered by the teacher, not worked out from marks; message drafts use fixed purposes, not typed text."
 
   - id: F58
     name: Kerala holidays and reminders

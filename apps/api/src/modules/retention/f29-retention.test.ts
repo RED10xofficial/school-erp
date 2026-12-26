@@ -14,8 +14,9 @@ function createMemoryKv() {
     resetOps: () => {
       ops = 0;
     },
-    async get(key: string) {
+    async get(key: string | string[]): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
       ops += 1;
+      if (Array.isArray(key)) return new Map(key.map((k) => [k, store.get(k) ?? null]));
       return store.get(key) ?? null;
     },
     async put(key: string, value: string, opts?: { expirationTtl?: number }) {

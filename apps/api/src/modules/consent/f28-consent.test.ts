@@ -7,7 +7,8 @@ function createMemoryKv() {
   const store = new Map<string, string>();
   return {
     store,
-    async get(key: string) {
+    async get(key: string | string[]): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (Array.isArray(key)) return new Map(key.map((k) => [k, store.get(k) ?? null]));
       return store.get(key) ?? null;
     },
     async put(key: string, value: string, opts?: { expirationTtl?: number }) {
@@ -165,7 +166,7 @@ describe('F28 privacy notice and consents', () => {
       student_id: fx.studentId,
       purpose,
       granted,
-      notice_version: purpose === 'ai' ? '1' : '18',
+      notice_version: purpose === 'ai' ? '2' : '18',
       language: 'ml',
       ...extra,
     });

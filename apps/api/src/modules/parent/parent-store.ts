@@ -56,11 +56,7 @@ export async function listLinkedContactChildren(
 
   const ids = await selectableStudentIdsForContact(kv, lc.id);
   ids.sort();
-  const summaries: LinkedChildSummary[] = [];
-  for (const sid of ids) {
-    const row = await summarizeChild(kv, userId, sid);
-    if (row) summaries.push(row);
-  }
+  const summaries = (await Promise.all(ids.map((sid) => summarizeChild(kv, userId, sid)))).flatMap((row) => row ?? []);
 
   const q = opts.q?.trim().toLowerCase();
   const filtered = q

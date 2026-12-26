@@ -196,6 +196,7 @@ async function hasOverlappingPending(
   excludeId?: string,
 ): Promise<boolean> {
   const ids = await listStudentApplicationIds(kv, studentId);
+  await Promise.all(ids.map((id) => getApplication(kv, id)));
   for (const id of ids) {
     if (excludeId && id === excludeId) continue;
     const app = await getApplication(kv, id);
@@ -401,11 +402,8 @@ export async function deletePendingLeaveApplication(
 
 export async function listLeaveApplicationsForStudent(kv: KVNamespace, studentId: string) {
   const ids = await listStudentApplicationIds(kv, studentId);
-  const data = [];
-  for (const id of ids) {
-    const app = await getApplication(kv, id);
-    if (app) data.push(await enrichApplication(kv, app));
-  }
+  const apps = await Promise.all(ids.map((id) => getApplication(kv, id)));
+  const data = await Promise.all(apps.flatMap((app) => (app ? [enrichApplication(kv, app)] : [])));
   return { ok: true as const, data };
 }
 
@@ -420,14 +418,10 @@ export async function listTeacherLeaveApplications(
   const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id);
   const studentIds = new Set(students.map((s) => s.id));
   const pendingIds = (await getJson<string[]>(kv, pendingIndexKey)) ?? [];
-  const data = [];
-
-  for (const id of pendingIds) {
-    const app = await getApplication(kv, id);
-    if (!app || !studentIds.has(app.student_id)) continue;
-    if (status !== 'all' && app.status !== status) continue;
-    data.push(await enrichApplication(kv, app));
-  }
+  const apps = await Promise.all(pendingIds.map((id) => getApplication(kv, id)));
+  const data = await Promise.all(
+    apps.flatMap((app) => (app && studentIds.has(app.student_id) && (status === 'all' || app.status === status) ? [enrichApplication(kv, app)] : [])),
+  );
 
   return { ok: true as const, data };
 }
@@ -454,14 +448,10 @@ export async function listAdminLeaveApplications(
   status: LeaveApplicationStatus | 'all' = 'pending',
 ) {
   const allIds = (await getJson<string[]>(kv, allIdsKey)) ?? [];
-  const data = [];
-
-  for (const id of allIds) {
-    const app = await getApplication(kv, id);
-    if (!app) continue;
-    if (status !== 'all' && app.status !== status) continue;
-    data.push(await enrichApplication(kv, app));
-  }
+  const apps = await Promise.all(allIds.map((id) => getApplication(kv, id)));
+  const data = await Promise.all(
+    apps.flatMap((app) => (app && (status === 'all' || app.status === status) ? [enrichApplication(kv, app)] : [])),
+  );
 
   return { ok: true as const, data };
 }

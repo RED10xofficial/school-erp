@@ -504,11 +504,8 @@ export async function listChatMessages(
   if (!authz.ok) return { ok: false, code: authz.code };
 
   const ids = (await getJson<string[]>(kv, `${P.threadMsgs}${thread.id}`)) ?? [];
-  const messages: ChatMessageRecord[] = [];
-  for (const id of ids) {
-    const msg = await getJson<ChatMessageRecord>(kv, `${P.msg}${id}`);
-    if (msg) messages.push(msg);
-  }
+  const rows = await Promise.all(ids.map((id) => getJson<ChatMessageRecord>(kv, `${P.msg}${id}`)));
+  const messages = rows.flatMap((msg) => (msg ? [msg] : []));
   return { ok: true, messages };
 }
 
@@ -575,6 +572,16 @@ export async function listChatThreads(
     subject_name: string;
     student_display_name: string;
   }> = [];
+
+  // Threads, then their children and subjects, asked for together so they go out as bulk reads.
+  const threads = await Promise.all(ids.map((id) => getChatThread(kv, id)));
+  await Promise.all(
+    threads.flatMap((t) =>
+      t && (input.activeMode === 'Teacher' || t.student_id === input.activeStudentId)
+        ? [getStudent(kv, t.student_id), getSubject(kv, t.subject_id)]
+        : [],
+    ),
+  );
 
   for (const id of ids) {
     const thread = await getChatThread(kv, id);
@@ -662,6 +669,13 @@ export async function listLinkedContactChatTargets(
   );
 
   const rows: ChatTargetRow[] = [];
+  await Promise.all(
+    activeForClass.flatMap((a) => [
+      getSubject(kv, a.subject_id),
+      getTeacher(kv, a.teacher_id),
+      getChatThreadByPair(kv, student.id, a.subject_id),
+    ]),
+  );
   for (const assignment of activeForClass) {
     const subject = await getSubject(kv, assignment.subject_id);
     const teacher = await getTeacher(kv, assignment.teacher_id);

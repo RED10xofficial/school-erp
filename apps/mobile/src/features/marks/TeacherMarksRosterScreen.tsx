@@ -20,6 +20,7 @@ import { createThemedStyles } from '../../theme/createThemedStyles';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
+import { useTeacherAi } from '../ai/useTeacherAi';
 import { TeacherMarksRosterRow } from './TeacherMarksRosterRow';
 
 type TeacherMarksRosterScreenProps = {
@@ -52,6 +53,22 @@ export function TeacherMarksRosterScreen({
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
+  const ai = useTeacherAi();
+  const [remarkFor, setRemarkFor] = useState<string | null>(null);
+
+  /** F61: fills the remark box; the teacher edits it and saves as usual. */
+  async function suggestRemark(studentId: string) {
+    const score = Number(drafts[studentId]?.score.trim());
+    if (!(score >= 0 && score <= 100)) return;
+    setRemarkFor(studentId);
+    const feedback = await ai.write({
+      kind: 'remark',
+      assignment_id: assignment.assignment_id,
+      student_id: studentId,
+      score,
+    });
+    if (feedback) setDrafts((prev) => ({ ...prev, [studentId]: { score: prev[studentId]?.score ?? '', feedback } }));
+  }
 
   const load = useCallback(async () => {
     setError(null);
@@ -235,6 +252,9 @@ export function TeacherMarksRosterScreen({
                   setDrafts((prev) => ({ ...prev, [row.student_id]: next }))
                 }
                 onSave={() => void saveRow(row.student_id)}
+                onSuggestRemark={ai.available ? () => void suggestRemark(row.student_id) : undefined}
+                suggesting={ai.busy && remarkFor === row.student_id}
+                remarkError={remarkFor === row.student_id && ai.error ? t(ai.error) : null}
               />
             ))
           )}

@@ -28,9 +28,14 @@ export class ApiError extends Error {
   }
 }
 
-async function send(path: string, init: RequestInit, token?: string | null): Promise<ApiResult> {
+async function send(
+  path: string,
+  init: RequestInit,
+  token?: string | null,
+  timeoutMs = TIMEOUT_MS,
+): Promise<ApiResult> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const headers = new Headers(init.headers);
   headers.set('X-Client', 'mobile');
   if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -57,8 +62,14 @@ async function send(path: string, init: RequestInit, token?: string | null): Pro
 }
 
 /** Result-style call used by the per-domain endpoint functions. Never throws. */
-export function apiFetch(path: string, init: RequestInit, token?: string | null): Promise<ApiResult> {
-  return send(path, init, token);
+export function apiFetch(
+  path: string,
+  init: RequestInit,
+  token?: string | null,
+  /** Only for calls that are slow by nature, such as writing a draft. */
+  timeoutMs?: number,
+): Promise<ApiResult> {
+  return send(path, init, token, timeoutMs);
 }
 
 type Endpoint = (token: string) => Promise<ApiResult>;

@@ -84,7 +84,7 @@ async function subjectNames(kv: KVNamespace, ids: string[]): Promise<Map<string,
 // --- Teacher ---
 
 /** The classes and subjects this teacher teaches now. After a handover the new teacher has them. */
-async function ownAssignments(kv: KVNamespace, userId: string): Promise<TeachingAssignmentRecord[]> {
+export async function ownAssignments(kv: KVNamespace, userId: string): Promise<TeachingAssignmentRecord[]> {
   const teacher = await findTeacherByUserId(kv, userId);
   if (!teacher) return [];
   const today = todayIst();

@@ -7,6 +7,8 @@ export type PurposeState = {
   status: 'accepted' | 'withdrawn' | 'none';
   accepted_at: string | null;
   notice_version: string;
+  /** On the AI purpose only: the outside service, if one is connected. */
+  recipient?: { host: string; data_location: string } | null;
   /** False while the school has the feature turned off. */
   available: boolean;
 };

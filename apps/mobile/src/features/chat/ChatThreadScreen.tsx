@@ -14,6 +14,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MessageDraftBar } from '../ai/MessageDraftBar';
 import { FileList } from '../../ui/files/FileList';
 import { useAttachments } from '../../ui/files/useAttachments';
 import { GlassCard } from '../../ui/glass/GlassCard';
@@ -29,6 +30,8 @@ import { radius, spacing, touch, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 
 type ChatThreadScreenProps = {
+  /** F61: teachers may ask for a message draft. */
+  canDraft?: boolean;
   thread: ChatThread;
   currentUserId: string;
   onBack: () => void;
@@ -36,7 +39,7 @@ type ChatThreadScreenProps = {
   onReport: (message: ChatMessage) => void;
 };
 
-export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: ChatThreadScreenProps) {
+export function ChatThreadScreen({ thread, currentUserId, onBack, onReport, canDraft }: ChatThreadScreenProps) {
   const styles = useStyles();
   const { colors } = useAppTheme();
   const { t, i18n } = useTranslation();
@@ -254,6 +257,8 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
         </View>
       ) : null}
 
+      {canDraft && meta.can_write ? <MessageDraftBar subjectId={meta.subject_id} onDraft={setDraft} /> : null}
+
       <GlassSurface material="chrome" borderRadius={0}>
         <View style={[styles.composer, { paddingBottom: insets.bottom + spacing.sm }]}>
           <GlassPressable
@@ -281,6 +286,8 @@ export function ChatThreadScreen({ thread, currentUserId, onBack, onReport }: Ch
               placeholderTextColor={colors.fieldPlaceholder}
               maxLength={4000}
               accessibilityLabel={t('chat.composer.placeholder')}
+              // Grows with the text, so a long message or an AI draft can be read before sending.
+              multiline
             />
           </GlassSurface>
           <GlassPressable
@@ -445,9 +452,10 @@ const useStyles = createThemedStyles(({ colors, glass }) => ({
   },
   inputShell: { flex: 1 },
   input: {
-    flex: 1,
     minHeight: touch.min,
+    maxHeight: 160,
     paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     fontSize: typeScale.input,
     fontFamily: fonts.regular,
     color: colors.text,

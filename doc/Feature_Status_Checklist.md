@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F60) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F61) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,15 +25,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 110 |
 | 🟡 Partial | 52 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 12 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 62 |
+| ⬜ Not started | 54 |
 | ⚠️ Differs | 4 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 71% of catalogue items are fully or partly built (110 done + 52 partial + 4 in progress + 5 on hold).
+About 75% of catalogue items are fully or partly built (110 done + 52 partial + 12 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. The driver app and most P2/P3 items are not started.
 
@@ -100,6 +100,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F58 | Kerala holidays and reminders | ✅ Done | Built 2026-12-26: the office adds Kerala holidays from a list; parents get reminders and can add events to the phone calendar. Demo approved 2026-12-26. |
 | F59 | Hand in homework and study material | ✅ Done | Built 2026-12-26: parents send photos or a PDF of finished work, the teacher comments; teachers share notes and worksheets with a class. Demo approved 2026-12-26. |
 | F60 | Buses, drivers and offers of a bus stop | ✅ Done | Built 2026-12-26: reminders for bus papers, relief drivers, driver leave, driver page without internet, map of requests, families accept a stop and fee, Vidya Vahan steps. Demo approved 2026-12-26. |
+| F61 | AI help and AI connection | 🔄 In progress | Built 2026-12-26: the office connects the school's own AI service; drafts for teachers, hard topics, hiding or correcting what a parent is told, follow-ups for parents. No real AI service tried; phone screens not yet checked. Waiting for demo approval. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -257,7 +258,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 7.4 | F8 | Class group, announcement-only | 🟡 Partial | Class announcements (one-way) cover this; no group thread. |
 | 7.5 | F47 | Voice notes, images, documents | 🟡 Partial | Built 2026-12-25: photos and PDFs; no voice notes. Demo approved 2026-12-25. |
 | 7.6 | — | Quick reply templates | ⬜ Not started |  |
-| 7.7 | — | AI message drafts | ⬜ Not started |  |
+| 7.7 | F61 | AI message drafts | 🔄 In progress | Built 2026-12-26: Teacher drafts from fixed purposes in chat. Waiting for demo approval. |
 | 7.8 | F46 | Escalate to principal | ✅ Done | Built 2026-12-25: an answered concern can go to the principal once; serious ones go there directly. Demo approved 2026-12-25. |
 | 7.9 | F46 | Report / block abuse | 🟡 Partial | Built 2026-12-25: reporting a message; no blocking of a person. Demo approved 2026-12-25. |
 | 7.10 | F7 | Threads move to new teacher | 🔄 In progress | Comes with the 1.10 handover: the replacement reads full history and replies; parents see the new teacher. Awaiting demo approval and commit. |
@@ -311,14 +312,14 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 12.13 | — | Board exam registration info | ⬜ Not started |  |
 | 13.1 | F16 | Monthly progress summary per child | 🟡 Partial | On demand (parent asks), not monthly. Demo replies only. |
 | 13.2 | F16 | Subjects/topics needing care, with evidence | 🟡 Partial | Demo replies name subjects that need practice; topic-level detail not built. |
-| 13.3 | — | Home-practice suggestions | ⬜ Not started |  |
-| 13.4 | — | "Talk to the teacher" prompt | ⬜ Not started |  |
-| 13.5 | — | Class insight: hardest topics | ⬜ Not started |  |
+| 13.3 | F61 | Home-practice suggestions | 🔄 In progress | Built 2026-12-26: Teacher-shared study material for subjects needing practice. Waiting for demo approval. |
+| 13.4 | F61 | "Talk to the teacher" prompt | 🔄 In progress | Built 2026-12-26: Button to open the subject chat. Waiting for demo approval. |
+| 13.5 | F61 | Class insight: hardest topics | 🔄 In progress | Built 2026-12-26: Teacher records counts by topic. Waiting for demo approval. |
 | 13.6 | F26 | Students who may need support | 🟡 Partial | Teacher dashboard "students needing attention" (rule-based, not AI). |
-| 13.7 | — | Question paper / worksheet drafts | ⬜ Not started |  |
-| 13.8 | — | Report card remark drafts | ⬜ Not started |  |
-| 13.9 | — | Lesson plan help | ⬜ Not started |  |
-| 13.10 | — | Teacher can hide/correct insights | ⬜ Not started |  |
+| 13.7 | F61 | Question paper / worksheet drafts | 🔄 In progress | Built 2026-12-26: Draft question papers. Waiting for demo approval. |
+| 13.8 | F61 | Report card remark drafts | 🔄 In progress | Built 2026-12-26: Remark suggestion on the marks roster. Waiting for demo approval. |
+| 13.9 | F61 | Lesson plan help | 🔄 In progress | Built 2026-12-26: Draft lesson plans. Waiting for demo approval. |
+| 13.10 | F61 | Teacher can hide/correct insights | 🔄 In progress | Built 2026-12-26: Hide a subject or add a note. Waiting for demo approval. |
 | 13.11 | F16 | School AI switch; parent opt-out per child | ✅ Done | School switch and per-child consent by the primary guardian. |
 | 13.12 | F16, F24 | Safeguards (pseudonymised, no training, no labels) | 🟡 Partial | Names and contacts removed, bands instead of marks, request stopped if a name is left (F16). |
 | 14.1 | F44 | Driver app: start/end trip, share location | 🟡 Partial | Built 2026-12-25: a web page behind a private link, not an app; it must stay open. Demo approved 2026-12-25. |

@@ -1,9 +1,11 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassSurface } from '../../ui/glass/GlassSurface';
+import { Notice } from '../../ui/layout/Notice';
 import type { MarksEntry } from '../../api/marks';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -18,6 +20,11 @@ type TeacherMarksRosterRowProps = {
   saving: boolean;
   onChange: (next: DraftFields) => void;
   onSave: () => void;
+  /** F61: missing when the school has AI help off. */
+  onSuggestRemark?: () => void;
+  suggesting?: boolean;
+  /** Why this child's remark could not be written, shown next to the button. */
+  remarkError?: string | null;
 };
 
 export function TeacherMarksRosterRow({
@@ -26,6 +33,9 @@ export function TeacherMarksRosterRow({
   saving,
   onChange,
   onSave,
+  onSuggestRemark,
+  suggesting,
+  remarkError,
 }: TeacherMarksRosterRowProps) {
   const styles = useStyles();
   const { colors } = useAppTheme();
@@ -72,6 +82,19 @@ export function TeacherMarksRosterRow({
             textAlignVertical="top"
           />
         </GlassSurface>
+        {onSuggestRemark ? (
+          <GlassButton
+            size="sm"
+            variant="ghost"
+            onPress={onSuggestRemark}
+            loading={suggesting}
+            disabled={suggesting || draft.score.trim() === ''}
+            accessibilityLabel={`${t('teacher.ai.remark')}. ${entry.student_display_name ?? ''}`}
+          >
+            {t('teacher.ai.remark')}
+          </GlassButton>
+        ) : null}
+        {remarkError ? <Notice message={remarkError} /> : null}
       </View>
 
       <GlassPressable

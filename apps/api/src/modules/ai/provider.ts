@@ -1,16 +1,15 @@
 import type { Env } from '../../env';
+import { connectionKey, type AiConnection } from './connection';
 
 /**
  * F16 — AI provider seam.
  *
- * No AI provider is connected yet: the school has not chosen one, and the contract, data-retention
- * and consent wording need review first (NFR). Until then a demo provider writes a fixed-rule
- * reply inside this Worker, so no data leaves it. The demo is refused in production.
+ * F61: an Admin can connect the school's own AI service (see `connection.ts`). Until then a demo
+ * provider writes a fixed-rule reply inside this Worker, so no data leaves it. The demo is refused
+ * in production.
  *
- * To connect a provider: add it here, call it in `complete` with a timeout under the mobile app's
- * 12 s limit, and return it from `aiProvider()` when its key is set. It receives only `AiPayload`,
- * already scrubbed. Bump AI_NOTICE_VERSION and its wording too, so guardians are asked again.
- * Never log the payload, or a provider error body, which may echo it.
+ * A connected service receives only payloads that are already scrubbed (`AiPayload`, and the draft
+ * requests in `drafts.ts`). Never log a payload, or a provider error body, which may echo it.
  */
 
 export const AI_TOPICS = ['overview', 'subjects', 'attendance', 'home_support'] as const;
@@ -27,7 +26,13 @@ export type AiPayload = {
   subjects: Array<{ subject: string; band: Band | null; feedback: string | null }>;
 };
 
-export type AiProvider = { name: 'demo'; complete(payload: AiPayload): Promise<string> };
+export type AiProvider = {
+  /** `demo`, or the model name of the connected service. */
+  name: string;
+  complete(payload: AiPayload): Promise<string>;
+  /** Free-form writing for teachers. Missing on the demo, which has its own templates. */
+  write?(system: string, request: string, timeoutMs?: number): Promise<string>;
+};
 
 const COPY = {
   en: {
@@ -86,8 +91,81 @@ const demoProvider: AiProvider = {
   },
 };
 
-/** The provider for this environment, or null when AI is unavailable. */
-export function aiProvider(env: Pick<Env, 'ENVIRONMENT'>): AiProvider | null {
-  if ((env.ENVIRONMENT ?? 'dev') === 'production') return null;
-  return demoProvider;
+/** The mobile app gives up after 12 s. */
+const REPLY_TIMEOUT_MS = 11_000;
+const MAX_OUTPUT_TOKENS = 4000;
+
+const PARENT_SYSTEM = [
+  'You help a parent understand their child\'s progress at a school in Kerala.',
+  'Use only the facts in the JSON. Marks and attendance are given as bands: high, good, fair, low.',
+  'Never guess a name, a number or a cause, and never label or diagnose the child.',
+  'Do not compare the child with others. Write at most 120 words of plain, kind text, no headings.',
+  'End by suggesting the parent message the subject teacher.',
+].join(' ');
+
+const LANGUAGE_NAME = { en: 'English', ml: 'Malayalam' } as const;
+
+/** Throws on any failure; the body of a failed reply is never read, as it may echo the request. */
+export async function callService(
+  connection: Pick<AiConnection, 'kind' | 'base_url' | 'model'>,
+  key: string,
+  system: string,
+  request: string,
+  timeoutMs = REPLY_TIMEOUT_MS,
+): Promise<string> {
+  const claude = connection.kind === 'anthropic';
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (claude) {
+    headers['anthropic-version'] = '2026-10-21';
+    headers['x-api-key'] = key;
+  } else if (key) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  const user = { role: 'user', content: request };
+  const res = await fetch(`${connection.base_url}${claude ? '/v1/messages' : '/chat/completions'}`, {
+    method: 'POST',
+    headers,
+    // A redirect could carry the request and the key to a host the school did not agree to.
+    redirect: 'manual',
+    signal: AbortSignal.timeout(timeoutMs),
+    body: JSON.stringify({
+      model: connection.model,
+      max_tokens: MAX_OUTPUT_TOKENS,
+      ...(claude ? { system, messages: [user] } : { messages: [{ role: 'system', content: system }, user] }),
+    }),
+  });
+  if (!res.ok) throw new Error(`AI service answered ${res.status}`);
+  const body = (await res.json()) as {
+    stop_reason?: string;
+    content?: Array<{ type: string; text?: string }>;
+    choices?: Array<{ message?: { content?: string | null } }>;
+  };
+  if (body.stop_reason === 'refusal') throw new Error('AI service declined');
+  const text = claude
+    ? (body.content ?? []).map((block) => (block.type === 'text' ? (block.text ?? '') : '')).join('')
+    : (body.choices?.[0]?.message?.content ?? '');
+  if (!text.trim()) throw new Error('AI service sent no text');
+  return text.trim();
+}
+
+function connectedProvider(env: SecretEnv, connection: AiConnection): AiProvider {
+  const write = async (system: string, request: string, timeoutMs?: number) => {
+    const key = await connectionKey(env, connection);
+    if (key == null) throw new Error('AI key cannot be opened');
+    return callService(connection, key, system, request, timeoutMs);
+  };
+  return {
+    name: connection.model,
+    write,
+    complete: ({ language, ...facts }) =>
+      write(`${PARENT_SYSTEM} Answer in ${LANGUAGE_NAME[language]}.`, JSON.stringify(facts)),
+  };
+}
+
+type SecretEnv = Pick<Env, 'ENVIRONMENT' | 'AI_KEY_SECRET'>;
+
+/** The connected service, else the demo; null when AI is unavailable. */
+export function aiProvider(env: SecretEnv, connection: AiConnection | null = null): AiProvider | null {
+  if (connection) return connectedProvider(env, connection);
+  return (env.ENVIRONMENT ?? 'dev') === 'production' ? null : demoProvider;
 }

@@ -102,6 +102,7 @@ export type TeacherStackParamList = {
   HomeworkMissed: undefined;
   Materials: { klass: HomeworkClass };
   MaterialForm: { klass: HomeworkClass };
+  AiHelp: { klass: HomeworkClass };
   DiaryClass: { place: DiaryPlace };
   MeetingSlots: { meeting: MeetingSummary };
   MeetingOutcome: { meeting: MeetingSummary; booking: TeacherBooking };

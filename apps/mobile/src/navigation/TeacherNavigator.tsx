@@ -18,6 +18,7 @@ import { TeacherDiaryScreen } from '../features/diary/TeacherDiaryScreen';
 import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
 import { TeacherHomeworkMissedScreen } from '../features/homework/TeacherHomeworkMissedScreen';
 import { TeacherMaterialFormScreen } from '../features/homework/TeacherMaterialFormScreen';
+import { TeacherAiScreen } from '../features/ai/TeacherAiScreen';
 import { TeacherMaterialsScreen } from '../features/homework/TeacherMaterialsScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
 import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPickScreen';
@@ -47,6 +48,7 @@ export function TeacherNavigator() {
       <Stack.Screen name="HomeworkCheck" component={HomeworkCheckRoute} />
       <Stack.Screen name="HomeworkMissed" component={HomeworkMissedRoute} />
       <Stack.Screen name="Materials" component={MaterialsRoute} />
+      <Stack.Screen name="AiHelp" component={AiHelpRoute} />
       <Stack.Screen name="MaterialForm" component={MaterialFormRoute} />
       <Stack.Screen name="MeetingSlots" component={MeetingSlotsRoute} />
       <Stack.Screen name="MeetingOutcome" component={MeetingOutcomeRoute} />
@@ -123,6 +125,7 @@ function HomeworkListRoute({ navigation, route }: TeacherStackScreenProps<'Homew
       onBack={navigation.goBack}
       onAdd={() => navigation.navigate('HomeworkForm', { klass })}
       onOpenMaterials={() => navigation.navigate('Materials', { klass })}
+      onOpenAi={() => navigation.navigate('AiHelp', { klass })}
       onOpen={(homework) => navigation.navigate('HomeworkCheck', { klass, homeworkId: homework.id })}
     />
   );
@@ -165,6 +168,10 @@ function MaterialsRoute({ navigation, route }: TeacherStackScreenProps<'Material
       onAdd={() => navigation.navigate('MaterialForm', { klass })}
     />
   );
+}
+
+function AiHelpRoute({ navigation, route }: TeacherStackScreenProps<'AiHelp'>) {
+  return <TeacherAiScreen klass={route.params.klass} onBack={navigation.goBack} />;
 }
 
 function MaterialFormRoute({ navigation, route }: TeacherStackScreenProps<'MaterialForm'>) {
@@ -282,6 +289,7 @@ function ChatThreadRoute({ navigation, route }: TeacherStackScreenProps<'ChatThr
     <ChatThreadScreen
       thread={route.params.thread}
       currentUserId={user.id}
+      canDraft
       onBack={navigation.goBack}
       onReport={(message) => navigation.navigate('ReportMessage', { message })}
     />

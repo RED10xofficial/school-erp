@@ -173,6 +173,14 @@ async function countPendingParentMessages(
   const threadIds = (await getJson<string[]>(kv, 'chat:list:threads')) ?? [];
   let pending = 0;
 
+  await Promise.all(
+    threadIds.map(async (threadId) => {
+      const thread = await getJson<ChatThreadRecord>(kv, `${P.thread}${threadId}`);
+      if (!thread || !studentIds.has(thread.student_id)) return;
+      const msgIds = (await getJson<string[]>(kv, `${P.threadMsgs}${threadId}`)) ?? [];
+      if (msgIds.length > 0) await getJson(kv, `${P.msg}${msgIds[msgIds.length - 1]}`);
+    }),
+  );
   for (const threadId of threadIds) {
     const thread = await getJson<ChatThreadRecord>(kv, `${P.thread}${threadId}`);
     if (!thread || !studentIds.has(thread.student_id)) continue;
@@ -252,6 +260,7 @@ async function studentsNeedingAttention(
   const newest = subjects.map(({ marks }) => newestByStudent(marks));
   const out: TeacherAttentionStudent[] = [];
 
+  await Promise.all(students.map((s) => getAttendanceMark(kv, divisionId, today, s.id)));
   for (const student of students) {
     if (out.length >= 5) break;
 
@@ -313,6 +322,7 @@ async function announcementsForDivision(
 ): Promise<TeacherDashboardAnnouncement[]> {
   const ids = (await getJson<string[]>(kv, `${P.announceList}${classId}:${divisionId}`)) ?? [];
   const out: TeacherDashboardAnnouncement[] = [];
+  await Promise.all(ids.slice(0, 5).map((id) => getJson(kv, `${P.announceItem}${id}`)));
   for (const id of ids.slice(0, 5)) {
     const row = await getJson<{ id: string; title: string; body: string; published_at: string }>(
       kv,
@@ -361,6 +371,7 @@ export async function buildTeacherDashboard(
   let absent = 0;
   let late = 0;
 
+  await Promise.all(students.map((s) => getAttendanceMark(kv, active.division_id, today, s.id)));
   for (const student of students) {
     const mark = await getAttendanceMark(kv, active.division_id, today, student.id);
     const status = resolveStudentStatus(student, today, mark as never).status;
