@@ -18,7 +18,7 @@ describe('F33 — Homework (mobile)', () => {
     'TeacherHomeworkFormScreen',
     'TeacherHomeworkCheckScreen',
     'TeacherHomeworkMissedScreen',
-    'HomeworkNote',
+    'HandInHomeworkScreen',
   ]
     .map((name) => read(`${name}.tsx`))
     .join('\n');

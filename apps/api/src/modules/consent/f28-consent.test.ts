@@ -165,7 +165,7 @@ describe('F28 privacy notice and consents', () => {
       student_id: fx.studentId,
       purpose,
       granted,
-      notice_version: purpose === 'ai' ? '1' : '16',
+      notice_version: purpose === 'ai' ? '1' : '17',
       language: 'ml',
       ...extra,
     });
@@ -289,7 +289,7 @@ describe('F28 privacy notice and consents', () => {
     const rows = await log();
     expect(rows).toHaveLength(2);
     expect(rows.map((r: { language: string }) => r.language).sort()).toEqual(['en', 'ml']);
-    for (const row of rows) expect(row).toMatchObject({ purpose: 'photos', guardian: 'Parent a', notice_version: '16' });
+    for (const row of rows) expect(row).toMatchObject({ purpose: 'photos', guardian: 'Parent a', notice_version: '17' });
     expect(rows.filter((r: { revoked_at: string | null }) => r.revoked_at === null)).toHaveLength(1);
   });
 
@@ -325,7 +325,7 @@ describe('F28 privacy notice and consents', () => {
     expect(events).toEqual([
       expect.objectContaining({
         action: 'consent.accept',
-        meta: { student_id: fx.studentId, purpose: 'photos', notice_version: '16' },
+        meta: { student_id: fx.studentId, purpose: 'photos', notice_version: '17' },
       }),
     ]);
     expect(JSON.stringify(events) + logs.join()).not.toMatch(/Anjali|Parent a/);

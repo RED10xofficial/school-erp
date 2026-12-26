@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Switch, Text } from 'react-native';
+import { Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
+  commentHomeworkMobile,
   getHomeworkCheckMobile,
   saveHomeworkCheckMobile,
   type HomeworkCheck,
@@ -14,10 +15,10 @@ import { callAuthed } from '../../api/http';
 import { queryClient } from '../../api/query-client';
 import { teacherKeys } from '../../api/query-keys';
 import { useRefreshableQuery } from '../../api/useRefreshableQuery';
-import { formatDateLabel } from '../../lib/dates';
+import { formatDateLabel, schoolDay } from '../../lib/dates';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { type as typeScale } from '../../theme/tokens';
+import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
 import { FileList } from '../../ui/files/FileList';
 import { GlassButton } from '../../ui/glass/GlassButton';
@@ -28,7 +29,19 @@ import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { Section } from '../../ui/layout/Section';
+import { InlineNote, type InlineNoteTexts } from './InlineNote';
 import { classLabel } from './TeacherHomeworkClassesScreen';
+
+const COMMENT_TEXTS: InlineNoteTexts = {
+  write: 'teacher.homework.comment.write',
+  change: 'teacher.homework.comment.change',
+  yours: 'teacher.homework.comment.yours',
+  label: 'teacher.homework.comment.label',
+  hint: 'teacher.homework.comment.hint',
+  send: 'teacher.homework.comment.send',
+  remove: 'teacher.homework.comment.remove',
+  failed: 'teacher.homework.comment.failed',
+};
 
 type Props = {
   klass: HomeworkClass;
@@ -37,7 +50,7 @@ type Props = {
   onEdit: (homework: SavedHomework) => void;
 };
 
-/** F52 — one homework: what each family said, and who has not done it. */
+/** F52 — one homework: what each family said or handed in (F59), and who has not done it. */
 export function TeacherHomeworkCheckScreen({ klass, homeworkId, onBack, onEdit }: Props) {
   const { t, i18n } = useTranslation();
   const styles = useStyles();
@@ -51,7 +64,9 @@ export function TeacherHomeworkCheckScreen({ klass, homeworkId, onBack, onEdit }
     queryFn: () =>
       callAuthed<HomeworkCheck>((token) => getHomeworkCheckMobile(token, klass.assignment_id, homeworkId)),
   });
-  const children = data?.children ?? [];
+  // Who handed something in comes first: the rest of a big class would hide it.
+  const all = data?.children ?? [];
+  const children = [...all.filter((c) => c.work), ...all.filter((c) => !c.work)];
   const isMissed = (child: HomeworkCheckChild) => changes[child.student_id] ?? child.missed;
   const missed = children.filter(isMissed);
   const toTell = missed.filter((child) => !child.missed).length;
@@ -69,6 +84,39 @@ export function TeacherHomeworkCheckScreen({ klass, homeworkId, onBack, onEdit }
       setResult('failed');
     }
     setBusy(false);
+  }
+
+  async function comment(child: HomeworkCheckChild, sentAt: string, text: string) {
+    const place = { assignmentId: klass.assignment_id, homeworkId, studentId: child.student_id };
+    try {
+      await callAuthed((token) => commentHomeworkMobile(token, place, sentAt, text));
+    } finally {
+      // Also after a failure: the family may have sent other files in the meantime.
+      await queryClient.invalidateQueries({ queryKey: teacherKeys.homeworkClasses() });
+    }
+  }
+
+  function handedIn(child: HomeworkCheckChild) {
+    const { work } = child;
+    if (!work) return null;
+    return (
+      <View style={styles.work}>
+        <Text style={styles.meta}>
+          {t(work.late ? 'teacher.homework.handedIn.late' : 'teacher.homework.handedIn', {
+            date: formatDateLabel(schoolDay(work.sent_at), i18n.language),
+          })}
+        </Text>
+        {child.again ? <Notice tone="info" message={t('teacher.homework.handedIn.again')} /> : null}
+        <FileList files={work.files} />
+        <InlineNote
+          texts={COMMENT_TEXTS}
+          about={child.name}
+          note={child.comment ?? null}
+          maxLength={500}
+          onSave={(text) => comment(child, work.sent_at, text)}
+        />
+      </View>
+    );
   }
 
   function row(child: HomeworkCheckChild) {
@@ -96,7 +144,9 @@ export function TeacherHomeworkCheckScreen({ klass, homeworkId, onBack, onEdit }
             />
           ) : undefined
         }
-      />
+      >
+        {handedIn(child)}
+      </ListRow>
     );
   }
 
@@ -113,6 +163,11 @@ export function TeacherHomeworkCheckScreen({ klass, homeworkId, onBack, onEdit }
             <Text style={styles.meta}>
               {t('teacher.homework.due', { date: formatDateLabel(data.due_on, i18n.language) })}
             </Text>
+            {data.hand_in ? (
+              <Text style={styles.meta}>
+                {t('teacher.homework.handedInOf', { count: children.filter((c) => c.work).length, total: children.length })}
+              </Text>
+            ) : null}
             {data.details ? <Text style={styles.body}>{data.details}</Text> : null}
             <FileList files={data.files} />
             <GlassButton
@@ -125,6 +180,7 @@ export function TeacherHomeworkCheckScreen({ klass, homeworkId, onBack, onEdit }
                   details: data.details,
                   due_on: data.due_on,
                   files: data.files,
+                  hand_in: data.hand_in,
                 })
               }
             >
@@ -157,5 +213,6 @@ export function TeacherHomeworkCheckScreen({ klass, homeworkId, onBack, onEdit }
 
 const useStyles = createThemedStyles(({ colors }) => ({
   meta: { fontSize: typeScale.link, lineHeight: 20, fontFamily: fonts.regular, color: colors.textMuted },
+  work: { gap: spacing.sm, marginTop: spacing.sm },
   body: { fontSize: typeScale.body, lineHeight: 22, fontFamily: fonts.regular, color: colors.text },
 }));

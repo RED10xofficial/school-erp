@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -12,10 +12,13 @@ import { ApiError, callAuthed } from '../../api/http';
 import { queryClient } from '../../api/query-client';
 import { teacherKeys } from '../../api/query-keys';
 import { isoToLocalDate, localDateToIso } from '../../lib/dates';
+import { useAppTheme } from '../../theme/ThemeProvider';
 import { TextField } from '../../ui/form/TextField';
 import { AttachmentsField } from '../../ui/files/AttachmentsField';
 import { useAttachments } from '../../ui/files/useAttachments';
 import { GlassButton } from '../../ui/glass/GlassButton';
+import { ListGroup } from '../../ui/layout/ListGroup';
+import { ListRow } from '../../ui/layout/ListRow';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
@@ -45,9 +48,11 @@ export function TeacherHomeworkFormScreen({
   onRemoved: () => void;
 }) {
   const { t } = useTranslation();
+  const { colors } = useAppTheme();
   const [title, setTitle] = useState(homework?.title ?? '');
   const [details, setDetails] = useState(homework?.details ?? '');
   const [dueOn, setDueOn] = useState(homework?.due_on ?? localDateToIso(daysFromNow(1)));
+  const [handIn, setHandIn] = useState(homework?.hand_in ?? false);
   const attachments = useAttachments(homework?.files);
   const [busy, setBusy] = useState<'save' | 'remove' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +80,13 @@ export function TeacherHomeworkFormScreen({
       setError(t('teacher.homework.error.title'));
       return;
     }
-    const input = { title: title.trim(), details: details.trim(), due_on: dueOn, file_ids: attachments.files.map((file) => file.id) };
+    const input = {
+      title: title.trim(),
+      details: details.trim(),
+      due_on: dueOn,
+      file_ids: attachments.files.map((file) => file.id),
+      hand_in: handIn,
+    };
     void run('save', () =>
       callAuthed((token) => saveHomeworkMobile(token, klass.assignment_id, input, homework?.id)),
     );
@@ -128,6 +139,20 @@ export function TeacherHomeworkFormScreen({
         maximumDate={daysFromNow(180)}
       />
       <AttachmentsField attachments={attachments} assignmentId={klass.assignment_id} />
+      <ListGroup inset={false}>
+        <ListRow
+          title={t('teacher.homework.handIn')}
+          subtitle={t('teacher.homework.handIn.hint')}
+          trailing={
+            <Switch
+              value={handIn}
+              onValueChange={setHandIn}
+              trackColor={{ true: colors.primaryAccent }}
+              accessibilityLabel={t('teacher.homework.handIn')}
+            />
+          }
+        />
+      </ListGroup>
       {error ? <Notice message={error} /> : null}
       <GlassButton onPress={save} loading={busy === 'save'} disabled={busy != null || attachments.adding}>
         {t(homework ? 'teacher.homework.save' : 'teacher.homework.post')}

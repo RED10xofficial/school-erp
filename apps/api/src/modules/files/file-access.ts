@@ -6,7 +6,9 @@ import { listParentInbox } from '../announcements/parent-inbox';
 import { authorizeThreadRead, getChatMessage, getChatThread } from '../chat/chat-store';
 import { mayOpenDocument } from '../documents/document-store';
 import { isInHandbook } from '../documents/handbook-store';
+import { mayOpenWork } from '../homework/hand-in';
 import { childHomework, teacherHomeworkFiles } from '../homework/homework-store';
+import { mayOpenMaterial } from '../homework/material-store';
 import { mayOpenPersonPhoto } from '../pickup/collector-store';
 import { findTeacherByUserId } from '../roster/roster-store';
 import { mayOpenCertificate } from '../leave/leave-store';
@@ -39,6 +41,11 @@ export async function mayOpenFile(kv: KVNamespace, who: Reader, file: FileRecord
   if (owner.kind === 'pickup_person') return mayOpenPersonPhoto(kv, who, owner.id, file.id);
   if (owner.kind === 'document') return mayOpenDocument(kv, who, owner, file.id);
   if (owner.kind === 'handbook') return isInHandbook(kv, file.id);
+  if (owner.kind === 'homework_work') return mayOpenWork(kv, who, owner, file.id);
+  if (owner.kind === 'material') {
+    const child = who.activeMode === 'LinkedContact' ? await activeChildOf(kv, who.userId, who.activeStudentId) : null;
+    return mayOpenMaterial(kv, who, child, owner, file.id);
+  }
   if (owner.kind === 'leave') return mayOpenCertificate(kv, who, owner.id, file.id);
 
   if (who.isAdmin) {

@@ -7,7 +7,7 @@ import type { HealthProfile } from '../api/child-health';
 import type { DiaryPlace } from '../api/diary';
 import type { ChildDocument } from '../api/documents';
 import type { ReportCard } from '../api/exams';
-import type { HomeworkClass, SavedHomework } from '../api/homework';
+import type { ChildHomework, HomeworkClass, SavedHomework } from '../api/homework';
 import type { LeaveApplication } from '../api/leave';
 import type { TeacherMarksAssignmentSummary } from '../api/marks';
 import type { MeetingSummary, TeacherBooking } from '../api/meetings';
@@ -61,6 +61,8 @@ export type ParentStackParamList = {
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   LeaveCertificates: { application: LeaveApplication };
   SendDocument: { document: ChildDocument };
+  HandInHomework: { homework: ChildHomework };
+  StudyMaterial: undefined;
   Pickup: undefined;
   PickupPeople: undefined;
   AddPickupPerson: undefined;
@@ -98,6 +100,8 @@ export type TeacherStackParamList = {
   HomeworkForm: { klass: HomeworkClass; homework?: SavedHomework };
   HomeworkCheck: { klass: HomeworkClass; homeworkId: string };
   HomeworkMissed: undefined;
+  Materials: { klass: HomeworkClass };
+  MaterialForm: { klass: HomeworkClass };
   DiaryClass: { place: DiaryPlace };
   MeetingSlots: { meeting: MeetingSummary };
   MeetingOutcome: { meeting: MeetingSummary; booking: TeacherBooking };

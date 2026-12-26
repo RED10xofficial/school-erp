@@ -21,7 +21,7 @@ import {
 } from '../roster/roster-store';
 
 /** Bump when the notice wording changes in meaning; every primary guardian is then asked again. */
-export const PRIVACY_NOTICE_VERSION = '16';
+export const PRIVACY_NOTICE_VERSION = '17';
 
 export const CONSENT_PURPOSES = ['core', 'photos', 'ai', 'marketing'] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];

@@ -159,9 +159,15 @@ function DocumentsRoute({ navigation }: ParentTabScreenProps<'Documents'>) {
   );
 }
 
-function HomeworkRoute() {
+function HomeworkRoute({ navigation }: ParentTabScreenProps<'Homework'>) {
   const child = useSelectedChild();
-  return <ParentHomeworkScreen studentId={child.student_id} />;
+  return (
+    <ParentHomeworkScreen
+      studentId={child.student_id}
+      onHandIn={(homework) => navigation.navigate('HandInHomework', { homework })}
+      onOpenMaterials={() => navigation.navigate('StudyMaterial')}
+    />
+  );
 }
 
 function MeetingsRoute() {

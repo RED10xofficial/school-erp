@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { saveHomeworkNoteMobile } from '../../api/homework';
-import { callAuthed } from '../../api/http';
 import { createThemedStyles } from '../../theme/createThemedStyles';
 import { spacing, type as typeScale } from '../../theme/tokens';
 import { fonts } from '../../theme/typography';
@@ -11,16 +9,31 @@ import { TextField } from '../../ui/form/TextField';
 import { GlassButton } from '../../ui/glass/GlassButton';
 import { Notice } from '../../ui/layout/Notice';
 
+export type InlineNoteTexts = {
+  write: string;
+  change: string;
+  /** With the text in it, `{{text}}`. */
+  yours: string;
+  label: string;
+  hint: string;
+  send: string;
+  remove: string;
+  failed: string;
+};
+
 type Props = {
-  homeworkId: string;
+  /** Translation keys. */
+  texts: InlineNoteTexts;
   /** Subject and title, for screen readers. */
   about: string;
   note: string | null;
-  onSaved: () => Promise<void>;
+  maxLength: number;
+  /** Empty text removes it. */
+  onSave: (text: string) => Promise<void>;
 };
 
-/** F52 — a few words from the family to the teacher about one homework. */
-export function HomeworkNote({ homeworkId, about, note, onSaved }: Props) {
+/** A few words about one homework, written in place: to the teacher (F52) or to the family (F59). */
+export function InlineNote({ texts, about, note, maxLength, onSave }: Props) {
   const { t } = useTranslation();
   const styles = useStyles();
   const [draft, setDraft] = useState<string | null>(null);
@@ -31,8 +44,7 @@ export function HomeworkNote({ homeworkId, about, note, onSaved }: Props) {
     setBusy(true);
     setFailed(false);
     try {
-      await callAuthed((token) => saveHomeworkNoteMobile(token, homeworkId, text));
-      await onSaved();
+      await onSave(text);
       setDraft(null);
     } catch {
       setFailed(true);
@@ -41,10 +53,10 @@ export function HomeworkNote({ homeworkId, about, note, onSaved }: Props) {
   }
 
   if (draft === null) {
-    const label = t(note ? 'parent.homework.note.change' : 'parent.homework.note.write');
+    const label = t(note ? texts.change : texts.write);
     return (
       <View style={styles.box}>
-        {note ? <Text style={styles.note}>{t('parent.homework.note.yours', { text: note })}</Text> : null}
+        {note ? <Text style={styles.note}>{t(texts.yours, { text: note })}</Text> : null}
         <View style={styles.actions}>
           <GlassButton
             size="sm"
@@ -62,16 +74,16 @@ export function HomeworkNote({ homeworkId, about, note, onSaved }: Props) {
   return (
     <View style={styles.box}>
       <TextField
-        label={t('parent.homework.note.label')}
-        hint={t('parent.homework.note.hint')}
+        label={t(texts.label)}
+        hint={t(texts.hint)}
         value={draft}
         onChangeText={setDraft}
-        maxLength={300}
+        maxLength={maxLength}
         multiline
         minHeight={72}
         autoFocus
       />
-      {failed ? <Notice message={t('parent.homework.error.save')} /> : null}
+      {failed ? <Notice message={t(texts.failed)} /> : null}
       <View style={styles.actions}>
         <GlassButton
           size="sm"
@@ -79,7 +91,7 @@ export function HomeworkNote({ homeworkId, about, note, onSaved }: Props) {
           loading={busy}
           disabled={busy || (!draft.trim() && !note)}
         >
-          {t(draft.trim() || !note ? 'parent.homework.note.send' : 'parent.homework.note.remove')}
+          {t(draft.trim() || !note ? texts.send : texts.remove)}
         </GlassButton>
         <GlassButton size="sm" variant="secondary" onPress={() => setDraft(null)} disabled={busy}>
           {t('common.cancel')}

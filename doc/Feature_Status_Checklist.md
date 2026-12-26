@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F58) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F59) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,15 +25,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 99 |
 | 🟡 Partial | 53 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 7 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 72 |
+| ⬜ Not started | 69 |
 | ⚠️ Differs | 4 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 67% of catalogue items are fully or partly built (99 done + 53 partial + 4 in progress + 5 on hold).
+About 68% of catalogue items are fully or partly built (99 done + 53 partial + 7 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. The driver app and most P2/P3 items are not started.
 
@@ -98,6 +98,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F56 | Fee receipts, reductions and refunds | ✅ Done | Built 2026-12-25: numbered PDF receipts, reductions with a reason, refunds and corrections that stay visible, and a daily collection report in Excel. Demo approved 2026-12-26. |
 | F57 | Documents for each child and the school handbook | ✅ Done | Built 2026-12-26: the office asks for documents, parents send them, the office accepts or sends back; files are deleted by themselves. Demo approved 2026-12-26. |
 | F58 | Kerala holidays and reminders | ✅ Done | Built 2026-12-26: the office adds Kerala holidays from a list; parents get reminders and can add events to the phone calendar. Demo approved 2026-12-26. |
+| F59 | Hand in homework and study material | 🔄 In progress | Built 2026-12-26: parents send photos or a PDF of finished work, the teacher comments; teachers share notes and worksheets with a class. Waiting for demo approval. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -289,11 +290,11 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 11.1 | F33 | Daily homework per subject | ✅ Done | Built 2026-12-23: title, details and due date per class and subject. Files can be added since F47. Demo approved 2026-12-23. |
 | 11.2 | F55 | Digital diary (classwork summary) | ✅ Done | Built 2026-12-25: by subject and day, with the homework given. Demo approved 2026-12-25. |
 | 11.3 | F33 | Parent marks homework seen/done | ✅ Done | Built 2026-12-23; teachers see counts, and names since F52. Demo approved 2026-12-23. |
-| 11.4 | — | Student submissions | ⬜ Not started |  |
-| 11.5 | — | Teacher comments on submissions | ⬜ Not started |  |
+| 11.4 | F59 | Student submissions | 🔄 In progress | Built 2026-12-26: when the teacher asks for it; deleted 30 days after the due date. Waiting for demo approval. |
+| 11.5 | F59 | Teacher comments on submissions | 🔄 In progress | Built 2026-12-26: one comment for each child, read by all guardians. Waiting for demo approval. |
 | 11.6 | F52 | Missed-homework alerts | ✅ Done | Built 2026-12-25: one alert when the teacher marks it; phone alerts need the push service. Demo approved 2026-12-25. |
 | 11.7 | — | Holiday homework / project packs | ⬜ Not started |  |
-| 11.8 | — | Study material library | ⬜ Not started |  |
+| 11.8 | F59 | Study material library | 🔄 In progress | Built 2026-12-26: for each class and subject. Waiting for demo approval. |
 | 12.1 | F9 | Marks per test/assignment/exam per subject | ✅ Done |  |
 | 12.2 | F9 | Mobile marks entry grid | ✅ Done | Roster grid per assignment. |
 | 12.3 | F54 | Bulk marks upload from Excel | ✅ Done | Built 2026-12-25: by the subject teacher in the app, .xlsx only. Demo approved 2026-12-25. |

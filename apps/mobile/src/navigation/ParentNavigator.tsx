@@ -15,6 +15,8 @@ import { MedicineFormScreen } from '../features/health/MedicineFormScreen';
 import { PARENT_HELP } from '../features/help/help-topics';
 import { HelpScreen } from '../features/help/HelpScreen';
 import { SendDocumentScreen } from '../features/documents/SendDocumentScreen';
+import { HandInHomeworkScreen } from '../features/homework/HandInHomeworkScreen';
+import { StudyMaterialScreen } from '../features/homework/StudyMaterialScreen';
 import { LeaveCertificatesScreen } from '../features/leave/LeaveCertificatesScreen';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
@@ -75,6 +77,8 @@ function ParentStack() {
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
           <Stack.Screen name="LeaveCertificates" component={LeaveCertificatesRoute} />
           <Stack.Screen name="SendDocument" component={SendDocumentRoute} />
+          <Stack.Screen name="HandInHomework" component={HandInHomeworkRoute} />
+          <Stack.Screen name="StudyMaterial" component={StudyMaterialRoute} />
           <Stack.Screen name="Pickup" component={PickupRoute} />
           <Stack.Screen name="PickupPeople" component={PickupPeopleRoute} />
           <Stack.Screen name="AddPickupPerson" component={AddPickupPersonRoute} />
@@ -155,6 +159,7 @@ function TabsRoute({ navigation }: ParentStackScreenProps<'Tabs'>) {
       if (screen === 'requests') navigation.navigate('DataRequests');
       else if (screen === 'certificates') navigation.navigate('Certificates');
       else if (screen === 'cases') navigation.navigate('Cases');
+      else if (screen === 'materials') navigation.navigate('StudyMaterial');
       else navigation.popTo('Tabs', { screen: TAB_OF_ALERT[screen] });
     }, 0);
     return () => clearTimeout(timer);
@@ -286,6 +291,24 @@ function SendDocumentRoute({ navigation, route }: ParentStackScreenProps<'SendDo
       }}
     />
   );
+}
+
+function HandInHomeworkRoute({ navigation, route }: ParentStackScreenProps<'HandInHomework'>) {
+  const child = useSelectedChild();
+  return (
+    <HandInHomeworkScreen
+      homework={route.params.homework}
+      onBack={navigation.goBack}
+      onSent={() => {
+        invalidateParentData(child.student_id);
+        navigation.goBack();
+      }}
+    />
+  );
+}
+
+function StudyMaterialRoute({ navigation }: ParentStackScreenProps<'StudyMaterial'>) {
+  return <StudyMaterialScreen onBack={navigation.goBack} />;
 }
 
 function PickupRoute({ navigation }: ParentStackScreenProps<'Pickup'>) {

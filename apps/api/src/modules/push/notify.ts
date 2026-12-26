@@ -13,7 +13,7 @@ import { runReminders } from '../calendar/reminders';
 import { nextClassToRemind } from '../diary/diary-store';
 import { nowIst, todayIst } from '../fees/fees-store';
 import { logAlert } from '../inbox/alert-log';
-import { getLinkedContact, getStudent, getTeacher, linksForStudent } from '../roster/roster-store';
+import { getLinkedContact, getStudent, getTeacher, linksForStudent, listStudentsInDivision } from '../roster/roster-store';
 import { findActiveAssignmentForStudentSubject, type ChatThreadRecord } from '../chat/chat-store';
 import { getPushUser, type AlertKind, type PushDevice, type PushLanguage } from './device-store';
 import { teacherWaitsUntil, waitsUntil } from './quiet-hours';
@@ -144,6 +144,19 @@ const TEXTS = {
     waits: true,
     en: ['Homework', 'The teacher has marked homework as not done. Open the app for details.'],
     ml: ['ഗൃഹപാഠം', 'ഒരു ഗൃഹപാഠം ചെയ്തിട്ടില്ലെന്ന് ടീച്ചർ രേഖപ്പെടുത്തി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
+  },
+  homework_comment: {
+    kind: 'homework',
+    waits: true,
+    en: ['Homework', 'A teacher has written about homework you handed in. Open the app to read it.'],
+    ml: ['ഗൃഹപാഠം', 'നിങ്ങൾ അയച്ച ഗൃഹപാഠത്തെക്കുറിച്ച് ടീച്ചർ എഴുതിയിട്ടുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
+  },
+  material_added: {
+    kind: 'homework',
+    waits: true,
+    screen: 'materials',
+    en: ['Study material', 'A teacher has shared new study material. Open the app to see it.'],
+    ml: ['പഠന സാമഗ്രികൾ', 'ടീച്ചർ പുതിയ പഠന സാമഗ്രി പങ്കുവെച്ചു. കാണാൻ ആപ്പ് തുറക്കുക.'],
   },
   // May arrive only the next morning, so not "tomorrow".
   bring: {
@@ -445,6 +458,18 @@ export const notifyBusPlace = (env: Env, studentIds: string[]) =>
 /** F52 — once for each homework; taking the mark back is only shown in the app. */
 export const notifyHomeworkMissed = (env: Env, studentIds: string[]) =>
   sendAlert(env, 'homework_missed', studentIds);
+
+/** F59 */
+export const notifyHomeworkComment = (env: Env, studentId: string) => sendAlert(env, 'homework_comment', [studentId]);
+
+/** F59 — once a day for each class and subject, however many papers the teacher adds. */
+export async function notifyMaterial(env: Env, place: { division_id: string; subject_id: string }): Promise<void> {
+  const key = `push:material:${place.division_id}:${place.subject_id}:${todayIst()}`;
+  if (await env.KV.get(key)) return;
+  await env.KV.put(key, '1', { expirationTtl: ALERT_TTL_S });
+  const students = await listStudentsInDivision(env.KV, place.division_id);
+  await sendAlert(env, 'material_added', students.map((s) => s.id), { oncePerUser: true });
+}
 
 /** F55 — in the evening, one class in a run. False when no class is left. */
 export async function remindToBring(env: Env): Promise<boolean> {

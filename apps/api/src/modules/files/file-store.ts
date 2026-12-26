@@ -15,6 +15,10 @@ export type FileOwner =
   | { kind: 'chat'; thread_id: string; message_id: string }
   /** F57 — a child's document: `id` is the request it answers. */
   | { kind: 'document'; id: string; student_id: string }
+  /** F59 — homework a child handed in: `id` is the homework. */
+  | { kind: 'homework_work'; id: string; student_id: string }
+  /** F59 — study material of one class and subject. */
+  | { kind: 'material'; id: string; division_id: string; subject_id: string }
   | {
       kind: 'class_announcement' | 'office_announcement' | 'homework' | 'case' | 'leave' | 'pickup_person' | 'handbook';
       id: string;

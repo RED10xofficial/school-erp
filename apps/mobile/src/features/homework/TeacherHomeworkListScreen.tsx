@@ -24,11 +24,12 @@ type Props = {
   klass: HomeworkClass;
   onBack: () => void;
   onAdd: () => void;
+  onOpenMaterials: () => void;
   onOpen: (homework: TeacherHomework) => void;
 };
 
 /** F33 — homework set for one class and subject, with how many families saw or finished it. */
-export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpen }: Props) {
+export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpenMaterials, onOpen }: Props) {
   const { t, i18n } = useTranslation();
   const { data, loading, refreshing, error, refresh } = useRefreshableQuery({
     queryKey: teacherKeys.homework(klass.assignment_id),
@@ -48,6 +49,8 @@ export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpen }: Prop
         const more = [
           item.checked ? t('teacher.homework.missedCount', { count: item.missed }) : null,
           !item.checked && item.due_on < today ? t('teacher.homework.unchecked') : null,
+          item.handed_in ? t('teacher.homework.handedInCount', { count: item.handed_in }) : null,
+          item.uncommented ? t('teacher.homework.uncommentedCount', { count: item.uncommented }) : null,
           item.notes > 0 ? t('teacher.homework.notesCount', { count: item.notes }) : null,
         ].filter(Boolean);
         const meta = [counts, ...more].join(' · ');
@@ -75,6 +78,9 @@ export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpen }: Prop
         onRetry={refresh}
       >
         <GlassButton onPress={onAdd}>{t('teacher.homework.add')}</GlassButton>
+        <ListGroup inset={false}>
+          <ListRow title={t('teacher.materials.title')} subtitle={t('teacher.materials.open')} onPress={onOpenMaterials} />
+        </ListGroup>
         <AsyncState
           loading={false}
           error={false}

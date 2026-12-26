@@ -17,6 +17,8 @@ import { TeacherHomeworkFormScreen } from '../features/homework/TeacherHomeworkF
 import { TeacherDiaryScreen } from '../features/diary/TeacherDiaryScreen';
 import { TeacherHomeworkListScreen } from '../features/homework/TeacherHomeworkListScreen';
 import { TeacherHomeworkMissedScreen } from '../features/homework/TeacherHomeworkMissedScreen';
+import { TeacherMaterialFormScreen } from '../features/homework/TeacherMaterialFormScreen';
+import { TeacherMaterialsScreen } from '../features/homework/TeacherMaterialsScreen';
 import { TeacherMarksClassOverviewScreen } from '../features/marks/TeacherMarksClassOverviewScreen';
 import { TeacherMarksExamPickScreen } from '../features/marks/TeacherMarksExamPickScreen';
 import { TeacherMarksRosterScreen } from '../features/marks/TeacherMarksRosterScreen';
@@ -44,6 +46,8 @@ export function TeacherNavigator() {
       <Stack.Screen name="HomeworkForm" component={HomeworkFormRoute} />
       <Stack.Screen name="HomeworkCheck" component={HomeworkCheckRoute} />
       <Stack.Screen name="HomeworkMissed" component={HomeworkMissedRoute} />
+      <Stack.Screen name="Materials" component={MaterialsRoute} />
+      <Stack.Screen name="MaterialForm" component={MaterialFormRoute} />
       <Stack.Screen name="MeetingSlots" component={MeetingSlotsRoute} />
       <Stack.Screen name="MeetingOutcome" component={MeetingOutcomeRoute} />
       <Stack.Screen name="MarksExamPick" component={MarksExamPickRoute} />
@@ -118,6 +122,7 @@ function HomeworkListRoute({ navigation, route }: TeacherStackScreenProps<'Homew
       klass={klass}
       onBack={navigation.goBack}
       onAdd={() => navigation.navigate('HomeworkForm', { klass })}
+      onOpenMaterials={() => navigation.navigate('Materials', { klass })}
       onOpen={(homework) => navigation.navigate('HomeworkCheck', { klass, homeworkId: homework.id })}
     />
   );
@@ -149,6 +154,21 @@ function HomeworkCheckRoute({ navigation, route }: TeacherStackScreenProps<'Home
 
 function HomeworkMissedRoute({ navigation }: TeacherStackScreenProps<'HomeworkMissed'>) {
   return <TeacherHomeworkMissedScreen onBack={navigation.goBack} />;
+}
+
+function MaterialsRoute({ navigation, route }: TeacherStackScreenProps<'Materials'>) {
+  const { klass } = route.params;
+  return (
+    <TeacherMaterialsScreen
+      klass={klass}
+      onBack={navigation.goBack}
+      onAdd={() => navigation.navigate('MaterialForm', { klass })}
+    />
+  );
+}
+
+function MaterialFormRoute({ navigation, route }: TeacherStackScreenProps<'MaterialForm'>) {
+  return <TeacherMaterialFormScreen klass={route.params.klass} onDone={navigation.goBack} />;
 }
 
 function MeetingSlotsRoute({ navigation, route }: TeacherStackScreenProps<'MeetingSlots'>) {

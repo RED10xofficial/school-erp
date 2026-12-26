@@ -13,6 +13,7 @@ export type InboxTarget =
   | 'Meetings'
   | 'Chat'
   | 'Homework'
+  | 'StudyMaterial'
   | 'Diary'
   | 'Documents'
   | 'Fees';
@@ -48,6 +49,8 @@ const PAGE_OF_ALERT: Record<string, InboxTarget> = {
   document_soon: 'Documents',
   chat: 'Chat',
   homework_missed: 'Homework',
+  homework_comment: 'Homework',
+  material_added: 'StudyMaterial',
   bring: 'Diary',
   document_asked: 'Documents',
   document_returned: 'Documents',

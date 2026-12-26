@@ -640,6 +640,26 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F59
+    name: Hand in homework and study material
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: true
+    notes:
+      - "2026-12-26: built — a teacher can switch on 'Ask for a photo of the work' for a homework. A guardian then sends up to 5 photos or PDFs, until 14 days after the due date, and can change them or take them back. Sending marks the homework as done."
+      - "The teacher sees who handed in, with those children first, opens the work and writes a comment that all guardians of the child can read. They get one alert for each time the work is sent. Work sent again after a comment shows as new to the teacher."
+      - "Only the child's guardians and the teacher who has the subject in that class now can open the work; not the office, not other teachers. Work and comment are deleted 30 days after the due date, or at once when the work is taken back or the homework is removed."
+      - "Study material: a teacher shares notes and worksheets (title, note, 1 to 5 files; up to 60 for each class and subject). Families open them by subject at any time. It stays with the class until the teacher removes it or the office's keeping time for homework ends. One alert a day for each class and subject."
+      - "The privacy notice names both (version 17), so guardians are asked to agree again."
+      - "API tests (12) and mobile tests (3). Tried in the iOS simulator as parent (English, Malayalam) and teacher (English). The trial showed that a comment stayed after the work was taken back; corrected. Not tried: a PDF as handed-in work, the teacher pages in Malayalam, Android, a real phone, Cloudflare. No spec file."
+      - "Limits: study material cannot be edited, only removed and added again; the teacher cannot draw on the photo or give marks for it."
+
   - id: F58
     name: Kerala holidays and reminders
     type: product

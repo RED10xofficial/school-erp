@@ -11,6 +11,7 @@ import { purgeChatMessages } from '../chat/chat-store';
 import { purgeHealth } from '../child-health/views';
 import { purgeDocumentRequests } from '../documents/document-store';
 import { purgeHomework } from '../homework/homework-store';
+import { purgeMaterials } from '../homework/material-store';
 import { purgeLeaveApplications } from '../leave/leave-store';
 import { purgeMeetings } from '../meetings/meetings-store';
 import { purgePickups } from '../pickup/pickup-store';
@@ -80,7 +81,11 @@ export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_
       complete: parts.every((part) => part.complete),
     };
   });
-  await run('homework', (cutoff) => purgeHomework(kv, cutoff, budget));
+  await run('homework', async (cutoff) => {
+    const homework = await purgeHomework(kv, cutoff, budget);
+    const materials = await purgeMaterials(kv, cutoff, budget);
+    return { deleted: homework.deleted + materials.deleted, complete: homework.complete && materials.complete };
+  });
   await run('meetings', (cutoff) => purgeMeetings(kv, cutoff, budget));
   // Reports, concerns, and the record of chats opened by the principal (F46).
   await run('cases', async (cutoff) => {

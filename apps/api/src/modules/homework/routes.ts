@@ -3,11 +3,13 @@ import { z } from 'zod';
 
 import type { Env } from '../../env';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
+import { rateLimit } from '../../middleware/rate-limit';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
 import { MAX_FILES } from '../files/file-store';
-import { afterResponse, notifyHomeworkMissed } from '../push/notify';
+import { afterResponse, notifyHomeworkComment, notifyHomeworkMissed, notifyMaterial } from '../push/notify';
+import { commentOnWork, handInHomework, takeBackHomework } from './hand-in';
 import {
   childHomework,
   homeworkCheck,
@@ -21,6 +23,7 @@ import {
   teacherClasses,
   teacherHomework,
 } from './homework-store';
+import { addMaterial, childMaterials, removeMaterial, teacherMaterials } from './material-store';
 
 const FEATURE = 'homework';
 
@@ -41,6 +44,8 @@ const homeworkBody = z.object({
   due_on: day,
   /** F47 — every file it should have from now on. */
   file_ids: z.array(z.string()).max(MAX_FILES).optional(),
+  /** F59 */
+  hand_in: z.boolean().optional(),
 });
 
 const markBody = z.object({ status: z.enum(['seen', 'done']) });
@@ -48,6 +53,16 @@ const markBody = z.object({ status: z.enum(['seen', 'done']) });
 /** F52 */
 const checkBody = z.object({ missed: z.array(z.string()).max(200) });
 const noteBody = z.object({ text: z.string().trim().max(300) });
+
+/** F59 */
+const files = z.array(z.string()).min(1).max(MAX_FILES);
+const workBody = z.object({ files });
+const commentBody = z.object({ sent_at: z.string().min(1), text: z.string().trim().max(500) });
+const materialBody = z.object({
+  title: z.string().trim().min(1).max(120),
+  note: z.string().trim().max(500).default(''),
+  file_ids: files,
+});
 
 const FAILURES = {
   VALIDATION_ERROR: [422, 'Invalid request'],
@@ -57,6 +72,9 @@ const FAILURES = {
   NOT_DUE: [422, 'This homework is not due yet'],
   BAD_CHILD: [422, 'A child is not in this class'],
   NO_CLASS: [403, 'You are not a class teacher'],
+  CLOSED: [409, 'Work can no longer be handed in for this homework'],
+  CHANGED: [409, 'The work has changed in the meantime'],
+  TOO_MANY: [409, 'There is too much study material already'],
   NOT_FOUND: [404, 'Not found'],
   NOT_SET: [422, 'Choose a child first'],
   FROZEN: [403, 'Student access is frozen'],
@@ -176,6 +194,90 @@ async function putMark(c: Ctx) {
   return c.json(body);
 }
 
+// --- Handing in, and study material (F59) ---
+
+/** The child's id goes into the log of the school, never what was written. */
+async function auditWork(c: Ctx, action: string, homeworkId: string, studentId: string) {
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: `${FEATURE}.${action}`,
+    meta: { homework_id: homeworkId, student_id: studentId },
+  });
+  logFeatureSuccess(c, FEATURE, action);
+}
+
+async function putWork(c: Ctx) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return fail(c, 'hand_in', 'NOT_SET');
+  const body = await parseBody(c, workBody);
+  if (!body) return fail(c, 'hand_in', 'VALIDATION_ERROR');
+  const id = param(c, 'homeworkId');
+  const result = await handInHomework(c.env.KV, c.get('userId'), studentId, id, body.files);
+  if (!result.ok) return fail(c, 'hand_in', result.code);
+  await auditWork(c, 'handed_in', id, studentId);
+  return c.json({ ok: true });
+}
+
+async function deleteOwnWork(c: Ctx) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return fail(c, 'take_back', 'NOT_SET');
+  const id = param(c, 'homeworkId');
+  const result = await takeBackHomework(c.env.KV, c.get('userId'), studentId, id);
+  if (!result.ok) return fail(c, 'take_back', result.code);
+  await auditWork(c, 'taken_back', id, studentId);
+  return c.json({ ok: true });
+}
+
+async function putComment(c: Ctx) {
+  const body = await parseBody(c, commentBody);
+  if (!body) return fail(c, 'comment', 'VALIDATION_ERROR');
+  const place = { assignmentId: param(c, 'assignmentId'), homeworkId: param(c, 'homeworkId'), studentId: param(c, 'studentId') };
+  const result = await commentOnWork(c.env.KV, c.get('userId'), place, body.sent_at, body.text);
+  if (!result.ok) return fail(c, 'comment', result.code);
+  await auditWork(c, 'comment', place.homeworkId, place.studentId);
+  if (result.tell) await afterResponse(c, notifyHomeworkComment(c.env, place.studentId));
+  return c.json({ comment: body.text || null });
+}
+
+async function getMaterials(c: Ctx) {
+  const result = await teacherMaterials(c.env.KV, c.get('userId'), param(c, 'assignmentId'));
+  return result.ok ? c.json({ data: result.data }) : fail(c, 'materials', result.code);
+}
+
+async function auditMaterial(c: Ctx, action: string, id: string) {
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: `${FEATURE}.${action}`,
+    meta: { material_id: id, assignment_id: param(c, 'assignmentId') },
+  });
+  logFeatureSuccess(c, FEATURE, action);
+}
+
+async function postMaterial(c: Ctx) {
+  const body = await parseBody(c, materialBody);
+  if (!body) return fail(c, 'material_add', 'VALIDATION_ERROR');
+  const result = await addMaterial(c.env.KV, c.get('userId'), param(c, 'assignmentId'), body);
+  if (!result.ok) return fail(c, 'material_add', result.code);
+  await auditMaterial(c, 'material_added', result.id);
+  await afterResponse(c, notifyMaterial(c.env, result));
+  return c.json({ id: result.id }, 201);
+}
+
+async function deleteMaterial(c: Ctx) {
+  const id = param(c, 'materialId');
+  const result = await removeMaterial(c.env.KV, c.get('userId'), param(c, 'assignmentId'), id);
+  if (!result.ok) return fail(c, 'material_remove', result.code);
+  await auditMaterial(c, 'material_removed', id);
+  return c.json({ ok: true });
+}
+
+async function getChildMaterials(c: Ctx) {
+  const studentId = c.get('session').activeStudentId;
+  if (!studentId) return fail(c, 'child_materials', 'NOT_SET');
+  const result = await childMaterials(c.env.KV, c.get('userId'), studentId);
+  return result.ok ? c.json({ data: result.data }) : fail(c, 'child_materials', result.code);
+}
+
 export function registerHomeworkRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
   const teacher = [sessionAuth, requireCapability('Teacher'), requireMode('Teacher')] as const;
   app.get('/v1/teacher/homework', ...teacher, getClasses);
@@ -187,8 +289,17 @@ export function registerHomeworkRoutes(app: Hono<{ Bindings: Env; Variables: Aut
   app.put('/v1/teacher/homework/:assignmentId/:homeworkId', ...teacher, putHomework);
   app.delete('/v1/teacher/homework/:assignmentId/:homeworkId', ...teacher, deleteHomework);
 
+  app.put('/v1/teacher/homework/:assignmentId/:homeworkId/children/:studentId/comment', ...teacher, putComment);
+  app.get('/v1/teacher/materials/:assignmentId', ...teacher, getMaterials);
+  app.post('/v1/teacher/materials/:assignmentId', ...teacher, postMaterial);
+  app.delete('/v1/teacher/materials/:assignmentId/:materialId', ...teacher, deleteMaterial);
+
   const parent = [sessionAuth, requireCapability('LinkedContact'), requireMode('LinkedContact')] as const;
   app.get('/v1/linked-contact/homework', ...parent, getChildHomework);
   app.put('/v1/linked-contact/homework/:homeworkId', ...parent, putMark);
   app.put('/v1/linked-contact/homework/:homeworkId/note', ...parent, putNote);
+  const limit = rateLimit({ windowSecs: 60, maxRequests: 20, keyPrefix: 'rl:homework-work' });
+  app.put('/v1/linked-contact/homework/:homeworkId/work', ...parent, limit, putWork);
+  app.delete('/v1/linked-contact/homework/:homeworkId/work', ...parent, limit, deleteOwnWork);
+  app.get('/v1/linked-contact/materials', ...parent, getChildMaterials);
 }
