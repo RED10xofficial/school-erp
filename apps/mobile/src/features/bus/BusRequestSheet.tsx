@@ -9,6 +9,8 @@ import {
   type BusRequestType,
   type BusRouteOption,
   type BusStop,
+  type MapConfig,
+  type Place,
 } from '../../api/bus';
 import { getSessionToken } from '../../lib/session';
 import { createThemedStyles } from '../../theme/createThemedStyles';
@@ -19,19 +21,26 @@ import { GlassButton } from '../../ui/glass/GlassButton';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { GlassSurface } from '../../ui/glass/GlassSurface';
 import { Notice } from '../../ui/layout/Notice';
+import { BusMap } from './BusMap';
 
 type BusRequestSheetProps = {
   /** null = closed. */
   type: BusRequestType | null;
+  map: MapConfig | null;
+  mapStart: Place | null;
   onClose: () => void;
   onSent: (result: { deduplicated: boolean }) => void;
 };
 
 /**
  * F15 — one sheet for every bus request. Stop and route pickers only load for a child already
- * on the bus; join and new-stop requests take a free-text place, never a map pin (AC 4).
+ * on the bus; join and new-stop requests take a place in words, and a rough one on a map only if the
+ * parent wants to (F60). The phone's own location is never asked for.
  */
-export function BusRequestSheet({ type, onClose, onSent }: BusRequestSheetProps) {
+/** Kerala, when the school has no stop on the map yet. */
+const KERALA: Place = { lat: 10.3, lng: 76.4 };
+
+export function BusRequestSheet({ type, map, mapStart, onClose, onSent }: BusRequestSheetProps) {
   const { t } = useTranslation();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -39,6 +48,9 @@ export function BusRequestSheet({ type, onClose, onSent }: BusRequestSheetProps)
   const [routeId, setRouteId] = useState<string | null>(null);
   const [stopId, setStopId] = useState<string | null>(null);
   const [place, setPlace] = useState('');
+  const [mapOpen, setMapOpen] = useState(false);
+  /** Set once the parent has moved the map. */
+  const [spot, setSpot] = useState<Place | null>(null);
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +62,8 @@ export function BusRequestSheet({ type, onClose, onSent }: BusRequestSheetProps)
     setRouteId(null);
     setStopId(null);
     setPlace('');
+    setMapOpen(false);
+    setSpot(null);
     setNote('');
     setError(null);
     setRoutes(null);
@@ -90,6 +104,7 @@ export function BusRequestSheet({ type, onClose, onSent }: BusRequestSheetProps)
           type,
           ...(picksStop ? { route_id: routeId!, stop_id: stopId! } : {}),
           ...(needsPlace ? { place_text: place.trim() } : {}),
+          ...(needsPlace && mapOpen && spot ? { place: spot } : {}),
           ...(note.trim() ? { note: note.trim() } : {}),
         })
       : null;
@@ -168,6 +183,33 @@ export function BusRequestSheet({ type, onClose, onSent }: BusRequestSheetProps)
                 onChangeText={setPlace}
                 maxLength={300}
               />
+            ) : null}
+            {needsPlace && map ? (
+              <View style={styles.group}>
+                <Text style={styles.body}>{t('parent.bus.request.map.why')}</Text>
+                {mapOpen ? (
+                  <>
+                    <Text style={styles.label}>{t('parent.bus.request.map.move')}</Text>
+                    <BusMap
+                      config={map}
+                      bus={null}
+                      stops={[]}
+                      label={t('parent.bus.request.map.label')}
+                      pick={{ start: mapStart ?? KERALA, zoom: mapStart ? 13 : 8, onMove: setSpot }}
+                    />
+                    <Text style={styles.body}>{t(spot ? 'parent.bus.request.map.set' : 'parent.bus.request.map.notSet')}</Text>
+                  </>
+                ) : null}
+                <GlassButton
+                  variant="secondary"
+                  onPress={() => {
+                    setMapOpen(!mapOpen);
+                    setSpot(null);
+                  }}
+                >
+                  {t(mapOpen ? 'parent.bus.request.map.without' : 'parent.bus.request.map.open')}
+                </GlassButton>
+              </View>
             ) : null}
             {type ? (
               <TextField

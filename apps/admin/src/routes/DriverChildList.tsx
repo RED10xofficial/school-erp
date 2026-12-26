@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '../components/Button';
+import type { Sent } from '../hooks/useDriverBus';
 import type { DriverChild } from '../lib/bus-trip-api';
 
 const BIG = 'h-auto min-h-14 w-full gap-2 whitespace-normal py-3 text-lg';
@@ -14,7 +15,7 @@ type Props = {
   reached: boolean;
   children: DriverChild[];
   busy: boolean;
-  onSend: (ticked: string[]) => Promise<boolean>;
+  onSend: (ticked: string[]) => Promise<Sent>;
 };
 
 /** F51 — the children at one place. Nothing is sent before the whole list is, so a wrong tap can be taken back. */
@@ -23,11 +24,11 @@ export function DriverChildList({ title, drop, reached, children, busy, onSend }
   const shown = drop ? children.filter((c) => c.state !== 'missed') : children;
   const isDone = (c: DriverChild) => (drop ? c.state === 'off' : c.state === 'on' || c.state === 'off');
   const [ticked, setTicked] = useState(() => shown.filter(isDone).map((c) => c.id));
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<Sent | null>(null);
   const left = shown.filter((c) => !ticked.includes(c.id) && (c.expected || c.state === 'on'));
 
   const change = (ids: string[]) => {
-    setSent(false);
+    setSent(null);
     setTicked(ids);
   };
 
@@ -69,9 +70,9 @@ export function DriverChildList({ title, drop, reached, children, busy, onSend }
       <Button className={BIG} disabled={busy} onClick={() => void send()}>
         {t('driver.list.send')}
       </Button>
-      {sent ? (
-        <p role="status" className="text-success">
-          {t('driver.list.sent')}
+      {sent === 'sent' || sent === 'kept' ? (
+        <p role="status" className={sent === 'sent' ? 'text-success' : 'text-warning'}>
+          {t(`driver.list.${sent}`)}
         </p>
       ) : null}
     </section>

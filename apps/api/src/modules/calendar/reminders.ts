@@ -7,6 +7,7 @@
  * made again, so that something added late is still told; one child hears of each kind once a day.
  */
 import { addDays } from '../../lib/dated-keys';
+import { offersDueOn } from '../bus/bus-store';
 import { documentsDueOn } from '../documents/document-store';
 import { nowIst } from '../fees/fees-store';
 import { bookedOn } from '../meetings/meetings-store';
@@ -15,7 +16,7 @@ import { listAllStudents } from '../roster/roster-store';
 import { listAdminCalendarEvents, occursOn } from './calendar-store';
 import { answersFor, isFor, isAsked } from './event-replies';
 
-export type Reminder = 'event_soon' | 'meeting_soon' | 'answer_soon' | 'document_soon';
+export type Reminder = 'event_soon' | 'meeting_soon' | 'answer_soon' | 'document_soon' | 'bus_offer_soon';
 type Batch = { reminder: Reminder; student_ids: string[] };
 type Day = {
   queue: Batch[];
@@ -62,12 +63,19 @@ async function dueToday(kv: KVNamespace, today: string): Promise<Record<Reminder
   const due: Record<Reminder, Set<string>> = {
     answer_soon: new Set(),
     document_soon: new Set(),
+    bus_offer_soon: new Set(),
     meeting_soon: new Set(),
     event_soon: new Set(),
   };
   const days = await daysToRemindOf(kv, today);
   if (days.length === 0) return due;
-  const [events, booked, missing] = await Promise.all([listAdminCalendarEvents(kv), bookedOn(kv, days), documentsDueOn(kv, days)]);
+  const [events, booked, missing, offers] = await Promise.all([
+    listAdminCalendarEvents(kv),
+    bookedOn(kv, days),
+    documentsDueOn(kv, days),
+    offersDueOn(kv, days),
+  ]);
+  offers.forEach((id) => due.bus_offer_soon.add(id));
   booked.forEach((id) => due.meeting_soon.add(id));
   missing.forEach((id) => due.document_soon.add(id));
 

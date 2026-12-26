@@ -20,10 +20,11 @@ import {
   saveOfficePhone,
 } from './boarding-store';
 import { getRoute, locationBody, type BusRoute } from './bus-store';
+import { createDriverLink, driverAccess, removeDriverLink, type DriverAccess } from './driver-link';
+import { askLeave, cancelLeave, daysBody, fleetAlerts, getFleet, leavesOfRoute } from './fleet-store';
 import {
   adminLiveView,
   boardingOfDay,
-  createDriverLink,
   driverView,
   endTrip,
   lastPosition,
@@ -31,18 +32,17 @@ import {
   officeAlertsView,
   parentLiveView,
   recordPosition,
-  removeDriverLink,
   reportTrip,
-  routeForDriver,
   sendList,
   startTrip,
   type BusTrip,
+  type Tap,
   type TripAlert,
 } from './trip-store';
 
 const FEATURE = 'bus_trip';
 
-type Vars = AuthVars & LogVars & { busRoute: BusRoute };
+type Vars = AuthVars & LogVars & { busRoute: BusRoute; driver: DriverAccess };
 type Ctx = Context<{ Bindings: Env; Variables: Vars }>;
 
 const startBody = z.object({ direction: z.enum(['morning', 'afternoon']) });
@@ -80,6 +80,10 @@ const ERRORS = {
   NO_TRIP: [409, 'NO_TRIP', 'No trip is running'],
   NO_STOPS: [409, 'NO_STOPS', 'This route has no stops'],
   CHILDREN_ON_BUS: [409, 'CHILDREN_ON_BUS', 'Children are still marked as on the bus'],
+  /** F60 — it is another driver's day. */
+  RESTING: [409, 'RESTING', 'Another driver drives today'],
+  BAD_DAYS: [422, 'BAD_DAYS', 'Choose days from today on'],
+  TOO_MANY: [409, 'TOO_MANY', 'Too many requests are waiting'],
   LINK: [401, 'LINK', 'This link does not work any more'],
   VALIDATION: [422, 'VALIDATION_ERROR', 'Invalid request'],
 } as const;
@@ -98,14 +102,60 @@ const read = async <T extends z.ZodTypeAny>(c: Ctx, schema: T): Promise<z.infer<
 // --- Driver: no account, only the route's private link ---
 
 async function driverAuth(c: Ctx, next: Next) {
-  const route = await routeForDriver(c.env.KV, c.req.header('X-Driver-Key'));
-  if (!route) return fail(c, 'driver', 'LINK');
-  c.set('busRoute', route);
+  const driver = await driverAccess(c.env.KV, c.req.header('X-Driver-Key'));
+  if (!driver) return fail(c, 'driver', 'LINK');
+  c.set('driver', driver);
+  c.set('busRoute', driver.route);
   await next();
 }
 
-async function getDriver(c: Ctx) {
-  return c.json(await driverView(c.env.KV, c.get('busRoute')));
+/** F60 — children and trips are only for whoever drives today. */
+async function drivesToday(c: Ctx, next: Next) {
+  if (c.get('driver').access !== 'drive') return fail(c, 'driver', 'RESTING');
+  await next();
+}
+
+/** F60 — for what was tapped without internet and is sent now. */
+const tapHeader = z.object({ seconds_ago: z.coerce.number().min(0).max(12 * 60 * 60), trip: z.string().min(1).max(40) });
+function tapOf(c: Ctx): Tap | null {
+  const parsed = tapHeader.safeParse({ seconds_ago: c.req.header('X-Tapped-Ago'), trip: c.req.header('X-Trip') });
+  return parsed.success ? parsed.data : null;
+}
+
+async function view(c: Ctx) {
+  const { route, access, relief, days } = c.get('driver');
+  const kv = c.env.KV;
+  const [bus, fleet] = await Promise.all([driverView(kv, route), getFleet(kv)]);
+  return {
+    ...bus,
+    ...(access === 'drive' ? {} : { trip: null, sos: null }),
+    access,
+    relief,
+    relief_days: days,
+    // Leave belongs to the route's own driver.
+    leaves: relief ? null : leavesOfRoute(fleet, route.id),
+  };
+}
+
+const getDriver = async (c: Ctx) => c.json(await view(c));
+
+async function postLeave(c: Ctx) {
+  const body = await read(c, daysBody);
+  if (!body || c.get('driver').relief) return fail(c, 'leave', 'VALIDATION');
+  const route = c.get('busRoute');
+  const result = await askLeave(c.env.KV, route.id, body);
+  if (!result.ok) return fail(c, 'leave', result.code === 'TOO_MANY' ? 'TOO_MANY' : 'BAD_DAYS');
+  if (result.value.is_new) {
+    const meta = { route_id: route.id, leave_id: result.value.leave.id };
+    await appendAuditEvent(c.env.KV, { actorUserId: 'driver', action: 'bus.driver_leave_ask', meta });
+  }
+  return c.json(await view(c));
+}
+
+async function deleteLeave(c: Ctx) {
+  if (c.get('driver').relief) return fail(c, 'leave', 'NOT_FOUND');
+  const result = await cancelLeave(c.env.KV, c.get('busRoute').id, c.req.param('leaveId') ?? '');
+  return result.ok ? c.json(await view(c)) : fail(c, 'leave', 'NOT_FOUND');
 }
 
 async function answer(
@@ -117,7 +167,7 @@ async function answer(
   const route = c.get('busRoute');
   logFeatureSuccess(c, FEATURE, action, { route_id: route.id });
   await afterResponse(c, notifyTrip(c.env, result.alerts));
-  return c.json(await driverView(c.env.KV, route));
+  return c.json(await view(c));
 }
 
 async function postStart(c: Ctx) {
@@ -135,24 +185,24 @@ async function postPosition(c: Ctx) {
 async function postReached(c: Ctx) {
   const body = await read(c, reachedBody);
   if (!body) return fail(c, 'reached', 'VALIDATION');
-  return answer(c, 'reached', await markReached(c.env.KV, c.get('busRoute').id, body.stop_id));
+  return answer(c, 'reached', await markReached(c.env.KV, c.get('busRoute').id, body.stop_id, tapOf(c)));
 }
 
 async function postReport(c: Ctx) {
   const body = await read(c, reportBody);
   if (!body) return fail(c, 'report', 'VALIDATION');
-  return answer(c, 'report', await reportTrip(c.env.KV, c.get('busRoute').id, body));
+  return answer(c, 'report', await reportTrip(c.env.KV, c.get('busRoute').id, body, tapOf(c)));
 }
 
 async function postEnd(c: Ctx) {
   const body = await read(c, endBody);
-  return answer(c, 'end', await endTrip(c.env.KV, c.get('busRoute').id, body?.all_off ? 'all_off' : null));
+  return answer(c, 'end', await endTrip(c.env.KV, c.get('busRoute').id, body?.all_off ? 'all_off' : null, tapOf(c)));
 }
 
 async function postList(c: Ctx) {
   const body = await read(c, listBody);
   if (!body) return fail(c, 'list', 'VALIDATION');
-  return answer(c, 'list', await sendList(c.env.KV, c.get('busRoute').id, body.place, body.ticked));
+  return answer(c, 'list', await sendList(c.env.KV, c.get('busRoute').id, body.place, body.ticked, tapOf(c)));
 }
 
 /** Also without a trip: help may be needed before the start or after the end. */
@@ -164,7 +214,7 @@ async function postSos(c: Ctx) {
   const { isNew } = await raiseSos(kv, route.id, position ?? (await lastPosition(kv, route.id)));
   logFeatureSuccess(c, FEATURE, 'sos', { route_id: route.id });
   if (isNew) await appendAuditEvent(kv, { actorUserId: 'driver', action: 'bus.sos', meta: { route_id: route.id } });
-  return c.json(await driverView(kv, route));
+  return c.json(await view(c));
 }
 
 async function postSosCancel(c: Ctx) {
@@ -173,7 +223,7 @@ async function postSosCancel(c: Ctx) {
   if (await cancelSos(kv, route.id)) {
     await appendAuditEvent(kv, { actorUserId: 'driver', action: 'bus.sos_cancel', meta: { route_id: route.id } });
   }
-  return c.json(await driverView(kv, route));
+  return c.json(await view(c));
 }
 
 // --- Office ---
@@ -210,7 +260,8 @@ async function postAdminEnd(c: Ctx) {
 }
 
 async function getOfficeAlerts(c: Ctx) {
-  return c.json(await officeAlertsView(c.env.KV));
+  const [bus, fleet] = await Promise.all([officeAlertsView(c.env.KV), fleetAlerts(c.env.KV)]);
+  return c.json({ ...bus, fleet });
 }
 
 async function postHandled(c: Ctx) {
@@ -262,14 +313,16 @@ export function registerBusTripRoutes(base: Hono<{ Bindings: Env; Variables: Aut
   const parent = [sessionAuth, requireCapability('LinkedContact'), requireMode('LinkedContact')] as const;
 
   app.get('/v1/driver/bus', driverAuth, getDriver);
-  app.post('/v1/driver/bus/start', driverAuth, postStart);
-  app.post('/v1/driver/bus/position', driverAuth, postPosition);
-  app.post('/v1/driver/bus/reached', driverAuth, postReached);
-  app.post('/v1/driver/bus/report', driverAuth, postReport);
-  app.post('/v1/driver/bus/end', driverAuth, postEnd);
-  app.post('/v1/driver/bus/list', driverAuth, postList);
-  app.post('/v1/driver/bus/sos', driverAuth, postSos);
-  app.post('/v1/driver/bus/sos/cancel', driverAuth, postSosCancel);
+  app.post('/v1/driver/bus/leave', driverAuth, postLeave);
+  app.delete('/v1/driver/bus/leave/:leaveId', driverAuth, deleteLeave);
+  app.post('/v1/driver/bus/start', driverAuth, drivesToday, postStart);
+  app.post('/v1/driver/bus/position', driverAuth, drivesToday, postPosition);
+  app.post('/v1/driver/bus/reached', driverAuth, drivesToday, postReached);
+  app.post('/v1/driver/bus/report', driverAuth, drivesToday, postReport);
+  app.post('/v1/driver/bus/end', driverAuth, drivesToday, postEnd);
+  app.post('/v1/driver/bus/list', driverAuth, drivesToday, postList);
+  app.post('/v1/driver/bus/sos', driverAuth, drivesToday, postSos);
+  app.post('/v1/driver/bus/sos/cancel', driverAuth, drivesToday, postSosCancel);
 
   app.get('/v1/admin/bus/live', ...admin, getLive);
   app.get('/v1/admin/bus/alerts', ...admin, getOfficeAlerts);

@@ -101,6 +101,25 @@ const TEXTS = {
     en: ['School bus', "Your child's bus stop, or its time or place, has changed. Open the app for details."],
     ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിയുടെ ബസ് സ്റ്റോപ്പിലോ അതിന്റെ സമയത്തിലോ സ്ഥലത്തിലോ മാറ്റമുണ്ട്. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
   },
+  /** F60 */
+  bus_offer: {
+    kind: 'bus',
+    waits: true,
+    en: ['School bus', 'The school offers a bus stop for your child. Open the app to see it and answer.'],
+    ml: ['സ്കൂൾ ബസ്', 'നിങ്ങളുടെ കുട്ടിക്ക് സ്കൂൾ ഒരു ബസ് സ്റ്റോപ്പ് നിർദ്ദേശിക്കുന്നു. കാണാനും മറുപടി നൽകാനും ആപ്പ് തുറക്കുക.'],
+  },
+  bus_offer_soon: {
+    kind: 'bus',
+    waits: true,
+    en: ['School bus', 'The last day to answer the offer of a bus stop is near. Open the app to answer.'],
+    ml: ['സ്കൂൾ ബസ്', 'നിർദ്ദേശിച്ച ബസ് സ്റ്റോപ്പിന് മറുപടി നൽകാനുള്ള അവസാന ദിവസം അടുത്തു. മറുപടി നൽകാൻ ആപ്പ് തുറക്കുക.'],
+  },
+  bus_relief: {
+    kind: 'bus',
+    waits: true,
+    en: ['School bus', "Another driver will drive your child's bus for a short time. Open the app to see the days."],
+    ml: ['സ്കൂൾ ബസ്', 'കുറച്ചു ദിവസത്തേക്ക് നിങ്ങളുടെ കുട്ടിയുടെ ബസ് മറ്റൊരു ഡ്രൈവർ ഓടിക്കും. ദിവസങ്ങൾ അറിയാൻ ആപ്പ് തുറക്കുക.'],
+  },
   bus_near_3: {
     kind: 'bus',
     en: ['School bus', "The bus is 3 stops before your child's stop."],
@@ -454,6 +473,13 @@ export async function notifyTrip(env: Env, alerts: TripAlert[]): Promise<void> {
 /** F44 — the office moved a child to another stop, or a stop to another time or place. */
 export const notifyBusPlace = (env: Env, studentIds: string[]) =>
   sendAlert(env, 'bus_place_changed', studentIds, { oncePerUser: true });
+
+/** F60 — a stop, its times and fee wait for the family's answer. */
+export const notifyBusOffer = (env: Env, studentId: string) => sendAlert(env, 'bus_offer', [studentId]);
+
+/** F60 — a relief driver; who and when is in the app. */
+export const notifyBusRelief = (env: Env, studentIds: string[]) =>
+  sendAlert(env, 'bus_relief', studentIds, { oncePerUser: true });
 
 /** F52 — once for each homework; taking the mark back is only shown in the app. */
 export const notifyHomeworkMissed = (env: Env, studentIds: string[]) =>

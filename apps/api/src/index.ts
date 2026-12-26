@@ -116,6 +116,8 @@ import { registerLeaveRoutes } from './modules/leave/routes';
 import { registerCalendarRoutes } from './modules/calendar/routes';
 import { registerServicesRoutes } from './modules/services/routes';
 import { registerFeesRoutes } from './modules/fees/routes';
+import { registerBusFleetRoutes } from './modules/bus/fleet-routes';
+import { tidyFleet } from './modules/bus/fleet-store';
 import { registerBusRoutes } from './modules/bus/routes';
 import { registerBusTripRoutes } from './modules/bus/trip-routes';
 import { registerAiRoutes } from './modules/ai/routes';
@@ -454,6 +456,7 @@ registerServicesRoutes(app);
 registerFeesRoutes(app);
 registerBusRoutes(app);
 registerBusTripRoutes(app);
+registerBusFleetRoutes(app);
 registerAiRoutes(app);
 registerConsentRoutes(app);
 registerRetentionRoutes(app);
@@ -496,6 +499,7 @@ async function scheduled(event: ScheduledController, env: Env): Promise<void> {
     return;
   }
   const now = new Date();
+  await tidyFleet(env.KV);
   const left = await runDueErasures(env, now);
   await runRetentionCleanup(env, now, left);
   // Last, with operations of its own: files of what was deleted just now go in the same run.

@@ -31,11 +31,12 @@ describe('F15 — Parent bus (mobile)', () => {
     }
   });
 
-  it('[AC 4] requests never carry a location: places are typed text', () => {
+  it('[AC 4, F60] the phone is never asked where it is: a place is typed, and shown on a map only by choice', () => {
     for (const source of [screen, sheet]) {
       expect(source).not.toMatch(/latitude|longitude|expo-location|MapView/);
     }
     expect(sheet).toContain('place_text');
+    expect(sheet).toContain('mapOpen && spot ? { place: spot }');
   });
 
   it('[AC 6] frozen access shows a notice', () => {

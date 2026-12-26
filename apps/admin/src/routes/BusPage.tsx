@@ -1,6 +1,7 @@
 import { FormEvent, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Ban, Check, Link as LinkIcon, MapPin, Pencil, Plus, Power, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -27,6 +28,7 @@ import { useValidatedForm } from '../hooks/useValidatedForm';
 import type { MeUser } from '../lib/auth-api';
 import {
   busApi,
+  FEE_PERIODS,
   SERVICE_STATUSES,
   classLabel,
   requestStatusTone,
@@ -41,31 +43,38 @@ import {
   type StopLocation,
 } from '../lib/bus-api';
 import type { MapConfig } from '../lib/bus-trip-api';
+import { showDate } from '../lib/bus-fleet-api';
+import { toLocalIsoDate } from '../lib/utils';
 import { apiErrorMessage, rosterApi, type ClassWithDivisions, type StudentAdmin } from '../lib/roster-api';
 import { matchesTableSearch } from '../lib/table-search';
 import { BusBoardingTab } from './BusBoardingTab';
 import { BusDriverLinkPanel } from './BusDriverLinkPanel';
+import { BusFleetTab } from './BusFleetTab';
 
 // The map library is only loaded where a map is shown.
 const BusLiveTab = lazy(() => import('./BusLiveTab').then((m) => ({ default: m.BusLiveTab })));
+const BusRequestMap = lazy(() => import('./BusRequestMap').then((m) => ({ default: m.BusRequestMap })));
 const BusMap = lazy(() => import('../components/BusMap').then((m) => ({ default: m.BusMap })));
 
 type BusPageProps = { user: MeUser; onLogout: () => void };
-type Tab = 'live' | 'boarding' | 'requests' | 'roster' | 'routes';
+const TABS = ['live', 'boarding', 'requests', 'roster', 'routes', 'fleet'] as const;
+type Tab = (typeof TABS)[number];
 type Panel =
   | { kind: 'decide'; request: AdminBusRequest; decision: 'approve' | 'reject' }
   | { kind: 'assign'; student: BusStudent | null; routeId?: string; stopId?: string }
   | { kind: 'end'; row: BusRosterRow }
   | { kind: 'route'; route: BusRoute | null }
   | { kind: 'status'; route: BusRoute }
-  | { kind: 'stop'; route: BusRoute; stop: BusStop | null }
+  | { kind: 'stop'; route: BusRoute; stop: BusStop | null; place?: StopLocation }
   | { kind: 'driver'; route: BusRoute }
   | null;
 
 /** F15 — bus routes, stops, who rides where, family requests, and (F44) the buses on the road. */
 export function BusPage({ user, onLogout }: BusPageProps) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('live');
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((name) => name === params.get('tab')) ?? 'live';
+  const setTab = (name: Tab) => setParams({ tab: name }, { replace: true });
   const [routes, setRoutes] = useState<BusRoute[]>([]);
   const [map, setMap] = useState<MapConfig | null>(null);
   const [roster, setRoster] = useState<BusRosterRow[]>([]);
@@ -128,7 +137,7 @@ export function BusPage({ user, onLogout }: BusPageProps) {
 
         <PageSurface className="p-1">
           <div role="tablist" aria-label={t('admin.bus.tab.label')} className="flex flex-wrap gap-1">
-            {(['live', 'boarding', 'requests', 'roster', 'routes'] as const).map((value) => {
+            {TABS.map((value) => {
               const selected = tab === value;
               return (
                 <button
@@ -168,6 +177,9 @@ export function BusPage({ user, onLogout }: BusPageProps) {
               showDecided={showDecided}
               onShowDecided={setShowDecided}
               onDecide={(request, decision) => setPanel({ kind: 'decide', request, decision })}
+              map={map}
+              routes={routes}
+              onAddStop={(route, place) => setPanel({ kind: 'stop', route, stop: null, place })}
             />
           ) : tab === 'roster' ? (
             <RosterTab
@@ -179,6 +191,8 @@ export function BusPage({ user, onLogout }: BusPageProps) {
               }
               onEnd={(row) => setPanel({ kind: 'end', row })}
             />
+          ) : tab === 'fleet' ? (
+            <BusFleetTab routes={routes} />
           ) : (
             <RoutesTab
               loading={loading}
@@ -221,6 +235,7 @@ export function BusPage({ user, onLogout }: BusPageProps) {
         <StopPanel
           route={panel.route}
           stop={panel.stop}
+          startPlace={panel.place}
           map={map}
           onClose={() => setPanel(null)}
           onSaved={closeAndReload}
@@ -246,27 +261,45 @@ function RequestsTab({
   showDecided,
   onShowDecided,
   onDecide,
+  map,
+  routes,
+  onAddStop,
 }: {
+  map: MapConfig | null;
+  routes: BusRoute[];
+  onAddStop: (route: BusRoute, place: StopLocation) => void;
   loading: boolean;
   requests: AdminBusRequest[];
   showDecided: boolean;
   onShowDecided: (value: boolean) => void;
   onDecide: (request: AdminBusRequest, decision: 'approve' | 'reject') => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const summary = useRequestSummary();
+  const [onMap, setOnMap] = useState(false);
   return (
     <>
-      <FieldSelect
-        label={t('admin.bus.request.filter')}
-        value={showDecided ? 'all' : 'open'}
-        onChange={(value) => onShowDecided(value === 'all')}
-        required={false}
-        className="sm:w-52"
-      >
-        <FieldSelectItem value="open">{t('admin.bus.request.filterOpen')}</FieldSelectItem>
-        <FieldSelectItem value="all">{t('admin.bus.request.filterAll')}</FieldSelectItem>
-      </FieldSelect>
+      <div className="flex flex-wrap items-end gap-4">
+        <FieldSelect
+          label={t('admin.bus.request.filter')}
+          value={showDecided ? 'all' : 'open'}
+          onChange={(value) => onShowDecided(value === 'all')}
+          required={false}
+          className="sm:w-52"
+        >
+          <FieldSelectItem value="open">{t('admin.bus.request.filterOpen')}</FieldSelectItem>
+          <FieldSelectItem value="all">{t('admin.bus.request.filterAll')}</FieldSelectItem>
+        </FieldSelect>
+        <Button variant="ghost" aria-pressed={onMap} disabled={!map} onClick={() => setOnMap(!onMap)}>
+          <MapPin className="size-4" aria-hidden />
+          {t(onMap ? 'admin.bus.map.hide' : 'admin.bus.map.open')}
+        </Button>
+      </div>
+      {onMap && map ? (
+        <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
+          <BusRequestMap config={map} requests={requests} routes={routes} onAddStop={onAddStop} />
+        </Suspense>
+      ) : null}
       <DataTable>
         <TableHead>
           <tr>
@@ -309,6 +342,12 @@ function RequestsTab({
                 <td className="px-4 py-3 text-text-muted">{r.created_at.slice(0, 10)}</td>
                 <td className="px-4 py-3">
                   <Badge tone={requestStatusTone(r.status)}>{t(`admin.bus.request.status.${r.status}`)}</Badge>
+                  {r.offer && r.status === 'offered' ? (
+                    <div className="mt-1 text-sm text-text-muted">
+                      {t('admin.bus.offer.until', { date: showDate(r.offer.answer_by, i18n.language) })}
+                    </div>
+                  ) : null}
+                  {r.offer?.fee ? <div className="mt-1 text-sm text-text-muted">{feeText(r.offer.fee, t)}</div> : null}
                   {r.decision_note ? <div className="mt-1 text-sm text-text-muted">{r.decision_note}</div> : null}
                 </td>
                 <td className="px-4 py-3 text-center">
@@ -323,6 +362,10 @@ function RequestsTab({
                         {t('admin.bus.request.reject')}
                       </Button>
                     </div>
+                  ) : r.status === 'offered' ? (
+                    <Button size="sm" variant="ghost" onClick={() => onDecide(r, 'reject')}>
+                      {t('admin.bus.offer.takeBack')}
+                    </Button>
                   ) : (
                     <span className="text-sm text-text-muted">—</span>
                   )}
@@ -436,6 +479,9 @@ function RosterTab({
     </>
   );
 }
+
+const feeText = (fee: { amount: number; per: string }, t: (key: string, opts?: Record<string, string>) => string) =>
+  t(`admin.bus.offer.per.${fee.per}`, { amount: `₹${fee.amount.toLocaleString('en-IN')}` });
 
 function stopTimes(stop: BusStop | null, t: (key: string, opts?: Record<string, string>) => string): string {
   if (!stop || (!stop.pickup_time && !stop.drop_time)) return '—';
@@ -721,11 +767,21 @@ function DecidePanel({
   const [routeId, setRouteId] = useState(request.route?.id ?? '');
   const [stopId, setStopId] = useState(request.stop?.id ?? '');
   const [note, setNote] = useState('');
+  // The office chose the stop, so the family should see it before anything changes.
+  const [askFirst, setAskFirst] = useState(needsStop && (request.type === 'join' || request.type === 'new_stop'));
+  const [amount, setAmount] = useState('');
+  const [per, setPer] = useState<(typeof FEE_PERIODS)[number]>('month');
+  const inDays = (days: number) => toLocalIsoDate(new Date(Date.now() + days * 86_400_000));
+  const [answerBy, setAnswerBy] = useState(() => inDays(7));
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     validation.clear();
+    if (askFirst && (!answerBy || (amount && !/^\d{1,6}$/.test(amount)))) {
+      validation.setFormError(t('admin.bus.offer.invalid'));
+      return;
+    }
     if (needsStop && (!routeId || !stopId)) {
       validation.applyFieldErrors({
         ...(routeId ? {} : { route: t('form.validation.required') }),
@@ -735,8 +791,9 @@ function DecidePanel({
     }
     setSaving(true);
     const res = await busApi.decide(request.id, {
-      decision,
+      decision: askFirst ? 'offer' : decision,
       ...(needsStop ? { route_id: routeId, stop_id: stopId } : {}),
+      ...(askFirst ? { offer: { fee: amount ? { amount: Number(amount), per } : null, answer_by: answerBy } } : {}),
       note: note.trim() || null,
     });
     setSaving(false);
@@ -756,7 +813,15 @@ function DecidePanel({
           onClose={onClose}
           formId="bus-decide-form"
           saving={saving}
-          label={t(decision === 'approve' ? 'admin.bus.request.approve' : 'admin.bus.request.reject')}
+          label={t(
+            askFirst
+              ? 'admin.bus.offer.send'
+              : request.status === 'offered'
+                ? 'admin.bus.offer.takeBack'
+                : decision === 'approve'
+                  ? 'admin.bus.request.approve'
+                  : 'admin.bus.request.reject',
+          )}
         />
       }
     >
@@ -783,6 +848,48 @@ function DecidePanel({
               routeError={validation.fieldError('route')}
               stopError={validation.fieldError('stop')}
             />
+            <label className="flex min-h-9 items-start gap-3 text-sm text-text">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0"
+                checked={askFirst}
+                onChange={(e) => setAskFirst(e.target.checked)}
+              />
+              <span>
+                {t('admin.bus.offer.ask')}
+                <span className="block text-text-muted">{t('admin.bus.offer.askHint')}</span>
+              </span>
+            </label>
+            {askFirst ? (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input
+                    label={t('admin.bus.offer.fee')}
+                    inputMode="numeric"
+                    value={amount}
+                    maxLength={6}
+                    onChange={(e) => setAmount(e.target.value.trim())}
+                  />
+                  <FieldSelect label={t('admin.bus.offer.period')} value={per} onChange={(v) => setPer(v as typeof per)}>
+                    {FEE_PERIODS.map((p) => (
+                      <FieldSelectItem key={p} value={p}>
+                        {t(`admin.bus.offer.period.${p}`)}
+                      </FieldSelectItem>
+                    ))}
+                  </FieldSelect>
+                </div>
+                <p className="text-sm text-text-muted">{t('admin.bus.offer.feeHint')}</p>
+                <Input
+                  label={t('admin.bus.offer.answerBy')}
+                  type="date"
+                  min={inDays(0)}
+                  max={inDays(30)}
+                  value={answerBy}
+                  onChange={(e) => setAnswerBy(e.target.value)}
+                  required
+                />
+              </>
+            ) : null}
           </>
         ) : null}
         {decision === 'approve' && request.type === 'leave' ? (
@@ -1045,12 +1152,14 @@ function StatusPanel({ route, onClose, onSaved }: { route: BusRoute; onClose: ()
 function StopPanel({
   route,
   stop,
+  startPlace,
   map,
   onClose,
   onSaved,
 }: {
   route: BusRoute;
   stop: BusStop | null;
+  startPlace?: StopLocation;
   map: MapConfig | null;
   onClose: () => void;
   onSaved: () => Promise<void>;
@@ -1060,7 +1169,7 @@ function StopPanel({
   const [name, setName] = useState(stop?.name ?? '');
   const [pickup, setPickup] = useState(stop?.pickup_time ?? '');
   const [drop, setDrop] = useState(stop?.drop_time ?? '');
-  const [place, setPlace] = useState<StopLocation | null>(stop?.location ?? null);
+  const [place, setPlace] = useState<StopLocation | null>(stop?.location ?? startPlace ?? null);
   // The other stops help to find the way on the map.
   const markers = useMemo(
     () => [

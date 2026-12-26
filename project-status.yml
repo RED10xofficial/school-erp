@@ -640,6 +640,28 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F60
+    name: Buses, drivers and offers of a bus stop
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: true
+    notes:
+      - "2026-12-26: built on the branch f60-bus, because another session was changing the main folder at the same time. It still has to be merged into dev."
+      - "Papers: the office writes the last day of a bus's fitness certificate, insurance, permit, pollution certificate and tax, and of each driver's licence. From 30 days before, a reminder stands on every office page; it can be hidden until the next day."
+      - "Drivers ask for days off on their own page, without a reason. The office answers and can choose a relief driver, who gets a link that works only on those days. On those days the usual driver's link shows no children. Families are told, and see the days and the first name."
+      - "Driver without internet: the page opens again from the phone, and stops reached, lists of children, reports and the end of a trip are kept and sent later with the right time. Starting a trip, SOS and the position need internet."
+      - "Bus requests: a family may add a rough place on a map by hand. The office sees how many families are near each other, and names only after a click. The office can offer a stop with times, fee and a last day; the child's place changes only when a guardian accepts."
+      - "Vidya Vahan: a list of four steps for each bus and the phone numbers to enter. There is no connection to the department, and the exact steps are not confirmed: the page sends the office to the RTO."
+      - "DPDP: no reason for a driver's leave, no Aadhaar, licence copy or address of drivers; what is kept about the driver is written on the driver's page. The place is rounded to about 100 metres and deleted at the answer or after 90 days; a family can take it back. Leave and relief days are deleted after 90 days. Opening the phone numbers is recorded. Names on the driver's phone are deleted when the trip has ended and all is sent. Privacy notice version 18, so guardians are asked to agree again."
+      - "API tests (12), admin tests (8) and a mobile test. Tried live: office pages (English), driver page with the site switched off, parent app in the iOS simulator (Malayalam). The trial showed that the map scrolled the page instead of moving, and that a second driver link wiped what the first had kept; both corrected. Not tried: office and driver pages in Malayalam, a real phone, Android, Cloudflare. No spec file."
+      - "Limits: the fee in an offer is only shown; the office enters the amount under Fees itself. Drivers get no phone alert about their leave; they see the answer on their page."
+
   - id: F59
     name: Hand in homework and study material
     type: product

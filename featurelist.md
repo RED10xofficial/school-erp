@@ -47,6 +47,8 @@ Office staff work mainly on the **website**.
 - **Share the school handbook** and other papers with every family
 - **Manage buses** — routes and stops, and approve family requests to join or change a bus ; see the buses on a live map and give each driver a private link
 - **See who is on each bus** — who got on, got off or did not get on; a driver’s SOS shows on every page
+- **Look after buses and drivers** — a reminder before bus papers or a licence run out, drivers ask for days off, a relief driver gets a link for those days only
+- **See where families want a stop** on a map, and offer a stop with its times and fee
 - **Hand a child over safely** — see the photos of the people the family has approved, record who collected the child, and note anyone who must not
 - **Name the year’s exams** so teachers publish marks against a shared list
 - **Choose what is graded beyond exams** — art, sports, work habits, behaviour and so on, with A to E or A to C, for the report card
@@ -115,6 +117,7 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **Send documents the school asks for** as a photo or PDF, and open them again later; read the **school handbook** in the same place
 - **If your child uses the bus** — see route, stop, and status, and request a bus or stop change for the office to approve ; see the bus on a live map during the trip and get an alert 3 or 2 stops before yours
 - **Know that your child is on the bus** — an alert when your child gets on, gets off or reaches school, and always when your child did not get on
+- **Accept or refuse the bus stop** the school offers, after seeing its times and fee; know when another driver drives the bus
 - **List who may collect your child** — with a photo and phone number, removable at any time; you are told when your child is collected and by whom
 - **Ask the AI helper for progress thoughts** when you choose to — only if the primary guardian has agreed; the child’s name is not sent to the AI provider
 

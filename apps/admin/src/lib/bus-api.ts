@@ -31,7 +31,9 @@ export const SERVICE_STATUSES = ['normal', 'delayed', 'breakdown', 'route_change
 export type BusServiceStatus = (typeof SERVICE_STATUSES)[number];
 export type StopLocation = { lat: number; lng: number };
 export type BusRequestType = 'join' | 'change_stop' | 'change_route' | 'new_stop' | 'leave';
-export type BusRequestStatus = 'open' | 'approved' | 'rejected' | 'superseded';
+export type BusRequestStatus = 'open' | 'offered' | 'approved' | 'rejected' | 'declined' | 'expired' | 'superseded';
+export const FEE_PERIODS = ['month', 'term', 'year'] as const;
+export type BusOffer = { fee: { amount: number; per: (typeof FEE_PERIODS)[number] } | null; answer_by: string };
 
 export type BusStop = {
   id: string;
@@ -85,6 +87,7 @@ export type BusRequest = {
   status: BusRequestStatus;
   route: { id: string; name: string } | null;
   stop: BusStop | null;
+  offer: BusOffer | null;
   place_text: string | null;
   note: string | null;
   requested_by_count: number;
@@ -93,7 +96,8 @@ export type BusRequest = {
   decision_note: string | null;
 };
 
-export type AdminBusRequest = BusRequest & { student: BusStudent; current: BusEnrolment | null };
+/** `place` is rough, and only there while the request waits for the office (F60). */
+export type AdminBusRequest = BusRequest & { student: BusStudent; current: BusEnrolment | null; place?: StopLocation };
 
 export type StudentBus = { enrolment: BusEnrolment | null; requests: BusRequest[] };
 
@@ -137,7 +141,13 @@ export const busApi = {
   requests: (status: 'open' | 'all') => request<{ data: AdminBusRequest[] }>(`/v1/admin/bus/requests?status=${status}`),
   decide: (
     requestId: string,
-    body: { decision: 'approve' | 'reject'; route_id?: string; stop_id?: string; note?: string | null },
+    body: {
+      decision: 'approve' | 'offer' | 'reject';
+      route_id?: string;
+      stop_id?: string;
+      note?: string | null;
+      offer?: BusOffer;
+    },
   ) =>
     send<{ id: string; status: BusRequestStatus; superseded: string[] }>(
       'POST',
@@ -151,9 +161,10 @@ export function serviceStatusTone(status: BusServiceStatus): 'success' | 'warnin
   return status === 'delayed' || status === 'route_changed' ? 'warning' : 'error';
 }
 
-export function requestStatusTone(status: BusRequestStatus): 'default' | 'success' | 'error' | 'muted' {
+export function requestStatusTone(status: BusRequestStatus): 'default' | 'success' | 'warning' | 'error' | 'muted' {
   if (status === 'approved') return 'success';
-  if (status === 'rejected') return 'error';
+  if (status === 'offered') return 'warning';
+  if (status === 'rejected' || status === 'declined') return 'error';
   return status === 'open' ? 'default' : 'muted';
 }
 

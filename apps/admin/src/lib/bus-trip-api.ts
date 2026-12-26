@@ -1,5 +1,7 @@
 import type { ApiError } from './auth-api';
 import type { BusServiceStatus, StopLocation } from './bus-api';
+import type { DriverLeaveStatus } from './bus-fleet-api';
+import type { Tap } from './driver-queue';
 import { request, type ApiResult } from './request';
 
 export type MapConfig = { tiles: string; credit: string };
@@ -52,6 +54,8 @@ type MissedRef = { route_id: string; date: string; direction: TripDirection; stu
 export type OfficeAlerts = {
   sos: { route_id: string; route_name: string; at: string; cancelled_at: string | null; position: StopLocation | null }[];
   missed: (MissedRef & { stop_name: string; at: string; route_name: string; student: BusStudentLabel })[];
+  /** F60 */
+  fleet: { papers: number; papers_expired: number; leaves: number };
 };
 export type HandledAlert = { kind: 'sos'; route_id: string; at: string } | ({ kind: 'missed' } & MissedRef);
 
@@ -69,6 +73,12 @@ export type DriverBus = {
   office_phone: string | null;
   sos: { at: string; cancelled_at: string | null; handled_at: string | null } | null;
   trip: (BusTrip<DriverStop> & { on_bus: number; school_listed: boolean }) | null;
+  /** F60 — whether this driver drives today. */
+  access: 'drive' | 'relief_drives' | 'not_yet';
+  relief: boolean;
+  relief_days: { from: string; to: string } | null;
+  /** Null for a relief driver. */
+  leaves: { id: string; from: string; to: string; status: DriverLeaveStatus; note: string | null }[] | null;
 };
 
 /** In place of a stop: the children get on at school in the afternoon. */
@@ -98,13 +108,17 @@ export const busLiveApi = {
 
 /** F44 — the driver has no account: the key from the private link opens one route. Never throws. */
 export function driverApi(key: string) {
-  const call = async (path: string, body?: unknown): Promise<ApiResult<DriverBus>> => {
+  const call = async (
+    path: string,
+    body?: unknown,
+    { method = body === undefined ? 'GET' : 'POST', headers = {} }: { method?: string; headers?: Record<string, string> } = {},
+  ): Promise<ApiResult<DriverBus>> => {
     try {
       const res = await fetch(`/v1/driver/bus${path}`, {
-        method: body === undefined ? 'GET' : 'POST',
+        method,
         // Not the office's login, even in a browser that has one.
         credentials: 'omit',
-        headers: { 'X-Driver-Key': key, 'Content-Type': 'application/json' },
+        headers: { 'X-Driver-Key': key, 'Content-Type': 'application/json', ...headers },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         signal: AbortSignal.timeout(20_000),
       });
@@ -118,10 +132,13 @@ export function driverApi(key: string) {
     get: () => call(''),
     start: (direction: TripDirection) => call('/start', { direction }),
     position: (p: StopLocation & { accuracy: number }) => call('/position', p),
-    reached: (stopId: string) => call('/reached', { stop_id: stopId }),
-    report: (report: DriverReport) => call('/report', report),
-    end: (allOff: boolean) => call('/end', { all_off: allOff }),
-    list: (place: string, ticked: string[]) => call('/list', { place, ticked }),
+    /** F60 — with how long ago it was, so that a wrong clock on the phone does no harm. */
+    tap: ({ path, body, at, trip }: Tap) =>
+      call(`/${path}`, body, {
+        headers: { 'X-Tapped-Ago': String(Math.max(0, Math.round((Date.now() - at) / 1000))), 'X-Trip': trip },
+      }),
+    askLeave: (from: string, to: string) => call('/leave', { from, to }),
+    cancelLeave: (id: string) => call(`/leave/${encodeURIComponent(id)}`, undefined, { method: 'DELETE' }),
     sos: (position: StopLocation | null) => call('/sos', { position }),
     cancelSos: () => call('/sos/cancel', {}),
   };

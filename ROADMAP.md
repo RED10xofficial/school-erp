@@ -72,6 +72,7 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 ## Awaiting demo approval
 
 - [ ] **F59** Hand in homework and study material (catalogue 11.4, 11.5, 11.8) — built and committed 2026-12-26; waiting for demo approval.
+- [ ] **F60** Buses, drivers and offers of a bus stop (catalogue 10.10, 14.12, 14.13, 15.1, 15.3, 15.5, 27.6, 27.8) — built and committed 2026-12-26 on the branch `f60-bus`; waiting for demo approval.
 
 ## On hold
 

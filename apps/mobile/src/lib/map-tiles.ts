@@ -13,6 +13,12 @@ export function toWorld({ lat, lng }: LatLng): WorldPoint {
   return { x: lng / 360 + 0.5, y: 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI) };
 }
 
+/** The other way round: which place lies at a point of the world map. */
+export function toPlace({ x, y }: WorldPoint): LatLng {
+  const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+  return { lat, lng: (x - 0.5) * 360 };
+}
+
 const worldSize = (zoom: number) => TILE * 2 ** zoom;
 
 /** Where a place is on the screen, with `center` in the middle. */

@@ -105,7 +105,6 @@ const LATE_MIN = 10;
 const MAX_DELAY_MIN = 180;
 
 const tripKey = (routeId: string) => `bus:trip:${routeId}`;
-const driverKey = (hash: string) => `bus:driver-link:${hash}`;
 
 const EMPTY_LISTS: Pick<BusTrip, 'children' | 'rides' | 'listed'> = { children: {}, rides: {}, listed: [] };
 
@@ -123,41 +122,15 @@ const isRunning = (trip: BusTrip | null, now = Date.now()): trip is BusTrip =>
 
 const lockTrip = <T>(routeId: string, fn: () => Promise<T>) => withStudentLock(`trip:${routeId}`, fn);
 
-// --- The driver's link ---
+/** F60 — something the driver tapped without internet: how long ago, and on which trip. */
+export type Tap = { seconds_ago: number; trip: string };
 
-async function sha256(text: string): Promise<string> {
-  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
-  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+/** An older tap says nothing about how near the bus is now; the next one will. */
+const FRESH_TAP_MS = 2 * 60_000;
 
-/** A new link for a route. The old one stops working; the key itself is not kept. */
-export async function createDriverLink(kv: KVNamespace, routeId: string): Promise<string | null> {
-  const route = await getRoute(kv, routeId);
-  if (!route) return null;
-  const key = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const hash = await sha256(key);
-  await kv.put(driverKey(hash), routeId);
-  if (route.driver_link) await kv.delete(driverKey(route.driver_link.hash));
-  await saveRoute(kv, { ...route, driver_link: { hash, created_at: new Date().toISOString() } });
-  return key;
-}
-
-export async function removeDriverLink(kv: KVNamespace, routeId: string): Promise<boolean> {
-  const route = await getRoute(kv, routeId);
-  if (!route) return false;
-  if (route.driver_link) await kv.delete(driverKey(route.driver_link.hash));
-  await saveRoute(kv, { ...route, driver_link: null });
-  return true;
-}
-
-/** The route a driver's key opens. The route has the last word, so a replaced link is dead at once. */
-export async function routeForDriver(kv: KVNamespace, key: string | undefined): Promise<BusRoute | null> {
-  if (!key || !/^[0-9a-f]{48}$/.test(key)) return null;
-  const hash = await sha256(key);
-  const routeId = await kv.get(driverKey(hash));
-  const route = routeId ? await getRoute(kv, routeId) : null;
-  return route?.active && route.driver_link?.hash === hash ? route : null;
-}
+/** The time of the tap, never before the trip or in the future. The phone's own clock is not used. */
+const tapTime = (trip: BusTrip, tap: Tap | null, now = Date.now()) =>
+  tap ? Math.max(Date.parse(trip.started_at), now - tap.seconds_ago * 1000) : now;
 
 // --- What follows from the position ---
 
@@ -364,13 +337,14 @@ export function startTrip(kv: KVNamespace, routeId: string, direction: TripDirec
 function changeTrip(
   kv: KVNamespace,
   routeId: string,
-  change: (trip: BusTrip, route: BusRoute) => Promise<TripAlert[] | NoTrip> | TripAlert[] | NoTrip,
+  tap: Tap | null,
+  change: (trip: BusTrip, route: BusRoute, now: number) => Promise<TripAlert[] | NoTrip> | TripAlert[] | NoTrip,
 ): Promise<Changed | NoTrip> {
   return lockTrip(routeId, async () => {
     const trip = await readTrip(kv, routeId);
     const route = await getRoute(kv, routeId);
-    if (!isRunning(trip) || !route) return { error: 'NO_TRIP' as const };
-    const alerts = await change(trip, route);
+    if (!isRunning(trip) || !route || (tap && tap.trip !== trip.started_at)) return { error: 'NO_TRIP' as const };
+    const alerts = await change(trip, route, tapTime(trip, tap));
     if ('error' in alerts) return alerts;
     await writeTrip(kv, trip);
     return { trip, alerts };
@@ -382,17 +356,20 @@ export const recordPosition = (
   routeId: string,
   position: StopLocation & { accuracy: number | null },
 ) =>
-  changeTrip(kv, routeId, (trip, route) => {
-    move(trip, position, Date.now());
+  changeTrip(kv, routeId, null, (trip, route, now) => {
+    move(trip, position, now);
     return [...nearAlerts(trip), ...lateAlert(trip, route)];
   });
 
 /** The driver's own tap, for a stop without a place on the map or a phone without a signal. */
-export const markReached = (kv: KVNamespace, routeId: string, stopId: string) =>
-  changeTrip(kv, routeId, (trip, route) => {
-    const index = trip.stops.findIndex((s, i) => i >= trip.next && s.id === stopId);
-    if (index < 0) return { error: 'NOT_FOUND' };
-    reach(trip, index, Date.now());
+export const markReached = (kv: KVNamespace, routeId: string, stopId: string, tap: Tap | null = null) =>
+  changeTrip(kv, routeId, tap, (trip, route, now) => {
+    const index = trip.stops.findIndex((s) => s.id === stopId);
+    // Sent again after a lost answer, it is no mistake.
+    if (index >= 0 && index < trip.next && tap) return [];
+    if (index < trip.next) return { error: 'NOT_FOUND' };
+    reach(trip, index, now);
+    if (Date.now() - now > FRESH_TAP_MS) return [];
     return [...nearAlerts(trip), ...lateAlert(trip, route)];
   });
 
@@ -420,11 +397,11 @@ const byState = (rides: [id: string, ride: Ride][], state: Ride['state']) =>
  * F51 — the driver's list for one place, sent once everyone is ticked; sent again to correct it.
  * The whole list at once, so a wrong tap is not told to a family, and only changes are.
  */
-export const sendList = (kv: KVNamespace, routeId: string, place: string, ticked: string[]) =>
-  changeTrip(kv, routeId, async (trip) => {
+export const sendList = (kv: KVNamespace, routeId: string, place: string, ticked: string[], tap: Tap | null = null) =>
+  changeTrip(kv, routeId, tap, async (trip, _route, at) => {
     const known = place === SCHOOL ? trip.direction === 'afternoon' : trip.stops.some((s) => s.id === place);
     if (!known || ticked.some((id) => !trip.children[id])) return { error: 'NOT_FOUND' };
-    const now = new Date().toISOString();
+    const now = new Date(at).toISOString();
     const drop = isDropList(trip, place);
     const collected = await gone(kv, trip.direction);
     const changed: [id: string, ride: Ride][] = [];
@@ -469,8 +446,8 @@ export const sendList = (kv: KVNamespace, routeId: string, place: string, ticked
     return alerts.filter((a) => a.students.length > 0);
   });
 
-export const reportTrip = (kv: KVNamespace, routeId: string, report: DriverReport) =>
-  changeTrip(kv, routeId, async (trip, route): Promise<TripAlert[]> => {
+export const reportTrip = (kv: KVNamespace, routeId: string, report: DriverReport, tap: Tap | null = null) =>
+  changeTrip(kv, routeId, tap, async (trip, route): Promise<TripAlert[]> => {
     const before = trip.skipped;
     const wasNormal = route.service_status === 'normal';
     if (report.kind === 'route_changed') {
@@ -515,12 +492,12 @@ export const reportTrip = (kv: KVNamespace, routeId: string, report: DriverRepor
  * F51 — not while a child is still marked as on the bus: nobody may be left behind in it.
  * `all_off`: at school in the morning everyone gets off together. `force`: the office ends it.
  */
-export const endTrip = (kv: KVNamespace, routeId: string, how: 'all_off' | 'force' | null = null) =>
-  changeTrip(kv, routeId, async (trip, route) => {
+export const endTrip = (kv: KVNamespace, routeId: string, how: 'all_off' | 'force' | null = null, tap: Tap | null = null) =>
+  changeTrip(kv, routeId, tap, async (trip, route, at) => {
     const left = aboard(trip);
     const arrived = how === 'all_off' && trip.direction === 'morning' ? left : [];
     if (left.length > arrived.length && how !== 'force') return { error: 'CHILDREN_ON_BUS' };
-    const now = new Date().toISOString();
+    const now = new Date(at).toISOString();
     await Promise.all(arrived.map((id) => saveRide(kv, rideRef(trip, id), gotOff(trip.rides[id], now), '')));
     trip.ended_at = now;
     trip.position = null;
@@ -693,6 +670,9 @@ export async function officeAlertsView(kv: KVNamespace) {
     ),
   };
 }
+
+/** F60 — a driver's link must not end while children are on the road with it. */
+export const isOnTheRoad = async (kv: KVNamespace, routeId: string) => isRunning(await readTrip(kv, routeId));
 
 /** F51 — for a call for help: where the bus was last seen. */
 export async function lastPosition(kv: KVNamespace, routeId: string): Promise<StopLocation | null> {

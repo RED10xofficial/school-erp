@@ -1,11 +1,12 @@
 import { type Context, type Hono } from 'hono';
+import { z } from 'zod';
 
 import type { Env } from '../../env';
 import { appendAuditEvent } from '../auth/audit-store';
 import { logFeatureError, logFeatureSuccess, type LogVars } from '../../middleware/logger';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
-import { afterResponse, notifyBusPlace, notifyBusStatus } from '../push/notify';
+import { afterResponse, notifyBusOffer, notifyBusPlace, notifyBusStatus } from '../push/notify';
 import {
   activeEnrolment,
   addStop,
@@ -13,6 +14,7 @@ import {
   adminRosterView,
   adminRoutesView,
   adminStudentBusView,
+  answerOffer,
   assignStudent,
   createParentRequest,
   createRoute,
@@ -22,6 +24,7 @@ import {
   listActiveEnrolments,
   parentBusView,
   parentRouteOptions,
+  removeRequestPlace,
   removeStop,
   routeView,
   updateRoute,
@@ -61,6 +64,8 @@ function fail(c: Ctx, action: string, code: string, message?: string) {
       return c.json(err('NOT_FOUND', 'Not found'), 404);
     case 'NOT_FOUND':
       return c.json(err('NOT_FOUND', message ?? 'Not found'), 404);
+    case 'OFFER_CHANGED':
+      return c.json(err('OFFER_CHANGED', 'The school changed this stop. Look at it again before you answer.'), 409);
     case 'CONFLICT':
       return c.json(err('CONFLICT', message ?? 'Conflict'), 409);
     default:
@@ -211,6 +216,7 @@ async function postDecision(c: Ctx) {
   });
   logFeatureSuccess(c, FEATURE, 'decide', { request_id: requestId, status: result.request.status });
   if (result.enrolment?.status === 'active') await afterResponse(c, notifyBusPlace(c.env, [result.request.student_id]));
+  if (result.request.status === 'offered') await afterResponse(c, notifyBusOffer(c.env, result.request.student_id));
   return c.json({ id: result.request.id, status: result.request.status, superseded: result.superseded });
 }
 
@@ -224,7 +230,7 @@ async function getParentBus(c: Ctx) {
   const result = await parentBusView(c.env.KV, c.get('userId'), activeChild(c));
   if (!result.ok) return fail(c, 'parent_view', result.code, result.message);
   logFeatureSuccess(c, FEATURE, 'parent_view');
-  return c.json(result.data);
+  return c.json({ ...result.data, map: mapConfig(c.env) });
 }
 
 async function getParentRoutes(c: Ctx) {
@@ -256,6 +262,26 @@ async function postParentRequest(c: Ctx) {
   );
 }
 
+const answerBody = z.object({ answer: z.enum(['accept', 'decline']), key: z.string().max(100) });
+
+/** F60 — a guardian accepts or declines the stop, times and fee the school offers. */
+async function postOfferAnswer(c: Ctx) {
+  const body = answerBody.safeParse(await readBody(c));
+  if (!body.success) return fail(c, 'offer_answer', 'UNPROCESSABLE');
+  const result = await answerOffer(c.env.KV, c.get('userId'), activeChild(c), c.req.param('requestId') ?? '', body.data);
+  if (!result.ok) return fail(c, 'offer_answer', result.code, 'message' in result ? result.message : undefined);
+  const { id, student_id, status } = result.request;
+  await audit(c, 'offer_answer', { request_id: id, student_id, status });
+  logFeatureSuccess(c, FEATURE, 'offer_answer', { request_id: id, status });
+  if (status === 'approved') await afterResponse(c, notifyBusPlace(c.env, [student_id]));
+  return c.json({ id, status });
+}
+
+async function deleteRequestPlace(c: Ctx) {
+  const result = await removeRequestPlace(c.env.KV, c.get('userId'), activeChild(c), c.req.param('requestId') ?? '');
+  return result.ok ? c.json({ ok: true }) : fail(c, 'request_place', result.code);
+}
+
 export function registerBusRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
   const admin = [sessionAuth, requireCapability('Admin')] as const;
   const parent = [sessionAuth, requireCapability('LinkedContact'), requireMode('LinkedContact')] as const;
@@ -280,4 +306,6 @@ export function registerBusRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars
     ...parent,
     postParentRequest,
   );
+  app.post('/v1/linked-contact/bus/requests/:requestId/answer', ...parent, postOfferAnswer);
+  app.delete('/v1/linked-contact/bus/requests/:requestId/place', ...parent, deleteRequestPlace);
 }

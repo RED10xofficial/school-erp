@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Bus, Check, ChevronDown, Clock, MapPin, Route } from 'lucide-react';
 
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
+import { useDriverBus, type Sent } from '../hooks/useDriverBus';
 import { useShareLocation } from '../hooks/useShareLocation';
 import { setLocale } from '../i18n';
-import type { ApiResult } from '../lib/request';
+import { showDate } from '../lib/bus-fleet-api';
 import {
-  driverApi,
   SCHOOL,
   type DriverBus,
   type DriverReport,
@@ -16,6 +16,7 @@ import {
   type TripDirection,
 } from '../lib/bus-trip-api';
 import { DriverChildList } from './DriverChildList';
+import { DriverLeave } from './DriverLeave';
 import { DriverSos } from './DriverSos';
 
 const LATE_MINUTES = [10, 20, 30, 45];
@@ -29,47 +30,40 @@ const keyFromLink = () => window.location.hash.slice(1);
  * names and classes are only here during a trip (F51); the office can replace the link at any time.
  */
 export function DriverPage() {
-  const { t, i18n } = useTranslation();
   const [key, setKey] = useState(keyFromLink);
-  const api = useMemo(() => driverApi(key), [key]);
-  const [bus, setBus] = useState<DriverBus | null>(null);
-  const [badLink, setBadLink] = useState(false);
-  const [error, setError] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const changed = () => setKey(keyFromLink());
     window.addEventListener('hashchange', changed);
     return () => window.removeEventListener('hashchange', changed);
   }, []);
+  useEffect(() => void keepPageOnPhone(), []);
 
-  const take = useCallback((res: ApiResult<DriverBus>): boolean => {
-    if (res.ok) {
-      setBus(res.body);
-      setBadLink(false);
-    } else if (res.status === 401) setBadLink(true);
-    return res.ok;
-  }, []);
+  // A new link starts afresh, with nothing of the old one.
+  return <DriverBusPage key={key} link={key} />;
+}
 
-  const load = useCallback(async () => setError(!take(await api.get())), [api, take]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+/** F60 — the page opens again without internet. Where the browser cannot do that, nothing else changes. */
+async function keepPageOnPhone() {
+  try {
+    if (!navigator.serviceWorker) return;
+    await navigator.serviceWorker.register('/driver-sw.js', { scope: '/driver' });
+    const { active } = await navigator.serviceWorker.ready;
+    const parts = performance.getEntriesByType('resource').map((entry) => entry.name);
+    if (navigator.onLine) active?.postMessage([window.location.pathname, ...parts]);
+  } catch {
+    // Private windows have no such place.
+  }
+}
 
-  const run = async (action: Promise<ApiResult<DriverBus>>) => {
-    setBusy(true);
-    const res = await action;
-    setError(!take(res));
-    // The office ended the trip, or it ran out of time.
-    if (!res.ok && res.status === 409) void load();
-    setBusy(false);
-    return res.ok;
-  };
+function DriverBusPage({ link }: { link: string }) {
+  const { t, i18n } = useTranslation();
+  const { api, bus, badLink, error, busy, waiting, lost, clearLost, load, take, run, act } = useDriverBus(link);
 
   const trip = bus?.trip ?? null;
   const share = useShareLocation(Boolean(trip) && !badLink, async (position) => {
     const res = await api.position(position);
-    if (!res.ok && res.status === 409) void load();
+    if (!res.ok && res.status === 409 && waiting === 0) void load();
     return take(res);
   });
 
@@ -93,7 +87,21 @@ export function DriverPage() {
       ) : (
         <>
           {error ? <ErrorState message={t('driver.error')} onRetry={() => void load()} /> : null}
-          {bus ? (
+          {waiting > 0 ? (
+            <p role="status" className="rounded-md bg-warning-muted px-4 py-3 text-warning">
+              <span className="font-medium">{t('driver.offline.waiting', { count: waiting })}</span>
+              <span className="mt-1 block text-sm">{t('driver.offline.hint')}</span>
+            </p>
+          ) : null}
+          {lost ? (
+            <div role="alert" className="space-y-2 rounded-md bg-error-muted px-4 py-3 text-error">
+              <p>{t('driver.offline.lost')}</p>
+              <Button variant="ghost" onClick={clearLost}>
+                {t('driver.offline.lostOk')}
+              </Button>
+            </div>
+          ) : null}
+          {bus?.access === 'drive' ? (
             <DriverSos
               bus={bus}
               place={share.place}
@@ -108,13 +116,34 @@ export function DriverPage() {
               bus={bus}
               busy={busy}
               share={share}
-              onReached={(id) => void run(api.reached(id))}
-              onReport={(report) => run(api.report(report))}
-              onList={(place, ticked) => run(api.list(place, ticked))}
-              onEnd={(allOff) => void run(api.end(allOff))}
+              onReached={(id) => void act({ path: 'reached', body: { stop_id: id } })}
+              onReport={(body) => act({ path: 'report', body })}
+              onList={(place, ticked) => act({ path: 'list', body: { place, ticked } })}
+              onEnd={(allOff) => void act({ path: 'end', body: { all_off: allOff } })}
             />
           ) : (
-            <BeforeTrip bus={bus} busy={busy} onStart={(direction) => void run(api.start(direction))} />
+            <>
+              {bus.access !== 'drive' && bus.relief_days ? (
+                <p className="rounded-md bg-warning-muted px-4 py-3 text-lg text-warning">
+                  {t(`driver.relief.${bus.access}`, {
+                    from: showDate(bus.relief_days.from, i18n.language),
+                    to: showDate(bus.relief_days.to, i18n.language),
+                  })}
+                </p>
+              ) : waiting > 0 ? null : (
+                <BeforeTrip bus={bus} busy={busy} onStart={(direction) => void run(api.start(direction))} />
+              )}
+              {bus.leaves ? (
+                <DriverLeave
+                  leaves={bus.leaves}
+                  busy={busy}
+                  onAsk={(from, to) => run(api.askLeave(from, to))}
+                  onCancel={(id) => run(api.cancelLeave(id))}
+                />
+              ) : null}
+              <p className="text-sm text-text-muted">{t('driver.privacy')}</p>
+              <p className="text-sm text-text-muted">{t('driver.privacy.record')}</p>
+            </>
           )}
         </>
       )}
@@ -148,7 +177,6 @@ function BeforeTrip({
           {t(`driver.start.${direction}`)}
         </Button>
       ))}
-      <p className="text-sm text-text-muted">{t('driver.privacy')}</p>
     </section>
   );
 }
@@ -166,8 +194,8 @@ function OnTheRoad({
   busy: boolean;
   share: ReturnType<typeof useShareLocation>;
   onReached: (stopId: string) => void;
-  onReport: (report: DriverReport) => Promise<boolean>;
-  onList: (place: string, ticked: string[]) => Promise<boolean>;
+  onReport: (report: DriverReport) => Promise<Sent>;
+  onList: (place: string, ticked: string[]) => Promise<Sent>;
   onEnd: (allOff: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -215,7 +243,7 @@ function OnTheRoad({
   }
 
   const report = async (body: DriverReport) => {
-    if (await onReport(body)) setOpen(null);
+    if ((await onReport(body)) !== 'failed') setOpen(null);
   };
 
   return (
@@ -228,7 +256,9 @@ function OnTheRoad({
       >
         <span className="font-medium">{t(`driver.share.${share.state}`)}</span>{' '}
         {share.sentAt ? t('driver.share.last', { time: share.sentAt.toTimeString().slice(0, 5) }) : null}
-        <span className="mt-1 block text-sm">{t('driver.share.keepOpen')}</span>
+        <span className="mt-1 block text-sm">
+          {t(share.state === 'offline' ? 'driver.offline.tapStops' : 'driver.share.keepOpen')}
+        </span>
       </p>
 
       {atSchool && !trip.school_listed ? schoolList : null}

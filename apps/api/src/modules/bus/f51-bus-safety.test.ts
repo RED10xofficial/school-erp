@@ -262,7 +262,7 @@ describe('F51 bus safety', () => {
     // Not even "the bus is near", and the driver only sees that the child is not expected.
     expect(fx.alerts().filter((a) => a.startsWith('Church'))).toEqual([]);
     expect(view.trip.stops[0].children[0]).toMatchObject({ expected: false });
-    expect(JSON.stringify(view)).not.toContain('leave');
+    expect(JSON.stringify(view.trip)).not.toContain('leave');
     expect(view.trip.stops[3].children[0]).toMatchObject({ expected: true });
     await fx.drive('reached', { stop_id: fx.stop.Market });
     fx.alerts();
