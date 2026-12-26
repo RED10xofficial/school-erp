@@ -65,12 +65,9 @@
 - [x] **F55** Class diary and what to bring (catalogue 6.6, 11.2) — demo approved 2026-12-25
 - [x] **F56** Fee receipts, reductions and refunds (catalogue 16.3, 16.7, 16.11, 16.13) — demo approved 2026-12-26
 - [x] **F57** Documents for each child and the school handbook (catalogue 22.3, 22.4, 22.5) — demo approved 2026-12-26
+- [x] **F58** Kerala holidays and reminders (catalogue 5.2, 5.4, 5.5) — demo approved 2026-12-26
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
-
-## Awaiting demo approval
-
-- [ ] **F58** Kerala holidays and reminders (catalogue 5.2, 5.4, 5.5) — built 2026-12-26; waiting for demo approval, not committed.
 
 ## On hold
 
