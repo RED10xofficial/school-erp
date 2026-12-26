@@ -2,7 +2,7 @@
 import { listParentInbox, type ParentInboxItem } from '../announcements/parent-inbox';
 import { withReceipts } from '../announcements/receipt-store';
 import { emergenciesOfChild, type EmergencyMessage, type EmergencyText } from '../emergency/emergency-store';
-import { listDuePayments, listStudentDues, remainingPaise, schoolNow } from '../fees/fees-store';
+import { isCorrected, listDuePayments, listStudentDues, remainingPaise, schoolNow } from '../fees/fees-store';
 import { childHomework } from '../homework/homework-store';
 import { alertKind } from '../push/notify';
 import type { AlertKind } from '../push/device-store';
@@ -18,7 +18,7 @@ type Content =
   /** The app has the words for each alert, in the language it is used in. */
   | { type: 'alert'; alert: string }
   | { type: 'homework'; title: string; subject_name: string; due_on: string }
-  | { type: 'fee'; event: 'added' | 'overdue' | 'paid'; title: string; amount_paise: number; due_on: string | null };
+  | { type: 'fee'; event: 'added' | 'overdue' | 'paid' | 'refund' | 'correction'; title: string; amount_paise: number; due_on: string | null };
 export type InboxItem = { id: string; kind: InboxKind; at: string; pinned: boolean; is_new: boolean } & Content;
 type Row = Omit<InboxItem, 'is_new' | 'pinned'> & Content;
 
@@ -33,13 +33,13 @@ const KIND_OF_ALERT: Record<AlertKind, InboxKind> = {
 };
 
 async function feeRows(kv: KVNamespace, studentId: string, now: string): Promise<Row[]> {
-  const dues = (await listStudentDues(kv, studentId)).filter((d) => d.status !== 'cancelled');
   const rows = await Promise.all(
-    dues.map(async (due) => {
+    (await listStudentDues(kv, studentId)).map(async (due) => {
       const base = { kind: 'fees' as const, type: 'fee' as const, title: due.title, due_on: due.due_date };
-      const out: Row[] = [
-        { ...base, id: `added:${due.id}`, at: due.created_at, event: 'added', amount_paise: due.amount_paise },
-      ];
+      const out: Row[] = [];
+      if (due.status !== 'cancelled') {
+        out.push({ ...base, id: `added:${due.id}`, at: due.created_at, event: 'added', amount_paise: due.amount_paise });
+      }
       // Overdue from midnight in India at the end of the last day.
       const overdueAt = due.due_date && `${due.due_date}T18:30:00.000Z`;
       const left = remainingPaise(due);
@@ -48,8 +48,11 @@ async function feeRows(kv: KVNamespace, studentId: string, now: string): Promise
         const at = overdueAt > due.created_at ? overdueAt : due.created_at;
         out.push({ ...base, id: `overdue:${due.id}`, at, event: 'overdue', amount_paise: left });
       }
-      for (const p of due.amount_paid_paise > 0 ? await listDuePayments(kv, due.id) : []) {
-        out.push({ ...base, id: `paid:${p.id}`, at: p.recorded_at, event: 'paid', amount_paise: p.amount_paise });
+      // `updated_at` is empty until something happens to the fee, so most fees need no more reads.
+      for (const p of due.updated_at ? await listDuePayments(kv, due.id) : []) {
+        // After a correction there never was a payment.
+        if (!isCorrected(p)) out.push({ ...base, id: `paid:${p.id}`, at: p.recorded_at, event: 'paid', amount_paise: p.amount_paise });
+        for (const r of p.returns ?? []) out.push({ ...base, id: `${r.kind}:${r.id}`, at: r.at, event: r.kind, amount_paise: r.amount_paise });
       }
       return out;
     }),

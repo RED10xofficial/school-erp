@@ -35,6 +35,7 @@ import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { StatusPill } from '../../ui/layout/StatusPill';
 import { DummyCheckoutSheet } from './DummyCheckoutSheet';
+import { FeePaymentRow } from './FeePaymentRow';
 
 type ParentFeesScreenProps = { studentId: string; onBack?: () => void };
 
@@ -169,7 +170,11 @@ export function ParentFeesScreen({ studentId, onBack }: ParentFeesScreenProps) {
                   <Text style={styles.cardTitle} accessibilityRole="header">
                     {due.title}
                   </Text>
-                  <StatusPill label={t(`parent.fees.status.${due.status}`)} tone={STATUS_TONE[due.status]} />
+                  <StatusPill
+                    // Lowered to nothing: there was no payment.
+                    label={t(`parent.fees.status.${due.status === 'paid' && due.amount_paid_paise === 0 ? 'nothingDue' : due.status}`)}
+                    tone={STATUS_TONE[due.status]}
+                  />
                 </View>
                 <View style={styles.row}>
                   <Text style={styles.meta}>
@@ -184,6 +189,14 @@ export function ParentFeesScreen({ studentId, onBack }: ParentFeesScreenProps) {
                     })}
                   </Text>
                 ) : null}
+                {due.concessions.map((c) => (
+                  <Text key={c.id} style={styles.meta}>
+                    {t('parent.fees.lessConcession', {
+                      amount: formatInr(c.amount_paise),
+                      kind: t(`parent.fees.concession.${c.kind}`),
+                    })}
+                  </Text>
+                ))}
                 {owes && due.late_fee_paise && !due.late_fee_applied && due.due_date ? (
                   <Text style={styles.lateWarn}>
                     {t('parent.fees.lateFeeWarning', {
@@ -201,13 +214,12 @@ export function ParentFeesScreen({ studentId, onBack }: ParentFeesScreenProps) {
                   </Text>
                 ) : null}
                 {due.payments.map((p) => (
-                  <Text key={p.id} style={styles.payment}>
-                    {t(p.channel === 'cash' ? 'parent.fees.payment.cash' : 'parent.fees.payment.online', {
-                      amount: formatInr(p.amount_paise),
-                      date: dateLabel(p.recorded_at),
-                    })}
-                    {p.paid_by_me ? ` · ${t('parent.fees.payment.byYou')}` : ''}
-                  </Text>
+                  <FeePaymentRow
+                    key={p.id}
+                    payment={p}
+                    childName={child.display_name}
+                    onError={(message) => setNotice(message ? { tone: 'danger', message } : null)}
+                  />
                 ))}
                 {owes && onlineAvailable ? (
                   <GlassButton
@@ -249,5 +261,4 @@ const useStyles = createThemedStyles(({ colors }) => ({
   total: { fontSize: typeScale.headline, fontFamily: fonts.semibold, color: colors.text },
   meta: { flexShrink: 1, fontSize: typeScale.caption, fontFamily: fonts.regular, color: colors.textMuted },
   lateWarn: { fontSize: typeScale.caption, fontFamily: fonts.semibold, color: colors.warning },
-  payment: { fontSize: typeScale.caption, fontFamily: fonts.regular, color: colors.text },
 }));

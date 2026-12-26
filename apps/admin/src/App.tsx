@@ -109,6 +109,9 @@ const PrivacyPage = lazy(() =>
 const FeesPage = lazy(() =>
   import('./routes/FeesPage').then((module) => ({ default: module.FeesPage })),
 );
+const FeesCollectionPage = lazy(() =>
+  import('./routes/FeesCollectionPage').then((module) => ({ default: module.FeesCollectionPage })),
+);
 const AccountPage = lazy(() =>
   import('./routes/AccountPage').then((module) => ({ default: module.AccountPage })),
 );
@@ -327,6 +330,12 @@ export function App() {
             path="/admin/fees"
             element={
               user ? <FeesPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/admin/fees/collection"
+            element={
+              user ? <FeesCollectionPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
             }
           />
           <Route

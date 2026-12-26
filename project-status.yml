@@ -640,6 +640,27 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F56
+    name: Fee receipts, reductions and refunds
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-25: built — every payment gets a receipt number in order for the financial year (REC/2026-27/0001). The office prints the receipt; parents open and share it as a PDF, in English or Malayalam."
+      - "The office records how a payment was made (cash, UPI, cheque, bank transfer), a reference and the day it came in. When the whole fee came in on time and is only entered late, the late fee goes away."
+      - "Reductions need a reason from a list; families see the reason but not the office's note. A reduction can be taken back, with a reason."
+      - "Two ways to change a payment: a refund (money given back, not owed again) and a correction (wrong entry or bounced cheque: the whole payment stops counting and the fee is owed again). Nothing is deleted; the receipt shows what happened, and the family sees it in the app and the inbox."
+      - "Daily collection page for up to 92 days, by method, with an Excel file: sheet 1 has one row for each entry, sheet 2 the totals of each day. A correction counts on the day it is made, so earlier days do not change."
+      - "The fee certificate (F42), student page and totals count what the school kept. The privacy notice is now version 15, so parents are asked to agree again."
+      - "API tests (14) and mobile tests (3). Tried in the browser as the office (English, Malayalam) and in the iOS simulator as a parent. Not tried: the browser's print window, Android, a real phone, Cloudflare, and bringing the file into Tally. No spec file."
+      - "Limits: no Tally file of its own, only Excel; one reduction at a time for one fee, not for a whole class or a brother and sister at once; payments from before F56 are not in the daily collection. As in F14, two payments saved at the same moment on different servers could get the same receipt number: move the fee records to a Durable Object or D1 before real use."
+
   - id: F55
     name: Class diary and what to bring
     type: product

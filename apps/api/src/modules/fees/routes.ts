@@ -6,8 +6,9 @@ import { rateLimit } from '../../middleware/rate-limit';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { appendAuditEvent } from '../auth/audit-store';
-import { getClass, getDivision, getStudent, type StudentRecord } from '../roster/roster-store';
+import { getStudent } from '../roster/roster-store';
 import { confirmCheckout, listRefundOrders, parentAccess, startCheckout } from './checkout';
+import { listConcessions } from './fees-adjust';
 import {
   addFine,
   cancelDue,
@@ -19,13 +20,16 @@ import {
   listDueFines,
   listDuePayments,
   listStudentDues,
+  netPaidPaise,
   paymentSummary,
   recordPayment,
   remainingPaise,
   type FeeDueRecord,
   type FeeDueStatus,
 } from './fees-store';
+import { registerFeeOfficeRoutes } from './office-routes';
 import { paymentGateway } from './payment-gateway';
+import { feeStudent, studentLabels } from './student-labels';
 
 const FEATURE = 'fees';
 
@@ -50,30 +54,11 @@ function onlinePayment(env: Env) {
   return gateway ? { available: true, provider: gateway.name } : { available: false, provider: null };
 }
 
-/** Student name + class label for admin rows, reading each student/class once. */
-async function studentLabels(kv: KVNamespace, studentIds: string[]) {
-  const out = new Map<string, { name: string; admission_no: string; class_label: string }>();
-  const unique = [...new Set(studentIds)];
-  const students = await Promise.all(unique.map((id) => getStudent(kv, id)));
-  for (const student of students.filter((s): s is StudentRecord => s != null)) {
-    const [klass, division] = await Promise.all([
-      getClass(kv, student.class_id),
-      getDivision(kv, student.division_id),
-    ]);
-    out.set(student.id, {
-      name: student.name,
-      admission_no: student.admission_no,
-      class_label: [klass?.name, division?.name].filter(Boolean).join(' · '),
-    });
-  }
-  return out;
-}
-
 function totals(dues: FeeDueRecord[]) {
   const live = dues.filter((d) => d.status !== 'cancelled');
   return {
     outstanding_paise: live.reduce((sum, d) => sum + remainingPaise(d), 0),
-    paid_paise: live.reduce((sum, d) => sum + d.amount_paid_paise, 0),
+    paid_paise: live.reduce((sum, d) => sum + netPaidPaise(d), 0),
     open_count: live.filter((d) => d.status === 'open' || d.status === 'partial').length,
   };
 }
@@ -119,14 +104,23 @@ export async function getAdminDuesRoute(c: Ctx) {
 export async function getAdminDueRoute(c: Ctx) {
   const due = await getDue(c.env.KV, c.req.param('dueId') ?? '');
   if (!due) return c.json(err('NOT_FOUND', 'Due not found'), 404);
-  const [payments, fines, labels] = await Promise.all([
+  const [payments, fines, concessions, labels] = await Promise.all([
     listDuePayments(c.env.KV, due.id),
     listDueFines(c.env.KV, due.id),
+    listConcessions(c.env.KV, due.id),
     studentLabels(c.env.KV, [due.student_id]),
   ]);
   return c.json({
     due: { ...dueSummary(due), student_name: labels.get(due.student_id)?.name ?? '' },
     payments: payments.map(paymentSummary),
+    concessions: concessions.map(({ id, kind, amount_paise, note, added_at, removed }) => ({
+      id,
+      kind,
+      amount_paise,
+      note,
+      added_at,
+      removed: removed && { at: removed.at, reason: removed.reason },
+    })),
     fines: [
       ...fines.map((f) => ({ id: f.id, amount_paise: f.amount_paise, reason: f.reason, added_at: f.added_at, late_fee: false })),
       ...(due.late_fee_applied_on && due.late_fee_paise
@@ -203,9 +197,12 @@ export async function postAdminCashPaymentRoute(c: Ctx) {
     note?: string;
     external_ref?: string;
     idempotency_key?: string;
+    method?: string;
+    received_on?: string;
   }>(c);
   if (!body) return c.json(err('VALIDATION_ERROR', 'Invalid JSON body'), 400);
   const idempotencyKey = c.req.header('Idempotency-Key') ?? body.idempotency_key;
+  const due = await getDue(c.env.KV, c.req.param('dueId') ?? '');
   const result = await recordPayment(c.env.KV, c.req.param('dueId') ?? '', {
     amount_paise: body.amount_paise,
     channel: 'cash',
@@ -213,6 +210,9 @@ export async function postAdminCashPaymentRoute(c: Ctx) {
     external_ref: body.external_ref,
     recorded_by_user_id: c.get('userId'),
     idempotency_key: idempotencyKey,
+    method: body.method,
+    received_on: body.received_on,
+    student: due && (await feeStudent(c.env.KV, due.student_id)),
   });
   if (!result.ok) {
     logFeatureError(c, FEATURE, 'admin_cash', result.code);
@@ -275,15 +275,29 @@ export async function getLinkedContactFeesRoute(c: Ctx) {
     logFeatureError(c, FEATURE, 'parent_list', access.code);
     return accessError(c, access.code);
   }
-  const dues = (await listStudentDues(c.env.KV, studentId!)).filter((d) => d.status !== 'cancelled');
+  // A cancelled fee stays when it was paid once: the family can still open that receipt.
+  const all = await listStudentDues(c.env.KV, studentId!);
+  const paid = await Promise.all(all.map((d) => listDuePayments(c.env.KV, d.id)));
+  const payments = new Map(all.map((d, i) => [d.id, paid[i]!]));
+  const dues = all.filter((d) => d.status !== 'cancelled' || payments.get(d.id)!.length > 0);
   const withPayments = await Promise.all(
     dues.map(async (d) => ({
       ...dueSummary(d),
-      payments: (await listDuePayments(c.env.KV, d.id)).map((p) => ({
+      // The office's note stays in the office.
+      concessions: d.concession_paise
+        ? (await listConcessions(c.env.KV, d.id)).flatMap(({ id, kind, amount_paise, removed }) =>
+            removed ? [] : [{ id, kind, amount_paise }],
+          )
+        : [],
+      payments: payments.get(d.id)!.map(paymentSummary).map((p) => ({
         id: p.id,
         amount_paise: p.amount_paise,
         channel: p.channel,
+        method: p.method,
         recorded_at: p.recorded_at,
+        received_on: p.received_on,
+        receipt_no: p.receipt_no,
+        returns: p.returns,
         paid_by_me: p.payer_linked_contact_id === access.linkedContactId,
       })),
     })),
@@ -376,6 +390,7 @@ export async function postLinkedContactConfirmRoute(c: Ctx) {
 export function registerFeesRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
   const admin = [sessionAuth, requireCapability('Admin')] as const;
   const parent = [sessionAuth, requireCapability('LinkedContact'), requireMode('LinkedContact')] as const;
+  registerFeeOfficeRoutes(app);
 
   app.get('/v1/admin/fees/dues', ...admin, getAdminDuesRoute);
   app.post('/v1/admin/fees/dues', ...admin, postAdminDueRoute);

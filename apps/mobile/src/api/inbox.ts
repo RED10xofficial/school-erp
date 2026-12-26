@@ -10,7 +10,7 @@ type Content =
   | { type: 'emergency'; state: 'active' | 'clear'; text: { en: string; ml: string } }
   | { type: 'alert'; alert: string }
   | { type: 'homework'; title: string; subject_name: string; due_on: string }
-  | { type: 'fee'; event: 'added' | 'overdue' | 'paid'; title: string; amount_paise: number; due_on: string | null };
+  | { type: 'fee'; event: 'added' | 'overdue' | 'paid' | 'refund' | 'correction'; title: string; amount_paise: number; due_on: string | null };
 export type InboxItem = { id: string; kind: InboxKind; at: string; pinned: boolean; is_new: boolean } & Content;
 
 export type InboxPage = { as_of: string; data: InboxItem[]; total: number; next_cursor: string | null };

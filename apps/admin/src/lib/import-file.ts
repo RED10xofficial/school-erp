@@ -137,8 +137,11 @@ export function toCsv(records: string[][]): string {
   return `\uFEFF${records.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
 }
 
-export function downloadCsv(filename: string, records: string[][]): void {
-  const url = URL.createObjectURL(new Blob([toCsv(records)], { type: 'text/csv;charset=utf-8' }));
+export const downloadCsv = (filename: string, records: string[][]): void =>
+  downloadBlob(filename, new Blob([toCsv(records)], { type: 'text/csv;charset=utf-8' }));
+
+export function downloadBlob(filename: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;

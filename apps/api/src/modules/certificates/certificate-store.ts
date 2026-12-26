@@ -12,9 +12,8 @@ import { activeSchoolYear, calendarSchoolYear, schoolYearName } from '../../lib/
 import { activeEnrolment } from '../bus/bus-store';
 import { childrenOfContact, ownLink } from '../data-requests/data-request-store';
 import { schoolHeader } from '../exams/report-card-store';
-import { listDuePayments, listStudentDues, remainingPaise, schoolNow, todayIst } from '../fees/fees-store';
+import { listDuePayments, listStudentDues, netPaidPaise, receivedOn, remainingPaise, returnedPaise, schoolNow, todayIst } from '../fees/fees-store';
 import type { ErasedPart, OpBudget } from '../retention/expire';
-import { istDate } from '../roster/placements';
 import {
   findLinkedContactByUserId,
   getClass,
@@ -143,13 +142,13 @@ export function feeYears(today = todayIst()): string[] {
 async function paidInYear(kv: KVNamespace, studentId: string, year: string): Promise<FeeItem[]> {
   const from = `${year.slice(0, 4)}-04-01`;
   const to = `${Number(year.slice(0, 4)) + 1}-03-31`;
-  const dues = (await listStudentDues(kv, studentId)).filter((d) => d.amount_paid_paise > 0);
+  const dues = (await listStudentDues(kv, studentId)).filter((d) => netPaidPaise(d) > 0);
   const items = await Promise.all(
     dues.map(async (due) => {
       const payments = await listDuePayments(kv, due.id);
       const paise = payments
-        .filter((p) => istDate(p.recorded_at) >= from && istDate(p.recorded_at) <= to)
-        .reduce((sum, p) => sum + p.amount_paise, 0);
+        .filter((p) => receivedOn(p) >= from && receivedOn(p) <= to)
+        .reduce((sum, p) => sum + p.amount_paise - returnedPaise(p), 0);
       return { due_id: due.id, title: due.title, paise };
     }),
   );

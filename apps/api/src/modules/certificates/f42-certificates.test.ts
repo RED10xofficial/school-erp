@@ -179,7 +179,7 @@ describe('F42 certificates', () => {
       const known = new Set(env.KV.store.keys());
       expect((await call(env, fx.admin, 'POST', `/v1/admin/fees/dues/${id}/payments`, { amount_paise: paise })).status).toBe(201);
       const key = [...env.KV.store.keys()].find((k) => k.startsWith('fees:payment:') && !known.has(k))!;
-      env.KV.store.set(key, JSON.stringify({ ...JSON.parse(env.KV.store.get(key)!), recorded_at: on }));
+      env.KV.store.set(key, JSON.stringify({ ...JSON.parse(env.KV.store.get(key)!), recorded_at: on, received_on: undefined }));
     }
     return id;
   };

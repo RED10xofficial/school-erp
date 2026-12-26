@@ -1,6 +1,7 @@
 import { findLinkedContactByUserId, linkedContactStudentView } from '../roster/roster-store';
 import { getDue, recordPayment, remainingPaise, type FeeDueRecord, type FeePaymentRecord } from './fees-store';
 import type { GatewayName, PaymentGateway } from './payment-gateway';
+import { feeStudent } from './student-labels';
 
 export type CheckoutOrderStatus = 'created' | 'paid' | 'failed' | 'refund_required';
 
@@ -138,6 +139,7 @@ export async function confirmCheckout(
     external_ref: verified.payment_ref,
     recorded_by_user_id: null,
     cap_to_remaining: true,
+    student: await feeStudent(kv, order.student_id),
   });
   if (result.ok) {
     payment = result.payment;

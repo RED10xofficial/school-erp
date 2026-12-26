@@ -1,4 +1,5 @@
 import type { ApiError } from './auth-api';
+import { downloadBlob } from './import-file';
 
 type ApiResult<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiError };
 
@@ -28,6 +29,11 @@ function post<T>(path: string, body: unknown, headers: Record<string, string> = 
 
 export type FeeDueStatus = 'open' | 'partial' | 'paid' | 'cancelled';
 export type FeeChannel = 'razorpay' | 'cash';
+export const OFFICE_METHODS = ['cash', 'upi', 'cheque', 'bank'] as const;
+export type OfficeMethod = (typeof OFFICE_METHODS)[number];
+export type PaymentMethod = OfficeMethod | 'online';
+export const CONCESSION_KINDS = ['sibling', 'scholarship', 'staff_child', 'financial_help', 'waiver', 'other'] as const;
+export type ConcessionKind = (typeof CONCESSION_KINDS)[number];
 
 export type FeeDue = {
   id: string;
@@ -35,6 +41,10 @@ export type FeeDue = {
   title: string;
   amount_paise: number;
   fine_paise: number;
+  /** Taken off what is owed. */
+  concession_paise: number;
+  /** Given back out of what was paid. */
+  refunded_paise: number;
   total_paise: number;
   amount_paid_paise: number;
   remaining_paise: number;
@@ -66,6 +76,55 @@ export type FeePayment = {
   external_ref: string | null;
   note: string | null;
   recorded_at: string;
+  method: PaymentMethod;
+  /** The day the money came in. */
+  received_on: string;
+  receipt_no: string | null;
+  returns: {
+    id: string;
+    kind: 'refund' | 'correction';
+    amount_paise: number;
+    method: PaymentMethod;
+    reason: string;
+    on: string;
+  }[];
+};
+
+export type FeeConcession = {
+  id: string;
+  kind: ConcessionKind;
+  amount_paise: number;
+  note: string;
+  added_at: string;
+  removed: { at: string; reason: string } | null;
+};
+
+export type CollectionTotals = {
+  by_method: Record<PaymentMethod, number>;
+  received_paise: number;
+  corrected_paise: number;
+  refunded_paise: number;
+  net_paise: number;
+};
+
+export type CollectionEntry = {
+  kind: 'payment' | 'refund' | 'correction';
+  at: string;
+  payment_id: string;
+  receipt_no: string;
+  student_name: string;
+  admission_no: string;
+  title: string;
+  method: PaymentMethod;
+  amount_paise: number;
+  note: string;
+};
+
+export type Collection = {
+  from: string;
+  to: string;
+  totals: CollectionTotals;
+  days: { day: string; totals: CollectionTotals; entries: CollectionEntry[] }[];
 };
 
 export type AdminFeesPage = {
@@ -85,6 +144,7 @@ export type AdminFeesPage = {
 export type AdminFeeDueDetail = {
   due: FeeDue & { student_name: string };
   payments: FeePayment[];
+  concessions: FeeConcession[];
   fines: Array<{ id: string; amount_paise: number; reason: string | null; added_at: string; late_fee?: boolean }>;
 };
 
@@ -107,12 +167,47 @@ export const feesApi = {
   addFine(dueId: string, input: { amount_paise: number; reason?: string }) {
     return post<FeeDue>(`/v1/admin/fees/dues/${dueId}/fines`, input);
   },
-  recordCash(dueId: string, input: { amount_paise: number; note?: string }, idempotencyKey: string) {
+  recordPayment(
+    dueId: string,
+    input: { amount_paise: number; method: OfficeMethod; received_on: string; external_ref?: string; note?: string },
+    idempotencyKey: string,
+  ) {
     return post<{ due: FeeDue; payment: FeePayment; replayed: boolean }>(
       `/v1/admin/fees/dues/${dueId}/payments`,
       input,
       { 'Idempotency-Key': idempotencyKey },
     );
+  },
+  addConcession(dueId: string, input: { kind: ConcessionKind; amount_paise: number; note: string }, idempotencyKey: string) {
+    return post<FeeDue>(`/v1/admin/fees/dues/${dueId}/concessions`, input, { 'Idempotency-Key': idempotencyKey });
+  },
+  removeConcession(dueId: string, concessionId: string, reason: string) {
+    return post<FeeDue>(`/v1/admin/fees/dues/${dueId}/concessions/${concessionId}/remove`, { reason });
+  },
+  returnPayment(
+    paymentId: string,
+    input: { kind: 'refund'; amount_paise: number; method: OfficeMethod; reason: string } | { kind: 'correction'; reason: string },
+    idempotencyKey: string,
+  ) {
+    return post<{ due: FeeDue; payment: FeePayment }>(`/v1/admin/fees/payments/${paymentId}/returns`, input, {
+      'Idempotency-Key': idempotencyKey,
+    });
+  },
+  receipt(paymentId: string, language: string) {
+    const lang = language === 'ml' ? 'ml' : 'en';
+    return request<{ receipt_no: string; html: string }>(`/v1/admin/fees/payments/${paymentId}/receipt?lang=${lang}`);
+  },
+  collection(from: string, to: string) {
+    return request<Collection>(`/v1/admin/fees/collection?from=${from}&to=${to}`);
+  },
+  /** Saves the Excel file of these days. False when it did not work. */
+  async downloadCollection(from: string, to: string, language: string): Promise<boolean> {
+    const lang = language === 'ml' ? 'ml' : 'en';
+    const path = `/v1/admin/fees/collection/file?from=${from}&to=${to}&lang=${lang}`;
+    const res = await fetch(path, { credentials: 'include' }).catch(() => null);
+    if (!res?.ok) return false;
+    downloadBlob(`fees-${from}-${to}.xlsx`, await res.blob());
+    return true;
   },
   cancel(dueId: string) {
     return post<FeeDue>(`/v1/admin/fees/dues/${dueId}/cancel`, {});
@@ -129,6 +224,16 @@ export function formatInr(paise: number): string {
     maximumFractionDigits: 2,
   }).format(rupees);
 }
+
+/** What the school kept of the payments. */
+export const netPaid = (due: FeeDue) => due.amount_paid_paise - due.refunded_paise;
+
+/** Today in India, `YYYY-MM-DD`. */
+export const todayInIndia = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+
+/** A day such as `2026-06-10`, in the language of the page. */
+export const dayLabel = (day: string, language: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString(language === 'ml' ? 'ml-IN' : 'en-IN', { dateStyle: 'medium' });
 
 /** "1,250.50" / "1250" → paise, or null when it is not a positive amount with at most 2 decimals. */
 export function parseRupeesToPaise(input: string): number | null {

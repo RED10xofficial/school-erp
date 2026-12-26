@@ -1,5 +1,5 @@
 import { listLeaveApplicationsForStudent } from '../leave/leave-store';
-import { dueSummary, listStudentDues, remainingPaise, serviceDueFor } from '../fees/fees-store';
+import { dueSummary, listStudentDues, netPaidPaise, remainingPaise, serviceDueFor, totalOwedPaise } from '../fees/fees-store';
 import { listStudentServiceMemberships } from '../services/services-store';
 import {
   findClassTeacherForDivision,
@@ -163,7 +163,7 @@ export async function getAdminStudentProfile(
                 available: true as const,
                 due_id: due.id,
                 status: due.status,
-                amount_paise: due.amount_paise + due.fine_paise,
+                amount_paise: totalOwedPaise(due),
                 amount_paid_paise: due.amount_paid_paise,
                 remaining_paise: remainingPaise(due),
                 last_channel: due.last_channel,
@@ -240,7 +240,7 @@ export async function getAdminStudentProfile(
       available: true,
       totals: {
         outstanding_paise: feeDues.reduce((sum, d) => sum + remainingPaise(d), 0),
-        paid_paise: feeDues.reduce((sum, d) => sum + d.amount_paid_paise, 0),
+        paid_paise: feeDues.reduce((sum, d) => sum + netPaidPaise(d), 0),
         open_count: feeDues.filter((d) => d.status === 'open' || d.status === 'partial').length,
       },
       dues: feeDues.map(dueSummary),

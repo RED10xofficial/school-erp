@@ -9,12 +9,16 @@
  * late online capture after cash (AC 7) or two parents paying at once (AC 4) cannot push a
  * due past paid: the second one is refused and flagged for a refund instead.
  *
+ * F56 — a payment is never edited or deleted. What goes wrong is added to it (`returns`), and a
+ * reduction is a row of its own (fees-adjust.ts).
+ *
  * ponytail: KV has no transactions. Every write to one due runs under `withDueLock`, which
  * serialises requests inside one Worker isolate (the common case at single-school scale).
  * Two isolates can still race; move dues/payments to D1 (or a Durable Object per due)
  * before real money flows — recorded in project-status F14 notes.
  */
 import { withKeyLock } from '../../lib/key-lock';
+import { addToBook, OFFICE_METHODS, takeReceiptNo, type FeeStudent, type OfficeMethod, type PaymentMethod } from './fees-book';
 
 export type FeeDueSourceType = 'manual' | 'service';
 export type FeeDueStatus = 'open' | 'partial' | 'paid' | 'cancelled';
@@ -27,6 +31,10 @@ export type FeeDueRecord = {
   amount_paise: number;
   fine_paise: number;
   amount_paid_paise: number;
+  /** F56 — reductions that count now; they lower what is owed. */
+  concession_paise?: number;
+  /** F56 — of the paid amount, what the school gave back. It is not owed again. */
+  refunded_paise?: number;
   status: FeeDueStatus;
   due_date: string | null;
   /** Late fee that applies on its own once `due_date` passes with money still owed. */
@@ -54,6 +62,29 @@ export type FeePaymentRecord = {
   note: string | null;
   recorded_by_user_id: string | null;
   recorded_at: string;
+  /** F56 — how the family paid at the office; older rows are cash. */
+  method?: OfficeMethod;
+  /** F56 — the day in India the money came in, which can be before it was entered. */
+  received_on?: string;
+  /** F56 — older rows get a number when the receipt is first opened. */
+  receipt_no?: string;
+  /** F56 — the class on the day of the payment. */
+  class_label?: string;
+  returns?: FeeReturn[];
+};
+
+/** F56 — money given back, or an entry that was wrong (or a cheque that bounced). */
+export type FeeReturn = {
+  id: string;
+  kind: 'refund' | 'correction';
+  amount_paise: number;
+  method: PaymentMethod;
+  reason: string;
+  /** The day in India. */
+  on: string;
+  at: string;
+  by_user_id: string;
+  idempotency_key: string | null;
 };
 
 export type FeeFineRecord = {
@@ -79,6 +110,8 @@ const P = {
 
 export const TITLE_MAX = 120;
 export const NOTE_MAX = 300;
+/** How far back the office can date a payment. */
+const BACKDATE_DAYS = 366;
 /** ₹10,00,000 — a sanity cap, not a business rule. */
 export const AMOUNT_MAX_PAISE = 100_000_000;
 
@@ -93,16 +126,16 @@ function freshGet(kv: KVNamespace, key: string): Promise<string | null> {
   return kv.get(key, { type: 'text' });
 }
 
-async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
+export async function getJson<T>(kv: KVNamespace, key: string): Promise<T | null> {
   const raw = await freshGet(kv, key);
   return raw ? (JSON.parse(raw) as T) : null;
 }
 
-async function putJson(kv: KVNamespace, key: string, value: unknown): Promise<void> {
+export async function putJson(kv: KVNamespace, key: string, value: unknown): Promise<void> {
   await kv.put(key, JSON.stringify(value));
 }
 
-function newId(prefix: string): string {
+export function newId(prefix: string): string {
   return `${prefix}_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
 }
 
@@ -115,11 +148,11 @@ export function validAmount(value: unknown, { allowZero = false } = {}): value i
   );
 }
 
-function validDate(value: unknown): value is string {
+export function validDate(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 
-function cleanText(value: unknown, max: number): string | null {
+export function cleanText(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed ? trimmed.slice(0, max) : null;
@@ -166,8 +199,8 @@ export function daysOverdue(due: FeeDueRecord): number {
   return Math.max(0, Math.round((Date.parse(todayIst()) - Date.parse(due.due_date)) / 86_400_000));
 }
 
-export function totalOwedPaise(due: Pick<FeeDueRecord, 'amount_paise' | 'fine_paise'>): number {
-  return due.amount_paise + due.fine_paise;
+export function totalOwedPaise(due: Pick<FeeDueRecord, 'amount_paise' | 'fine_paise' | 'concession_paise'>): number {
+  return due.amount_paise + due.fine_paise - (due.concession_paise ?? 0);
 }
 
 export function remainingPaise(due: FeeDueRecord): number {
@@ -175,7 +208,23 @@ export function remainingPaise(due: FeeDueRecord): number {
   return Math.max(0, totalOwedPaise(due) - due.amount_paid_paise);
 }
 
-function deriveStatus(due: FeeDueRecord): FeeDueStatus {
+/** What the school has kept of the payments. */
+export function netPaidPaise(due: FeeDueRecord): number {
+  return due.amount_paid_paise - (due.refunded_paise ?? 0);
+}
+
+export const methodOf = (row: FeePaymentRecord): PaymentMethod => (row.channel === 'razorpay' ? 'online' : (row.method ?? 'cash'));
+
+/** The day in India the money came in. */
+export const receivedOn = (row: FeePaymentRecord): string =>
+  row.received_on ?? new Date(Date.parse(row.recorded_at) + 330 * 60_000).toISOString().slice(0, 10);
+
+export const isCorrected = (row: FeePaymentRecord): boolean => (row.returns ?? []).some((r) => r.kind === 'correction');
+
+export const returnedPaise = (row: FeePaymentRecord): number =>
+  (row.returns ?? []).reduce((sum, r) => sum + r.amount_paise, 0);
+
+export function deriveStatus(due: FeeDueRecord): FeeDueStatus {
   if (due.status === 'cancelled') return 'cancelled';
   if (due.amount_paid_paise >= totalOwedPaise(due)) return 'paid';
   return due.amount_paid_paise > 0 ? 'partial' : 'open';
@@ -188,6 +237,8 @@ export function dueSummary(due: FeeDueRecord) {
     title: due.title,
     amount_paise: due.amount_paise,
     fine_paise: due.fine_paise,
+    concession_paise: due.concession_paise ?? 0,
+    refunded_paise: due.refunded_paise ?? 0,
     total_paise: totalOwedPaise(due),
     amount_paid_paise: due.amount_paid_paise,
     remaining_paise: remainingPaise(due),
@@ -214,6 +265,10 @@ export function paymentSummary(row: FeePaymentRecord) {
     external_ref: row.external_ref,
     note: row.note,
     recorded_at: row.recorded_at,
+    method: methodOf(row),
+    received_on: receivedOn(row),
+    receipt_no: row.receipt_no ?? null,
+    returns: (row.returns ?? []).map(({ id, kind, amount_paise, method, reason, on }) => ({ id, kind, amount_paise, method, reason, on })),
   };
 }
 
@@ -222,7 +277,15 @@ export async function getDue(kv: KVNamespace, dueId: string): Promise<FeeDueReco
   return due ? withLateFee(due) : null;
 }
 
-async function saveDue(kv: KVNamespace, due: FeeDueRecord): Promise<void> {
+export async function getPayment(kv: KVNamespace, paymentId: string): Promise<FeePaymentRecord | null> {
+  return getJson<FeePaymentRecord>(kv, P.payment(paymentId));
+}
+
+export async function savePayment(kv: KVNamespace, row: FeePaymentRecord): Promise<void> {
+  await putJson(kv, P.payment(row.id), row);
+}
+
+export async function saveDue(kv: KVNamespace, due: FeeDueRecord): Promise<void> {
   await putJson(kv, P.due(due.id), due);
 }
 
@@ -365,7 +428,7 @@ export async function addFine(
   });
 }
 
-/** Admin cancels a due nobody has paid towards (refunds are manual in v1). */
+/** Admin cancels a due while the school holds no money for it. */
 export async function cancelDue(
   kv: KVNamespace,
   dueId: string,
@@ -374,7 +437,7 @@ export async function cancelDue(
     const due = await getDue(kv, dueId);
     if (!due) return { ok: false, code: 'NOT_FOUND' };
     if (due.status === 'cancelled') return { ok: false, code: 'CANCELLED' };
-    if (due.amount_paid_paise > 0) return { ok: false, code: 'HAS_PAYMENTS' };
+    if (netPaidPaise(due) > 0) return { ok: false, code: 'HAS_PAYMENTS' };
     due.status = 'cancelled';
     due.updated_at = new Date().toISOString();
     await saveDue(kv, due);
@@ -409,6 +472,10 @@ export async function recordPayment(
     idempotency_key?: unknown;
     /** Online capture: apply only what is still owed (the rest is refunded by the office). */
     cap_to_remaining?: boolean;
+    method?: unknown;
+    received_on?: unknown;
+    /** The child, for the day book. */
+    student: FeeStudent | null;
   },
 ): Promise<RecordPaymentResult> {
   return withDueLock(dueId, async () => {
@@ -438,6 +505,16 @@ export async function recordPayment(
     if (!validAmount(input.amount_paise)) {
       return { ok: false, code: 'VALIDATION', message: 'amount_paise must be a positive whole number of paise' };
     }
+    const today = todayIst();
+    const day = input.received_on == null || input.received_on === '' ? today : input.received_on;
+    if (!validDate(day) || day > today || Date.parse(today) - Date.parse(day) > BACKDATE_DAYS * 86_400_000) {
+      return { ok: false, code: 'VALIDATION', message: 'received_on must be a day in the last year, not in the future' };
+    }
+    const method = input.method ?? 'cash';
+    if (!OFFICE_METHODS.includes(method as OfficeMethod)) {
+      return { ok: false, code: 'VALIDATION', message: 'Unknown payment method' };
+    }
+    await dropLateFeeIfPaidOnTime(kv, due, input.amount_paise, day);
     const remaining = remainingPaise(due);
     if (remaining === 0) return { ok: false, code: 'ALREADY_PAID', remaining_paise: 0 };
     const amount = input.cap_to_remaining ? Math.min(input.amount_paise, remaining) : input.amount_paise;
@@ -445,8 +522,9 @@ export async function recordPayment(
       return { ok: false, code: 'OVERPAY', message: 'Amount is more than what is owed', remaining_paise: remaining };
     }
 
+    const id = newId('pay');
     const payment: FeePaymentRecord = {
-      id: newId('pay'),
+      id,
       fee_due_id: dueId,
       student_id: due.student_id,
       amount_paise: amount,
@@ -455,9 +533,13 @@ export async function recordPayment(
       external_ref: externalRef,
       note: cleanText(input.note, NOTE_MAX),
       recorded_by_user_id: input.recorded_by_user_id ?? null,
-      recorded_at: new Date().toISOString(),
+      recorded_at: schoolNow().toISOString(),
+      ...(input.channel === 'cash' ? { method: method as OfficeMethod } : {}),
+      received_on: day,
+      receipt_no: await takeReceiptNo(kv, today, id),
+      class_label: input.student?.class_label ?? '',
     };
-    await putJson(kv, P.payment(payment.id), payment);
+    await savePayment(kv, payment);
     const ids = (await getJson<string[]>(kv, P.duePaymentIds(dueId))) ?? [];
     ids.push(payment.id);
     await putJson(kv, P.duePaymentIds(dueId), ids);
@@ -470,13 +552,56 @@ export async function recordPayment(
 
     due.amount_paid_paise += payment.amount_paise;
     due.status = deriveStatus(due);
-    if (due.status === 'paid' && !due.late_fee_applied_on && due.due_date && todayIst() <= due.due_date) {
+    if (due.status === 'paid' && !due.late_fee_applied_on && due.due_date && day <= due.due_date) {
       due.settled_on_time = true;
     }
     due.last_channel = payment.channel;
     due.updated_at = payment.recorded_at;
     await saveDue(kv, due);
+    await addToBook(kv, payment.id, {
+      kind: 'payment',
+      day,
+      at: payment.recorded_at,
+      payment_id: payment.id,
+      receipt_no: payment.receipt_no!,
+      student_name: input.student?.name ?? '',
+      admission_no: input.student?.admission_no ?? '',
+      title: due.title,
+      method: methodOf(payment),
+      amount_paise: payment.amount_paise,
+      note: externalRef ?? '',
+    });
     return { ok: true, due, payment, replayed: false };
+  });
+}
+
+/**
+ * F56 — the office enters a payment after the due date that came in on or before it. When the fee was
+ * paid in full by then, the late fee that was added in the meantime goes away. Changes `due` in memory.
+ */
+async function dropLateFeeIfPaidOnTime(kv: KVNamespace, due: FeeDueRecord, amount: number, day: string): Promise<void> {
+  if (!due.late_fee_applied_on || !due.late_fee_paise || !due.due_date || day > due.due_date) return;
+  const owed = totalOwedPaise(due) - due.late_fee_paise;
+  if (due.amount_paid_paise + amount > owed) return;
+  const lastDay = due.due_date;
+  const onTime = (await listDuePayments(kv, due.id))
+    .filter((p) => !isCorrected(p) && receivedOn(p) <= lastDay)
+    .reduce((sum, p) => sum + p.amount_paise, amount);
+  if (onTime < owed) return;
+  due.fine_paise -= due.late_fee_paise;
+  due.late_fee_applied_on = null;
+}
+
+/** F56 — the number of a payment, given now when it was recorded before there were receipts. */
+export async function withReceiptNo(kv: KVNamespace, payment: FeePaymentRecord): Promise<FeePaymentRecord> {
+  if (payment.receipt_no) return payment;
+  return withDueLock(payment.fee_due_id, async () => {
+    const row = (await getPayment(kv, payment.id)) ?? payment;
+    if (!row.receipt_no) {
+      row.receipt_no = await takeReceiptNo(kv, todayIst(), row.id);
+      await savePayment(kv, row);
+    }
+    return row;
   });
 }
 

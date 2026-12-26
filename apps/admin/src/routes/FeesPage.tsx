@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { Ban, Banknote, Eye, Megaphone, Plus } from 'lucide-react';
+import { Ban, Banknote, ChartNoAxesColumn, Eye, Megaphone, Plus, TicketPercent } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
@@ -19,7 +19,7 @@ import {
   TableHeadCell,
   TableSkeletonRows,
 } from '../components/PageLayout';
-import { SidePanel, SidePanelFooter } from '../components/SidePanel';
+import { SidePanel } from '../components/SidePanel';
 import { StudentSearchField } from '../components/StudentSearchField';
 import { TablePagination } from '../components/TablePagination';
 import { TableRowActionsMenu } from '../components/TableRowActionsMenu';
@@ -31,21 +31,29 @@ import type { MeUser } from '../lib/auth-api';
 import {
   feesApi,
   formatInr,
+  netPaid,
   parseRupeesToPaise,
   statusTone,
   type AdminFeeDue,
-  type AdminFeeDueDetail,
   type AdminFeesPage,
   type FeeDueStatus,
+  type FeePayment,
 } from '../lib/fees-api';
 import { apiErrorMessage, rosterApi, type ClassWithDivisions, type StudentAdmin } from '../lib/roster-api';
 import { matchesTableSearch } from '../lib/table-search';
+import { FeeConcessionPanel } from './FeeConcessionPanel';
+import { FeeDetailPanel } from './FeeDetailPanel';
+import { FeePanelFooter } from './FeePanelFooter';
+import { FeePaymentPanel } from './FeePaymentPanel';
+import { FeeReturnPanel } from './FeeReturnPanel';
 
 type FeesPageProps = { user: MeUser; onLogout: () => void };
 type StatusFilter = 'unpaid' | 'all' | FeeDueStatus;
 type Panel =
   | { kind: 'create' }
-  | { kind: 'cash'; due: AdminFeeDue }
+  | { kind: 'payment'; due: AdminFeeDue }
+  | { kind: 'concession'; due: AdminFeeDue }
+  | { kind: 'return'; due: AdminFeeDue; payment: FeePayment }
   | { kind: 'fine'; due: AdminFeeDue }
   | { kind: 'detail'; due: AdminFeeDue }
   | null;
@@ -115,6 +123,12 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
     await load();
   }
 
+  /** After a change the details open, with the new receipt and what is left. */
+  const showDetail = async (due: AdminFeeDue) => {
+    setPanel({ kind: 'detail', due });
+    await load();
+  };
+
   const closeAndReload = async () => {
     setPanel(null);
     await load();
@@ -128,6 +142,10 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
           subtitle={t('admin.fees.subtitle')}
           action={
             <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => navigate('/admin/fees/collection')}>
+                <ChartNoAxesColumn className="size-4" aria-hidden />
+                {t('admin.fees.collection.title')}
+              </Button>
               {filtered.some((due) => due.days_overdue > 0) ? (
                 <Button variant="secondary" onClick={openFeeReminder}>
                   <Megaphone className="size-4" aria-hidden />
@@ -277,9 +295,19 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
                           {t('admin.fees.lateFeeAfter', { amount: formatInr(due.late_fee_paise) })}
                         </div>
                       ) : null}
+                      {due.concession_paise > 0 ? (
+                        <div className="text-sm text-text-muted">
+                          {t('admin.fees.lessConcession', { amount: formatInr(due.concession_paise) })}
+                        </div>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 text-right text-text">{formatInr(due.total_paise)}</td>
-                    <td className="px-4 py-3 text-right text-text-muted">{formatInr(due.amount_paid_paise)}</td>
+                    <td className="px-4 py-3 text-right text-text-muted">
+                      {formatInr(due.amount_paid_paise)}
+                      {due.refunded_paise > 0 ? (
+                        <div className="text-sm">{t('admin.fees.refundedPart', { amount: formatInr(due.refunded_paise) })}</div>
+                      ) : null}
+                    </td>
                     <td className="px-4 py-3 text-right font-medium text-text">{formatInr(due.remaining_paise)}</td>
                     <td className="px-4 py-3 text-text-muted">{due.due_date ?? '—'}</td>
                     <td className="px-4 py-3">
@@ -297,11 +325,18 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
                             onSelect: () => setPanel({ kind: 'detail', due }),
                           },
                           {
-                            id: 'cash',
-                            label: t('admin.fees.action.cash'),
+                            id: 'payment',
+                            label: t('admin.fees.action.payment'),
                             icon: Banknote,
                             disabled: settled,
-                            onSelect: () => setPanel({ kind: 'cash', due }),
+                            onSelect: () => setPanel({ kind: 'payment', due }),
+                          },
+                          {
+                            id: 'concession',
+                            label: t('admin.fees.action.concession'),
+                            icon: TicketPercent,
+                            disabled: settled,
+                            onSelect: () => setPanel({ kind: 'concession', due }),
                           },
                           {
                             id: 'fine',
@@ -315,7 +350,7 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
                             label: t('admin.fees.action.cancel'),
                             icon: Ban,
                             destructive: true,
-                            disabled: settled || due.amount_paid_paise > 0,
+                            disabled: due.status === 'cancelled' || netPaid(due) > 0,
                             onSelect: () => void handleCancel(due),
                           },
                         ]}
@@ -330,13 +365,31 @@ export function FeesPage({ user, onLogout }: FeesPageProps) {
       </PageLayout>
 
       {panel?.kind === 'create' ? <CreateDuePanel onClose={() => setPanel(null)} onSaved={closeAndReload} /> : null}
-      {panel?.kind === 'cash' ? (
-        <CashPanel due={panel.due} onClose={() => setPanel(null)} onSaved={closeAndReload} />
+      {panel?.kind === 'payment' ? (
+        <FeePaymentPanel due={panel.due} onClose={() => setPanel(null)} onSaved={() => showDetail(panel.due)} />
+      ) : null}
+      {panel?.kind === 'concession' ? (
+        <FeeConcessionPanel due={panel.due} onClose={() => setPanel(null)} onSaved={() => showDetail(panel.due)} />
+      ) : null}
+      {panel?.kind === 'return' ? (
+        <FeeReturnPanel
+          due={panel.due}
+          payment={panel.payment}
+          onClose={() => setPanel(null)}
+          onSaved={() => showDetail(panel.due)}
+        />
       ) : null}
       {panel?.kind === 'fine' ? (
         <FinePanel due={panel.due} onClose={() => setPanel(null)} onSaved={closeAndReload} />
       ) : null}
-      {panel?.kind === 'detail' ? <DetailPanel due={panel.due} onClose={() => setPanel(null)} /> : null}
+      {panel?.kind === 'detail' ? (
+        <FeeDetailPanel
+          due={panel.due}
+          onClose={() => setPanel(null)}
+          onChanged={load}
+          onReturn={(payment) => setPanel({ kind: 'return', due: panel.due, payment })}
+        />
+      ) : null}
     </AppShell>
   );
 }
@@ -347,20 +400,6 @@ function SummaryTile({ label, value }: { label: string; value: string }) {
       <div className="text-sm text-text-muted">{label}</div>
       <div className="mt-1 text-2xl font-semibold tabular-nums text-text">{value}</div>
     </PageSurface>
-  );
-}
-
-function PanelFooter({ onClose, formId, saving }: { onClose: () => void; formId: string; saving: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <SidePanelFooter>
-      <Button type="button" variant="ghost" onClick={onClose}>
-        {t('roster.cancel')}
-      </Button>
-      <Button type="submit" form={formId} disabled={saving}>
-        {t('roster.save')}
-      </Button>
-    </SidePanelFooter>
   );
 }
 
@@ -416,7 +455,7 @@ function CreateDuePanel({ onClose, onSaved }: { onClose: () => void; onSaved: ()
   }
 
   return (
-    <SidePanel title={t('admin.fees.add')} onClose={onClose} footer={<PanelFooter onClose={onClose} formId="fee-due-form" saving={saving} />}>
+    <SidePanel title={t('admin.fees.add')} onClose={onClose} footer={<FeePanelFooter onClose={onClose} formId="fee-due-form" saving={saving} />}>
       <form id="fee-due-form" noValidate onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         {validation.formError ? <ErrorState message={validation.formError} /> : null}
         <StudentSearchField
@@ -467,70 +506,6 @@ function CreateDuePanel({ onClose, onSaved }: { onClose: () => void; onSaved: ()
   );
 }
 
-function CashPanel({ due, onClose, onSaved }: { due: AdminFeeDue; onClose: () => void; onSaved: () => Promise<void> }) {
-  const { t } = useTranslation();
-  const validation = useValidatedForm();
-  const [amount, setAmount] = useState(String(due.remaining_paise / 100));
-  const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
-  // One key per open panel: a double-clicked Save records the payment once.
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    validation.clear();
-    const paise = parseRupeesToPaise(amount);
-    if (paise == null) {
-      validation.applyFieldErrors({ amount: t('admin.fees.validation.amount') });
-      return;
-    }
-    if (paise > due.remaining_paise) {
-      validation.applyFieldErrors({
-        amount: t('admin.fees.validation.overpay', { amount: formatInr(due.remaining_paise) }),
-      });
-      return;
-    }
-    setSaving(true);
-    const res = await feesApi.recordCash(due.id, { amount_paise: paise, note: note.trim() || undefined }, idempotencyKey);
-    setSaving(false);
-    if (!res.ok) {
-      validation.setFormError(apiErrorMessage(res.body, t('admin.fees.error.save')));
-      return;
-    }
-    await onSaved();
-  }
-
-  return (
-    <SidePanel title={t('admin.fees.action.cash')} onClose={onClose} footer={<PanelFooter onClose={onClose} formId="fee-cash-form" saving={saving} />}>
-      <form id="fee-cash-form" noValidate onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-        {validation.formError ? <ErrorState message={validation.formError} /> : null}
-        <p className="text-sm text-text-muted">
-          {t('admin.fees.cash.context', {
-            name: due.student_name,
-            title: due.title,
-            amount: formatInr(due.remaining_paise),
-          })}
-        </p>
-        <Input
-          label={t('admin.fees.field.amountReceived')}
-          value={amount}
-          inputMode="decimal"
-          onChange={(e) => setAmount(e.target.value)}
-          error={validation.fieldError('amount')}
-          required
-        />
-        <Input
-          label={t('admin.fees.field.note')}
-          placeholder={t('admin.fees.field.noteHint')}
-          value={note}
-          maxLength={300}
-          onChange={(e) => setNote(e.target.value)}
-        />
-      </form>
-    </SidePanel>
-  );
-}
-
 function FinePanel({ due, onClose, onSaved }: { due: AdminFeeDue; onClose: () => void; onSaved: () => Promise<void> }) {
   const { t } = useTranslation();
   const validation = useValidatedForm();
@@ -557,7 +532,7 @@ function FinePanel({ due, onClose, onSaved }: { due: AdminFeeDue; onClose: () =>
   }
 
   return (
-    <SidePanel title={t('admin.fees.action.fine')} onClose={onClose} footer={<PanelFooter onClose={onClose} formId="fee-fine-form" saving={saving} />}>
+    <SidePanel title={t('admin.fees.action.fine')} onClose={onClose} footer={<FeePanelFooter onClose={onClose} formId="fee-fine-form" saving={saving} />}>
       <form id="fee-fine-form" noValidate onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         {validation.formError ? <ErrorState message={validation.formError} /> : null}
         <p className="text-sm text-text-muted">
@@ -579,82 +554,6 @@ function FinePanel({ due, onClose, onSaved }: { due: AdminFeeDue; onClose: () =>
           onChange={(e) => setReason(e.target.value)}
         />
       </form>
-    </SidePanel>
-  );
-}
-
-function DetailPanel({ due, onClose }: { due: AdminFeeDue; onClose: () => void }) {
-  const { t, i18n } = useTranslation();
-  const [detail, setDetail] = useState<AdminFeeDueDetail | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    void (async () => {
-      const res = await feesApi.get(due.id);
-      if (res.ok) setDetail(res.body);
-      else setError(true);
-    })();
-  }, [due.id]);
-
-  const when = (iso: string) =>
-    new Date(iso).toLocaleString(i18n.language === 'ml' ? 'ml-IN' : 'en-IN', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
-
-  return (
-    <SidePanel title={`${due.student_name} — ${due.title}`} onClose={onClose}>
-      {error ? <ErrorState message={t('admin.fees.error.load')} /> : null}
-      {!detail && !error ? <p className="text-sm text-text-muted">{t('admin.fees.loading')}</p> : null}
-      {detail ? (
-        <div className="space-y-6">
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            <dt className="text-text-muted">{t('admin.fees.col.total')}</dt>
-            <dd className="text-right text-text">{formatInr(detail.due.total_paise)}</dd>
-            <dt className="text-text-muted">{t('admin.fees.col.paid')}</dt>
-            <dd className="text-right text-text">{formatInr(detail.due.amount_paid_paise)}</dd>
-            <dt className="text-text-muted">{t('admin.fees.col.remaining')}</dt>
-            <dd className="text-right font-medium text-text">{formatInr(detail.due.remaining_paise)}</dd>
-          </dl>
-          <section>
-            <h3 className="mb-2 text-sm font-semibold text-text">{t('admin.fees.detail.payments')}</h3>
-            {detail.payments.length === 0 ? (
-              <p className="text-sm text-text-muted">{t('admin.fees.detail.noPayments')}</p>
-            ) : (
-              <ul className="space-y-2">
-                {detail.payments.map((p) => (
-                  <li key={p.id} className="rounded-md border border-border px-3 py-2 text-sm">
-                    <div className="flex justify-between gap-2">
-                      <span className="font-medium text-text">{formatInr(p.amount_paise)}</span>
-                      <Badge tone={p.channel === 'cash' ? 'default' : 'success'}>
-                        {t(`admin.fees.channel.${p.channel}`)}
-                      </Badge>
-                    </div>
-                    <div className="text-text-muted">{when(p.recorded_at)}</div>
-                    {p.note ? <div className="text-text">{p.note}</div> : null}
-                    {p.external_ref ? <div className="text-text-muted">{p.external_ref}</div> : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-          {detail.fines.length > 0 ? (
-            <section>
-              <h3 className="mb-2 text-sm font-semibold text-text">{t('admin.fees.detail.fines')}</h3>
-              <ul className="space-y-2 text-sm">
-                {detail.fines.map((f) => (
-                  <li key={f.id} className="flex justify-between gap-2">
-                    <span className="text-text">
-                      {f.late_fee ? t('admin.fees.detail.lateFee') : (f.reason ?? t('admin.fees.detail.fine'))}
-                    </span>
-                    <span className="text-text">{formatInr(f.amount_paise)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </div>
-      ) : null}
     </SidePanel>
   );
 }

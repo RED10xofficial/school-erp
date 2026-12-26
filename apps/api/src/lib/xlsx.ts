@@ -1,9 +1,10 @@
 /**
- * F54 — reads and writes simple Excel files (.xlsx): one sheet of plain cells. An .xlsx file is a
+ * F54 — reads and writes simple Excel files (.xlsx): sheets of plain cells. An .xlsx file is a
  * zip of XML files. Files come from outside, so every size is limited and nothing is trusted.
  */
 
-export type XlsxCell = string | number | null;
+/** A date is `YYYY-MM-DD`; Excel shows it in the way of the computer. */
+export type XlsxCell = string | number | { date: string } | null;
 /** `row` is the number shown in Excel. Cells are text, as stored; an empty cell is ''. */
 export type XlsxRow = { row: number; cells: string[] };
 
@@ -89,24 +90,39 @@ const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
 
+type XlsxLayout = { widths: number[]; boldRows: number[] };
 /** `boldRows` count from 1. At most 26 columns. Text is never read as a formula. */
-export function writeXlsx(rows: XlsxCell[][], options: { widths: number[]; boldRows: number[] }): Uint8Array {
+export type XlsxSheet = XlsxLayout & { name: string; rows: XlsxCell[][] };
+
+/** Days since 30 December 1899, as Excel counts them. */
+const excelDay = (iso: string) => Date.parse(iso) / 86_400_000 + 25_569;
+
+function sheetXml({ rows, ...options }: XlsxSheet): string {
   const cells = rows.map((row, r) => {
     const style = options.boldRows.includes(r + 1) ? ' s="1"' : '';
     const tds = row.map((value, i) => {
       const at = `r="${column(i)}${r + 1}"${style}`;
       if (value === null || value === '') return '';
       if (typeof value === 'number') return `<c ${at}><v>${value}</v></c>`;
+      if (typeof value === 'object') return `<c r="${column(i)}${r + 1}" s="2"><v>${excelDay(value.date)}</v></c>`;
       return `<c ${at} t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
     });
     return `<row r="${r + 1}">${tds.join('')}</row>`;
   });
   const widths = options.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`);
+  return `${HEAD}<worksheet xmlns="${MAIN}"><cols>${widths.join('')}</cols><sheetData>${cells.join('')}</sheetData></worksheet>`;
+}
+
+export const writeXlsx = (rows: XlsxCell[][], layout: XlsxLayout): Uint8Array => writeWorkbook([{ name: 'Marks', rows, ...layout }]);
+
+/** Sheet names: at most 31 characters, without the characters []:*?/ and backslash. */
+export function writeWorkbook(sheets: XlsxSheet[]): Uint8Array {
+  const each = (make: (sheet: XlsxSheet, n: number) => string) => sheets.map((sheet, i) => make(sheet, i + 1)).join('');
   const font = (extra: string) => `<font>${extra}<sz val="11"/><name val="Calibri"/></font>`;
   return zip([
     [
       '[Content_Types].xml',
-      `${HEAD}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+      `${HEAD}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${each((_, n) => `<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`)}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
     ],
     [
       '_rels/.rels',
@@ -114,20 +130,17 @@ export function writeXlsx(rows: XlsxCell[][], options: { widths: number[]; boldR
     ],
     [
       'xl/workbook.xml',
-      `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheets><sheet name="Marks" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheets>${each((s, n) => `<sheet name="${escapeXml(s.name)}" sheetId="${n}" r:id="rId${n}"/>`)}</sheets></workbook>`,
     ],
     [
       'xl/_rels/workbook.xml.rels',
-      `${HEAD}<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="rId1" Type="${OFFICE}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${OFFICE}/styles" Target="styles.xml"/></Relationships>`,
+      `${HEAD}<Relationships xmlns="${PACKAGE}/relationships">${each((_, n) => `<Relationship Id="rId${n}" Type="${OFFICE}/worksheet" Target="worksheets/sheet${n}.xml"/>`)}<Relationship Id="rId${sheets.length + 1}" Type="${OFFICE}/styles" Target="styles.xml"/></Relationships>`,
     ],
     [
       'xl/styles.xml',
-      `${HEAD}<styleSheet xmlns="${MAIN}"><fonts count="2">${font('')}${font('<b/>')}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+      `${HEAD}<styleSheet xmlns="${MAIN}"><fonts count="2">${font('')}${font('<b/>')}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
     ],
-    [
-      'xl/worksheets/sheet1.xml',
-      `${HEAD}<worksheet xmlns="${MAIN}"><cols>${widths.join('')}</cols><sheetData>${cells.join('')}</sheetData></worksheet>`,
-    ],
+    ...sheets.map((sheet, i): [string, string] => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sheet)]),
   ]);
 }
 

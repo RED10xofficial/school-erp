@@ -66,6 +66,10 @@
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
+## Awaiting demo approval
+
+- [ ] **F56** Fee receipts, reductions and refunds (catalogue 16.3, 16.7, 16.11, 16.13) — built 2026-12-25; waiting for demo approval, not committed.
+
 ## On hold
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.
