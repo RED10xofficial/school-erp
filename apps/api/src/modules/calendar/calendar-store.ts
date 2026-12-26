@@ -43,6 +43,8 @@ export type CalendarEvent = {
   question: EventQuestion | null;
   moved_from: { start_date: string; end_date: string } | null;
   cancelled: { at: string; note: string } | null;
+  /** F58 — which holiday of the Kerala list it is, also after it was moved. */
+  preset: string | null;
 };
 
 export type TeacherCalendarNote = {
@@ -133,6 +135,7 @@ function normalizeEvent(raw: Partial<CalendarEvent> & Pick<CalendarEvent, 'id' |
     question: raw.question ?? null,
     moved_from: raw.moved_from ?? null,
     cancelled: raw.cancelled ?? null,
+    preset: raw.preset ?? null,
   };
 }
 
@@ -333,10 +336,43 @@ export async function createCalendarEvent(
     question: input.question ?? null,
     moved_from: null,
     cancelled: null,
+    preset: null,
   };
   await putJson(kv, `${P.event}${row.id}`, row);
   await indexEvent(kv, row);
   return { ok: true, event: row };
+}
+
+/** F58 — many at once, with one write to each list: KV takes one write a second for a key. */
+export async function addHolidays(
+  kv: KVNamespace,
+  userId: string,
+  rows: { title: string; date: string; preset: string }[],
+): Promise<CalendarEvent[]> {
+  if (rows.length === 0) return [];
+  const now = new Date().toISOString();
+  const events = rows.map(({ title, date, preset }) =>
+    normalizeEvent({
+      id: newEventId(),
+      title,
+      start_date: date,
+      end_date: date,
+      scope: 'school',
+      kind: 'holiday',
+      holiday_type: 'government',
+      published: true,
+      published_at: now,
+      author_user_id: userId,
+      created_at: now,
+      preset,
+    }),
+  );
+  await Promise.all(events.map((e) => putCalendarEvent(kv, e)));
+  for (const list of [P.allEvents, P.schoolEvents]) {
+    const ids = (await getJson<string[]>(kv, list)) ?? [];
+    await putJson(kv, list, [...events.map((e) => e.id), ...ids]);
+  }
+  return events;
 }
 
 export async function listLinkedContactCalendarEvents(

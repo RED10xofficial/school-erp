@@ -425,6 +425,10 @@ export function CalendarEventPanel({
             />
           ) : null}
 
+          {!readOnly && !isHoliday && draft.recurrence !== 'weekly' ? (
+            <p className="text-sm text-muted-foreground">{t('admin.calendar.reminderHint')}</p>
+          ) : null}
+
           {!readOnly && mayAsk ? (
             <CalendarQuestionFields
               value={draft.question ?? null}

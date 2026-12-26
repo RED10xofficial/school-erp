@@ -1,7 +1,7 @@
 import type { Env } from '../../env';
 
 /** The page of the app a tapped alert opens. */
-export type AlertScreen = 'attendance' | 'bus' | 'requests' | 'health' | 'events' | 'certificates' | 'documents' | 'cases' | 'chat' | 'homework' | 'diary' | 'emergency' | 'home';
+export type AlertScreen = 'attendance' | 'bus' | 'requests' | 'health' | 'events' | 'meetings' | 'certificates' | 'documents' | 'cases' | 'chat' | 'homework' | 'diary' | 'emergency' | 'home';
 
 /**
  * F32 — push sender seam.

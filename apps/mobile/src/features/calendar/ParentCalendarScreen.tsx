@@ -1,16 +1,19 @@
-import { RefreshControl } from 'react-native';
+import { Platform, RefreshControl } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { CalendarEvent } from '../../api/calendar';
+import { todayIsoLocal } from '../../lib/dates';
 import { useSelectedChild } from '../../providers/ActiveChildProvider';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { AsyncState } from '../../ui/layout/AsyncState';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { ParentCalendarSkeleton } from '../../ui/ParentScreenSkeletons';
+import { AddToCalendarButton } from './AddToCalendarButton';
 import { EventNews } from './EventNews';
 import { EventQuestionBox } from './EventQuestionBox';
 import { MobileMonthCalendar } from './MobileMonthCalendar';
+import { daysEntry } from './phone-calendar';
 import { useChildCalendar } from './useChildCalendar';
 
 type ParentCalendarScreenProps = {
@@ -62,7 +65,19 @@ export function ParentCalendarScreen({ studentId, onBack, onAnswer }: ParentCale
           <EventNews studentId={studentId} onAnswer={onAnswer} />
         </>
       }
-      renderExtra={(event) => <EventQuestionBox event={event} onAnswer={onAnswer} />}
+      renderExtra={(event) => (
+        <>
+          <EventQuestionBox event={event} onAnswer={onAnswer} />
+          {event.cancelled || event.instance_end < todayIsoLocal() ? null : (
+            <AddToCalendarButton
+              entry={daysEntry(
+                { title: event.title, notes: event.body, from: event.instance_start, to: event.instance_end },
+                Platform.OS,
+              )}
+            />
+          )}
+        </>
+      )}
       events={items ?? []}
       locale={locale}
       dayEmptyMessage={t('parent.calendar.dayEmpty')}

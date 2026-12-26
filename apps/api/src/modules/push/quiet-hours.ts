@@ -38,16 +38,23 @@ export function nextAllowed(now: string, { quiet, office, isRestDay }: Rules): s
   return at;
 }
 
+/** Tells for any day whether ordinary alerts wait because it is a Sunday or a school holiday. */
+export async function restDays(kv: KVNamespace): Promise<(date: string) => boolean> {
+  const settings = await getQuietHours(kv);
+  if (!settings.enabled || !settings.rest_days) return () => false;
+  const isHoliday = await schoolHolidays(kv);
+  return (date) => new Date(date).getUTCDay() === 0 || isHoliday(date);
+}
+
 /** Until when an alert has to wait, or null when it may go now. */
 export async function waitsUntil(kv: KVNamespace, office: Hours | null = null): Promise<string | null> {
   const settings = await getQuietHours(kv);
   if (!settings.enabled && !office) return null;
-  const isHoliday = settings.enabled && settings.rest_days ? await schoolHolidays(kv) : null;
   const now = nowIst();
   const at = nextAllowed(now, {
     quiet: settings.enabled ? settings : null,
     office,
-    isRestDay: (date) => isHoliday !== null && (new Date(date).getUTCDay() === 0 || isHoliday(date)),
+    isRestDay: await restDays(kv),
   });
   return at === now ? null : at;
 }

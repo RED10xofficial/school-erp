@@ -135,7 +135,7 @@ import { registerDocumentRoutes } from './modules/documents/routes';
 import { registerHomeworkRoutes } from './modules/homework/routes';
 import { registerInboxRoutes } from './modules/inbox/routes';
 import { registerPushRoutes } from './modules/push/routes';
-import { remindToBring, sendWaitingAlerts } from './modules/push/notify';
+import { remindFamilies, remindToBring, sendWaitingAlerts } from './modules/push/notify';
 import { registerSafetyRoutes } from './modules/safety/routes';
 import { registerEmergencyRoutes } from './modules/emergency/routes';
 import { continueEmergencies } from './modules/emergency/emergency-send';
@@ -484,13 +484,15 @@ const EVERY_MINUTE = '* * * * *';
 const FILE_OPS = 150;
 
 /**
- * Cron triggers (wrangler.jsonc). Every minute: alerts still to be sent (F45, F55). At night: F31 planned
+ * Cron triggers (wrangler.jsonc). Every minute: alerts still to be sent (F45, F55, F58). At night: F31 planned
  * erasures, then the F29 clean-up with what is left.
  */
 async function scheduled(event: ScheduledController, env: Env): Promise<void> {
   if (event.cron === EVERY_MINUTE) {
     // One of them in a run, as they share the KV limit.
-    if (!(await continueEmergencies(env)) && !(await remindToBring(env))) await sendWaitingAlerts(env);
+    if (!(await continueEmergencies(env)) && !(await remindToBring(env)) && !(await remindFamilies(env))) {
+      await sendWaitingAlerts(env);
+    }
     return;
   }
   const now = new Date();

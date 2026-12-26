@@ -10,6 +10,7 @@ export type InboxTarget =
   | 'Certificates'
   | 'Cases'
   | 'Calendar'
+  | 'Meetings'
   | 'Chat'
   | 'Homework'
   | 'Diary'
@@ -41,6 +42,10 @@ const PAGE_OF_ALERT: Record<string, InboxTarget> = {
   case_answered: 'Cases',
   event_question: 'Calendar',
   event_changed: 'Calendar',
+  event_soon: 'Calendar',
+  answer_soon: 'Calendar',
+  meeting_soon: 'Meetings',
+  document_soon: 'Documents',
   chat: 'Chat',
   homework_missed: 'Homework',
   bring: 'Diary',

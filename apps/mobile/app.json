@@ -20,7 +20,11 @@
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
-        }
+        },
+        "NSCalendarsUsageDescription": "ClassSync opens your calendar with a school event filled in, only when you tap Add to my calendar.",
+        "NSCalendarsFullAccessUsageDescription": "ClassSync opens your calendar with a school event filled in, only when you tap Add to my calendar.",
+        "NSRemindersUsageDescription": "ClassSync does not use your reminders.",
+        "NSRemindersFullAccessUsageDescription": "ClassSync does not use your reminders."
       }
     },
     "android": {

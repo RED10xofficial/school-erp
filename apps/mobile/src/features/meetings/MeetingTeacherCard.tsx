@@ -11,11 +11,15 @@ import { GlassCard } from '../../ui/glass/GlassCard';
 import { GlassPressable } from '../../ui/glass/GlassPressable';
 import { Notice } from '../../ui/layout/Notice';
 import { StatusPill } from '../../ui/layout/StatusPill';
+import { AddToCalendarButton } from '../calendar/AddToCalendarButton';
+import type { PhoneCalendarEntry } from '../calendar/phone-calendar';
 
 type Props = {
   teacher: ChildMeetingTeacher;
   /** False for a meeting that is over. */
   canBook: boolean;
+  /** The booked time for the phone's calendar (F58). */
+  entry: PhoneCalendarEntry | null;
   busy: boolean;
   error: string | null;
   onPick: (time: string) => void;
@@ -23,7 +27,7 @@ type Props = {
 };
 
 /** One teacher in a meeting: the booked time or the free ones, then what was agreed. */
-export function MeetingTeacherCard({ teacher, canBook, busy, error, onPick, onCancel }: Props) {
+export function MeetingTeacherCard({ teacher, canBook, entry, busy, error, onPick, onCancel }: Props) {
   const { t } = useTranslation();
   const styles = useStyles();
   const [choosing, setChoosing] = useState(false);
@@ -106,6 +110,7 @@ export function MeetingTeacherCard({ teacher, canBook, busy, error, onPick, onCa
           ) : null}
         </View>
       ) : null}
+      {entry ? <AddToCalendarButton entry={entry} /> : null}
     </GlassCard>
   );
 }

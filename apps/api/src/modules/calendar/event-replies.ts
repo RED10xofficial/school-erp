@@ -52,14 +52,14 @@ const read = async <T>(kv: KVNamespace, key: string): Promise<T | null> => {
 type Dates = Pick<CalendarEvent, 'start_date' | 'end_date'>;
 const sameDates = (a: Dates, b: Dates) => a.start_date === b.start_date && a.end_date === b.end_date;
 
-function isFor(event: CalendarEvent, student: StudentRecord): boolean {
+export function isFor(event: CalendarEvent, student: StudentRecord): boolean {
   if (student.status !== 'active') return false;
   if (event.scope === 'division') return student.division_id === event.division_id;
   if (event.scope === 'class') return student.class_id === event.class_id;
   return true;
 }
 
-function isAsked(event: CalendarEvent, student: StudentRecord): boolean {
+export function isAsked(event: CalendarEvent, student: StudentRecord): boolean {
   const classes = event.question?.class_ids;
   return !!event.question && isFor(event, student) && (!classes || classes.includes(student.class_id));
 }
@@ -262,6 +262,12 @@ async function listReplies(kv: KVNamespace, eventId: string): Promise<Map<string
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   return out;
+}
+
+/** F58 — the answers that count now: not those given before the event was moved. */
+export async function answersFor(kv: KVNamespace, event: CalendarEvent): Promise<Map<string, Answer>> {
+  const replies = await listReplies(kv, event.id);
+  return new Map([...replies].flatMap(([id, r]) => (sameDates(r, event) ? [[id, r.answer] as const] : [])));
 }
 
 type Report = { event: ReturnType<typeof eventSummary>; expired: boolean; rows: ReplyRow[] };

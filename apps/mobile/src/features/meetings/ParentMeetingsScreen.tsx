@@ -21,6 +21,7 @@ import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
 import { Section } from '../../ui/layout/Section';
+import { timeEntry } from '../calendar/phone-calendar';
 import { MeetingTeacherCard } from './MeetingTeacherCard';
 
 const KNOWN_ERRORS = ['SLOT_TAKEN', 'CLASH', 'TOO_LATE', 'CLOSED', 'NOT_FOUND'];
@@ -100,6 +101,17 @@ export function ParentMeetingsScreen({ studentId }: { studentId: string }) {
             key={`${teacher.teacher_id}-${teacher.booking?.time ?? ''}`}
             teacher={teacher}
             canBook={canBook}
+            entry={
+              canBook && teacher.booking
+                ? timeEntry({
+                    title: `${meeting.title}: ${teacher.name}`,
+                    notes: '',
+                    date: meeting.date,
+                    time: teacher.booking.time,
+                    minutes: meeting.slot_minutes,
+                  })
+                : null
+            }
             busy={busy}
             error={error?.card === cardId(meeting, teacher) ? error.message : null}
             onPick={(time) => ask(meeting, teacher, time)}

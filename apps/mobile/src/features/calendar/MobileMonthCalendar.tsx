@@ -25,6 +25,7 @@ import {
   shiftAnchor,
   weekdayLabels,
   weekDays,
+  type CalendarInstance,
   type CalendarView,
 } from './calendar-display';
 import { MonthDayCell, WeekDayCell } from './MobileCalendarCells';
@@ -37,7 +38,7 @@ type MobileMonthCalendarProps = {
   header?: ReactNode;
   refreshControl?: ReactElement<RefreshControlProps>;
   /** Extra content in an event's card (F43). */
-  renderExtra?: (event: CalendarEvent) => ReactNode;
+  renderExtra?: (event: CalendarInstance) => ReactNode;
 };
 
 /** Month / week / day calendar with the selected day's events listed underneath. */

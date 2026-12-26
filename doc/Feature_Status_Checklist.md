@@ -4,7 +4,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 - **As of:** 21 December 2026 (branch `dev`; F20 and F21 finished and committed on 21 December, which completes milestone M2; F14 fees built the same day and put on hold because Razorpay is missing. Earlier text below was written against commit `b9e348d`, plus uncommitted work from 21 December: the security/DPDP hardening pass, F21 search and filters, guardian flags (1.6), and staff handover (1.10, 7.10) — see "Changes on 21 December 2026" below)
 - **Sources checked:** `project-status.yml` (feature ledger), `ROADMAP.md`, `featurelist.md`, git history, and the code in `apps/api`, `apps/admin`, `apps/mobile`, `packages/i18n`.
-- **F-ids** refer to the project's own feature IDs (F1–F57) in `project-status.yml`.
+- **F-ids** refer to the project's own feature IDs (F1–F58) in `project-status.yml`.
 
 ## Status legend
 
@@ -25,15 +25,15 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 |---|---|
 | ✅ Done | 97 |
 | 🟡 Partial | 52 |
-| 🔄 In progress | 4 |
+| 🔄 In progress | 7 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
-| ⬜ Not started | 75 |
+| ⬜ Not started | 72 |
 | ⚠️ Differs | 4 |
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 66% of catalogue items are fully or partly built (97 done + 52 partial + 4 in progress + 5 on hold).
+About 67% of catalogue items are fully or partly built (97 done + 52 partial + 7 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. The driver app and most P2/P3 items are not started.
 
@@ -97,6 +97,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F55 | Class diary and what to bring | ✅ Done | Built 2026-12-25: teachers write what the class did and what to bring; parents read it by day and get an alert the evening before. Demo approved 2026-12-25. |
 | F56 | Fee receipts, reductions and refunds | ✅ Done | Built 2026-12-25: numbered PDF receipts, reductions with a reason, refunds and corrections that stay visible, and a daily collection report in Excel. Demo approved 2026-12-26. |
 | F57 | Documents for each child and the school handbook | ✅ Done | Built 2026-12-26: the office asks for documents, parents send them, the office accepts or sends back; files are deleted by themselves. Demo approved 2026-12-26. |
+| F58 | Kerala holidays and reminders | 🔄 In progress | Built 2026-12-26: the office adds Kerala holidays from a list; parents get reminders and can add events to the phone calendar. Waiting for demo approval. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -233,10 +234,10 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 4.8 | F21 | Circular archive, searchable | ✅ Done | Keyword search (title, body, teacher), All/General/Marks filter and paging; teacher and school notices together. |
 | 4.9 | F38 | Pinned notices | ✅ Done | Built 2026-12-24: on top until the end of a chosen day. Demo approved 2026-12-24. |
 | 5.1 | F12 | Academic calendar | ✅ Done | Admin publishes; parents and teachers view. |
-| 5.2 | — | Kerala holidays preloaded | ⬜ Not started |  |
+| 5.2 | F58 | Kerala holidays preloaded | 🔄 In progress | Built 2026-12-26: 28 government holidays for 2027; the office confirms the dates. Waiting for demo approval. |
 | 5.3 | F12 | Class-level calendar (tests, deadlines, trips) | 🟡 Partial | Teachers have private calendar notes only; not shared with parents. |
-| 5.4 | — | Sync to phone calendar | ⬜ Not started |  |
-| 5.5 | — | Event reminders | ⬜ Not started |  |
+| 5.4 | F58 | Sync to phone calendar | 🔄 In progress | Built 2026-12-26: one event at a time; a later change is not carried over. Waiting for demo approval. |
+| 5.5 | F58 | Event reminders | 🔄 In progress | Built 2026-12-26: on the school day before events, booked meetings and last days. Waiting for demo approval. |
 | 5.6 | F12 | Event pages (dress code, what to bring, venue) | 🟡 Partial | Event title, time and details; no structured dress code / bring list. |
 | 5.7 | F43 | RSVP | ✅ Done | Built 2026-12-25. Demo approved 2026-12-25. |
 | 5.8 | F43 | Permission slips with consent and payment | 🟡 Partial | Built 2026-12-25: permission only, no payment in the slip. Demo approved 2026-12-25. |

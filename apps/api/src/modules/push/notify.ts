@@ -9,6 +9,7 @@ import { logJson } from '../../middleware/logger';
 import { getSession } from '../auth/session-store';
 import { listActiveEnrolments, type BusRoute } from '../bus/bus-store';
 import type { TripAlert } from '../bus/trip-store';
+import { runReminders } from '../calendar/reminders';
 import { nextClassToRemind } from '../diary/diary-store';
 import { nowIst, todayIst } from '../fees/fees-store';
 import { logAlert } from '../inbox/alert-log';
@@ -200,6 +201,33 @@ const TEXTS = {
     en: ['School calendar', 'An event was moved or cancelled. Open the app for details.'],
     ml: ['സ്കൂൾ കലണ്ടർ', 'ഒരു പരിപാടി മാറ്റി അല്ലെങ്കിൽ റദ്ദാക്കി. വിവരങ്ങൾക്ക് ആപ്പ് തുറക്കുക.'],
   },
+  // F58 — may come some days before, or only the next morning, so not "tomorrow".
+  event_soon: {
+    kind: 'events',
+    waits: true,
+    en: ['School calendar', 'A school event is coming up. Open the app to see what and when.'],
+    ml: ['സ്കൂൾ കലണ്ടർ', 'സ്കൂളിൽ ഒരു പരിപാടി അടുത്തുവരുന്നു. എന്ത്, എപ്പോൾ എന്നറിയാൻ ആപ്പ് തുറക്കുക.'],
+  },
+  meeting_soon: {
+    kind: 'events',
+    waits: true,
+    screen: 'meetings',
+    en: ['Parent–teacher meeting', 'The meeting you booked is coming up. Open the app to see the time.'],
+    ml: ['രക്ഷാകർതൃ യോഗം', 'നിങ്ങൾ ബുക്ക് ചെയ്ത കൂടിക്കാഴ്ച അടുത്തുവരുന്നു. സമയം അറിയാൻ ആപ്പ് തുറക്കുക.'],
+  },
+  answer_soon: {
+    kind: 'events',
+    waits: true,
+    en: ['School calendar', 'The school is still waiting for your answer. Open the app to see the last day.'],
+    ml: ['സ്കൂൾ കലണ്ടർ', 'സ്കൂൾ നിങ്ങളുടെ മറുപടിക്കായി കാത്തിരിക്കുന്നു. അവസാന ദിവസം അറിയാൻ ആപ്പ് തുറക്കുക.'],
+  },
+  document_soon: {
+    kind: 'requests',
+    waits: true,
+    screen: 'documents',
+    en: ['School office', 'The last day to send a document is near. Open the app to see which one.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'ഒരു രേഖ അയയ്ക്കാനുള്ള അവസാന ദിവസം അടുത്തു. ഏതാണെന്ന് അറിയാൻ ആപ്പ് തുറക്കുക.'],
+  },
   chat: {
     kind: 'chat',
     waits: true,
@@ -290,12 +318,12 @@ async function sendAlert(
     onlyContactId,
     oncePerUser = false,
     busStops,
-  }: { onlyContactId?: string; oncePerUser?: boolean; /** Only parents who chose this many stops ahead. */ busStops?: number } = {},
+    told = new Set<string>(),
+  }: { onlyContactId?: string; oncePerUser?: boolean; /** With oncePerUser: who was told in an earlier part. */ told?: Set<string>; /** Only parents who chose this many stops ahead. */ busStops?: number } = {},
 ): Promise<void> {
   const sender = pushSender(env);
   if (!sender && !isKept(alert)) return;
   const until = 'waits' in TEXTS[alert] ? await waitsUntil(env.KV) : null;
-  const told = new Set<string>();
   let sent = 0;
   for (let i = 0; i < studentIds.length; i += CHUNK) {
     const chunk = studentIds.slice(i, i + CHUNK);
@@ -307,8 +335,8 @@ async function sendAlert(
     );
     // Also when phone alerts are off or unavailable: the inbox shows what happened.
     if (isKept(alert)) {
-      const told = guardians.filter((g) => g.userIds.length > 0);
-      await Promise.all(told.map((g) => logAlert(env.KV, g.studentId, alert, onlyContactId)));
+      const reached = guardians.filter((g) => g.userIds.length > 0);
+      await Promise.all(reached.map((g) => logAlert(env.KV, g.studentId, alert, onlyContactId)));
     }
     if (!sender) continue;
     const targets = guardians.flatMap(({ studentId, userIds }) => userIds.map((userId) => ({ userId, studentId })));
@@ -426,6 +454,10 @@ export async function remindToBring(env: Env): Promise<boolean> {
   return true;
 }
 
+/** F58 — reminders of events, meetings and last days, some children in a run. False when there was nothing to do. */
+export const remindFamilies = (env: Env): Promise<boolean> =>
+  runReminders(env.KV, (reminder, studentIds, told) => sendAlert(env, reminder, studentIds, { oncePerUser: true, told }));
+
 /** Only the guardian who sent the request. */
 export async function notifyDataRequest(
   env: Env,
@@ -450,11 +482,11 @@ export async function notifyCase(env: Env, row: { student_id: string; contact_id
   if (row.contact_id) await sendAlert(env, 'case_answered', [row.student_id], { onlyContactId: row.contact_id });
 }
 
-/** F43. A family with several children gets one alert. */
 /** F57. A parent of several children is told once. */
 export const notifyDocument = (env: Env, alert: 'document_asked' | 'document_returned', studentIds: string[]) =>
   sendAlert(env, alert, studentIds, { oncePerUser: true });
 
+/** F43. A family with several children gets one alert. */
 export const notifyEvent = (env: Env, alert: 'event_question' | 'event_changed', studentIds: string[]) =>
   sendAlert(env, alert, studentIds, { oncePerUser: true });
 

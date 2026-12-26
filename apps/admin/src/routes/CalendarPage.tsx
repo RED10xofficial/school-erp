@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AppShell } from '../components/AppShell';
+import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
 import { PageHeader, PageLayout, PageSurface } from '../components/PageLayout';
 import type { MeUser } from '../lib/auth-api';
 import { calendarApi, eventError, type CalendarEvent } from '../lib/calendar-api';
 import { rosterApi, type ClassWithDivisions } from '../lib/roster-api';
 import { AdminCalendarGrid, CalendarGridSkeleton } from './AdminCalendarGrid';
+import { CalendarHolidaysPanel } from './CalendarHolidaysPanel';
 import { CalendarEventPanel, type CalendarEventDraft } from './CalendarEventPanel';
 
 type CalendarPageProps = { user: MeUser; onLogout: () => void };
@@ -29,6 +31,7 @@ export function CalendarPage({ user, onLogout }: CalendarPageProps) {
   const [success, setSuccess] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [holidaysOpen, setHolidaysOpen] = useState(false);
   const [seedDate, setSeedDate] = useState(todayIso);
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
 
@@ -107,7 +110,22 @@ export function CalendarPage({ user, onLogout }: CalendarPageProps) {
   return (
     <AppShell user={user} onLogout={onLogout}>
       <PageLayout>
-        <PageHeader title={t('admin.calendar.title')} subtitle={t('admin.calendar.subtitleGrid')} />
+        <PageHeader
+          title={t('admin.calendar.title')}
+          subtitle={t('admin.calendar.subtitleGrid')}
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setSuccess(null);
+                setHolidaysOpen(true);
+              }}
+            >
+              {t('admin.calendar.holidays.open')}
+            </Button>
+          }
+        />
         {error && !panelOpen ? <ErrorState message={error} onRetry={() => void load()} /> : null}
         {success ? (
           <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
@@ -128,6 +146,17 @@ export function CalendarPage({ user, onLogout }: CalendarPageProps) {
             />
           )}
         </PageSurface>
+
+        {holidaysOpen ? (
+          <CalendarHolidaysPanel
+            onClose={() => setHolidaysOpen(false)}
+            onAdded={(events) => {
+              setItems((prev) => [...events, ...prev]);
+              setHolidaysOpen(false);
+              setSuccess(t('admin.calendar.holidays.done', { count: events.length }));
+            }}
+          />
+        ) : null}
 
         {panelOpen ? (
           <CalendarEventPanel

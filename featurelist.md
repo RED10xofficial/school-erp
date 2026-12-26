@@ -39,6 +39,7 @@ Office staff work mainly on the **website**.
 - **Send school announcements** to the whole school, a class, a division, one student, all teachers, or one teacher; **fee overdue reminders** when fees are enabled (F25)
 - **Override leave decisions** when the office must step in
 - **Publish the school calendar** (official events families can see)
+- **Add Kerala holidays** from a list; check the dates first, then families see them
 - **Offer optional school services** (with capacity and waitlist); payment for those is handled offline / by the office
 - **Manage fees** — create what is owed, record cash, UPI, cheque and bank payments, print numbered receipts, lower a fee with a reason, record refunds and corrections; **send fee reminders** to overdue families (F25, with F14)
 - **Daily collection** — what came in each day by cash, UPI, cheque or bank, as an Excel file for the accountant
@@ -105,6 +106,8 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **Message the subject teacher** about your child
 - **Apply for leave** for several days, a day, or only a morning or afternoon, with a private medical certificate that is deleted by itself
 - **See the official school calendar**
+- **Reminders** on the school day before an event, a meeting you booked, or the last day to answer the school or send a document
+- **Add to my calendar** — put a school event or a booked meeting in the phone’s own calendar
 - **Opt into optional school services** (and join a waitlist if full)
 - **See fees and pay online** (Razorpay); the office can also record payments made at school. **Open and share a PDF receipt** for every payment
 - **Send documents the school asks for** as a photo or PDF, and open them again later; read the **school handbook** in the same place

@@ -264,6 +264,13 @@ export async function cancelMeeting(
   );
 }
 
+/** F58 — children with a booked time in a meeting on one of these days. */
+export async function bookedOn(kv: KVNamespace, days: string[]): Promise<string[]> {
+  const meetings = (await listMeetings(kv)).filter((m) => m.status === 'open' && days.includes(m.date));
+  const slots = await Promise.all(meetings.map((m) => listSlots(kv, slotPrefix(m.id))));
+  return slots.flat().map((s) => s.student_id);
+}
+
 // --- Parents and teachers ---
 
 const summary = (meeting: Meeting) => {

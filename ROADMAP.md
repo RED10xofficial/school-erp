@@ -68,6 +68,10 @@
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
 
+## Awaiting demo approval
+
+- [ ] **F58** Kerala holidays and reminders (catalogue 5.2, 5.4, 5.5) — built 2026-12-26; waiting for demo approval, not committed.
+
 ## On hold
 
 - [ ] **F14** Fees & payments — built 2026-12-21 with a dummy Razorpay checkout popup; **on hold: Razorpay missing** (no account/keys). Go-live needs real Orders API, signature check, webhook and keys.

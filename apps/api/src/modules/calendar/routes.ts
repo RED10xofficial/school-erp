@@ -21,6 +21,7 @@ import {
   type CalendarEvent,
   type CalendarEventScope,
 } from './calendar-store';
+import { addKeralaHolidays, holidayList, HOLIDAY_KEYS } from './kerala-holidays';
 import {
   cancelEvent,
   changeEvent,
@@ -51,6 +52,11 @@ const question = z.object({
 const changeBody = z.object({ start_date: z.string(), end_date: z.string(), question: question.nullable().default(null) });
 const cancelBody = z.object({ note: z.string().trim().default('') });
 const replyBody = z.object({ answer: z.enum(['yes', 'no']), kind: question.shape.kind, start_date: z.string(), end_date: z.string() });
+
+const holidaysBody = z.object({
+  year: z.number().int(),
+  holidays: z.array(z.object({ key: z.enum(HOLIDAY_KEYS as [string, ...string[]]), date: z.string() })).min(1).max(HOLIDAY_KEYS.length),
+});
 
 const FAILURES = {
   VALIDATION_ERROR: [422, 'Invalid request'],
@@ -332,6 +338,28 @@ async function postReply(c: Ctx) {
   return c.json({ ok: true });
 }
 
+// --- F58: Kerala holidays ---
+
+async function getHolidays(c: Ctx) {
+  const data = await holidayList(c.env.KV);
+  logFeatureSuccess(c, FEATURE, 'holidays_list');
+  return c.json({ data });
+}
+
+async function postHolidays(c: Ctx) {
+  const body = await parseBody(c, holidaysBody);
+  if (!body) return fail(c, 'holidays_add', 'VALIDATION_ERROR');
+  const result = await addKeralaHolidays(c.env.KV, c.get('userId'), body.year, body.holidays);
+  if (!result.ok) return fail(c, 'holidays_add', result.code);
+  await appendAuditEvent(c.env.KV, {
+    actorUserId: c.get('userId'),
+    action: 'calendar.holidays_added',
+    meta: { year: String(body.year), count: String(result.events.length) },
+  });
+  logFeatureSuccess(c, FEATURE, 'holidays_add', { count: result.events.length });
+  return c.json({ data: result.events.map(eventSummary) }, 201);
+}
+
 const reportOf = (c: Ctx, who: 'office' | 'teacher') =>
   who === 'office'
     ? officeReplies(c.env.KV, pathId(c, 'eventId'))
@@ -370,6 +398,8 @@ export function registerCalendarRoutes(
   app.post('/v1/admin/calendar/events', ...admin, postAdminCalendarEventRoute);
   app.delete('/v1/admin/calendar/events/:eventId', ...admin, deleteAdminCalendarEventRoute);
 
+  app.get('/v1/admin/calendar/holidays', ...admin, getHolidays);
+  app.post('/v1/admin/calendar/holidays', ...admin, postHolidays);
   app.put('/v1/admin/calendar/events/:eventId', ...admin, putChange);
   app.post('/v1/admin/calendar/events/:eventId/cancel', ...admin, postCancel);
   app.get('/v1/admin/calendar/events/:eventId/replies', ...admin, getReplies('office'));

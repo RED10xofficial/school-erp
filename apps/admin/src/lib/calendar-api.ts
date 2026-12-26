@@ -76,6 +76,10 @@ export type CreateCalendarEventInput = {
   publish: true;
 };
 
+/** F58 — `date` is null when the state has not announced it. */
+export type Holiday = { key: string; en: string; ml: string; date: string | null; moon: boolean; on_calendar: boolean };
+export type HolidayYear = { year: number; complete: boolean; holidays: Holiday[] };
+
 const path = (eventId: string) => `/v1/admin/calendar/events/${encodeURIComponent(eventId)}`;
 
 export const calendarApi = {
@@ -87,6 +91,16 @@ export const calendarApi = {
       method: 'POST',
       headers: jsonHeaders(),
       body: JSON.stringify(input),
+    });
+  },
+  holidays() {
+    return request<{ data: HolidayYear[] }>('/v1/admin/calendar/holidays');
+  },
+  addHolidays(year: number, holidays: { key: string; date: string }[]) {
+    return request<CalendarEventPage>('/v1/admin/calendar/holidays', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ year, holidays }),
     });
   },
   async remove(eventId: string): Promise<{ ok: true } | { ok: false; code?: string }> {

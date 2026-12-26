@@ -397,6 +397,14 @@ export async function missingChildren(kv: KVNamespace, id: string): Promise<stri
   return request.student_ids.filter((s) => !skip.has(s));
 }
 
+/** F58 — children whose family still has to send something with its last day on one of these days. */
+export async function documentsDueOn(kv: KVNamespace, days: string[]): Promise<string[]> {
+  const open = (await listKeys<RequestMeta>(kv, REQUESTS)).filter(
+    ({ meta }) => meta && !meta.closed_at && !!meta.due_on && days.includes(meta.due_on),
+  );
+  return (await Promise.all(open.map(({ rest }) => missingChildren(kv, rest)))).flatMap((ids) => ids ?? []);
+}
+
 /** One child has everything, so the request is finished. */
 async function closeIfSingle(kv: KVNamespace, request: DocumentRequest): Promise<void> {
   if (request.audience === 'student' && !request.closed_at) await closeRequest(kv, request.id);

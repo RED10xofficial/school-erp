@@ -640,6 +640,25 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F58
+    name: Kerala holidays and reminders
+    type: product
+    status: in_progress
+    risk: medium
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-26: built — on the calendar page the office picks from Kerala's 28 government holidays, corrects any date and adds them together. Holidays that depend on the moon are not ticked until the office has checked them. One that is on the calendar already is shown as added."
+      - "The dates of 2027 are those that three holiday websites agree on, all naming G.O.(P) No. 22/2026/GAD of 1 October 2026; some other websites differ by a day. The order itself was not read. For a later year only the fixed dates are filled in until the new list is added to apps/api/src/modules/calendar/kerala-holidays.ts."
+      - "Reminders to parents from 16:00: a school event, a meeting they booked, the last day to answer the school, the last day to send a document. They come on the last school day before, as ordinary alerts wait on Sundays and holidays. One alert of each kind a day for a parent; none for weekly events, holidays, cancelled events, or a family that answered no."
+      - "Parents add an event, a holiday or a booked meeting to the phone's own calendar. The phone's own page opens filled in, so the app does not read the calendar (expo-calendar)."
+      - "API tests (10) and mobile tests (3). Tried in the browser as the office (English, Malayalam) and in the iOS simulator as a parent in English, with the start time moved for the trial. Not tried: the phone pages in Malayalam, Android, a real phone, Cloudflare. No spec file."
+      - "Limits: an event moved later does not change in the phone's calendar, but the parent gets the usual alert; something added after 20:30 for the next day is not reminded of."
+
   - id: F57
     name: Documents for each child and the school handbook
     type: product
