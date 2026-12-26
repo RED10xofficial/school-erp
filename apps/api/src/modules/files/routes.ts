@@ -71,6 +71,14 @@ async function getFile(c: Ctx) {
       meta: { application_id: row.owner.id, file_id: row.id },
     });
   }
+  if (row.owner?.kind === 'document' && c.get('activeMode') !== 'LinkedContact') {
+    // A child's document (F57), for the same reason.
+    await appendAuditEvent(c.env.KV, {
+      actorUserId: c.get('userId'),
+      action: 'document.open',
+      meta: { request_id: row.owner.id, student_id: row.owner.student_id, file_id: row.id },
+    });
+  }
   logFeatureSuccess(c, FEATURE, 'open', { file_id: row.id });
   return new Response(object.body as ReadableStream, {
     headers: {

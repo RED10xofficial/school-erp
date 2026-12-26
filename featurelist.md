@@ -42,6 +42,8 @@ Office staff work mainly on the **website**.
 - **Offer optional school services** (with capacity and waitlist); payment for those is handled offline / by the office
 - **Manage fees** — create what is owed, record cash, UPI, cheque and bank payments, print numbered receipts, lower a fee with a reason, record refunds and corrections; **send fee reminders** to overdue families (F25, with F14)
 - **Daily collection** — what came in each day by cash, UPI, cheque or bank, as an Excel file for the accountant
+- **Ask for documents** — a birth certificate, vaccination card and so on from one child, a class or everyone; accept what families send or send it back with a reason; see who is missing; files are deleted after a time you choose
+- **Share the school handbook** and other papers with every family
 - **Manage buses** — routes and stops, and approve family requests to join or change a bus ; see the buses on a live map and give each driver a private link
 - **See who is on each bus** — who got on, got off or did not get on; a driver’s SOS shows on every page
 - **Hand a child over safely** — see the photos of the people the family has approved, record who collected the child, and note anyone who must not
@@ -105,6 +107,7 @@ Parents work on the **mobile app**. You only see children the school has linked 
 - **See the official school calendar**
 - **Opt into optional school services** (and join a waitlist if full)
 - **See fees and pay online** (Razorpay); the office can also record payments made at school. **Open and share a PDF receipt** for every payment
+- **Send documents the school asks for** as a photo or PDF, and open them again later; read the **school handbook** in the same place
 - **If your child uses the bus** — see route, stop, and status, and request a bus or stop change for the office to approve ; see the bus on a live map during the trip and get an alert 3 or 2 stops before yours
 - **Know that your child is on the bus** — an alert when your child gets on, gets off or reaches school, and always when your child did not get on
 - **List who may collect your child** — with a photo and phone number, removable at any time; you are told when your child is collected and by whom

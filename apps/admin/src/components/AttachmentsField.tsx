@@ -10,10 +10,12 @@ type AttachmentsFieldProps = {
   /** The form cannot be sent while a file is being added. */
   busy: boolean;
   onBusy: (busy: boolean) => void;
+  /** The reminder about photos of children; not for papers of a family. */
+  photoNote?: boolean;
 };
 
 /** F47 — PDFs and photos of an announcement. A file is stored when chosen and sent with the form. */
-export function AttachmentsField({ value, onChange, busy, onBusy }: AttachmentsFieldProps) {
+export function AttachmentsField({ value, onChange, busy, onBusy, photoNote = true }: AttachmentsFieldProps) {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +48,7 @@ export function AttachmentsField({ value, onChange, busy, onBusy }: AttachmentsF
         </p>
       ) : null}
       <p className="text-sm text-muted-foreground">{t('files.hint', { count: MAX_FILES })}</p>
-      <p className="text-sm text-muted-foreground">{t('admin.files.photoConsent')}</p>
+      {photoNote ? <p className="text-sm text-muted-foreground">{t('admin.files.photoConsent')}</p> : null}
     </fieldset>
   );
 }

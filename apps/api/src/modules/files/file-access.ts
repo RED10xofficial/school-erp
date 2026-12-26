@@ -4,6 +4,8 @@ import { getAdminAnnouncement, listVisibleAdminAnnouncementsForTeacher } from '.
 import { listTeacherAnnouncements } from '../announcements/announce-store';
 import { listParentInbox } from '../announcements/parent-inbox';
 import { authorizeThreadRead, getChatMessage, getChatThread } from '../chat/chat-store';
+import { mayOpenDocument } from '../documents/document-store';
+import { isInHandbook } from '../documents/handbook-store';
 import { childHomework, teacherHomeworkFiles } from '../homework/homework-store';
 import { mayOpenPersonPhoto } from '../pickup/collector-store';
 import { findTeacherByUserId } from '../roster/roster-store';
@@ -35,6 +37,8 @@ export async function mayOpenFile(kv: KVNamespace, who: Reader, file: FileRecord
   }
 
   if (owner.kind === 'pickup_person') return mayOpenPersonPhoto(kv, who, owner.id, file.id);
+  if (owner.kind === 'document') return mayOpenDocument(kv, who, owner, file.id);
+  if (owner.kind === 'handbook') return isInHandbook(kv, file.id);
   if (owner.kind === 'leave') return mayOpenCertificate(kv, who, owner.id, file.id);
 
   if (who.isAdmin) {

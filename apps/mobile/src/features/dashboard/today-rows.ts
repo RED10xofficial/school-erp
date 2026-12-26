@@ -3,7 +3,7 @@ import { isoToLocalDate, localDateToIso } from '../../lib/dates';
 import { formatInr } from '../../lib/money';
 import { rideLine } from '../bus/live-bus';
 
-export type TodayTarget = 'Inbox' | 'Diary' | 'Homework' | 'Bus' | 'Calendar' | 'Meetings' | 'Fees';
+export type TodayTarget = 'Inbox' | 'Diary' | 'Homework' | 'Bus' | 'Calendar' | 'Meetings' | 'Documents' | 'Fees';
 export type TodayRow = { target: TodayTarget; title: string; lines: string[]; urgent?: boolean };
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
@@ -99,6 +99,12 @@ export function todayRows(data: ChildToday, t: Translate, locale: string): Today
       title: t('parent.today.events'),
       lines: events.map((e) => t('parent.today.line', { text: e.title, date: day(e.date) })),
     });
+  }
+  if (data.documents) {
+    const { count, due_on } = data.documents;
+    const late = due_on !== null && due_on < today;
+    const lines = !due_on ? [] : [late ? t('parent.today.documentsLate') : t('parent.today.feesBy', { date: day(due_on) })];
+    rows.push({ target: 'Documents', title: t('parent.today.documents', { total: count }), lines, urgent: late });
   }
   if (fees) {
     const overdue = fees.overdue_paise > 0;

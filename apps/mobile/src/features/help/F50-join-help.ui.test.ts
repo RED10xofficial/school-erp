@@ -33,6 +33,7 @@ describe('F50 help and joining (phone)', () => {
       ['help.leave.a', 'parent.leave.newApplication'],
       ['help.pickup.a', 'parent.pickup.ask'],
       ['help.certificate.a', 'parent.certificates.new'],
+      ['help.documents.a', 'parent.documents.send'],
       ['help.meeting.a', 'parent.meetings.book'],
       ['help.tRegister.a', 'teacher.attendance.submit'],
       ['help.tCorrect.a', 'teacher.attendance.saveCorrections'],

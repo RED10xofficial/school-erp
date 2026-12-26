@@ -640,6 +640,25 @@ features:
       - "sub-5: Bruce demo approved 2026-08-31 — I approve"
       - "sub-5.1: commit 4f3acf8 feat(f26)"
 
+  - id: F57
+    name: Documents for each child and the school handbook
+    type: product
+    status: in_progress
+    risk: high
+    milestone: M5
+    tests: true
+    backend: true
+    frontend: true
+    demo_approved: false
+    git_committed: false
+    notes:
+      - "2026-12-26: built — the office asks one child, a division, a class or the whole school for a document, with a note, a last day and how long the files are kept (1, 6, 12 or 36 months, or while the child is at the school)."
+      - "Parents send up to 5 photos or PDFs in the app, change them or take them back until the office has checked them. The office accepts, or sends back with a reason; files that are sent back are deleted at once. The office can also note a paper handed in, with or without a scan, remind the families that are missing, and finish a request."
+      - "Accepted documents are on the parent's Documents page and on the student page of the office. The school handbook and other papers (up to 30) are open to every parent. Requests show in the inbox and on Today."
+      - "Privacy: only the child's guardians and the office open the files, and each opening by the office is recorded. Files also go 90 days after the child leaves, and with an erasure request. A request with the word Aadhaar is refused. A file nobody checks is deleted after the same time, counted from the day it was sent. The privacy notice is now version 16, so parents are asked to agree again."
+      - "API tests (16) and mobile tests (3). Tried in the browser as the office (English, Malayalam) and in the iOS simulator as a parent in English. Not tried: the phone pages in Malayalam, the camera, Android, a real phone, Cloudflare. No spec file."
+      - "Limits: a child who joins later is not asked by an earlier request; files are not scanned for viruses; the Aadhaar check reads only what the office writes, not the pictures; teachers do not see the handbook."
+
   - id: F56
     name: Fee receipts, reductions and refunds
     type: product

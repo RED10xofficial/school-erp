@@ -69,6 +69,9 @@ const LowAttendancePage = lazy(() =>
 const CertificatesPage = lazy(() =>
   import('./routes/CertificatesPage').then((module) => ({ default: module.CertificatesPage })),
 );
+const DocumentsPage = lazy(() =>
+  import('./routes/DocumentsPage').then((module) => ({ default: module.DocumentsPage })),
+);
 const SchoolYearPage = lazy(() =>
   import('./routes/SchoolYearPage').then((module) => ({ default: module.SchoolYearPage })),
 );
@@ -271,6 +274,10 @@ export function App() {
           <Route
             path="/admin/certificates"
             element={user ? <CertificatesPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />}
+          />
+          <Route
+            path="/admin/documents"
+            element={user ? <DocumentsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />}
           />
           <Route
             path="/admin/school-year"

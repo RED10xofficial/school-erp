@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ChatMessage, ChatThread } from '../api/chat';
 import type { HealthProfile } from '../api/child-health';
 import type { DiaryPlace } from '../api/diary';
+import type { ChildDocument } from '../api/documents';
 import type { ReportCard } from '../api/exams';
 import type { HomeworkClass, SavedHomework } from '../api/homework';
 import type { LeaveApplication } from '../api/leave';
@@ -36,6 +37,7 @@ export type ParentTabParamList = {
   Marks: undefined;
   Leave: undefined;
   Health: undefined;
+  Documents: undefined;
   Fees: undefined;
   Bus: undefined;
   Ai: undefined;
@@ -58,6 +60,7 @@ export type ParentStackParamList = {
   Tabs: NavigatorScreenParams<ParentTabParamList> | undefined;
   LeaveApply: { application?: LeaveApplication; prefill?: { start: string; end: string } } | undefined;
   LeaveCertificates: { application: LeaveApplication };
+  SendDocument: { document: ChildDocument };
   Pickup: undefined;
   PickupPeople: undefined;
   AddPickupPerson: undefined;

@@ -23,6 +23,7 @@ import { eraseStudentCertificates } from '../certificates/certificate-store';
 import { eraseStudentHealth } from '../child-health/views';
 import { countStudentMessages, eraseStudentChats } from '../chat/chat-store';
 import { endAllConsents } from '../consent/consent-store';
+import { eraseStudentDocuments } from '../documents/document-store';
 import { listStudentDues, remainingPaise } from '../fees/fees-store';
 import { eraseStudentHomework } from '../homework/homework-store';
 import { eraseStudentInbox } from '../inbox/alert-log';
@@ -164,6 +165,7 @@ const STEPS: Step[] = [
   ['event_replies', eraseStudentReplies],
   ['health', eraseStudentHealth],
   ['certificates', eraseStudentCertificates],
+  ['documents', eraseStudentDocuments],
   ['cases', eraseStudentCases],
   ['messages', eraseStudentChats],
   ['guardians', eraseGuardians],

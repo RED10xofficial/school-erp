@@ -77,7 +77,7 @@ export function usePushRegistration(role: PushRole = 'parent') {
   }, [available, permission]);
 }
 
-type AlertScreen = AlertKind | 'diary' | 'certificates' | 'cases' | 'emergency' | 'home';
+type AlertScreen = AlertKind | 'diary' | 'documents' | 'certificates' | 'cases' | 'emergency' | 'home';
 const SCREENS: AlertScreen[] = [
   'attendance',
   'bus',
@@ -89,6 +89,7 @@ const SCREENS: AlertScreen[] = [
   'chat',
   'homework',
   'diary',
+  'documents',
   'emergency',
   'home',
 ];

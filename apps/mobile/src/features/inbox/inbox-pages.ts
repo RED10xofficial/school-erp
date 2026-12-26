@@ -13,6 +13,7 @@ export type InboxTarget =
   | 'Chat'
   | 'Homework'
   | 'Diary'
+  | 'Documents'
   | 'Fees';
 
 const PAGE_OF_ALERT: Record<string, InboxTarget> = {
@@ -43,6 +44,8 @@ const PAGE_OF_ALERT: Record<string, InboxTarget> = {
   chat: 'Chat',
   homework_missed: 'Homework',
   bring: 'Diary',
+  document_asked: 'Documents',
+  document_returned: 'Documents',
 };
 export const KNOWN_ALERTS = Object.keys(PAGE_OF_ALERT);
 

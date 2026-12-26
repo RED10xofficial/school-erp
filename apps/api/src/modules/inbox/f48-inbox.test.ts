@@ -325,7 +325,7 @@ describe('F48 inbox and today', () => {
 
   it('today: homework to do, coming events and fees due', async () => {
     expect(await today()).toEqual({
-      today: DAY, bring: [], homework: { count: 0, items: [] }, bus: null, events: [], meetings: [], fees: null, new_count: 0,
+      today: DAY, bring: [], homework: { count: 0, items: [] }, bus: null, events: [], meetings: [], fees: null, documents: null, new_count: 0,
     });
     const first = await homework('Page 12', '2026-07-01');
     await homework('Essay', '2026-07-03');

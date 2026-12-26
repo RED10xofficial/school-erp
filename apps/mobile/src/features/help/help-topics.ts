@@ -28,6 +28,7 @@ export const PARENT_HELP: readonly ParentTopic[] = [
   { id: 'meeting', tab: 'Meetings' },
   { id: 'bus', tab: 'Bus' },
   { id: 'alerts', page: 'Notifications' },
+  { id: 'documents', tab: 'Documents' },
   { id: 'certificate', page: 'Certificates' },
   { id: 'children', tab: 'Home' },
   { id: 'bothParents' },

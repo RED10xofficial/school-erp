@@ -34,6 +34,8 @@ export type ChildToday = {
   events: { id: string; title: string; date: string }[];
   meetings: { id: string; teacher_name: string; date: string; time: string }[];
   fees: { amount_paise: number; overdue_paise: number; due_on: string | null } | null;
+  /** F57 — still to send. */
+  documents?: { count: number; due_on: string | null } | null;
   new_count: number;
 };
 

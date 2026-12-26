@@ -165,6 +165,21 @@ const TEXTS = {
     en: ['School office', 'The school has news about a certificate. Open the app to read it.'],
     ml: ['സ്കൂൾ ഓഫീസ്', 'ഒരു സർട്ടിഫിക്കറ്റിനെക്കുറിച്ച് സ്കൂളിന്റെ പുതിയ വിവരമുണ്ട്. വായിക്കാൻ ആപ്പ് തുറക്കുക.'],
   },
+  // Not which document: the lock screen may be read by others.
+  document_asked: {
+    kind: 'requests',
+    waits: true,
+    screen: 'documents',
+    en: ['School office', 'The school is waiting for a document from you. Open the app to see which one.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'സ്കൂളിന് നിങ്ങളിൽ നിന്ന് ഒരു രേഖ വേണം. ഏതാണെന്ന് അറിയാൻ ആപ്പ് തുറക്കുക.'],
+  },
+  document_returned: {
+    kind: 'requests',
+    waits: true,
+    screen: 'documents',
+    en: ['School office', 'Please send a document again. Open the app to see why.'],
+    ml: ['സ്കൂൾ ഓഫീസ്', 'ഒരു രേഖ വീണ്ടും അയയ്ക്കുക. കാരണം അറിയാൻ ആപ്പ് തുറക്കുക.'],
+  },
   // Not even that it is about a concern: the lock screen may be read by others.
   case_answered: {
     kind: 'requests',
@@ -436,6 +451,10 @@ export async function notifyCase(env: Env, row: { student_id: string; contact_id
 }
 
 /** F43. A family with several children gets one alert. */
+/** F57. A parent of several children is told once. */
+export const notifyDocument = (env: Env, alert: 'document_asked' | 'document_returned', studentIds: string[]) =>
+  sendAlert(env, alert, studentIds, { oncePerUser: true });
+
 export const notifyEvent = (env: Env, alert: 'event_question' | 'event_changed', studentIds: string[]) =>
   sendAlert(env, alert, studentIds, { oncePerUser: true });
 

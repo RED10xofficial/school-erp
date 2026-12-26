@@ -13,7 +13,12 @@ export type FileRef = { id: string; name: string; type: FileType; size: number }
 
 export type FileOwner =
   | { kind: 'chat'; thread_id: string; message_id: string }
-  | { kind: 'class_announcement' | 'office_announcement' | 'homework' | 'case' | 'leave' | 'pickup_person'; id: string };
+  /** F57 — a child's document: `id` is the request it answers. */
+  | { kind: 'document'; id: string; student_id: string }
+  | {
+      kind: 'class_announcement' | 'office_announcement' | 'homework' | 'case' | 'leave' | 'pickup_person' | 'handbook';
+      id: string;
+    };
 
 export type FileRecord = FileRef & { uploaded_by: string; uploaded_at: string; owner: FileOwner | null };
 

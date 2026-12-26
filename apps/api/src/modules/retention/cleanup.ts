@@ -9,6 +9,7 @@ import { purgeClassAnnouncements } from '../announcements/announce-store';
 import { appendAuditEvent } from '../auth/audit-store';
 import { purgeChatMessages } from '../chat/chat-store';
 import { purgeHealth } from '../child-health/views';
+import { purgeDocumentRequests } from '../documents/document-store';
 import { purgeHomework } from '../homework/homework-store';
 import { purgeLeaveApplications } from '../leave/leave-store';
 import { purgeMeetings } from '../meetings/meetings-store';
@@ -65,14 +66,15 @@ export async function runRetentionCleanup(env: Env, now = new Date(), ops = OPS_
     const klass = await purgeClassAnnouncements(kv, cutoff, budget);
     return { deleted: admin.deleted + klass.deleted, complete: admin.complete && klass.complete };
   });
-  // Early pickups, medicines, sick-room visits, staff leave and substitutes are kept as long as leave applications.
+  // Early pickups, medicines, sick-room visits, staff leave, substitutes and closed document requests are kept as long as leave applications.
   await run('leave', async (cutoff) => {
     const leave = await purgeLeaveApplications(kv, cutoff, budget);
     const pickups = await purgePickups(kv, cutoff, budget);
     const health = await purgeHealth(kv, cutoff, budget);
     const staff = await purgeStaffLeave(kv, cutoff, budget);
     const covers = await purgeCovers(kv, cutoff, budget);
-    const parts = [leave, pickups, health, staff, covers];
+    const documents = await purgeDocumentRequests(kv, cutoff, budget);
+    const parts = [leave, pickups, health, staff, covers, documents];
     return {
       deleted: parts.reduce((sum, part) => sum + part.deleted, 0),
       complete: parts.every((part) => part.complete),

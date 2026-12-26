@@ -21,6 +21,7 @@ export const parentKeys = {
   chat: (studentId: string) => [...parentKeys.child(studentId), 'chat'] as const,
   leave: (studentId: string) => [...parentKeys.child(studentId), 'leave'] as const,
   homework: (studentId: string) => [...parentKeys.child(studentId), 'homework'] as const,
+  documents: (studentId: string) => [...parentKeys.child(studentId), 'documents'] as const,
   diary: (studentId: string) => [...parentKeys.child(studentId), 'diary'] as const,
   meetings: (studentId: string) => [...parentKeys.child(studentId), 'meetings'] as const,
   timetable: (studentId: string) => [...parentKeys.child(studentId), 'timetable'] as const,

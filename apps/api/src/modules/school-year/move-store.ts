@@ -17,6 +17,7 @@ import { anyRegister, eachInclusiveIsoDate, moveMarks } from '../attendance/atte
 import { activeEnrolment } from '../bus/bus-store';
 import { listStudentDues, remainingPaise, schoolNow, todayIst } from '../fees/fees-store';
 import { listLeaveApplicationsForStudent } from '../leave/leave-store';
+import { setDocumentsOfLeaver } from '../documents/document-store';
 import { dropAllPeople } from '../pickup/collector-store';
 import {
   assignmentActiveOn,
@@ -433,6 +434,8 @@ async function moveOne(kv: KVNamespace, plan: Plan, move: Move): Promise<void> {
   for (const link of links) await putStudentLink(kv, { ...link, status: 'frozen' });
   // Photos of people who may collect the child (F53) go now; undoing the move does not bring them back.
   if (!move.to) await dropAllPeople(kv, student.id);
+  // Documents (F57) go after 90 days, unless the move is undone.
+  if (!move.to) await setDocumentsOfLeaver(kv, student.id, true);
   await putStudent(kv, {
     ...student,
     ...(move.to ?? { status: 'inactive', frozen: true }),
@@ -476,6 +479,7 @@ async function moveBack(kv: KVNamespace, plan: Plan, move: Move): Promise<void> 
     ...(left ? { status: before.student.status, frozen: before.student.frozen } : {}),
     past_classes: student.past_classes!.slice(0, -1),
   });
+  if (!move.to) await setDocumentsOfLeaver(kv, student.id, false);
   await kv.delete(undoKey(run.id, student.id));
 }
 

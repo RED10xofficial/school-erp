@@ -14,6 +14,7 @@ import { HealthDetailsScreen } from '../features/health/HealthDetailsScreen';
 import { MedicineFormScreen } from '../features/health/MedicineFormScreen';
 import { PARENT_HELP } from '../features/help/help-topics';
 import { HelpScreen } from '../features/help/HelpScreen';
+import { SendDocumentScreen } from '../features/documents/SendDocumentScreen';
 import { LeaveCertificatesScreen } from '../features/leave/LeaveCertificatesScreen';
 import { ParentLeaveApplyScreen } from '../features/leave/ParentLeaveApplyScreen';
 import { ParentSwitchScreen } from '../features/children/ParentSwitchScreen';
@@ -73,6 +74,7 @@ function ParentStack() {
           <Stack.Screen name="Tabs" component={TabsRoute} />
           <Stack.Screen name="LeaveApply" component={LeaveApplyRoute} />
           <Stack.Screen name="LeaveCertificates" component={LeaveCertificatesRoute} />
+          <Stack.Screen name="SendDocument" component={SendDocumentRoute} />
           <Stack.Screen name="Pickup" component={PickupRoute} />
           <Stack.Screen name="PickupPeople" component={PickupPeopleRoute} />
           <Stack.Screen name="AddPickupPerson" component={AddPickupPersonRoute} />
@@ -135,6 +137,7 @@ const TAB_OF_ALERT = {
   chat: 'Chat',
   homework: 'Homework',
   diary: 'Diary',
+  documents: 'Documents',
   emergency: 'Home',
   home: 'Home',
 } as const;
@@ -263,6 +266,20 @@ function LeaveCertificatesRoute({ navigation, route }: ParentStackScreenProps<'L
       application={route.params.application}
       onBack={navigation.goBack}
       onSaved={() => {
+        invalidateParentData(child.student_id);
+        navigation.goBack();
+      }}
+    />
+  );
+}
+
+function SendDocumentRoute({ navigation, route }: ParentStackScreenProps<'SendDocument'>) {
+  const child = useSelectedChild();
+  return (
+    <SendDocumentScreen
+      document={route.params.document}
+      onBack={navigation.goBack}
+      onSent={() => {
         invalidateParentData(child.student_id);
         navigation.goBack();
       }}
