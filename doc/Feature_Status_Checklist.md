@@ -256,7 +256,7 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 7.4 | F8 | Class group, announcement-only | 🟡 Partial | Class announcements (one-way) cover this; no group thread. |
 | 7.5 | F47 | Voice notes, images, documents | 🟡 Partial | Built 2026-12-25: photos and PDFs; no voice notes. Demo approved 2026-12-25. |
 | 7.6 | — | Quick reply templates | ⬜ Not started |  |
-| 7.7 | — | AI message drafts | ⬜ Not started |  |
+| 7.7 | F60 | AI message drafts | 🔄 In progress | Built 2026-12-26: Teacher drafts from fixed purposes in chat. Waiting for demo approval. |
 | 7.8 | F46 | Escalate to principal | ✅ Done | Built 2026-12-25: an answered concern can go to the principal once; serious ones go there directly. Demo approved 2026-12-25. |
 | 7.9 | F46 | Report / block abuse | 🟡 Partial | Built 2026-12-25: reporting a message; no blocking of a person. Demo approved 2026-12-25. |
 | 7.10 | F7 | Threads move to new teacher | 🔄 In progress | Comes with the 1.10 handover: the replacement reads full history and replies; parents see the new teacher. Awaiting demo approval and commit. |
@@ -310,14 +310,14 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 12.13 | — | Board exam registration info | ⬜ Not started |  |
 | 13.1 | F16 | Monthly progress summary per child | 🟡 Partial | On demand (parent asks), not monthly. Demo replies only. |
 | 13.2 | F16 | Subjects/topics needing care, with evidence | 🟡 Partial | Demo replies name subjects that need practice; topic-level detail not built. |
-| 13.3 | — | Home-practice suggestions | ⬜ Not started |  |
-| 13.4 | — | "Talk to the teacher" prompt | ⬜ Not started |  |
-| 13.5 | — | Class insight: hardest topics | ⬜ Not started |  |
+| 13.3 | F60 | Home-practice suggestions | 🔄 In progress | Built 2026-12-26: Teacher-shared study material for subjects needing practice. Waiting for demo approval. |
+| 13.4 | F60 | "Talk to the teacher" prompt | 🔄 In progress | Built 2026-12-26: Button to open the subject chat. Waiting for demo approval. |
+| 13.5 | F60 | Class insight: hardest topics | 🔄 In progress | Built 2026-12-26: Teacher records counts by topic. Waiting for demo approval. |
 | 13.6 | F26 | Students who may need support | 🟡 Partial | Teacher dashboard "students needing attention" (rule-based, not AI). |
-| 13.7 | — | Question paper / worksheet drafts | ⬜ Not started |  |
-| 13.8 | — | Report card remark drafts | ⬜ Not started |  |
-| 13.9 | — | Lesson plan help | ⬜ Not started |  |
-| 13.10 | — | Teacher can hide/correct insights | ⬜ Not started |  |
+| 13.7 | F60 | Question paper / worksheet drafts | 🔄 In progress | Built 2026-12-26: Draft question papers. Waiting for demo approval. |
+| 13.8 | F60 | Report card remark drafts | 🔄 In progress | Built 2026-12-26: Remark suggestion on the marks roster. Waiting for demo approval. |
+| 13.9 | F60 | Lesson plan help | 🔄 In progress | Built 2026-12-26: Draft lesson plans. Waiting for demo approval. |
+| 13.10 | F60 | Teacher can hide/correct insights | 🔄 In progress | Built 2026-12-26: Hide a subject or add a note. Waiting for demo approval. |
 | 13.11 | F16 | School AI switch; parent opt-out per child | ✅ Done | School switch and per-child consent by the primary guardian. |
 | 13.12 | F16, F24 | Safeguards (pseudonymised, no training, no labels) | 🟡 Partial | Names and contacts removed, bands instead of marks, request stopped if a name is left (F16). |
 | 14.1 | F44 | Driver app: start/end trip, share location | 🟡 Partial | Built 2026-12-25: a web page behind a private link, not an app; it must stay open. Demo approved 2026-12-25. |

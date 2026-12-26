@@ -26,6 +26,7 @@ import { AsyncState } from '../../ui/layout/AsyncState';
 import { Notice } from '../../ui/layout/Notice';
 import { Screen } from '../../ui/layout/Screen';
 import { ScreenHeader } from '../../ui/layout/ScreenHeader';
+import { ReplyFollowUps } from './ReplyFollowUps';
 import { RobotHead, type RobotMood } from './RobotHead';
 
 const ROBOT_SIZE = 128;
@@ -133,7 +134,14 @@ export function ParentAiScreen({ studentId }: { studentId: string }) {
               </Text>
               <Text style={styles.body}>{t('parent.ai.consent.uses')}</Text>
               <Text style={styles.body}>{t('parent.ai.consent.never')}</Text>
-              <Text style={styles.body}>{t('parent.ai.consent.where')}</Text>
+              <Text style={styles.body}>
+                {view.recipient
+                  ? t('parent.ai.consent.whereService', {
+                      host: view.recipient.host,
+                      location: view.recipient.data_location,
+                    })
+                  : t('parent.ai.consent.where')}
+              </Text>
               <Text style={styles.body}>{t('parent.ai.consent.choice')}</Text>
               <GlassButton onPress={() => void agree(view)} loading={busy === 'consent'}>
                 {t('parent.ai.consent.agree')}
@@ -176,6 +184,7 @@ export function ParentAiScreen({ studentId }: { studentId: string }) {
                   </Text>
                 </GlassCard>
               ) : null}
+              {reply ? <ReplyFollowUps reply={reply} studentId={studentId} /> : null}
             </>
           ) : null}
 

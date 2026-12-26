@@ -7,7 +7,7 @@ import { rateLimit } from '../../middleware/rate-limit';
 import { requireCapability, requireMode } from '../../middleware/rbac';
 import { sessionAuth, type AuthVars } from '../../middleware/session-auth';
 import { acceptAiConsent, endAiConsent, getAiFlag, isPrimaryGuardian } from '../ai/consent-store';
-import { aiProvider } from '../ai/provider';
+import { currentAi } from '../ai/routes';
 import { appendAuditEvent } from '../auth/audit-store';
 import { getStudent, linkedContactStudentView, revokePrimaryGuardian } from '../roster/roster-store';
 import {
@@ -80,15 +80,20 @@ async function activeChild(c: Ctx): Promise<{ ok: true; studentId: string } | { 
   return view.ok ? { ok: true, studentId } : { ok: false, code: view.code };
 }
 
-const aiAvailable = async (c: Ctx) => (await getAiFlag(c.env.KV)).enabled && aiProvider(c.env) != null;
+async function aiState(c: Ctx) {
+  const [flag, { provider, recipient }] = await Promise.all([getAiFlag(c.env.KV), currentAi(c.env)]);
+  return { available: flag.enabled && provider != null, recipient };
+}
 
 async function parentView(c: Ctx, studentId: string) {
   const [{ states }, isPrimary, contact, ai] = await Promise.all([
     consentsFor(c.env.KV, studentId),
     isPrimaryGuardian(c.env.KV, c.get('userId'), studentId),
     getPrivacyContact(c.env.KV),
-    aiAvailable(c),
+    aiState(c),
   ]);
+  const aiVersion = await noticeVersion(c.env.KV, 'ai');
+  const privacyVersion = await noticeVersion(c.env.KV, 'core');
   return c.json({
     student_id: studentId,
     is_primary_guardian: isPrimary,
@@ -96,8 +101,9 @@ async function parentView(c: Ctx, studentId: string) {
     purposes: CONSENT_PURPOSES.map((purpose) => ({
       purpose,
       ...states[purpose],
-      notice_version: noticeVersion(purpose),
-      available: purpose !== 'ai' || ai,
+      notice_version: purpose === 'ai' ? aiVersion : privacyVersion,
+      available: purpose !== 'ai' || ai.available,
+      ...(purpose === 'ai' ? { recipient: ai.recipient } : {}),
     })),
   });
 }
@@ -123,8 +129,8 @@ async function putConsent(c: Ctx) {
   ]);
   if (!primary || !isPrimary) return fail(c, 'decide', 'NOT_PRIMARY_GUARDIAN');
   // Agreeing needs the current notice and an open feature; withdrawing must always be possible.
-  if (granted && body.notice_version !== noticeVersion(purpose)) return fail(c, 'decide', 'NOTICE_OUTDATED');
-  if (granted && purpose === 'ai' && !(await aiAvailable(c))) return fail(c, 'decide', 'AI_DISABLED');
+  if (granted && body.notice_version !== (await noticeVersion(kv, purpose))) return fail(c, 'decide', 'NOTICE_OUTDATED');
+  if (granted && purpose === 'ai' && !(await aiState(c)).available) return fail(c, 'decide', 'AI_DISABLED');
 
   const freezes = purpose === 'core' && !granted;
   // Freeze first: if a later step fails, access is already closed.
@@ -137,7 +143,7 @@ async function putConsent(c: Ctx) {
   await audit(c, granted ? 'accept' : 'withdraw', {
     student_id: child.studentId,
     purpose,
-    notice_version: noticeVersion(purpose),
+    notice_version: await noticeVersion(kv, purpose),
   });
   logFeatureSuccess(c, FEATURE, granted ? 'accept' : 'withdraw', { purpose });
   // The app reloads after a decision; a frozen child then shows as frozen everywhere.

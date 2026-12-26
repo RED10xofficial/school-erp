@@ -12,9 +12,16 @@ import {
   listStudents,
   type StudentLinkRecord,
 } from '../roster/roster-store';
+import { connectionHost, getConnection } from './connection';
 
 /** Bump when the notice wording changes in meaning; earlier acceptances then stop counting. */
-export const AI_NOTICE_VERSION = '1';
+export const AI_NOTICE_VERSION = '2';
+
+/** F60: the notice names who receives the data, so another recipient is another notice. */
+export async function aiNoticeVersion(kv: KVNamespace): Promise<string> {
+  const connection = await getConnection(kv);
+  return connection ? `${AI_NOTICE_VERSION}:${connectionHost(connection)}` : AI_NOTICE_VERSION;
+}
 
 export type AiFlag = { enabled: boolean; updated_at: string | null };
 
@@ -70,14 +77,18 @@ export async function primaryLink(kv: KVNamespace, studentId: string): Promise<S
 }
 
 export async function aiConsentFor(kv: KVNamespace, studentId: string) {
-  const [link, records] = await Promise.all([primaryLink(kv, studentId), aiConsentHistory(kv, studentId)]);
+  const [link, records, version] = await Promise.all([
+    primaryLink(kv, studentId),
+    aiConsentHistory(kv, studentId),
+    aiNoticeVersion(kv),
+  ]);
   const last = records.at(-1) ?? null;
   const accepted =
     link != null &&
     last != null &&
     last.revoked_at == null &&
     last.link_id === link.id &&
-    last.notice_version === AI_NOTICE_VERSION;
+    last.notice_version === version;
   const status: AiConsentStatus = accepted ? 'accepted' : last?.revoked_at ? 'withdrawn' : 'none';
   return {
     status,
@@ -100,7 +111,7 @@ export async function acceptAiConsent(kv: KVNamespace, studentId: string): Promi
   records.push({
     link_id: current.primary.id,
     linked_contact_id: current.primary.linked_contact_id,
-    notice_version: AI_NOTICE_VERSION,
+    notice_version: await aiNoticeVersion(kv),
     accepted_at: new Date().toISOString(),
     revoked_at: null,
   });

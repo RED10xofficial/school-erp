@@ -115,6 +115,9 @@ const FeesPage = lazy(() =>
 const FeesCollectionPage = lazy(() =>
   import('./routes/FeesCollectionPage').then((module) => ({ default: module.FeesCollectionPage })),
 );
+const SettingsPage = lazy(() =>
+  import('./routes/SettingsPage').then((module) => ({ default: module.SettingsPage })),
+);
 const AccountPage = lazy(() =>
   import('./routes/AccountPage').then((module) => ({ default: module.AccountPage })),
 );
@@ -396,7 +399,7 @@ export function App() {
             path="/admin/settings"
             element={
               user ? (
-                <AccountPage user={user} onLogout={handleLogout} pageKey="shell.page.settings" />
+                <SettingsPage user={user} onLogout={handleLogout} />
               ) : (
                 <Navigate to="/login" replace />
               )

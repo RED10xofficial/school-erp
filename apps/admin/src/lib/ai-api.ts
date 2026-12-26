@@ -26,7 +26,23 @@ function send<T>(method: string, path: string, body?: unknown) {
   });
 }
 
-export type AiSettings = { enabled: boolean; updated_at: string | null; provider: 'demo' | null };
+/** `provider` is `demo`, the connected model's name, or null. */
+export type AiSettings = { enabled: boolean; updated_at: string | null; provider: string | null };
+
+export type AiConnectionKind = 'anthropic' | 'openai';
+export type AiConnection = {
+  kind: AiConnectionKind;
+  base_url: string;
+  model: string;
+  data_location: string;
+  dpa_confirmed_at: string;
+  has_key: boolean;
+};
+export type AiConnectionInput = Pick<AiConnection, 'kind' | 'base_url' | 'model' | 'data_location'> & {
+  api_key?: string;
+  dpa_confirmed: true;
+};
+type ConnectionBody = { connection: AiConnection | null };
 
 export type AiConsentRow = {
   student_id: string;
@@ -43,6 +59,10 @@ export const aiApi = {
   settings: () => request<AiSettings>('/v1/admin/ai/settings'),
   setEnabled: (enabled: boolean) => send<AiSettings>('PUT', '/v1/admin/ai/settings', { enabled }),
   consents: () => request<{ data: AiConsentRow[] }>('/v1/admin/ai/consents'),
+  connection: () => request<ConnectionBody>('/v1/admin/ai/connection'),
+  connect: (input: AiConnectionInput) => send<ConnectionBody>('PUT', '/v1/admin/ai/connection', input),
+  disconnect: () => send<ConnectionBody>('DELETE', '/v1/admin/ai/connection'),
+  testConnection: () => send<{ ok: true }>('POST', '/v1/admin/ai/connection/test'),
 };
 
 // --- F24 admin copilot ---

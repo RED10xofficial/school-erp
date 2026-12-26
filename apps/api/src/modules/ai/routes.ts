@@ -11,23 +11,42 @@ import { linkedContactStudentView } from '../roster/roster-store';
 import {
   acceptAiConsent,
   adminAiConsentsView,
-  AI_NOTICE_VERSION,
+  aiNoticeVersion,
   aiConsentFor,
   endAiConsent,
   getAiFlag,
   isPrimaryGuardian,
   setAiFlag,
 } from './consent-store';
+import {
+  AI_CONNECTION_KINDS,
+  connectionHost,
+  getConnection,
+  publicConnection,
+  removeConnection,
+  saveConnection,
+} from './connection';
 import { AI_LANGUAGES, AI_TOPICS, aiProvider } from './provider';
 import { buildPayload } from './signals';
+import { childMaterials } from '../homework/material-store';
 
 const FEATURE = 'ai';
 const REPLY_MAX = 4000;
+const PRACTICE_MAX = 5;
 
 type Ctx = Context<{ Bindings: Env; Variables: AuthVars & LogVars }>;
 
 const flagBody = z.object({ enabled: z.boolean() });
 const consentBody = z.object({ student_id: z.string(), accepted: z.literal(true), notice_version: z.string() });
+const connectionBody = z.object({
+  kind: z.enum(AI_CONNECTION_KINDS),
+  base_url: z.string().trim().max(200),
+  model: z.string().trim().min(1).max(100),
+  data_location: z.string().trim().min(2).max(100),
+  api_key: z.string().trim().min(1).max(500).optional(),
+  // DPDP: the school confirms this itself; there is no saving without it.
+  dpa_confirmed: z.literal(true),
+});
 const askBody = z.object({ topic: z.enum(AI_TOPICS), language: z.enum(AI_LANGUAGES) });
 
 const FAILURES = {
@@ -44,6 +63,10 @@ const FAILURES = {
   AI_NO_DATA: [422, 'There is nothing published to summarise yet'],
   AI_SCRUB_FAILED: [422, 'Personal details could not be removed, so nothing was sent'],
   AI_UNAVAILABLE: [503, 'The AI helper is not available right now'],
+  AI_URL_NOT_ALLOWED: [422, 'Use an https address of a public service'],
+  AI_KEY_REQUIRED: [422, 'Enter the API key'],
+  AI_KEY_SECRET_MISSING: [503, 'The server has no secret set for storing the key'],
+  AI_NOT_CONNECTED: [409, 'No AI service is connected'],
   AI_PROVIDER_ERROR: [502, 'The AI helper could not answer. Try again later'],
 } as const;
 type Failure = keyof typeof FAILURES;
@@ -64,11 +87,20 @@ async function audit(c: Ctx, action: string, meta: Record<string, string>) {
   await appendAuditEvent(c.env.KV, { actorUserId: c.get('userId'), action: `ai.${action}`, meta });
 }
 
+/** The provider now in use, and who it sends to (null for the demo). */
+export async function currentAi(env: Env) {
+  const connection = await getConnection(env.KV);
+  return {
+    provider: aiProvider(env, connection),
+    recipient: connection ? { host: connectionHost(connection), data_location: connection.data_location } : null,
+  };
+}
+
 // --- Admin ---
 
 async function getSettings(c: Ctx) {
   const flag = await getAiFlag(c.env.KV);
-  return c.json({ ...flag, provider: aiProvider(c.env)?.name ?? null });
+  return c.json({ ...flag, provider: (await currentAi(c.env)).provider?.name ?? null });
 }
 
 async function putSettings(c: Ctx) {
@@ -86,6 +118,49 @@ async function getConsents(c: Ctx) {
   return c.json({ data });
 }
 
+async function getAiConnection(c: Ctx) {
+  const connection = await getConnection(c.env.KV);
+  return c.json({ connection: connection ? publicConnection(connection) : null });
+}
+
+async function putAiConnection(c: Ctx) {
+  const body = await parseBody(c, connectionBody);
+  if (!body) return fail(c, 'connect', 'VALIDATION_ERROR');
+  const saved = await saveConnection(c.env, body);
+  if (!saved.ok) return fail(c, 'connect', saved.code);
+  const { connection } = saved;
+  await audit(c, 'connect', {
+    host: connectionHost(connection),
+    model: connection.model,
+    data_location: connection.data_location,
+  });
+  logFeatureSuccess(c, FEATURE, 'connect', { kind: connection.kind });
+  return c.json({ connection: publicConnection(connection) });
+}
+
+async function deleteAiConnection(c: Ctx) {
+  const connection = await getConnection(c.env.KV);
+  if (connection) {
+    await removeConnection(c.env.KV);
+    await audit(c, 'disconnect', { host: connectionHost(connection) });
+  }
+  logFeatureSuccess(c, FEATURE, 'disconnect');
+  return c.json({ connection: null });
+}
+
+/** A fixed sentence goes to the service; nothing about the school or a child. */
+async function testAiConnection(c: Ctx) {
+  const { provider } = await currentAi(c.env);
+  if (!provider?.write) return fail(c, 'test', 'AI_NOT_CONNECTED');
+  try {
+    await provider.write('This is a connection test.', 'Reply with the single word OK.');
+  } catch {
+    return fail(c, 'test', 'AI_PROVIDER_ERROR');
+  }
+  logFeatureSuccess(c, FEATURE, 'test');
+  return c.json({ ok: true });
+}
+
 // --- Parent (LinkedContact) ---
 
 async function activeChild(c: Ctx): Promise<{ ok: true; studentId: string } | { ok: false; code: Failure }> {
@@ -101,14 +176,15 @@ async function parentView(c: Ctx, studentId: string) {
     aiConsentFor(c.env.KV, studentId),
     isPrimaryGuardian(c.env.KV, c.get('userId'), studentId),
   ]);
-  const provider = aiProvider(c.env);
+  const { provider, recipient } = await currentAi(c.env);
   return c.json({
     student_id: studentId,
     available: flag.enabled && provider != null,
     provider: provider?.name ?? null,
     is_primary_guardian: isPrimary,
     consent: { status: consent.status, accepted_at: consent.accepted_at },
-    notice_version: AI_NOTICE_VERSION,
+    notice_version: await aiNoticeVersion(c.env.KV),
+    recipient,
   });
 }
 
@@ -125,13 +201,14 @@ async function postConsent(c: Ctx) {
   if (!body) return fail(c, 'consent_accept', 'VALIDATION_ERROR');
   // Consent must be for the child the guardian was looking at, on the notice they read.
   if (body.student_id !== child.studentId) return fail(c, 'consent_accept', 'CHILD_CHANGED');
-  if (body.notice_version !== AI_NOTICE_VERSION) return fail(c, 'consent_accept', 'NOTICE_OUTDATED');
+  const version = await aiNoticeVersion(c.env.KV);
+  if (body.notice_version !== version) return fail(c, 'consent_accept', 'NOTICE_OUTDATED');
   if (!(await getAiFlag(c.env.KV)).enabled) return fail(c, 'consent_accept', 'AI_DISABLED');
   if (!(await isPrimaryGuardian(c.env.KV, c.get('userId'), child.studentId))) {
     return fail(c, 'consent_accept', 'NOT_PRIMARY_GUARDIAN');
   }
   await acceptAiConsent(c.env.KV, child.studentId);
-  await audit(c, 'consent_accept', { student_id: child.studentId, notice_version: AI_NOTICE_VERSION });
+  await audit(c, 'consent_accept', { student_id: child.studentId, notice_version: version });
   logFeatureSuccess(c, FEATURE, 'consent_accept');
   return parentView(c, child.studentId);
 }
@@ -164,7 +241,7 @@ async function postAsk(c: Ctx) {
   }
   const body = await parseBody(c, askBody);
   if (!body) return fail(c, 'ask', 'VALIDATION_ERROR');
-  const provider = aiProvider(c.env);
+  const { provider } = await currentAi(c.env);
   if (!provider) return fail(c, 'ask', 'AI_UNAVAILABLE');
 
   const signals = await buildPayload(c.env.KV, c.get('userId'), child.studentId, body.topic, body.language);
@@ -186,7 +263,18 @@ async function postAsk(c: Ctx) {
   await audit(c, 'ask', { ...meta, outcome: reply ? 'ok' : 'provider_error' });
   if (!reply) return fail(c, 'ask', 'AI_PROVIDER_ERROR');
   logFeatureSuccess(c, FEATURE, 'ask', { topic: body.topic, prompt_hash: meta.prompt_hash });
-  return c.json({ topic: body.topic, reply, provider: provider.name });
+  // F60: added by the school system, not the AI step: whom to talk to and what to practise.
+  const concerns = body.topic === 'attendance' ? [] : signals.concerns;
+  let practice: Array<{ subject_name: string; title: string }> = [];
+  if (concerns.length > 0) {
+    const materials = await childMaterials(c.env.KV, c.get('userId'), child.studentId);
+    const wanted = new Set(concerns.map((s) => s.subject_id));
+    practice = (materials.ok ? materials.data : [])
+      .filter((s) => wanted.has(s.subject_id))
+      .flatMap((s) => s.items.slice(0, 2).map((item) => ({ subject_name: s.subject_name, title: item.title })))
+      .slice(0, PRACTICE_MAX);
+  }
+  return c.json({ topic: body.topic, reply, provider: provider.name, concerns, practice, notes: signals.notes });
 }
 
 export function registerAiRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars & LogVars }>) {
@@ -196,6 +284,15 @@ export function registerAiRoutes(app: Hono<{ Bindings: Env; Variables: AuthVars 
   app.get('/v1/admin/ai/settings', ...admin, getSettings);
   app.put('/v1/admin/ai/settings', ...admin, putSettings);
   app.get('/v1/admin/ai/consents', ...admin, getConsents);
+  app.get('/v1/admin/ai/connection', ...admin, getAiConnection);
+  app.put('/v1/admin/ai/connection', ...admin, putAiConnection);
+  app.delete('/v1/admin/ai/connection', ...admin, deleteAiConnection);
+  app.post(
+    '/v1/admin/ai/connection/test',
+    ...admin,
+    rateLimit({ windowSecs: 60, maxRequests: 10, keyPrefix: 'rl:ai_test' }),
+    testAiConnection,
+  );
 
   app.get('/v1/linked-contact/ai', ...parent, getParentAi);
   app.post('/v1/linked-contact/ai/consent', ...parent, postConsent);

@@ -6,7 +6,7 @@ import type { MeUser } from '../lib/auth-api';
 type AccountPageProps = {
   user: MeUser;
   onLogout: () => void;
-  pageKey: 'shell.page.profile' | 'shell.page.settings';
+  pageKey: 'shell.page.profile';
 };
 
 export function AccountPage({ user, onLogout, pageKey }: AccountPageProps) {

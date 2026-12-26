@@ -72,6 +72,7 @@ Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked
 ## Awaiting demo approval
 
 - [ ] **F59** Hand in homework and study material (catalogue 11.4, 11.5, 11.8) — built and committed 2026-12-26; waiting for demo approval.
+- [ ] **F60** AI help and AI connection (catalogue 7.7, 13.3–13.5, 13.7–13.10) — built 2026-12-26; not committed; phone screens not yet checked.
 
 ## On hold
 

@@ -25,11 +25,12 @@ type Props = {
   onBack: () => void;
   onAdd: () => void;
   onOpenMaterials: () => void;
+  onOpenAi: () => void;
   onOpen: (homework: TeacherHomework) => void;
 };
 
 /** F33 — homework set for one class and subject, with how many families saw or finished it. */
-export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpenMaterials, onOpen }: Props) {
+export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpenMaterials, onOpenAi, onOpen }: Props) {
   const { t, i18n } = useTranslation();
   const { data, loading, refreshing, error, refresh } = useRefreshableQuery({
     queryKey: teacherKeys.homework(klass.assignment_id),
@@ -80,6 +81,7 @@ export function TeacherHomeworkListScreen({ klass, onBack, onAdd, onOpenMaterial
         <GlassButton onPress={onAdd}>{t('teacher.homework.add')}</GlassButton>
         <ListGroup inset={false}>
           <ListRow title={t('teacher.materials.title')} subtitle={t('teacher.materials.open')} onPress={onOpenMaterials} />
+          <ListRow title={t('teacher.ai.title')} subtitle={t('teacher.ai.open')} onPress={onOpenAi} />
         </ListGroup>
         <AsyncState
           loading={false}

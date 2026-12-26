@@ -7,7 +7,7 @@
 import {
   aiConsentFor,
   aiConsentHistory,
-  AI_NOTICE_VERSION,
+  aiNoticeVersion,
   endAiConsent,
   primaryLink,
   type ConsentEndedBy,
@@ -96,8 +96,8 @@ export async function consentsFor(kv: KVNamespace, studentId: string) {
   return { primary, states };
 }
 
-export const noticeVersion = (purpose: ConsentPurpose) =>
-  purpose === 'ai' ? AI_NOTICE_VERSION : PRIVACY_NOTICE_VERSION;
+export const noticeVersion = async (kv: KVNamespace, purpose: ConsentPurpose) =>
+  purpose === 'ai' ? aiNoticeVersion(kv) : PRIVACY_NOTICE_VERSION;
 
 /** Records a decision. The caller has checked that `link` is the caller's own primary link. */
 export async function recordConsent(

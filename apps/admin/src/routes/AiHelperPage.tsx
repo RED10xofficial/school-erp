@@ -121,7 +121,9 @@ export function AiHelperPage({ user, onLogout }: AiHelperPageProps) {
                 </Badge>
               </p>
               <p className="text-sm text-muted-foreground">
-                {t(settings.provider ? 'admin.ai.demoProvider' : 'admin.ai.noProvider')}
+                {settings.provider && settings.provider !== 'demo'
+                  ? t('admin.ai.connectedProvider', { model: settings.provider })
+                  : t(settings.provider ? 'admin.ai.demoProvider' : 'admin.ai.noProvider')}
               </p>
             </div>
             <Button

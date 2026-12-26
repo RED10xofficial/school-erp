@@ -90,6 +90,14 @@ export function ParentPrivacyScreen({
                     tone={STATUS_TONE[state.status]}
                   />
                   <Text style={styles.body}>{t(`parent.privacy.purpose.${state.purpose}.body`)}</Text>
+                  {state.recipient ? (
+                    <Text style={styles.body}>
+                      {t('parent.ai.consent.whereService', {
+                        host: state.recipient.host,
+                        location: state.recipient.data_location,
+                      })}
+                    </Text>
+                  ) : null}
                   {state.purpose === 'ai' && canAllow ? (
                     <>
                       <Text style={styles.body}>{t('parent.ai.consent.uses')}</Text>

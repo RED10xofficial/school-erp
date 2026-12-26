@@ -166,7 +166,7 @@ describe('F28 privacy notice and consents', () => {
       student_id: fx.studentId,
       purpose,
       granted,
-      notice_version: purpose === 'ai' ? '1' : '17',
+      notice_version: purpose === 'ai' ? '2' : '17',
       language: 'ml',
       ...extra,
     });

@@ -3,6 +3,7 @@ import app from '../../index';
 import type { Env } from '../../env';
 import { listAuditEvents } from '../auth/audit-store';
 import { marksEntryKey } from '../marks/marks-entry-keys';
+import { AI_NOTICE_VERSION } from './consent-store';
 import * as providers from './provider';
 import type { AiPayload } from './provider';
 import { hasIdentifier, isLatinOnly, scrubText } from './redaction';
@@ -21,6 +22,10 @@ function createMemoryKv() {
     },
     async delete(key: string) {
       store.delete(key);
+    },
+    async list({ prefix = '' }: { prefix?: string } = {}) {
+      const keys = [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name }));
+      return { keys, list_complete: true as const };
     },
   };
 }
@@ -154,7 +159,7 @@ const ASK = { topic: 'overview', language: 'en' };
 const setSwitch = (env: TestEnv, admin: Auth, enabled: boolean) =>
   call(env, admin, 'PUT', '/v1/admin/ai/settings', { enabled });
 const accept = (env: TestEnv, parent: Auth, studentId: string) =>
-  call(env, parent, 'POST', `${AI}/consent`, { student_id: studentId, accepted: true, notice_version: '1' });
+  call(env, parent, 'POST', `${AI}/consent`, { student_id: studentId, accepted: true, notice_version: AI_NOTICE_VERSION });
 
 /** Published marks with feedback, written where F9/F20 keep them. */
 async function addMarks(env: TestEnv, fx: Fixture, tag: string, feedback: string, examId?: string, score = 87) {

@@ -10,6 +10,7 @@ import {
   listStudentsInDivision,
   listTeachingAssignments,
 } from '../roster/roster-store';
+import { correctionsFor } from './teacher-store';
 import type { AiLanguage, AiPayload, AiTopic, Band } from './provider';
 import { hasIdentifier, isLatinOnly, scrubText, type Identifiers } from './redaction';
 
@@ -48,7 +49,13 @@ async function latestPublished(
 }
 
 export type SignalsResult =
-  | { ok: true; payload: AiPayload }
+  | {
+      ok: true;
+      payload: AiPayload;
+      /** F60: subjects worth talking to the teacher about, and what teachers wrote themselves. */
+      concerns: Array<{ subject_id: string; subject_name: string }>;
+      notes: Array<{ subject_name: string; note: string }>;
+    }
   | { ok: false; code: 'NOT_FOUND' | 'AI_NO_DATA' | 'AI_SCRUB_FAILED' };
 
 /** The only place a provider payload is built. Bands and scrubbed text; never ids or names. */
@@ -92,14 +99,31 @@ export async function buildPayload(
 
   const examIds = exams.map((e) => e.id);
   const subjects: AiPayload['subjects'] = [];
+  const concerns: Array<{ subject_id: string; subject_name: string }> = [];
+  const notes: Array<{ subject_name: string; note: string }> = [];
+  const corrections = await correctionsFor(kv, studentId);
+  // A subject can have two teachers; only its newest mark counts, so a reply cannot call it both good and weak.
+  const newest = new Map<string, { assignment: (typeof assignments)[number]; entry: MarksEntryRecord }>();
   for (const a of assignments) {
-    const [subject, entry] = await Promise.all([
-      getSubject(kv, a.subject_id),
-      latestPublished(kv, a.id, studentId, examIds),
-    ]);
+    const correction = corrections[a.id];
+    if (correction) {
+      const name = (await getSubject(kv, a.subject_id))?.name ?? '';
+      // A teacher's own note is shown to the family as written; it never goes to the AI step.
+      if (correction.note) notes.push({ subject_name: name, note: correction.note });
+      if (correction.hidden) continue;
+    }
+    const entry = await latestPublished(kv, a.id, studentId, examIds);
     if (!entry || (entry.score == null && !entry.feedback)) continue;
+    const known = newest.get(a.subject_id);
+    if (!known || entry.published_at! > known.entry.published_at!) newest.set(a.subject_id, { assignment: a, entry });
+  }
+  for (const { assignment, entry } of newest.values()) {
+    const subject = await getSubject(kv, assignment.subject_id);
     // Feedback in another script than the name cannot be checked, so it stays here.
     const checkable = entry.feedback && isLatinOnly(entry.feedback) && isLatinOnly(student.name);
+    if (entry.score != null && ['fair', 'low'].includes(markBand(entry.score))) {
+      concerns.push({ subject_id: assignment.subject_id, subject_name: subject?.name ?? '' });
+    }
     subjects.push({
       subject: scrubText(subject?.name ?? 'Subject', ids),
       band: entry.score == null ? null : markBand(entry.score),
@@ -110,7 +134,7 @@ export async function buildPayload(
 
   const marked = attendance.ok ? attendance.items.filter((i) => i.status !== 'unmarked') : [];
   const count = (status: string) => marked.filter((i) => i.status === status).length;
-  if (subjects.length === 0 && marked.length === 0) return { ok: false, code: 'AI_NO_DATA' };
+  if (subjects.length === 0 && marked.length === 0 && notes.length === 0) return { ok: false, code: 'AI_NO_DATA' };
 
   // AC 7: fail closed if any free text still looks identifying.
   const freeText = subjects.flatMap((s) => [s.subject, s.feedback ?? '']);
@@ -118,6 +142,8 @@ export async function buildPayload(
 
   return {
     ok: true,
+    concerns,
+    notes,
     payload: {
       topic,
       language,
