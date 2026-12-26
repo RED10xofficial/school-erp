@@ -7,8 +7,8 @@ import {
   getStudent,
   getTeacher,
   linkedContactStudentView,
+  linksForStudent,
   listStudentsInDivision,
-  type StudentLinkRecord,
   type StudentRecord,
 } from '../roster/roster-store';
 
@@ -63,19 +63,6 @@ async function appendClassAnnouncement(
 
 function studentInClassDivision(student: StudentRecord, classId: string, divisionId: string) {
   return student.class_id === classId && student.division_id === divisionId;
-}
-
-const ROSTER_LINK = 'roster:link:';
-const ROSTER_STUDENT_LINKS = 'roster:student_links:';
-
-async function linksForStudent(kv: KVNamespace, studentId: string): Promise<StudentLinkRecord[]> {
-  const ids = (await getJson<string[]>(kv, `${ROSTER_STUDENT_LINKS}${studentId}`)) ?? [];
-  const out: StudentLinkRecord[] = [];
-  for (const lid of ids) {
-    const link = await getJson<StudentLinkRecord>(kv, `${ROSTER_LINK}${lid}`);
-    if (link) out.push(link);
-  }
-  return out;
 }
 
 /** Count unique LinkedContacts deliverable vs skipped (frozen/revoked/restricted). */
@@ -222,11 +209,8 @@ export async function listTeacherAnnouncements(
   if (!assignment) return { ok: false, code: 'NOT_CLASS_TEACHER' };
 
   const ids = (await getJson<string[]>(kv, classListKey(assignment.class_id, assignment.division_id))) ?? [];
-  const data: AnnouncementRecord[] = [];
-  for (const id of ids) {
-    const row = await getJson<AnnouncementRecord>(kv, `${P.item}${id}`);
-    if (row) data.push(row);
-  }
+  const rows = await Promise.all(ids.map((id) => getJson<AnnouncementRecord>(kv, `${P.item}${id}`)));
+  const data = rows.flatMap((row) => (row ? [row] : []));
   return {
     ok: true,
     class_id: assignment.class_id,

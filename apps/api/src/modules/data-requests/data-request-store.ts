@@ -11,7 +11,7 @@ import {
   getStudent,
   linkedContactStudentView,
   linksForStudent,
-  listAllStudents,
+  contactStudentIds,
   type LinkedContactRecord,
 } from '../roster/roster-store';
 import { retentionView } from '../retention/retention-store';
@@ -88,9 +88,12 @@ export async function ownLink(kv: KVNamespace, contactId: string, studentId: str
 
 /** Every child a guardian may still ask about, children who left included. */
 export async function childrenOfContact(kv: KVNamespace, contactId: string) {
-  const students = await listAllStudents(kv);
-  const links = await Promise.all(students.map((s) => ownLink(kv, contactId, s.id)));
-  return students.flatMap((student, i) => (links[i] ? [{ student, link: links[i] }] : []));
+  const ids = await contactStudentIds(kv, contactId);
+  const [students, links] = await Promise.all([
+    Promise.all(ids.map((id) => getStudent(kv, id))),
+    Promise.all(ids.map((id) => ownLink(kv, contactId, id))),
+  ]);
+  return students.flatMap((student, i) => (student && links[i] ? [{ student, link: links[i] }] : []));
 }
 
 async function toParentRow(kv: KVNamespace, row: DataRequest) {

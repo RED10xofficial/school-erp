@@ -190,6 +190,7 @@ export async function publishMarksAssignment(
   let published_count = 0;
   const now = new Date().toISOString();
 
+  await Promise.all(inClass.map((s) => getMarksEntryForScope(kv, assignmentId, s.id, examScope)));
   for (const student of inClass) {
     const key = marksEntryKey(assignmentId, student.id, examScope);
     const row = await getMarksEntryForScope(kv, assignmentId, student.id, examScope);

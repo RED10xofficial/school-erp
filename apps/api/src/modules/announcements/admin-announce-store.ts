@@ -198,13 +198,9 @@ async function studentRecordsFromViews(
   filter?: (classId: string) => boolean,
 ): Promise<StudentRecord[]> {
   const views = await listStudents(kv);
-  const out: StudentRecord[] = [];
-  for (const view of views) {
-    if (filter && !filter(view.class_id)) continue;
-    const student = await getStudent(kv, view.id);
-    if (student?.status === 'active') out.push(student);
-  }
-  return out;
+  const wanted = views.filter((view) => !filter || filter(view.class_id));
+  const students = await Promise.all(wanted.map((view) => getStudent(kv, view.id)));
+  return students.flatMap((student) => (student?.status === 'active' ? [student] : []));
 }
 
 async function studentsForAudience(
@@ -514,11 +510,8 @@ export async function listAdminAnnouncements(
     start = idx >= 0 ? idx + 1 : 0;
   }
   const slice = ids.slice(start, start + limit);
-  const data: AdminAnnouncementRecord[] = [];
-  for (const id of slice) {
-    const row = await getAdminAnnouncement(kv, id);
-    if (row) data.push(row);
-  }
+  const rows = await Promise.all(slice.map((id) => getAdminAnnouncement(kv, id)));
+  const data = rows.flatMap((row) => (row ? [row] : []));
   const last = slice[slice.length - 1];
   const next_cursor = last && start + slice.length < ids.length ? last : null;
   return { data, next_cursor };
@@ -526,12 +519,8 @@ export async function listAdminAnnouncements(
 
 async function loadIds(kv: KVNamespace, key: string): Promise<AdminAnnouncementRecord[]> {
   const ids = (await getJson<string[]>(kv, key)) ?? [];
-  const out: AdminAnnouncementRecord[] = [];
-  for (const id of ids) {
-    const row = await getAdminAnnouncement(kv, id);
-    if (row && hasGoneOut(row)) out.push(row);
-  }
-  return out;
+  const rows = await Promise.all(ids.map((id) => getAdminAnnouncement(kv, id)));
+  return rows.flatMap((row) => (row && hasGoneOut(row) ? [row] : []));
 }
 
 export const listScheduledAnnouncements = async (kv: KVNamespace) =>

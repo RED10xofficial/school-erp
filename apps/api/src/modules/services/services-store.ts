@@ -241,6 +241,7 @@ export async function updateServiceOffer(
 export async function listAdminServices(kv: KVNamespace) {
   const ids = (await getJson<string[]>(kv, P.allIds)) ?? [];
   const data = [];
+  await Promise.all(ids.flatMap((id) => [getOffer(kv, id), listEnrolledStudentIds(kv, id), listWaitlistStudentIds(kv, id)]));
   for (const id of ids) {
     const offer = await getOffer(kv, id);
     if (!offer) continue;
@@ -278,6 +279,7 @@ export async function listLinkedContactServices(
 
   const ids = (await getJson<string[]>(kv, P.allIds)) ?? [];
   const data = [];
+  await Promise.all(ids.flatMap((id) => [getOffer(kv, id), listEnrolledStudentIds(kv, id), listWaitlistStudentIds(kv, id)]));
   for (const id of ids) {
     const offer = await getOffer(kv, id);
     if (!offer || offer.status !== 'open') continue;
@@ -441,6 +443,7 @@ export async function listStudentServiceMemberships(kv: KVNamespace, studentId: 
   const enrolled: Array<{ service_id: string; title: string; enrolled_at: string }> = [];
   const waitlisted: Array<{ service_id: string; title: string; position: number; joined_at: string }> = [];
 
+  await Promise.all(serviceIds.flatMap((id) => [getOffer(kv, id), getJson(kv, P.enrolKey(id, studentId))]));
   for (const serviceId of serviceIds) {
     const offer = await getOffer(kv, serviceId);
     if (!offer) continue;

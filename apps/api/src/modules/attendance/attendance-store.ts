@@ -219,6 +219,8 @@ export async function getTeacherAttendanceSheet(
   const students = await listStudentsInDivision(kv, ctx.classTeacher.division_id, { on: date });
   const dayMeta = await getDayMeta(kv, ctx.classTeacher.division_id, date);
   const rows = [];
+  // Asked for together, so they go out as bulk reads; the loop takes them from the request cache.
+  await Promise.all(students.map((s) => getMark(kv, ctx.classTeacher.division_id, date, s.id)));
   for (const student of students) {
     const mark = await getMark(kv, ctx.classTeacher.division_id, date, student.id);
     const resolved = resolveStudentStatus(student, date, mark);
@@ -273,6 +275,7 @@ export async function submitTeacherAttendanceDay(
   }
 
   const saved: SavedMark[] = [];
+  await Promise.all(input.marks.map((m) => getMark(kv, ctx.classTeacher.division_id, input.date, m.student_id)));
   for (const mark of input.marks) {
     if (!studentIds.has(mark.student_id)) {
       return { ok: false as const, code: 'INVALID_STUDENT' as const };
@@ -396,6 +399,7 @@ export async function getAdminAttendanceDay(kv: KVNamespace, divisionId: string,
   const klass = await getClass(kv, division.class_id);
   const students = await listStudentsInDivision(kv, divisionId, { includeLeft: true, on: date });
   const rows = [];
+  await Promise.all(students.map((s) => getMark(kv, divisionId, date, s.id)));
   for (const student of students) {
     const mark = await getMark(kv, divisionId, date, student.id);
     if (student.status !== 'active' && !mark) continue;
@@ -441,9 +445,15 @@ export async function getAdminAttendanceSchoolDay(kv: KVNamespace, date: string)
     }>;
   }> = [];
 
+  // All classes at once, so their reads share bulk calls.
+  const days = new Map(
+    await Promise.all(
+      classes.flatMap((k) => k.divisions).map(async (d) => [d.id, await getAdminAttendanceDay(kv, d.id, date)] as const),
+    ),
+  );
   for (const klass of classes) {
     for (const division of klass.divisions) {
-      const result = await getAdminAttendanceDay(kv, division.id, date);
+      const result = days.get(division.id)!;
       if (!result.ok) continue;
       groups.push({
         division_id: division.id,
@@ -546,10 +556,14 @@ export async function listLinkedContactAttendance(
   const items: ParentDay[] = [];
   const today = new Date().toISOString().slice(0, 10);
 
-  for (let i = 0; i < limit; i++) {
+  const days = Array.from({ length: limit }, (_, i) => {
     const d = new Date(`${today}T12:00:00.000Z`);
     d.setUTCDate(d.getUTCDate() - i);
-    const date = d.toISOString().slice(0, 10);
+    return d.toISOString().slice(0, 10);
+  });
+  await Promise.all(days.map((date) => getMark(kv, placementOn(student, date).division_id, date, studentId)));
+
+  for (const date of days) {
     const mark = await getMark(kv, placementOn(student, date).division_id, date, studentId);
     const resolved = resolveStudentStatus(student, date, mark);
     items.push({
@@ -587,8 +601,10 @@ export async function listLinkedContactAttendanceMonth(
   const daysInMonth = new Date(year, mon, 0).getDate();
   const items: ParentDay[] = [];
 
-  for (let day = 1; day <= daysInMonth; day++) {
-    const date = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
+  const days = Array.from({ length: daysInMonth }, (_, i) => `${yearStr}-${monthStr}-${String(i + 1).padStart(2, '0')}`);
+  await Promise.all(days.map((date) => getMark(kv, placementOn(student, date).division_id, date, studentId)));
+
+  for (const date of days) {
     const mark = await getMark(kv, placementOn(student, date).division_id, date, studentId);
     const resolved = resolveStudentStatus(student, date, mark);
     items.push({
@@ -628,6 +644,11 @@ export async function getAdminStudentAttendanceHistory(
 
   const cursor = new Date(`${to}T12:00:00.000Z`);
   const fromBound = from ? new Date(`${from}T12:00:00.000Z`) : null;
+
+  const window = Array.from({ length: limit }, (_, i) => new Date(cursor.getTime() - i * 86_400_000))
+    .filter((d) => !fromBound || d >= fromBound)
+    .map((d) => d.toISOString().slice(0, 10));
+  await Promise.all(window.map((date) => getMark(kv, placementOn(student, date).division_id, date, studentId)));
 
   while (items.length < limit) {
     const date = cursor.toISOString().slice(0, 10);
@@ -707,6 +728,11 @@ export async function getAdminDivisionAttendanceRange(
   }> = [];
 
   const marked = new Set<string>();
+  await Promise.all(
+    dates.flatMap((date) =>
+      roster.flatMap((s) => (placementOn(s, date).division_id === divisionId ? [getMark(kv, divisionId, date, s.id)] : [])),
+    ),
+  );
   for (const date of dates) {
     for (const student of roster) {
       const here = placementOn(student, date).division_id === divisionId;
@@ -776,9 +802,14 @@ export async function getAdminSchoolAttendanceRange(
   let to: string | undefined;
   let dates: string[] = [];
 
+  const ranges = new Map(
+    await Promise.all(
+      classes.flatMap((k) => k.divisions).map(async (d) => [d.id, await getAdminDivisionAttendanceRange(kv, d.id, opts)] as const),
+    ),
+  );
   for (const klass of classes) {
     for (const division of klass.divisions) {
-      const result = await getAdminDivisionAttendanceRange(kv, division.id, opts);
+      const result = ranges.get(division.id)!;
       if (!result.ok) continue;
       if (dates.length === 0) {
         from = result.range.from;
@@ -848,6 +879,11 @@ export async function syncLeaveApprovalToAttendance(
   const corrections: AttendanceCorrectionRow[] = [];
   const now = new Date().toISOString();
 
+  await Promise.all(
+    [...eachInclusiveIsoDate(input.start_date, input.end_date)].map((date) =>
+      getMark(kv, placementOn(student, date).division_id, date, student.id),
+    ),
+  );
   for (const date of eachInclusiveIsoDate(input.start_date, input.end_date)) {
     if (isBeforeAdmission(student, date)) continue;
 

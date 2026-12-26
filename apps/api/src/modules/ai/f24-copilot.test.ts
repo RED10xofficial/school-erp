@@ -10,7 +10,8 @@ function createMemoryKv() {
   const store = new Map<string, string>();
   return {
     store,
-    get: async (key: string) => store.get(key) ?? null,
+    get: async (key: string | string[]): Promise<any> => // eslint-disable-line @typescript-eslint/no-explicit-any
+      Array.isArray(key) ? new Map(key.map((k) => [k, store.get(k) ?? null])) : (store.get(key) ?? null),
     put: async (key: string, value: string) => void store.set(key, value),
     delete: async (key: string) => void store.delete(key),
     list: async ({ prefix = '' }: { prefix?: string } = {}) => ({

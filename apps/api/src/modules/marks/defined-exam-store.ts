@@ -45,11 +45,8 @@ async function persistList(kv: KVNamespace, ids: string[]): Promise<void> {
 
 export async function listDefinedExams(kv: KVNamespace): Promise<DefinedExamRecord[]> {
   const ids = await listIds(kv);
-  const out: DefinedExamRecord[] = [];
-  for (const id of ids) {
-    const row = await getJson<DefinedExamRecord>(kv, `${P.item}${id}`);
-    if (row) out.push(row);
-  }
+  const rows = await Promise.all(ids.map((id) => getJson<DefinedExamRecord>(kv, `${P.item}${id}`)));
+  const out = rows.flatMap((row) => (row ? [row] : []));
   return out.sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
 }
 

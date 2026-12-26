@@ -2,6 +2,7 @@ import { revokeAllSessionsForUser } from '../auth/session-store';
 import { deleteForFamily } from '../emergency/emergency-store';
 import { dropJoinCode } from '../join/join-code-store';
 import { deletePushUser } from '../push/device-store';
+import { withKeyLock } from '../../lib/key-lock';
 import {
   createAuthUser,
   deleteAuthUser,
@@ -123,6 +124,7 @@ const P = {
   listSubjects: 'roster:list:subjects',
   listClassTeachers: 'roster:list:class_teachers',
   listTeaching: 'roster:list:teaching',
+  contactStudents: 'roster:contact_students:',
 };
 
 function id() {
@@ -416,6 +418,7 @@ export async function createLinkedContact(
   };
   await putJson(kv, `${P.lc}${lc.id}`, lc);
   await putJson(kv, `${P.lcUser}${user.id}`, lc);
+  await putJson(kv, `${P.contactStudents}${lc.id}`, []);
   await appendId(kv, P.listLc, lc.id);
   return lc;
 }
@@ -617,6 +620,7 @@ export async function createStudent(
   await putJson(kv, `${P.link}${link.id}`, link);
   await setStudentLinkIds(kv, student.id, [link.id]);
   await appendId(kv, P.listStudents, student.id);
+  await noteContactStudent(kv, primaryLc.id, student.id);
 
   // DPDP: the demo parent may only be linked in local dev; real children are never shared with it.
   if (input.linkDemoParent) {
@@ -633,6 +637,7 @@ export async function createStudent(
       const linkIds = await studentLinkIds(kv, student.id);
       linkIds.push(secondary.id);
       await setStudentLinkIds(kv, student.id, linkIds);
+      await noteContactStudent(kv, seedParent.id, student.id);
     }
   }
 
@@ -695,22 +700,50 @@ export async function linkedStudentNamesByContactId(
   return map;
 }
 
+/**
+ * The children a contact has ever been linked to, in the school's order. Callers still check each
+ * link, so ids of revoked links do no harm. Built on first use for contacts from before the index.
+ */
+export async function contactStudentIds(kv: KVNamespace, linkedContactId: string): Promise<string[]> {
+  const key = `${P.contactStudents}${linkedContactId}`;
+  const all = await allStudentIds(kv);
+  let own = await getJson<string[]>(kv, key);
+  if (!own) {
+    const links = await Promise.all(all.map((sid) => linksForStudent(kv, sid)));
+    own = all.filter((_, i) => links[i]!.some((l) => l.linked_contact_id === linkedContactId));
+    await putJson(kv, key, own);
+  }
+  const mine = new Set(own);
+  return all.filter((sid) => mine.has(sid));
+}
+
+/** Call after writing a new link. A contact without an index yet gets one on first use. */
+export async function noteContactStudent(kv: KVNamespace, linkedContactId: string, studentId: string): Promise<void> {
+  const key = `${P.contactStudents}${linkedContactId}`;
+  await withKeyLock(key, async () => {
+    const own = await getJson<string[]>(kv, key);
+    if (own && !own.includes(studentId)) await putJson(kv, key, [...own, studentId]);
+  });
+}
+
 /** Active selectable students linked to a LinkedContact (excludes frozen/revoked). */
 export async function selectableStudentIdsForContact(
   kv: KVNamespace,
   linkedContactId: string,
 ): Promise<string[]> {
-  const students = (await listByIds<StudentRecord>(kv, P.listStudents, P.student)).filter(
-    (s) => !s.frozen,
-  );
-  const linkSets = await Promise.all(students.map((s) => linksForStudent(kv, s.id)));
-  return students
-    .filter((_, i) =>
+  const ids = await contactStudentIds(kv, linkedContactId);
+  const [students, linkSets] = await Promise.all([
+    Promise.all(ids.map((sid) => getStudent(kv, sid))),
+    Promise.all(ids.map((sid) => linksForStudent(kv, sid))),
+  ]);
+  return ids.filter(
+    (_, i) =>
+      students[i] &&
+      !students[i].frozen &&
       linkSets[i]!.some(
         (l) => l.linked_contact_id === linkedContactId && l.status === 'active' && !l.is_restricted,
       ),
-    )
-    .map((s) => s.id);
+  );
 }
 
 /** True when contact has any student link (including frozen), excluding revoked and restricted. */
@@ -718,7 +751,7 @@ export async function hasLinkedStudentsForContact(
   kv: KVNamespace,
   linkedContactId: string,
 ): Promise<boolean> {
-  const ids = (await getJson<string[]>(kv, P.listStudents)) ?? [];
+  const ids = await contactStudentIds(kv, linkedContactId);
   const linkSets = await Promise.all(ids.map((sid) => linksForStudent(kv, sid)));
   return linkSets.some((links) =>
     links.some(
@@ -763,6 +796,7 @@ export async function reassignPrimary(
     const ids = await studentLinkIds(kv, studentId);
     ids.push(link.id);
     await setStudentLinkIds(kv, studentId, ids);
+    await noteContactStudent(kv, linkedContactId, studentId);
   }
 
   student.frozen = false;
@@ -808,6 +842,7 @@ export async function createStudentLink(
   const ids = await studentLinkIds(kv, input.student_id);
   ids.push(link.id);
   await setStudentLinkIds(kv, input.student_id, ids);
+  await noteContactStudent(kv, input.linked_contact_id, input.student_id);
   return link;
 }
 
@@ -1044,6 +1079,7 @@ export async function eraseGuardian(kv: KVNamespace, { contact, outcome }: Guard
     await deleteAuthUser(kv, contact.user_id);
   }
   await kv.delete(`${P.lcUser}${contact.user_id}`);
+  await kv.delete(`${P.contactStudents}${contact.id}`);
   const ids = (await getJson<string[]>(kv, P.listLc)) ?? [];
   if (ids.includes(contact.id)) await putJson(kv, P.listLc, ids.filter((other) => other !== contact.id));
   await putJson(kv, `${P.lc}${contact.id}`, { ...contact, email: '', phone: null, status: 'inactive' });

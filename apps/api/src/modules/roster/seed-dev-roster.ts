@@ -12,6 +12,7 @@ import type {
   TeachingAssignmentRecord,
 } from './roster-store';
 import {
+  noteContactStudent,
   ensureSeedLinkedContact,
   getClass,
   getDivision,
@@ -360,6 +361,7 @@ async function upsertSecondaryLink(
     can_pickup: true,
   };
   await putJson(kv, `${P.link}${link.id}`, link);
+  await noteContactStudent(kv, seed.lcId, seed.studentId);
   const ids = (await getJson<string[]>(kv, `${P.studentLinks}${seed.studentId}`)) ?? [];
   if (!ids.includes(link.id)) {
     ids.push(link.id);
@@ -522,6 +524,7 @@ async function upsertSeedStudent(
   await putJson(kv, `${P.link}${link.id}`, link);
   await putJson(kv, `${P.studentLinks}${student.id}`, [link.id]);
   await appendId(kv, P.listStudents, student.id);
+  await noteContactStudent(kv, primaryLc.id, student.id);
   return student;
 }
 
