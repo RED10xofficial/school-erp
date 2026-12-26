@@ -643,14 +643,14 @@ features:
   - id: F56
     name: Fee receipts, reductions and refunds
     type: product
-    status: in_progress
+    status: done
     risk: high
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
-    git_committed: false
+    demo_approved: true
+    git_committed: true
     notes:
       - "2026-12-25: built — every payment gets a receipt number in order for the financial year (REC/2026-27/0001). The office prints the receipt; parents open and share it as a PDF, in English or Malayalam."
       - "The office records how a payment was made (cash, UPI, cheque, bank transfer), a reference and the day it came in. When the whole fee came in on time and is only entered late, the late fee goes away."
@@ -660,6 +660,7 @@ features:
       - "The fee certificate (F42), student page and totals count what the school kept. The privacy notice is now version 15, so parents are asked to agree again."
       - "API tests (14) and mobile tests (3). Tried in the browser as the office (English, Malayalam) and in the iOS simulator as a parent. Not tried: the browser's print window, Android, a real phone, Cloudflare, and bringing the file into Tally. No spec file."
       - "Limits: no Tally file of its own, only Excel; one reduction at a time for one fee, not for a whole class or a brother and sister at once; payments from before F56 are not in the daily collection. As in F14, two payments saved at the same moment on different servers could get the same receipt number: move the fee records to a Durable Object or D1 before real use."
+      - "demo approved 2026-12-26; feature commit f3528d5"
 
   - id: F55
     name: Class diary and what to bring

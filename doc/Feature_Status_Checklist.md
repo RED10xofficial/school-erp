@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 91 |
-| 🟡 Partial | 51 |
-| 🔄 In progress | 8 |
+| ✅ Done | 94 |
+| 🟡 Partial | 52 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 78 |
@@ -33,7 +33,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 65% of catalogue items are fully or partly built (91 done + 51 partial + 8 in progress + 5 on hold).
+About 65% of catalogue items are fully or partly built (94 done + 52 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. Documents, driver app and most P2/P3 items are not started.
 
@@ -95,7 +95,7 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F53 | Approved pickup people | ✅ Done | Built 2026-12-25: guardians list who may collect the child, with photo and phone; the office checks the photo and records who came; guardians are told. Demo approved 2026-12-25. |
 | F54 | Marks from Excel and grades beyond exams | ✅ Done | Built 2026-12-25: teachers fill in a class list in Excel, and every row is checked before saving; class teachers grade art, sports, behaviour and so on for the report card. Demo approved 2026-12-25. |
 | F55 | Class diary and what to bring | ✅ Done | Built 2026-12-25: teachers write what the class did and what to bring; parents read it by day and get an alert the evening before. Demo approved 2026-12-25. |
-| F56 | Fee receipts, reductions and refunds | 🔄 In progress | Built 2026-12-25: numbered PDF receipts, reductions with a reason, refunds and corrections that stay visible, and a daily collection report in Excel. Waiting for demo approval. |
+| F56 | Fee receipts, reductions and refunds | ✅ Done | Built 2026-12-25: numbered PDF receipts, reductions with a reason, refunds and corrections that stay visible, and a daily collection report in Excel. Demo approved 2026-12-26. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -341,17 +341,17 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 15.6 | F44 | Route-change notices to affected parents | 🟡 Partial | Built 2026-12-25: also when the office changes a stop’s time or place. Demo approved 2026-12-25. |
 | 16.1 | F14 | Fee structure with heads | 📝 Planned |  |
 | 16.2 | — | Transport fee by distance slab | ⬜ Not started |  |
-| 16.3 | F56 | Concessions | 🔄 In progress | Built 2026-12-25: the office lowers one fee of one child, with a reason. Waiting for demo approval. |
+| 16.3 | F56 | Concessions | ✅ Done | Built 2026-12-25: the office lowers one fee of one child, with a reason. Demo approved 2026-12-26. |
 | 16.4 | F14 | Pay by UPI/card/net banking via gateway | ⏸ On hold | Razorpay missing; parents get a labelled test checkout until it is connected. |
 | 16.5 | — | Multi-child checkout | ⬜ Not started |  |
 | 16.6 | F14 | Partial payments / instalments | ⏸ On hold | Partial cash payments built; no instalment plans. |
-| 16.7 | F56 | Instant PDF receipts | 🔄 In progress | Built 2026-12-25: numbered, in English or Malayalam, for office and parents. Waiting for demo approval. |
+| 16.7 | F56 | Instant PDF receipts | ✅ Done | Built 2026-12-25: numbered, in English or Malayalam, for office and parents. Demo approved 2026-12-26. |
 | 16.8 | F14, F25 | Due-date reminders and late fees | ⏸ On hold | Late fee added on its own after the due date (F14); the office can send reminders to overdue families (F25, built 2026-12-22). No automatic or before-due-date reminders. |
 | 16.9 | F14 | Fee history and outstanding balance | ⏸ On hold | Built (parent Fees tab, admin Fees page, student profile). |
 | 16.10 | F14 | Offline payments recorded | ⏸ On hold | Built: cash, and since F56 also UPI, cheque and bank transfer. |
-| 16.11 | F56 | Refunds and adjustments | 🔄 In progress | Built 2026-12-25: refunds and corrections with a reason; the first entry stays visible. Waiting for demo approval. |
+| 16.11 | F56 | Refunds and adjustments | ✅ Done | Built 2026-12-25: refunds and corrections with a reason; the first entry stays visible. Demo approved 2026-12-26. |
 | 16.12 | F25 | Defaulter reports (office only) | 🟡 Partial | Overdue students can be counted and reminded by class, division and days overdue; no defaulter report or export. |
-| 16.13 | F56 | Tally export, daily collection report | 🔄 In progress | Built 2026-12-25: daily collection page and Excel file; not tried with Tally. Waiting for demo approval. |
+| 16.13 | F56 | Tally export, daily collection report | 🟡 Partial | Built 2026-12-25: daily collection page and Excel file; no Tally file of its own. Demo approved 2026-12-26. |
 | 16.14 | F42 | Fee certificates for income tax | ✅ Done | Built 2026-12-25: payments of one financial year. Demo approved 2026-12-25. |
 | 16.15 | — | Other payments (exam, trip, books, uniform) | ⬜ Not started |  |
 | 17.1 | F13 | School/approved providers list activities | 🟡 Partial | School-run optional services only; no outside providers. |
