@@ -23,9 +23,9 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 
 | Status | Count |
 |---|---|
-| ✅ Done | 99 |
+| ✅ Done | 110 |
 | 🟡 Partial | 52 |
-| 🔄 In progress | 15 |
+| 🔄 In progress | 4 |
 | ⏸ On hold | 5 |
 | 📝 Planned | 1 |
 | ⬜ Not started | 62 |
@@ -33,7 +33,7 @@ Compares the planned **School–Parent App Feature Catalogue** (`School_Parent_A
 | 🚫 Out of scope | 2 |
 | **Total catalogue items** | **240** |
 
-About 71% of catalogue items are fully or partly built (99 done + 52 partial + 15 in progress + 5 on hold).
+About 71% of catalogue items are fully or partly built (110 done + 52 partial + 4 in progress + 5 on hold).
 
 Built so far is mostly the **P0/P1 communication core**: sign-in and roles, roster, attendance, subject chat, announcements, leave, calendar, marks publish, parent home and teacher home. Fees (F14) is built but on hold because Razorpay is missing (a dummy checkout stands in). Bus roster and requests (F15) is done. Fee reminders to families with overdue fees (F25) are done. The AI helper (F16) is done with demo replies only; no real AI is connected. The admin AI copilot (F24) is built with fixed rules only and is on hold, to be reworked later. The privacy notice and consent centre (F28) is done, with draft notice wording that the school must approve. Daily homework (F33) is done. The class timetable (F34) is done. Parent–teacher meetings (F35) are done. Late arrival, early pickup and low attendance (F36) are done, but alerts do not reach real phones yet. The exam timetable and report cards (F37) are done. Announcement readers, confirmation, sending later and pinning (F38) are done, but announcements send no phone alert yet. Child health and emergency details (F39) are done. Staff leave and substitute teachers (F40) are done. Moving to a new school year (F41) is done. Certificates (F42) are done. Event replies and permission slips (F43) are done, but alerts do not reach real phones yet. Live bus tracking (F44) is done, but alerts do not reach real phones yet. Emergency messages and quiet hours (F45) are done, with the same limit on phone alerts. The driver app and most P2/P3 items are not started.
 
@@ -98,8 +98,8 @@ Built so far is mostly the **P0/P1 communication core**: sign-in and roles, rost
 | F56 | Fee receipts, reductions and refunds | ✅ Done | Built 2026-12-25: numbered PDF receipts, reductions with a reason, refunds and corrections that stay visible, and a daily collection report in Excel. Demo approved 2026-12-26. |
 | F57 | Documents for each child and the school handbook | ✅ Done | Built 2026-12-26: the office asks for documents, parents send them, the office accepts or sends back; files are deleted by themselves. Demo approved 2026-12-26. |
 | F58 | Kerala holidays and reminders | ✅ Done | Built 2026-12-26: the office adds Kerala holidays from a list; parents get reminders and can add events to the phone calendar. Demo approved 2026-12-26. |
-| F59 | Hand in homework and study material | 🔄 In progress | Built 2026-12-26: parents send photos or a PDF of finished work, the teacher comments; teachers share notes and worksheets with a class. Waiting for demo approval. |
-| F60 | Buses, drivers and offers of a bus stop | 🔄 In progress | Built 2026-12-26: reminders for bus papers, relief drivers, driver leave, driver page without internet, map of requests, families accept a stop and fee, Vidya Vahan steps. Waiting for demo approval. |
+| F59 | Hand in homework and study material | ✅ Done | Built 2026-12-26: parents send photos or a PDF of finished work, the teacher comments; teachers share notes and worksheets with a class. Demo approved 2026-12-26. |
+| F60 | Buses, drivers and offers of a bus stop | ✅ Done | Built 2026-12-26: reminders for bus papers, relief drivers, driver leave, driver page without internet, map of requests, families accept a stop and fee, Vidya Vahan steps. Demo approved 2026-12-26. |
 | F22 | Mobile liquid-glass redesign | 🚫 Dropped | Done as design work, not a feature |
 
 
@@ -286,16 +286,16 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 10.7 | F11 | Leave history | ✅ Done | Parent leave list. |
 | 10.8 | F40 | Staff leave with balances | ✅ Done | Built 2026-12-24: teachers apply and see days taken; the office answers and sets the days allowed. No half days. Demo approved 2026-12-25. |
 | 10.9 | F40 | Substitute teacher with temporary access | ✅ Done | Built 2026-12-24: the substitute can open the class only on the day itself. Demo approved 2026-12-25. |
-| 10.10 | F60 | Relief driver assignment | 🔄 In progress | Built 2026-12-26: own link that works only on the chosen days; families are told. Waiting for demo approval. |
+| 10.10 | F60 | Relief driver assignment | ✅ Done | Built 2026-12-26: own link that works only on the chosen days; families are told. Demo approved 2026-12-26. |
 | 10.11 | F49 | Medical certificate privacy + auto-delete | ✅ Done | Built 2026-12-25: opened only by guardians, class teacher and office; deleted 30 days after the leave. Demo approved 2026-12-25. |
 | 11.1 | F33 | Daily homework per subject | ✅ Done | Built 2026-12-23: title, details and due date per class and subject. Files can be added since F47. Demo approved 2026-12-23. |
 | 11.2 | F55 | Digital diary (classwork summary) | ✅ Done | Built 2026-12-25: by subject and day, with the homework given. Demo approved 2026-12-25. |
 | 11.3 | F33 | Parent marks homework seen/done | ✅ Done | Built 2026-12-23; teachers see counts, and names since F52. Demo approved 2026-12-23. |
-| 11.4 | F59 | Student submissions | 🔄 In progress | Built 2026-12-26: when the teacher asks for it; deleted 30 days after the due date. Waiting for demo approval. |
-| 11.5 | F59 | Teacher comments on submissions | 🔄 In progress | Built 2026-12-26: one comment for each child, read by all guardians. Waiting for demo approval. |
+| 11.4 | F59 | Student submissions | ✅ Done | Built 2026-12-26: when the teacher asks for it; deleted 30 days after the due date. Demo approved 2026-12-26. |
+| 11.5 | F59 | Teacher comments on submissions | ✅ Done | Built 2026-12-26: one comment for each child, read by all guardians. Demo approved 2026-12-26. |
 | 11.6 | F52 | Missed-homework alerts | ✅ Done | Built 2026-12-25: one alert when the teacher marks it; phone alerts need the push service. Demo approved 2026-12-25. |
 | 11.7 | — | Holiday homework / project packs | ⬜ Not started |  |
-| 11.8 | F59 | Study material library | 🔄 In progress | Built 2026-12-26: for each class and subject. Waiting for demo approval. |
+| 11.8 | F59 | Study material library | ✅ Done | Built 2026-12-26: for each class and subject. Demo approved 2026-12-26. |
 | 12.1 | F9 | Marks per test/assignment/exam per subject | ✅ Done |  |
 | 12.2 | F9 | Mobile marks entry grid | ✅ Done | Roster grid per assignment. |
 | 12.3 | F54 | Bulk marks upload from Excel | ✅ Done | Built 2026-12-25: by the subject teacher in the app, .xlsx only. Demo approved 2026-12-25. |
@@ -332,16 +332,16 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 14.9 | F51 | Driver SOS button | ✅ Done | Built 2026-12-25: one tap, on every office page with the place of the bus. Demo approved 2026-12-25. |
 | 14.10 | F15 | Route, stop and pickup-time management | ✅ Done | Admin Bus page: routes, ordered stops, pickup and drop times, turn routes off. |
 | 14.11 | F15 | Bus details for parents | 🟡 Partial | Route, stop, times and status on the parent Bus tab; F60 adds the bus number and a relief driver's first name. No masked call. |
-| 14.12 | F60 | Document expiry reminders | 🔄 In progress | Built 2026-12-26: five papers for each bus and the driver's licence, from 30 days before. Waiting for demo approval. |
-| 14.13 | F60 | Vidya Vahan registration help | 🔄 In progress | Built 2026-12-26: steps for each bus and the phone numbers to enter; no connection to the department. Waiting for demo approval. |
+| 14.12 | F60 | Document expiry reminders | ✅ Done | Built 2026-12-26: five papers for each bus and the driver's licence, from 30 days before. Demo approved 2026-12-26. |
+| 14.13 | F60 | Vidya Vahan registration help | ✅ Done | Built 2026-12-26: steps for each bus and the phone numbers to enter; no connection to the department. Demo approved 2026-12-26. |
 | 14.14 | F44 | Short location history, then deleted | ✅ Done | Built 2026-12-25: only the latest place is kept, deleted at the end of the trip. Demo approved 2026-12-25. |
 | 14.15 | F51 | Trip-wise attendance on bus | ✅ Done | Built 2026-12-25: per bus and day in the office, kept for 30 days. Demo approved 2026-12-25. |
 | 14.16 | F15 | Opt in/out of transport, with fee change | 🟡 Partial | Join and leave requests built; F60 shows the fee before a family accepts. The amount to pay is still entered by hand (F14 on hold). |
-| 15.1 | F15, F60 | Request a new stop/route (map pin) | 🔄 In progress | Place in words, and by choice a rough place set by hand on a map; the phone's location is never asked for. Waiting for demo approval. |
+| 15.1 | F15, F60 | Request a new stop/route (map pin) | ✅ Done | Place in words, and by choice a rough place set by hand on a map; the phone's location is never asked for. Demo approved 2026-12-26. |
 | 15.2 | F15 | Change-of-stop request | ✅ Done | Change stop or route; two guardians asking the same share one request. |
-| 15.3 | F60 | Demand map clustering requests | 🔄 In progress | Built 2026-12-26: requests near each other are counted together; names only after a click. Waiting for demo approval. |
+| 15.3 | F60 | Demand map clustering requests | ✅ Done | Built 2026-12-26: requests near each other are counted together; names only after a click. Demo approved 2026-12-26. |
 | 15.4 | F15 | Approve / reject / waitlist with reasons | 🟡 Partial | Approve or reject with a note the family sees; no waitlist. |
-| 15.5 | F60 | Parent sees new stop/time/fee and accepts | 🔄 In progress | Built 2026-12-26: nothing changes until a guardian accepts; the fee is entered under Fees by hand. Waiting for demo approval. |
+| 15.5 | F60 | Parent sees new stop/time/fee and accepts | ✅ Done | Built 2026-12-26: nothing changes until a guardian accepts; the fee is entered under Fees by hand. Demo approved 2026-12-26. |
 | 15.6 | F44 | Route-change notices to affected parents | 🟡 Partial | Built 2026-12-25: also when the office changes a stop’s time or place. Demo approved 2026-12-25. |
 | 16.1 | F14 | Fee structure with heads | 📝 Planned |  |
 | 16.2 | — | Transport fee by distance slab | ⬜ Not started |  |
@@ -421,9 +421,9 @@ Every catalogue item in one list. The **#** column keeps the catalogue number (m
 | 27.3 | F51 | Student list per stop; mark boarded/dropped | ✅ Done | Built 2026-12-25: sent as one list per stop, and can be corrected. Demo approved 2026-12-25. |
 | 27.4 | — | Navigation to next stop | ⚠️ Differs | F44 shows the next stop, without directions. |
 | 27.5 | F51 | SOS button and call admin | ✅ Done | Built 2026-12-25: also calls 112 and the office number. Demo approved 2026-12-25. |
-| 27.6 | F60 | Offline mode queue | 🔄 In progress | Built 2026-12-26: stops, lists, reports and the end of the trip are sent later with the right time. Waiting for demo approval. |
+| 27.6 | F60 | Offline mode queue | ✅ Done | Built 2026-12-26: stops, lists, reports and the end of the trip are sent later with the right time. Demo approved 2026-12-26. |
 | 27.7 | F44 | Report delay/breakdown | ✅ Done | Built 2026-12-25: late, broken down, route changed. Demo approved 2026-12-25. |
-| 27.8 | F60 | Driver leave request | 🔄 In progress | Built 2026-12-26: on the driver's own page, without a reason. Waiting for demo approval. |
+| 27.8 | F60 | Driver leave request | ✅ Done | Built 2026-12-26: on the driver's own page, without a reason. Demo approved 2026-12-26. |
 | 28.1 | F1 | Mobile app (Android + iOS), small, works on 3G | 🟡 Partial | React Native app for teachers and parents (no drivers). Size/3G not verified. |
 | 28.2 | F1 | Web app for admin/office/transport | ✅ Done | React admin. |
 | 28.3 | — | Admin emergency alerts on mobile | ⬜ Not started |  |

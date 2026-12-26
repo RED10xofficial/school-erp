@@ -643,13 +643,13 @@ features:
   - id: F60
     name: Buses, drivers and offers of a bus stop
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
+    demo_approved: true
     git_committed: true
     notes:
       - "2026-12-26: built on the branch f60-bus, because another session was changing the main folder at the same time. It still has to be merged into dev."
@@ -661,17 +661,18 @@ features:
       - "DPDP: no reason for a driver's leave, no Aadhaar, licence copy or address of drivers; what is kept about the driver is written on the driver's page. The place is rounded to about 100 metres and deleted at the answer or after 90 days; a family can take it back. Leave and relief days are deleted after 90 days. Opening the phone numbers is recorded. Names on the driver's phone are deleted when the trip has ended and all is sent. Privacy notice version 18, so guardians are asked to agree again."
       - "API tests (12), admin tests (8) and a mobile test. Tried live: office pages (English), driver page with the site switched off, parent app in the iOS simulator (Malayalam). The trial showed that the map scrolled the page instead of moving, and that a second driver link wiped what the first had kept; both corrected. Not tried: office and driver pages in Malayalam, a real phone, Android, Cloudflare. No spec file."
       - "Limits: the fee in an offer is only shown; the office enters the amount under Fees itself. Drivers get no phone alert about their leave; they see the answer on their page."
+      - "demo approved 2026-12-26; feature commit 7c7f881"
 
   - id: F59
     name: Hand in homework and study material
     type: product
-    status: in_progress
+    status: done
     risk: medium
     milestone: M5
     tests: true
     backend: true
     frontend: true
-    demo_approved: false
+    demo_approved: true
     git_committed: true
     notes:
       - "2026-12-26: built — a teacher can switch on 'Ask for a photo of the work' for a homework. A guardian then sends up to 5 photos or PDFs, until 14 days after the due date, and can change them or take them back. Sending marks the homework as done."
@@ -681,6 +682,7 @@ features:
       - "The privacy notice names both (version 17), so guardians are asked to agree again."
       - "API tests (12) and mobile tests (3). Tried in the iOS simulator as parent (English, Malayalam) and teacher (English). The trial showed that a comment stayed after the work was taken back; corrected. Not tried: a PDF as handed-in work, the teacher pages in Malayalam, Android, a real phone, Cloudflare. No spec file."
       - "Limits: study material cannot be edited, only removed and added again; the teacher cannot draw on the photo or give marks for it."
+      - "demo approved 2026-12-26; feature commit e811d98"
 
   - id: F58
     name: Kerala holidays and reminders

@@ -66,13 +66,10 @@
 - [x] **F56** Fee receipts, reductions and refunds (catalogue 16.3, 16.7, 16.11, 16.13) — demo approved 2026-12-26
 - [x] **F57** Documents for each child and the school handbook (catalogue 22.3, 22.4, 22.5) — demo approved 2026-12-26
 - [x] **F58** Kerala holidays and reminders (catalogue 5.2, 5.4, 5.5) — demo approved 2026-12-26
+- [x] **F59** Hand in homework and study material (catalogue 11.4, 11.5, 11.8) — demo approved 2026-12-26
+- [x] **F60** Buses, drivers and offers of a bus stop (catalogue 10.10, 14.12, 14.13, 15.1, 15.3, 15.5, 27.6, 27.8) — demo approved 2026-12-26
 
 Mobile **liquid-glass design sweep** (23/23 screens) shipped 2026-08 — tracked as design work, not F22.
-
-## Awaiting demo approval
-
-- [ ] **F59** Hand in homework and study material (catalogue 11.4, 11.5, 11.8) — built and committed 2026-12-26; waiting for demo approval.
-- [ ] **F60** Buses, drivers and offers of a bus stop (catalogue 10.10, 14.12, 14.13, 15.1, 15.3, 15.5, 27.6, 27.8) — built and committed 2026-12-26 on the branch `f60-bus`; waiting for demo approval.
 
 ## On hold
 
